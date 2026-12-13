@@ -42,7 +42,7 @@ test('same seed and same input give exactly the same result', () => {
 });
 
 test('speeds and modes: walk 2.2, run 4.2, sneak 1.2 tiles per second; C toggles sneak', () => {
-  const sim = createSim(data, { seed: 'speed', scenario: 'creek' });
+  const sim = createSim(data, { seed: 'speed', scenario: 'creek', zombies: 0 }); // the player's own pace, nobody in the way
   const measure = (inp) => {
     const x0 = sim.player.x, y0 = sim.player.y;
     for (let i = 0; i < 30; i++) stepSim(sim, inp, 1 / 30);

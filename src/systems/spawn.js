@@ -1,7 +1,8 @@
 /**
- * Putting zombies into the world: a new game scatters them outdoors, at least minDistance metres
- * from the player, never on top of anything or each other, and only where they could find a way to
- * the player (outside the boundary fences does not count). Scenarios can place them exactly.
+ * Putting zombies into the world: a new game scatters them outdoors in a ring 20 to 35 m from the
+ * player (minDistance, maxDistance), so they are about the place but not on top of you; never on
+ * anything or each other, and only where they could find a way to the player (outside the
+ * boundary fences does not count). Scenarios can place them exactly.
  */
 import { range, int } from '../core/random.js';
 import { isFree } from '../world/collision.js';
@@ -45,8 +46,11 @@ export function spawnZombies(sim, n, area = null) {
       x = area.at[0] + Math.cos(a) * r; y = area.at[1] + Math.sin(a) * r;
       if (x < s.edgeMargin || y < s.edgeMargin || x > w.width - s.edgeMargin || y > w.height - s.edgeMargin) continue;
     } else {
-      x = range(sim.rng, s.edgeMargin, w.width - s.edgeMargin);
-      y = range(sim.rng, s.edgeMargin, w.height - s.edgeMargin);
+      // A ring round the player: far enough not to be on top of you, near enough to be met.
+      const a = range(sim.rng, 0, Math.PI * 2);
+      const r = Math.sqrt(range(sim.rng, (s.minDistance / s.maxDistance) ** 2, 1)) * s.maxDistance;
+      x = p.x + Math.cos(a) * r; y = p.y + Math.sin(a) * r;
+      if (x < s.edgeMargin || y < s.edgeMargin || x > w.width - s.edgeMargin || y > w.height - s.edgeMargin) continue;
     }
     if (Math.hypot(x - p.x, y - p.y) < minD) continue;
     // Only where there is some way (perhaps through a door or window) to the player.

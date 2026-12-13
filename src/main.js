@@ -19,6 +19,8 @@ import { playerPlace } from './render/fade.js';
 import { hourOfDay, daylight } from './core/time.js';
 import { loadSpriteOverrides, loadImageElement } from './render/overrides.js';
 import { addPlaceholders } from './debug/stress.js';
+import { ensureFresh } from './ui/fresh.js';
+import { BUILD } from './core/build.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -53,6 +55,9 @@ async function main() {
   const data = await loadGameData(fetchJson);
   state.data = data;
   const v = data.files.version;
+  // Straight after an update the browser may still hold the old code: refresh it once if so.
+  const fresh = await ensureFresh(v, BUILD, typeof sessionStorage !== 'undefined' ? sessionStorage : null);
+  if (!fresh) console.warn('The game files and the version file do not match; carrying on with what loaded.');
   versionText = 'v' + v.version + ' (' + v.updated + ')';
   const overrides = await loadSpriteOverrides(data.files.render.spriteOverrides, loadImageElement);
   const settings = loadSettings();
