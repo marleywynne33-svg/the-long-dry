@@ -67,6 +67,7 @@ export function playerView(v, sim, alphaT, dt) {
     return;
   }
   const a = p.action;
+  if (!a && p.stagger > 0) { v.action = 'stagger'; v.k = 1 - p.stagger / c.health.staggerSeconds; return; }
   if (!a) { v.action = 'none'; return; }
   v.actionKind = a.kind;
   if (a.t < a.windup) { v.action = 'windup'; v.k = a.t / a.windup; }

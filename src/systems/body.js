@@ -29,6 +29,7 @@ export function contacts(sim) {
 export function stepBody(sim, dt) {
   const p = sim.player, c = sim.data.files.combat, st = c.stamina, M = sim.data.files.text.messages;
   if (p.flash > 0) p.flash = Math.max(0, p.flash - dt);
+  if (p.stagger > 0) p.stagger = Math.max(0, p.stagger - dt);
   if (p.dead) return;
   // Stamina.
   const before = p.stamina;

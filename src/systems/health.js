@@ -20,6 +20,7 @@ export function hurtPlayer(sim, amount, by) {
   p.hitsTaken++;
   p.lastHurtBy = by ? by.id : -1;
   p.flash = 0.15;
+  p.stagger = sim.data.files.combat.health.staggerSeconds;
   sim.stats.hitsTaken++;
   sim.bus.emit('playerHit', { damage: dmg, by: by ? by.id : -1, x: p.x, y: p.y, health: p.health });
   if (p.health <= 0) killPlayer(sim, by);

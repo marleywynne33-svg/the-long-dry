@@ -1,6 +1,6 @@
 {
   "_about": "Player health, stamina and attacks (MILESTONE2.md). Seconds are simulation seconds. damage [min, max]; reach and knockback in metres; arc in degrees.",
-  "health": { "max": 100, "lowAt": 30, "lowSpeed": 0.85 },
+  "health": { "max": 100, "lowAt": 30, "lowSpeed": 0.85, "staggerSeconds": 0.3 },
   "stamina": {
     "max": 100, "runCostPerSecond": 6, "recoverStill": 8, "recoverWalking": 4,
     "weakBelow": 20, "weakDamage": 0.5, "overdraftTime": 1.5, "lockBelow": 5, "unlockAt": 20
