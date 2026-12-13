@@ -1,8 +1,16 @@
 {
   "radius": 0.25,
   "height": 1.5,
-  "speeds": { "sneak": 1.2, "walk": 2.2, "run": 4.2 },
-  "strideMetres": { "sneak": 0.5, "walk": 0.72, "run": 1.05 },
+  "speeds": {
+    "sneak": 1.2,
+    "walk": 2.2,
+    "run": 4.2
+  },
+  "strideMetres": {
+    "sneak": 0.5,
+    "walk": 0.72,
+    "run": 1.05
+  },
   "reach": 1.35,
   "turnRateRadPerSec": 14,
   "collisionIterations": 4,
@@ -15,5 +23,15 @@
     "pants": "#2b3953",
     "boots": "#3b2e25",
     "hair": "#5a3b24"
-  }
+  },
+  "sight": {
+    "fovDeg": 120,
+    "dayRange": 20,
+    "nightRange": 6,
+    "aroundRange": 2,
+    "fadeSeconds": 0.2,
+    "dimAlpha": 0.14,
+    "rays": 120
+  },
+  "shoutCooldown": 2.5
 }

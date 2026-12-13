@@ -21,6 +21,13 @@
  * @property {number} prevPhase
  * @property {number} distance     metres walked in total
  * @property {number} idleTime     seconds since last movement
+ * @property {number} health       0..100; 0 is death
+ * @property {number} stamina      0..100
+ * @property {boolean} winded      ran out of stamina: no running until it recovers
+ * @property {boolean} dead
+ * @property {boolean} down        dragged to the ground
+ * @property {any} weapon          {type, hits} or null for bare hands
+ * @property {any} action          the attack or shove under way, or null
  */
 
 /**
@@ -29,10 +36,15 @@
  * @param {number} y
  * @param {number} facing radians
  * @param {{radius:number}} pdata data/player.json
+ * @param {any} [combat] data/combat.json (health and stamina limits)
  * @returns {Player}
  */
-export function createPlayer(x, y, facing, pdata) {
+export function createPlayer(x, y, facing, pdata, combat) {
+  const c = combat || { health: { max: 100 }, stamina: { max: 100 } };
   return {
+    health: c.health.max, maxHealth: c.health.max, stamina: c.stamina.max, maxStamina: c.stamina.max,
+    winded: false, dead: false, deadAt: 0, down: false, downT: 0, standT: 0, grabT: 0,
+    weapon: null, action: null, hitsTaken: 0, flash: 0, lastHurtBy: -1, shoutT: 0, stagger: 0,
     x, y, z: 0,
     prevX: x, prevY: y,
     r: pdata.radius,

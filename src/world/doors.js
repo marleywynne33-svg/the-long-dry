@@ -90,10 +90,11 @@ export function findReachableDoor(w, px, py, facing, reach, z = 0) {
  * @param {any} door
  * @param {Body} opener
  * @param {Body[]} bodies everyone who could be in the way (including the opener)
- * @returns {{ok: boolean, opened?: boolean, reason?: 'blocked'|'inDoorway'|'locked'}}
+ * @returns {{ok: boolean, opened?: boolean, reason?: 'blocked'|'inDoorway'|'locked'|'broken'}}
  */
 export function toggleDoor(w, door, opener, bodies) {
   if (door.locked) return { ok: false, reason: 'locked' };
+  if (door.broken) return { ok: false, reason: 'broken' };
   if (!door.open) {
     // Away from the opener; but a door still swinging shut reopens the way it is already turned,
     // so it never jumps to the other side mid-swing.

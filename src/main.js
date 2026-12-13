@@ -46,7 +46,6 @@ const LATER = {
   map: 'The map arrives in Milestone 5.',
   quicksave: 'Saving arrives in Milestone 5.',
   quickload: 'Loading arrives in Milestone 5.',
-  shove: 'Shoving arrives in Milestone 2.',
 };
 
 async function main() {
@@ -78,7 +77,7 @@ async function main() {
 
   const makeGame = (scenario, paused) => {
     if (game) game.stop();
-    game = new Game(data, { seed: params.seed, scenario }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed: params.seed, scenario, zombies: params.zombies }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
     debug.attach(game);
@@ -152,6 +151,8 @@ async function main() {
       return true;
     }
     if (state.screen !== 'game' || pauseEl) return true;
+    // The debug panel's click modes (teleport, spawn) take the click instead of an attack.
+    if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };

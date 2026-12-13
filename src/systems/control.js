@@ -52,16 +52,27 @@ export function stepPlayerControl(sim, input, dt) {
   const p = sim.player, pd = sim.data.files.player, w = sim.world;
   p.prevX = p.x; p.prevY = p.y; p.prevFacing = p.facing; p.prevPhase = p.phase;
 
+  if (p.dead || p.down) {
+    p.moving = false; p.speed = 0; p.idleTime += dt;
+    return;
+  }
+  const c = sim.data.files.combat;
   const dir = screenToWorldDir(input.moveX, input.moveY);
   const wants = Math.hypot(dir.x, dir.y) > 0.01;
-  p.mode = wants && input.run ? 'run' : p.sneakToggled ? 'sneak' : 'walk';
-  const speed = pd.speeds[p.mode];
+  const act = p.action;
+  const canRun = !p.winded && p.stamina > 0 && !act;
+  p.mode = wants && input.run && canRun ? 'run' : p.sneakToggled ? 'sneak' : 'walk';
+  let speed = pd.speeds[p.mode];
+  if (p.health < c.health.lowAt) speed *= c.health.lowSpeed;
+  if (act) speed *= c.moveWhileAttacking;
 
-  // Facing: the mouse while walking or sneaking; the direction of travel while running.
+  // Facing: the mouse while walking or sneaking; the direction of travel while running; held
+  // still through an attack's wind-up and strike.
   let target = p.facing;
   if (p.mode === 'run' && wants) target = Math.atan2(dir.y, dir.x);
   else if (input.aim && Math.hypot(input.aim.x - p.x, input.aim.y - p.y) > 0.15) target = Math.atan2(input.aim.y - p.y, input.aim.x - p.x);
   else if (wants && !input.aim) target = Math.atan2(dir.y, dir.x);
+  if (act && act.t < act.windup + act.active) target = p.facing;
   const turn = angleDelta(p.facing, target);
   const maxTurn = pd.turnRateRadPerSec * dt;
   p.facing += Math.max(-maxTurn, Math.min(maxTurn, turn));

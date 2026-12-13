@@ -1,0 +1,181 @@
+/**
+ * Ground effects and screen effects drawn round the depth-sorted pass:
+ *   - the ground outside the player's view, dimmed a little (walls cast view shadows);
+ *   - weapons lying on the ground, small blood marks where blows landed;
+ *   - a red ring under a zombie winding up an attack; faint ripples where unseen zombies made a sound;
+ *   - the darkened screen edge at low health, and the fade to black after death.
+ */
+import { firstCrossing } from '../world/lineofsight.js';
+import { rangeNow } from '../ai/senses.js';
+import { hashFloat } from '../core/random.js';
+import { rgba } from './color.js';
+
+const HW = 32, HH = 16, ZP = 32;
+
+/**
+ * Remember where blows land, for blood marks (oldest dropped past the limit).
+ * @param {any} fx effects state
+ * @param {any} e hit event
+ * @param {number} limit
+ * @returns {void}
+ */
+export function addBloodMark(fx, e, limit) {
+  if (e.kind === 'shove') return;
+  const n = fx.marks.length;
+  const j = fx.count++;
+  const r = (0.07 + hashFloat(j, 3, 11) * 0.09) * (e.head ? 1.4 : 1);
+  const m = { x: e.x + (e.dx || 0) * 0.35 + (hashFloat(j, 1, 11) - 0.5) * 0.3, y: e.y + (e.dy || 0) * 0.35 + (hashFloat(j, 2, 11) - 0.5) * 0.3, r, rot: hashFloat(j, 4, 11) * 3 };
+  if (n < limit) fx.marks.push(m); else fx.marks[j % limit] = m;
+}
+
+/**
+ * Draw blood marks and loose weapons flat on the ground (context in world px).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} fx
+ * @param {any} sim
+ * @param {any} rc
+ * @returns {void}
+ */
+export function drawGround(ctx, fx, sim, rc) {
+  ctx.fillStyle = 'rgba(110, 24, 20, 0.55)';
+  for (const m of fx.marks) {
+    const u = (m.x - m.y) * HW, v = (m.x + m.y) * HH;
+    ctx.beginPath();
+    ctx.ellipse(u, v, m.r * HW * 1.4, m.r * HH * 1.4, m.rot * 0.2, 0, Math.PI * 2);
+    ctx.ellipse(u + m.r * 20, v + 2, m.r * HW * 0.6, m.r * HH * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const W = sim.data.files.combat.weapons;
+  for (const it of sim.items) {
+    const w = W[it.type];
+    if (!w) continue;
+    const dx = Math.cos(it.rot) * w.length / 2, dy = Math.sin(it.rot) * w.length / 2;
+    const ax = it.x - dx, ay = it.y - dy, bx = it.x + dx, by = it.y + dy;
+    const au = (ax - ay) * HW, av = (ax + ay) * HH - 0.04 * ZP, bu = (bx - by) * HW, bv = (bx + by) * HH - 0.04 * ZP;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? w.colour : rc.outline;
+      ctx.lineWidth = (it.type === 'bat' ? 5 : 3.6) + (pass ? 0 : rc.lw * 2);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(bu, bv); ctx.stroke();
+    }
+    ctx.strokeStyle = w.grip; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(au + (bu - au) * 0.3, av + (bv - av) * 0.3); ctx.stroke();
+    if (sim.focus && sim.focus.item === it) {
+      ctx.strokeStyle = 'rgba(255, 236, 170, 0.8)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse((it.x - it.y) * HW, (it.x + it.y) * HH, 22, 11, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+}
+
+/**
+ * Red rings under zombies winding up an attack, and ripples where unseen ones made a sound.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} sim
+ * @param {Map<number, any>} drawables zombie drawables by id
+ * @returns {void}
+ */
+export function drawWarnings(ctx, sim, drawables) {
+  const zd = sim.data.files.zombies;
+  ctx.lineWidth = 2.4;
+  for (const z of sim.zombies) {
+    if (z.state !== 'attack' || z.attackPhase !== 'windup') continue;
+    const d = drawables.get(z.id);
+    if (!d || d.vis < 0.05) continue;
+    const k = Math.min(1, z.attackT / zd.attack.windup);
+    const u = (d.view.x - d.view.y) * HW, v = (d.view.x + d.view.y) * HH;
+    ctx.strokeStyle = rgba('#d1432f', (0.45 + 0.5 * k) * d.vis);
+    ctx.beginPath(); ctx.ellipse(u, v, 19 + 4 * (1 - k), 9.5 + 2 * (1 - k), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.lineWidth = 1.2;
+  for (const r of sim.ripples) {
+    const age = sim.time - r.t;
+    if (age > 1.2) continue;
+    const k = age / 1.2;
+    const u = (r.x - r.y) * HW, v = (r.x + r.y) * HH;
+    ctx.strokeStyle = rgba('#efe6cf', 0.35 * (1 - k));
+    ctx.beginPath(); ctx.ellipse(u, v, 12 + 40 * k, 6 + 20 * k, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+/**
+ * Dim the ground outside the player's view: a cone toward the mouse, cut short by walls and closed
+ * doors (and the tank and tree trunks), plus 2 m all round.
+ * @param {CanvasRenderingContext2D} ctx context in world px
+ * @param {any} sim
+ * @param {number} px interpolated player position
+ * @param {number} py
+ * @param {number} facing
+ * @param {Float64Array|number[]} view [u0,v0,u1,v1] world px on screen
+ * @returns {void}
+ */
+export function dimOutsideView(ctx, sim, px, py, facing, view) {
+  const s = sim.data.files.player.sight;
+  if (sim.player.dead || s.dimAlpha <= 0) return;
+  const range = rangeNow(sim, s.dayRange, s.nightRange);
+  const half = (s.fovDeg * Math.PI) / 360, n = s.rays, w = sim.world, B = w.sightBlockers;
+  ctx.beginPath();
+  ctx.rect(view[0], view[1], view[2] - view[0], view[3] - view[1]);
+  // The view polygon: rays across the cone, each stopped at the first thing blocking sight.
+  for (let i = 0; i <= n; i++) {
+    const a = facing - half + (2 * half * i) / n;
+    const ex = px + Math.cos(a) * range, ey = py + Math.sin(a) * range;
+    let k = firstCrossing(w, px, py, ex, ey, 'sight', 0);
+    if (B) k = Math.min(k, rayCircles(px, py, ex - px, ey - py, B));
+    const d = Math.max(k * range, s.aroundRange);
+    const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
+    if (i === 0) ctx.moveTo((x - y) * HW, (x + y) * HH); else ctx.lineTo((x - y) * HW, (x + y) * HH);
+  }
+  // Round the back through the 2 m awareness circle.
+  for (let i = 1; i < 24; i++) {
+    const a = facing + half + ((Math.PI * 2 - 2 * half) * i) / 24;
+    const x = px + Math.cos(a) * s.aroundRange, y = py + Math.sin(a) * s.aroundRange;
+    ctx.lineTo((x - y) * HW, (x + y) * HH);
+  }
+  ctx.closePath();
+  ctx.fillStyle = rgba('#000000', s.dimAlpha);
+  ctx.fill('evenodd');
+}
+
+function rayCircles(x0, y0, dx, dy, B) {
+  let best = 1;
+  const a = dx * dx + dy * dy;
+  for (let i = 0; i < B.length; i += 3) {
+    const fx = x0 - B[i], fy = y0 - B[i + 1], r = B[i + 2];
+    const b = 2 * (fx * dx + fy * dy), c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * a * c;
+    if (disc < 0) continue;
+    const t = (-b - Math.sqrt(disc)) / (2 * a);
+    if (t > 0 && t < best) best = t;
+  }
+  return best;
+}
+
+/**
+ * Screen-space overlays: the darkened edge at low health and the fade after death.
+ * @param {CanvasRenderingContext2D} ctx context in device px (identity transform)
+ * @param {any} fx effects state (caches the gradient)
+ * @param {number} W canvas width
+ * @param {number} H canvas height
+ * @param {number} low 0..1 how strongly to darken the edge
+ * @param {number} fade 0..1 black over everything
+ * @returns {void}
+ */
+export function drawScreenOverlays(ctx, fx, W, H, low, fade) {
+  if (low > 0.01) {
+    if (!fx.vignette || fx.vw !== W || fx.vh !== H) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.32, W / 2, H / 2, Math.max(W, H) * 0.62);
+      g.addColorStop(0, 'rgba(40, 6, 4, 0)');
+      g.addColorStop(1, 'rgba(40, 6, 4, 0.75)');
+      fx.vignette = g; fx.vw = W; fx.vh = H;
+    }
+    ctx.globalAlpha = low;
+    ctx.fillStyle = fx.vignette;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  if (fade > 0.001) {
+    ctx.fillStyle = rgba('#000000', Math.min(1, fade));
+    ctx.fillRect(0, 0, W, H);
+  }
+}

@@ -97,6 +97,9 @@ export class Input {
     t.addEventListener('mousedown', (e) => {
       t.focus({ preventScroll: true });
       if (e.button === 0 || e.button === 2) this.clicks.push({ x: e.offsetX, y: e.offsetY, button: e.button });
+      this.mouse = { x: e.offsetX, y: e.offsetY };
+      // Left click attacks toward the mouse (the UI can claim the click first, e.g. debug teleport).
+      if (e.button === 0 && this.enabled && !this.onAction('attack')) this.pressed.push('attack');
     });
     t.addEventListener('wheel', (e) => {
       if (e.ctrlKey) return; // Ctrl+wheel and trackpad pinch stay with Chrome's page zoom.

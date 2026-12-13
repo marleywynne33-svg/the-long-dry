@@ -2,16 +2,65 @@
   "title": "THE LONG DRY",
   "tagline": "Carrow Creek. The fourth year of the drought.",
   "intro": "14 January. The power is still on. Nobody is coming.",
-  "milestoneNote": "This build is Milestone 1: walk the house and yard, open the doors. Nothing can hurt you yet.",
+  "milestoneNote": "This build is Milestone 2: there are twelve of them out there. Sneak, run, or fight.",
   "messages": {
     "blocked": "Something is in the way.",
     "inDoorway": "You're standing in the doorway.",
     "paused": "Paused",
     "autoPaused": "Paused while the window was in the background.",
-    "speed": "Time: {speed}"
+    "speed": "Time: {speed}",
+    "broken": "It's off its hinges.",
+    "seen": "Something has seen you.",
+    "heardYou": "One of them heard you.",
+    "shout": "You shout.",
+    "shortOfBreath": "You are getting short of breath.",
+    "outOfBreath": "You're out of breath.",
+    "lowHealth": "You're badly hurt.",
+    "pickedUp": "You pick up the {item}.",
+    "dropped": "You put down the {item}.",
+    "weaponBroke": "The {item} breaks.",
+    "kill": "One of them goes still.",
+    "barrierBroken": "The {name} gives way.",
+    "windowBroken": "Glass breaks somewhere {dir}.",
+    "grabbed": "{count} of them have hold of you.",
+    "pulledDown": "You're pulled to the ground.",
+    "shovedOff": "You shove them off and get up.",
+    "zombieHit": "One gets a hand on you."
   },
-  "hints": { "open": "Open", "close": "Close" },
-  "modes": { "walk": "Walking", "run": "Running", "sneak": "Sneaking" },
+  "hints": {
+    "open": "Open",
+    "close": "Close"
+  },
+  "modes": {
+    "walk": "Walking",
+    "run": "Running",
+    "sneak": "Sneaking"
+  },
   "hands": "Bare hands",
-  "weather": "Clear"
+  "weather": "Clear",
+  "hear": {
+    "groan": "You hear a groan to the {dir}.",
+    "cry": "Something cries out to the {dir}.",
+    "bash": "Something is hammering to the {dir}.",
+    "shuffle": "You hear shuffling to the {dir}."
+  },
+  "logLines": {
+    "heard": {
+      "runStep": "You ran {place}. They heard you.",
+      "walkStep": "You walked {place}. One of them heard.",
+      "sneakStep": "You crept {place}, but one heard.",
+      "door": "A door went {place}. They heard it.",
+      "shout": "You shouted. They came.",
+      "meleeHit": "The fighting {place} carried.",
+      "other": "Something {place} drew them."
+    },
+    "hit": "One got hold of you {place}.",
+    "winded": "You were out of breath.",
+    "grabbed": "{count} had hold of you.",
+    "pulledDown": "You were pulled to the ground.",
+    "gotUp": "You got back on your feet.",
+    "kill": "You put one down {place}.",
+    "shout": "You shouted {place}.",
+    "died": "You died."
+  }
 }

@@ -1,6 +1,8 @@
 /**
- * The simulation: world, clock, player and systems, advanced in fixed steps.
+ * The simulation: world, clock, player, zombies and systems, advanced in fixed steps.
  * Runs identically in the browser and under Node; it never touches the DOM or a canvas.
+ * Step order: clock -> player control and attacks -> doors -> E key -> zombies -> crowding ->
+ * hits -> health and dragging down -> what the player can see -> tidy up.
  */
 import { createRng, seedToU32 } from '../core/random.js';
 import { createBus } from '../core/events.js';
@@ -9,9 +11,22 @@ import { buildWorld } from '../world/mapbuild.js';
 import { createPlayer } from '../entities/player.js';
 import { stepPlayerControl, toggleSneak } from './control.js';
 import { stepInteraction } from './interact.js';
-import { stepDoors, setDoorOpen, bodyInSwing } from '../world/doors.js';
-import { findFreeSpot } from '../world/collision.js';
-import { compassToAngle } from '../world/orient.js';
+import { stepDoors } from '../world/doors.js';
+import { initBarriers, stepBarriers } from '../world/barriers.js';
+import { buildSightBlockers } from '../ai/senses.js';
+import { buildNavGrid } from '../ai/path.js';
+import { stepZombies } from '../ai/brain.js';
+import { separate } from '../ai/crowd.js';
+import { emitNoise, pruneNoises } from './noise.js';
+import { updateVision, unseenSound } from './vision.js';
+import { spawnZombies } from './spawn.js';
+import { stepCombat } from './combat.js';
+import { stepBody } from './body.js';
+import { attachEventLog } from './eventlog.js';
+import { applyScenario } from './scenario.js';
+import { placeWorldItems } from './items.js';
+
+export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
 /**
  * @typedef {Object} SimInput
@@ -21,6 +36,9 @@ import { compassToAngle } from '../world/orient.js';
  * @property {{x:number, y:number}|null} aim
  * @property {boolean} [interactPressed]
  * @property {boolean} [sneakPressed]
+ * @property {boolean} [attackPressed]
+ * @property {boolean} [shovePressed]
+ * @property {boolean} [shoutPressed]
  */
 
 /**
@@ -28,13 +46,13 @@ import { compassToAngle } from '../world/orient.js';
  * @returns {SimInput}
  */
 export function emptyInput() {
-  return { moveX: 0, moveY: 0, run: false, aim: null, interactPressed: false, sneakPressed: false };
+  return { moveX: 0, moveY: 0, run: false, aim: null, interactPressed: false, sneakPressed: false, attackPressed: false, shovePressed: false, shoutPressed: false };
 }
 
 /**
  * Create a simulation.
  * @param {import('../core/data.js').GameData} data
- * @param {{seed?: string, mapId?: string, scenario?: string|null}} [opts]
+ * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null}} [opts]
  * @returns {any}
  */
 export function createSim(data, opts = {}) {
@@ -43,11 +61,59 @@ export function createSim(data, opts = {}) {
   const rng = createRng(seedText);
   const bus = createBus();
   const world = buildWorld(data, opts.mapId || 'homestead', seed, rng);
+  initBarriers(world, data.files.walls.barriers);
+  world.barrierCfg = data.files.walls.barriers;
+  world.sightBlockers = buildSightBlockers(world);
+  world.cover = world.props.filter((p) => p.def.cover).map((p) => ({ x: p.x, y: p.y, r: p.collide ? p.collide.circle || 0.3 : 0.3 }));
+  world.nav = buildNavGrid(world);
   const clock = createClock(data.files.time);
-  const player = createPlayer(world.start.x, world.start.y, world.start.face, data.files.player);
-  const sim = { data, seedText, seed, rng, bus, world, clock, player, tick: 0, focus: null, scenario: null };
+  const player = createPlayer(world.start.x, world.start.y, world.start.face, data.files.player, data.files.combat);
+  const sim = {
+    data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
+    zombies: [], nextZombieId: 0, items: [], noises: [], ripples: [], log: [], pathBudget: 0,
+    god: false, death: null, hitPause: 0,
+    stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead' },
+  };
+  attachNoiseSources(sim);
+  attachEventLog(sim);
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
+  else placeWorldItems(sim, null);
+  const sc = sim.scenario;
+  if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : data.files.zombies.spawn.count), sc && sc.spawnArea);
+  else if (opts.zombies !== null && opts.zombies !== undefined) spawnZombies(sim, Math.max(0, opts.zombies - sim.zombies.length));
+  sim.stats.startMinutes = clock.minutes;
+  updateVision(sim);
   return sim;
+}
+
+/** Player noises, and unseen zombie sounds near the player, come from bus events. */
+function attachNoiseSources(sim) {
+  const nr = sim.data.files.noise.radius;
+  sim.bus.on('footstep', (e) => {
+    if (e.who !== 'player') return;
+    emitNoise(sim, e.x, e.y, e.mode === 'run' ? nr.runStep : e.mode === 'sneak' ? nr.sneakStep : nr.walkStep, e.mode + 'Step');
+  });
+  sim.bus.on('door', (e) => { if (e.action === 'open' || e.action === 'close') emitNoise(sim, e.x, e.y, nr.door, 'door'); });
+  const byId = (id) => sim.zombies.find((z) => z.id === id);
+  sim.bus.on('zombieGroan', (e) => { const z = byId(e.id); if (z) unseenSound(sim, z, 'groan'); });
+  sim.bus.on('zombieCry', (e) => { const z = byId(e.id); if (z) unseenSound(sim, z, 'cry'); });
+  sim.bus.on('zombieBash', (e) => { const z = byId(e.id); if (z) unseenSound(sim, z, 'bash'); });
+}
+
+/**
+ * Shout (Q): a loud noise that draws zombies, with a short cooldown.
+ * @param {any} sim
+ * @returns {boolean} true if the shout happened
+ */
+export function shout(sim) {
+  const p = sim.player;
+  if (p.dead || p.shoutT > 0) return false;
+  p.shoutT = sim.data.files.player.shoutCooldown;
+  sim.stats.shouts++;
+  sim.bus.emit('shout', { x: p.x, y: p.y });
+  emitNoise(sim, p.x, p.y, sim.data.files.noise.radius.shout, 'shout');
+  return true;
 }
 
 /**
@@ -59,64 +125,24 @@ export function createSim(data, opts = {}) {
  */
 export function stepSim(sim, input, dt) {
   sim.tick++;
+  sim.time += dt;
   advanceClock(sim.clock, dt, sim.data.files.time);
-  if (input.sneakPressed) toggleSneak(sim);
+  sim.pathBudget = sim.data.files.zombies.path.searchesPerStep;
+  const p = sim.player;
+  if (p.shoutT > 0) p.shoutT = Math.max(0, p.shoutT - dt);
+  if (!p.dead) {
+    if (input.sneakPressed) toggleSneak(sim);
+    if (input.shoutPressed) shout(sim);
+  }
   stepPlayerControl(sim, input, dt);
   stepDoors(sim.world, dt, sim.data.files.walls.door.swingSeconds);
-  stepInteraction(sim, input);
-}
-
-/**
- * Move the player to the nearest free spot to (x,y). Returns false if there is nowhere to stand.
- * @param {any} sim
- * @param {number} x
- * @param {number} y
- * @returns {boolean}
- */
-export function teleportPlayer(sim, x, y) {
-  const p = sim.player;
-  const spot = findFreeSpot(sim.world, x, y, p.r, p.z);
-  if (!spot) return false;
-  p.x = p.prevX = spot.x;
-  p.y = p.prevY = spot.y;
-  sim.bus.emit('teleport', { x: p.x, y: p.y });
-  return true;
-}
-
-/**
- * Open (or close) every door and gate, choosing a swing side that is clear.
- * @param {any} sim
- * @param {boolean} open
- * @returns {void}
- */
-export function setAllDoors(sim, open) {
-  const bodies = [sim.player];
-  for (const d of sim.world.doors) {
-    if (!open) { setDoorOpen(sim.world, d, false, d.swing); d.anim = 0; continue; }
-    const swing = bodyInSwing(sim.world, d, 1, bodies) ? -1 : 1;
-    setDoorOpen(sim.world, d, true, swing);
-    d.anim = 1;
-  }
-}
-
-/**
- * Apply a scenario from data/scenarios.json: time, position, facing, door states.
- * @param {any} sim
- * @param {string} id
- * @returns {any} the scenario record
- */
-export function applyScenario(sim, id) {
-  const sc = sim.data.files.scenarios[id];
-  if (!sc || id.startsWith('_')) {
-    const known = Object.keys(sim.data.files.scenarios).filter((k) => !k.startsWith('_')).join(', ');
-    throw new Error('There is no scenario called "' + id + '". Known scenarios: ' + known + '.');
-  }
-  if (sc.time) {
-    const [h, m] = sc.time.split(':').map(Number);
-    sim.clock.minutes = h * 60 + m;
-  }
-  if (sc.openAllDoors) setAllDoors(sim, true);
-  if (sc.at && !teleportPlayer(sim, sc.at[0], sc.at[1])) throw new Error('Scenario "' + id + '" puts the player somewhere with no room to stand.');
-  if (sc.face !== undefined) sim.player.facing = sim.player.prevFacing = compassToAngle(sc.face);
-  return { id, ...sc };
+  stepBarriers(sim.world, dt);
+  if (!p.dead) stepInteraction(sim, input);
+  stepZombies(sim, dt);
+  separate(sim);
+  stepCombat(sim, input, dt);
+  stepBody(sim, dt);
+  updateVision(sim);
+  pruneNoises(sim);
+  if (sim.ripples.length && sim.time - sim.ripples[0].t > 2) sim.ripples.shift();
 }

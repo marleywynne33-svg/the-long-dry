@@ -5,23 +5,19 @@
  */
 import { createCamera, updateCamera, viewRect, snapCamera } from './camera.js';
 import { SpriteBank } from './sprites.js';
-import { FloorCache, softShadow } from './floor.js';
+import { FloorCache } from './floor.js';
 import { buildScene } from './scene.js';
 import { DepthSorter } from './depthsort.js';
 import { updateFades, playerPlace } from './fade.js';
 import { Lighting } from './lighting.js';
 import { drawCharacter } from './character.js';
-import { makeDrawable, setBox } from './drawable.js';
+import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
+import { playerView, syncZombies, placeBody } from './actors.js';
+import { addBloodMark, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
+import { rgba } from './color.js';
 
-const HW = 32, HH = 16, ZP = 32;
-
-function lerpAngle(a, b, t) {
-  let d = b - a;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return a + d * t;
-}
+const HW = 32, HH = 16;
 
 export class Renderer {
   /**
@@ -45,7 +41,13 @@ export class Renderer {
     /** @type {{id:string, img:any, ax:number, ay:number, k:number}[]} PNG art loaded by main.js */
     this.overrides = [];
     this.look = files.player.appearance;
-    this.pv = { x: 0, y: 0, facing: 0, mode: 'walk', moving: false, phase: 0, idleTime: 0, backwards: false };
+    this.pv = { x: 0, y: 0, facing: 0, mode: 'walk', moving: false, phase: 0, idleTime: 0, backwards: false, mem: null };
+    /** Set by the game: 0..1 darkened screen edge (low health) and 0..1 fade to black (death). */
+    this.lowHealth = 0;
+    this.deathFade = 0;
+    /** Screen shake: seconds left and strength in CSS px (0 when the setting is off). */
+    this.shake = { t: 0, amp: 0 };
+    this.revealAll = false;
     this.pbox = [0, 0, 0, 0, 0, 0];
     this.prect = [0, 0, 0, 0];
     this.rc = {
@@ -70,6 +72,12 @@ export class Renderer {
     this.lighting = new Lighting(sim.world, this.cfg.lighting);
     this.player = makeDrawable('player', [0, 0, 0, 1, 1, this.cfg.sortBox.playerHeight], (ctx, d, rc) => drawCharacter(ctx, this.pv, this.look, rc), { pad: 0 });
     this.drawables.push(this.player);
+    this.pv.mem = null;
+    this.zombieDrawables = new Map();
+    this.fx = { marks: [], count: 0, vignette: null };
+    const feel = this.files.combat.feel;
+    sim.bus.on('hit', (e) => addBloodMark(this.fx, e, feel.bloodMarks));
+    sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });
     const zoom = sim.scenario && sim.scenario.zoom;
     snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
   }
@@ -105,12 +113,19 @@ export class Renderer {
     const sim = this.sim, p = sim.player, ctx = this.ctx, cam = this.camera, rc = this.rc;
     this.time += dt;
     this.sprites.frame++;
-    const px = p.prevX + (p.x - p.prevX) * alphaT, py = p.prevY + (p.y - p.prevY) * alphaT;
+    const pv = this.pv;
+    playerView(pv, sim, alphaT, dt);
+    const px = pv.x, py = pv.y;
     updateCamera(cam, px, py, dt, this.cssW || 1, this.cssH || 1, this.dpr);
+    if (this.shake.t > 0) {
+      this.shake.t = Math.max(0, this.shake.t - dt);
+      const a = this.shake.amp * this.dpr * (this.shake.t / Math.max(0.001, this.files.combat.feel.shakeSeconds));
+      cam.tx += Math.round(Math.sin(this.time * 91) * a); cam.ty += Math.round(Math.cos(this.time * 77) * a);
+    }
     const hour = hourOfDay(sim.clock), tcfg = this.files.time;
     const darkness = 1 - daylight(hour, tcfg);
     rc.scale = cam.scale; rc.alphaT = alphaT; rc.time = this.time; rc.night = darkness;
-    rc.focusDoor = sim.focus && sim.focus.kind === 'door' ? sim.focus.door : null;
+    rc.focusDoor = sim.focus && sim.focus.kind !== 'item' ? sim.focus.door : null;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
@@ -127,20 +142,17 @@ export class Renderer {
       if (f.u + 300 < view[0] || f.u - 300 > view[2] || f.v + 200 < view[1] || f.v - 200 > view[3]) continue;
       this.sprites.drawRec(ctx, f.rec, f.u, f.v, cam.scale);
     }
-    const sh = this.cfg.shadow;
-    softShadow(ctx, px, py, sh.character.rx, sh.character.ry, sh.color, sh.character.alpha);
+    drawGround(ctx, this.fx, sim, rc);
+    dimOutsideView(ctx, sim, px, py, pv.facing, view);
+    syncZombies(this, sim, alphaT, dt);
+    this.shadow(ctx, cam, px, py, 1);
+    for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
+    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+    drawWarnings(ctx, sim, this.zombieDrawables);
 
     // The player's drawable.
-    const pv = this.pv;
-    pv.x = px; pv.y = py;
-    pv.facing = lerpAngle(p.prevFacing, p.facing, alphaT);
-    pv.mode = p.mode; pv.moving = p.moving; pv.idleTime = p.idleTime; pv.backwards = p.backwards;
-    pv.phase = p.prevPhase + (p.phase - p.prevPhase) * alphaT;
-    const sb = this.cfg.sortBox, r = p.r * sb.circleFactor;
-    setBox(this.player, px - r, py - r, 0, px + r, py + r, sb.playerHeight);
-    const pu = (px - py) * HW, pvv = (px + py) * HH;
+    placeBody(this.player, pv, p.r);
     const R = this.player.rect;
-    R[0] = pu - 26; R[2] = pu + 26; R[1] = pvv - 2.0 * ZP - 4; R[3] = pvv + 10;
     const pad = this.cfg.fade.playerPadPx;
     const pr = this.prect;
     pr[0] = R[0] - pad; pr[1] = R[1] - pad; pr[2] = R[2] + pad; pr[3] = R[3] + pad;
@@ -168,8 +180,9 @@ export class Renderer {
     let drawn = 0;
     for (let i = 0; i < order.length; i++) {
       const d = vis[order[i]];
-      if (d.alpha <= 0.01) continue;
-      ctx.globalAlpha = d.alpha;
+      const a = d.vis === undefined ? d.alpha : d.alpha * d.vis;
+      if (a <= 0.01) continue;
+      ctx.globalAlpha = a;
       d.draw(ctx, d, rc);
       drawn++;
     }
@@ -184,6 +197,43 @@ export class Renderer {
       this.overlay(ctx, this, { px, py, vis, order });
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    drawScreenOverlays(ctx, this.fx, this.canvas.width, this.canvas.height, this.lowHealth, this.deathFade);
     if (nowMs !== undefined && typeof performance !== 'undefined') this.stats.ms = performance.now() - t0;
+  }
+
+  /**
+   * A soft shadow under a standing character (one cached gradient for everyone).
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {any} cam
+   * @param {number} x
+   * @param {number} y
+   * @param {number} alpha
+   * @returns {void}
+   */
+  shadow(ctx, cam, x, y, alpha) {
+    const sh = this.cfg.shadow, c = sh.character;
+    const R = Math.max(c.rx, c.ry) * HW * Math.SQRT2;
+    if (!this.shadowGrad) {
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      g.addColorStop(0, rgba(sh.color, c.alpha)); g.addColorStop(0.6, rgba(sh.color, c.alpha * 0.85)); g.addColorStop(1, rgba(sh.color, 0));
+      this.shadowGrad = g;
+    }
+    const u = (x - y) * HW, v = (x + y) * HH;
+    ctx.setTransform(cam.scale, 0, 0, cam.scale * 0.5 * (c.ry / c.rx || 1), cam.tx + u * cam.scale, cam.ty + v * cam.scale);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.shadowGrad;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  /**
+   * Start a screen shake (does nothing if the setting is off).
+   * @param {number} amp CSS px
+   * @param {number} seconds
+   * @returns {void}
+   */
+  shakeScreen(amp, seconds) {
+    this.shake.amp = Math.max(this.shake.amp * (this.shake.t > 0 ? 1 : 0), amp);
+    this.shake.t = seconds;
   }
 }

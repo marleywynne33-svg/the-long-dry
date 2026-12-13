@@ -1,49 +1,172 @@
 {
   "_about": "Default key bindings by KeyboardEvent.code. Rebinding arrives in Milestone 8. Ctrl, Meta and Alt combinations are never captured.",
   "bindings": {
-    "moveUp": ["KeyW", "ArrowUp"],
-    "moveDown": ["KeyS", "ArrowDown"],
-    "moveLeft": ["KeyA", "ArrowLeft"],
-    "moveRight": ["KeyD", "ArrowRight"],
-    "run": ["ShiftLeft", "ShiftRight"],
-    "sneak": ["KeyC"],
-    "interact": ["KeyE"],
-    "shove": ["KeyF"],
-    "inventory": ["KeyI", "Tab"],
-    "health": ["KeyH"],
-    "crafting": ["KeyB"],
-    "skills": ["KeyK"],
-    "map": ["KeyM"],
-    "pause": ["Space"],
-    "speed1": ["Digit1", "Numpad1"],
-    "speed2": ["Digit2", "Numpad2"],
-    "speed3": ["Digit3", "Numpad3"],
-    "quicksave": ["F6"],
-    "quickload": ["F9"],
-    "menu": ["Escape"],
-    "zoomIn": ["Equal", "NumpadAdd"],
-    "zoomOut": ["Minus", "NumpadSubtract"],
-    "debugPanel": ["Backquote"]
+    "moveUp": [
+      "KeyW",
+      "ArrowUp"
+    ],
+    "moveDown": [
+      "KeyS",
+      "ArrowDown"
+    ],
+    "moveLeft": [
+      "KeyA",
+      "ArrowLeft"
+    ],
+    "moveRight": [
+      "KeyD",
+      "ArrowRight"
+    ],
+    "run": [
+      "ShiftLeft",
+      "ShiftRight"
+    ],
+    "sneak": [
+      "KeyC"
+    ],
+    "interact": [
+      "KeyE"
+    ],
+    "shove": [
+      "KeyF"
+    ],
+    "shout": [
+      "KeyQ"
+    ],
+    "inventory": [
+      "KeyI",
+      "Tab"
+    ],
+    "health": [
+      "KeyH"
+    ],
+    "crafting": [
+      "KeyB"
+    ],
+    "skills": [
+      "KeyK"
+    ],
+    "map": [
+      "KeyM"
+    ],
+    "pause": [
+      "Space"
+    ],
+    "speed1": [
+      "Digit1",
+      "Numpad1"
+    ],
+    "speed2": [
+      "Digit2",
+      "Numpad2"
+    ],
+    "speed3": [
+      "Digit3",
+      "Numpad3"
+    ],
+    "quicksave": [
+      "F6"
+    ],
+    "quickload": [
+      "F9"
+    ],
+    "menu": [
+      "Escape"
+    ],
+    "zoomIn": [
+      "Equal",
+      "NumpadAdd"
+    ],
+    "zoomOut": [
+      "Minus",
+      "NumpadSubtract"
+    ],
+    "debugPanel": [
+      "Backquote"
+    ]
   },
   "help": [
-    ["Move", "W A S D (up the screen is W)"],
-    ["Run", "Hold Shift"],
-    ["Sneak", "C (toggle)"],
-    ["Face", "Mouse"],
-    ["Open or close a door or gate", "E"],
-    ["Zoom", "Mouse wheel, or + and -"],
-    ["Pause", "Space"],
-    ["Game speed", "1, 2, 3"],
-    ["Pause menu / close window", "Esc"]
+    [
+      "Move",
+      "W A S D (up the screen is W)"
+    ],
+    [
+      "Run",
+      "Hold Shift (uses stamina)"
+    ],
+    [
+      "Sneak",
+      "C (toggle)"
+    ],
+    [
+      "Face and aim",
+      "Mouse"
+    ],
+    [
+      "Attack",
+      "Left click (toward the mouse)"
+    ],
+    [
+      "Shove, or stomp one that is down",
+      "F"
+    ],
+    [
+      "Shout (draws them to you)",
+      "Q"
+    ],
+    [
+      "Open or close a door or gate, pick up a weapon",
+      "E"
+    ],
+    [
+      "Zoom",
+      "Mouse wheel, or + and -"
+    ],
+    [
+      "Pause",
+      "Space"
+    ],
+    [
+      "Game speed",
+      "1, 2, 3"
+    ],
+    [
+      "Pause menu / close window",
+      "Esc"
+    ]
   ],
   "comingLater": [
-    ["Attack", "Left click (Milestone 2)"],
-    ["Shove or stomp", "F (Milestone 2)"],
-    ["Context menu", "Right click (Milestone 3)"],
-    ["Inventory", "I or Tab (Milestone 3)"],
-    ["Health", "H (Milestone 4)"],
-    ["Map", "M (Milestone 5)"],
-    ["Quicksave / quickload", "F6 / F9 (Milestone 5)"],
-    ["Crafting, skills", "B, K (Milestone 6)"]
+    [
+      "Attack",
+      "Left click (Milestone 2)"
+    ],
+    [
+      "Shove or stomp",
+      "F (Milestone 2)"
+    ],
+    [
+      "Context menu",
+      "Right click (Milestone 3)"
+    ],
+    [
+      "Inventory",
+      "I or Tab (Milestone 3)"
+    ],
+    [
+      "Health",
+      "H (Milestone 4)"
+    ],
+    [
+      "Map",
+      "M (Milestone 5)"
+    ],
+    [
+      "Quicksave / quickload",
+      "F6 / F9 (Milestone 5)"
+    ],
+    [
+      "Crafting, skills",
+      "B, K (Milestone 6)"
+    ]
   ]
 }

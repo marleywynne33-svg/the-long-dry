@@ -62,9 +62,9 @@ Tick items only when tests pass, the game loads with a clean console, and the fe
 Details and numbers: MILESTONE2.md (wins over SPEC.md). Seconds are simulation seconds at 1x.
 
 ### Phase A: clear the known problems
-- [ ] No faint lines between ground tiles at any zoom 0.75x-2.5x
-- [ ] Walls and fences cached as pictures, fading still works
-- [ ] Stress test: 150 moving placeholders, frame times before and after
+- [x] No faint lines between ground tiles at any zoom 0.75x-2.5x
+- [x] Walls and fences cached as pictures, fading still works
+- [x] Stress test: 150 moving placeholders, frame times before and after
 
 ### Phase B: zombies and senses
 - [ ] Zombie data (health, speeds, radius, attack timings, damage, max 4 attackers) and seeded looks

@@ -1,0 +1,38 @@
+{
+  "_about": "Zombie numbers for Milestone 2 (MILESTONE2.md). Seconds are simulation seconds at 1x (one game minute each). Ranges [a, b] are picked per zombie from the world seed.",
+  "spawn": { "count": 12, "minDistance": 20, "outdoorsOnly": true, "attempts": 4000, "edgeMargin": 3 },
+  "health": [60, 80],
+  "radius": 0.3,
+  "speeds": { "walk": 1.1, "chase": 2.0, "vary": 0.1, "wander": 0.7, "search": 0.9 },
+  "turnRateRadPerSec": 7,
+  "accel": 6,
+  "attack": { "range": 0.9, "windup": 0.6, "strike": 0.15, "cooldown": 1.0, "damage": [8, 14], "maxAttackers": 4, "hitArcDeg": 120, "reachGrace": 0.15 },
+  "sight": { "fovDeg": 110, "dayRange": 14, "nightRange": 8 },
+  "detection": {
+    "base": 0.2, "slope": 2.3, "minDistance": 2,
+    "multipliers": { "still": 0.7, "walk": 1.0, "run": 1.5, "sneak": 0.5 },
+    "sneakCover": 0.5, "coverRadius": 1.3,
+    "investigateAt": 0.35, "chaseAt": 1.0, "decayPerSecond": 0.35, "touchSlack": 0.08
+  },
+  "search": { "radius": 6, "seconds": [30, 90], "pauseSeconds": [1.5, 4] },
+  "wander": { "radius": 7, "idleSeconds": [3, 12], "chance": 0.7 },
+  "hearing": { "replaceIfAtLeast": 1.0 },
+  "alertCryCooldown": 30,
+  "groanSeconds": [6, 18],
+  "hit": { "staggerSeconds": 0.5, "knockdownSeconds": [2.5, 4], "getUpSeconds": 0.9, "flashSeconds": 0.12 },
+  "path": { "searchesPerStep": 4, "maxNodes": 6000, "chaseRepathSeconds": 0.5, "stuckSeconds": 2, "stuckDistance": 0.25, "giveUpAfter": 2, "straightMax": 12, "closedDoorCost": 10, "windowCost": 14, "brokenWindowCost": 3 },
+  "separation": { "push": 0.5, "playerShare": 0.15 },
+  "bash": { "damage": 10, "everySeconds": 1.2, "climbSeconds": 2 },
+  "feed": { "radius": 6 },
+  "looks": {
+    "skin": ["#9aa58a", "#a2a891", "#8f9c82", "#aab39b", "#939f8f", "#b0ae96"],
+    "hair": ["#2e2a24", "#3d3127", "#4a3b2c", "#6b5a45", "#8a8172", "#1f1d1a", "#5b4632"],
+    "shirt": ["#8a4b45", "#5f6f7a", "#7d6a58", "#c4a54a", "#4f6a52", "#6c5b7b", "#a7a29a", "#3e4f6b", "#8f6d3f"],
+    "pants": ["#3e3a36", "#2b3953", "#4b4238", "#5a5148", "#33403a", "#6b5f4c"],
+    "boots": ["#2f2a25", "#3b2e25", "#4a4038", "#25221f"],
+    "blood": "#7a1f1a",
+    "hunch": [0.18, 0.34],
+    "limp": [0.0, 0.45],
+    "sway": [0.6, 1.4]
+  }
+}

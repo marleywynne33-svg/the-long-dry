@@ -93,6 +93,14 @@ export class DebugPanel {
     return true;
   }
 
+  /**
+   * Is a click mode on (clicks are for the panel, not attacks)?
+   * @returns {boolean}
+   */
+  clickMode() {
+    return !!this.clickTeleport;
+  }
+
   /** Refresh the numbers (a few times a second). */
   update() {
     const game = this.getGame();
