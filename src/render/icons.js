@@ -92,8 +92,14 @@ export class IconBank {
     const key = id + ':' + (variant ? variant.key : '');
     let u = this.urls.get(key);
     if (!u) {
-      const c = /** @type {HTMLCanvasElement} */ (this.canvas(id, 64, variant));
-      u = typeof c.toDataURL === 'function' ? c.toDataURL('image/png') : '';
+      // Image URLs need a page canvas (an offscreen one cannot give a data URL).
+      if (typeof document === 'undefined') return '';
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      paintIcon(g, id, variant);
+      u = c.toDataURL('image/png');
       this.urls.set(key, u);
     }
     return u;

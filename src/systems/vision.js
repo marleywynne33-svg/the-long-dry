@@ -49,6 +49,7 @@ export function updateVision(sim) {
     z.seenByPlayer = sim.player.dead ? true : playerSees(sim, z.x, z.y);
     if (z.seenByPlayer && !was && z.state !== 'dead') newly = z;
   }
+  if (newly && !sim.player.dead) sim.bus.emit('zombieSeen', { id: newly.id });
   if (newly && sim.clock.speedIndex > 1 && !sim.player.dead) {
     dropToNormalSpeed(sim.clock);
     sim.bus.emit('speedDropped', { reason: 'zombie', id: newly.id });

@@ -1,0 +1,93 @@
+/**
+ * What is under the mouse: a container (its 3D box as drawn), a body, an item on the ground, a door
+ * or gate, a window, or else the floor tile. Things inside a building only count while you are in
+ * it (otherwise its roof hides them). The front-most hit wins. Reads the simulation, changes nothing.
+ */
+import { worldToScreen, screenToGround } from '../render/camera.js';
+import { roomAtPoint } from '../world/world.js';
+
+/** Convex hull (monotone chain) of points [[x, y], ...]. */
+function hull(pts) {
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const p of pts) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+
+/** Point in convex polygon (either winding). */
+function inside(poly, x, y) {
+  let sign = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+    if (c !== 0) { if (sign === 0) sign = Math.sign(c); else if (Math.sign(c) !== sign) return false; }
+  }
+  return true;
+}
+
+/**
+ * Screen outline of a world box [x0, y0, x1, y1] from z0 to z1 (metres).
+ * @param {any} cam
+ * @param {number[]} b
+ * @param {number} z0
+ * @param {number} z1
+ * @returns {number[][]}
+ */
+export function boxOutline(cam, b, z0, z1) {
+  const pts = [];
+  for (const x of [b[0], b[2]]) for (const y of [b[1], b[3]]) for (const z of [z0, z1]) { const s = worldToScreen(cam, x, y, z); pts.push([s.sx, s.sy]); }
+  return hull(pts);
+}
+
+/** The building a point is in (by its room), or -1 outdoors. */
+function buildingAt(w, x, y) {
+  const r = roomAtPoint(w, x, y);
+  return r >= 0 && !w.rooms[r].outdoor ? w.rooms[r].building : -1;
+}
+
+/**
+ * Find what is under the mouse (CSS px over the canvas).
+ * @param {any} game
+ * @param {number} mx
+ * @param {number} my
+ * @returns {{kind:string, id?:string, index?:number, uid?:number, x:number, y:number}|null}
+ */
+export function pickAt(game, mx, my) {
+  const sim = game.sim, w = sim.world, cam = game.renderer.camera, p = sim.player;
+  const here = buildingAt(w, p.x, p.y);
+  const visible = (x, y) => { const b = buildingAt(w, x, y); return b < 0 || b === here; };
+  const near = (x, y) => Math.abs(x - p.x) < 30 && Math.abs(y - p.y) < 30;
+  let best = null, bestDepth = -Infinity;
+  const hit = (cand, depth) => { if (depth > bestDepth) { best = cand; bestDepth = depth; } };
+  // Small things on the ground first: they win over the floor and get a little extra depth.
+  for (const it of sim.items) {
+    if (!near(it.x, it.y) || !visible(it.x, it.y)) continue;
+    const s = worldToScreen(cam, it.x, it.y, 0.05);
+    if (Math.hypot(s.sx - mx, s.sy - my) < Math.max(10, 14 * cam.scale / cam.dpr)) hit({ kind: 'item', uid: it.uid, x: it.x, y: it.y }, it.x + it.y + 0.6);
+  }
+  for (const z of sim.zombies) {
+    if (z.state !== 'dead' || !near(z.x, z.y) || !visible(z.x, z.y) || !z.seenByPlayer) continue;
+    const bx = z.x - Math.cos(z.facing) * 0.8, by = z.y - Math.sin(z.facing) * 0.8;
+    if (inside(boxOutline(cam, [bx - 0.55, by - 0.55, bx + 0.55, by + 0.55], 0, 0.3), mx, my)) hit({ kind: 'body', id: 'z:' + z.id, x: bx, y: by }, bx + by + 0.3);
+  }
+  for (const c of sim.containers.values()) {
+    if (c.kind === 'body' || !near(c.x, c.y) || !visible(c.x, c.y)) continue;
+    const h = c.ref && c.ref.height ? Math.min(2.2, c.ref.height) : 1;
+    if (inside(boxOutline(cam, c.box, 0, h), mx, my)) hit({ kind: 'container', id: c.id, x: c.x, y: c.y }, c.box[2] + c.box[3]);
+  }
+  w.doors.forEach((d, i) => {
+    if (!near(d.x, d.y)) return;
+    const b = d.side === 'N' ? [d.x, d.y - 0.12, d.x + (d.width || 1), d.y + 0.12] : [d.x - 0.12, d.y, d.x + 0.12, d.y + (d.width || 1)];
+    if (inside(boxOutline(cam, b, 0, d.kind === 'gate' ? 1.2 : 2.1), mx, my)) hit({ kind: 'door', index: i, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, b[2] + b[3] - 0.2);
+  });
+  w.windows.forEach((win, i) => {
+    if (!near(win.x, win.y)) return;
+    const b = win.side === 'N' ? [win.x + 0.15, win.y - 0.1, win.x + 0.85, win.y + 0.1] : [win.x - 0.1, win.y + 0.15, win.x + 0.1, win.y + 0.85];
+    if (inside(boxOutline(cam, b, 0.9, 2.0), mx, my)) hit({ kind: 'window', index: i, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, b[2] + b[3] - 0.3);
+  });
+  if (best) return best;
+  const g = screenToGround(cam, mx, my);
+  return { kind: 'floor', id: 'floor:' + Math.floor(g.x) + ',' + Math.floor(g.y), x: g.x, y: g.y };
+}

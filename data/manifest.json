@@ -17,6 +17,7 @@
     "text": "data/text.json",
     "items": "data/items.json",
     "loot": "data/loot.json",
+    "actions": "data/actions.json",
     "version": "data/version.json"
   },
   "buildings": [

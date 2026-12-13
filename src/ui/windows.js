@@ -25,7 +25,8 @@ export class WindowManager {
    * @param {string} id
    * @param {string} title
    * @param {HTMLElement} body
-   * @param {{width?: number, onClose?: () => void}} [opts]
+   * @param {{width?: number, onClose?: () => void, at?: {x:number, y:number}, gameKeys?: boolean}} [opts]
+   *   at: where it first opens (until the player moves it); gameKeys: the game keeps Tab and Enter
    * @returns {HTMLElement}
    */
   show(id, title, body, opts = {}) {
@@ -36,11 +37,12 @@ export class WindowManager {
     w = el('div', { class: 'window', role: 'dialog', 'aria-label': title, 'data-id': id }, bar, el('div', { class: 'win-body' }, body));
     if (opts.width) w.style.width = opts.width + 'px';
     w._onClose = opts.onClose;
+    w._gameKeys = !!opts.gameKeys;
     this.root.appendChild(w);
     const saved = this.settings.windows[id];
     const r = w.getBoundingClientRect();
-    const x = saved ? saved.x : (window.innerWidth - r.width) / 2;
-    const y = saved ? saved.y : Math.max(20, (window.innerHeight - r.height) / 2 - 40);
+    const x = saved ? saved.x : opts.at ? opts.at.x : (window.innerWidth - r.width) / 2;
+    const y = saved ? saved.y : opts.at ? opts.at.y : Math.max(20, (window.innerHeight - r.height) / 2 - 40);
     this.place(w, x, y);
     this.front(w);
     this.drag(w, bar, id);
@@ -138,6 +140,9 @@ export class WindowManager {
   /** Close everything. */
   closeAll() { for (const id of [...this.open.keys()]) this.close(id); }
 
-  /** Is any window open? */
-  get any() { return this.open.size > 0; }
+  /**
+   * Is any window open that wants Tab and Enter for its buttons? (The inventory leaves them to the game.)
+   * @returns {boolean}
+   */
+  any() { for (const w of this.open.values()) if (!(/** @type {any} */ (w))._gameKeys) return true; return false; }
 }

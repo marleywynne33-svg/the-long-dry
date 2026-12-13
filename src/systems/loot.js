@@ -104,7 +104,8 @@ export function rollLoot(sim, c) {
   if (c.kind === 'body') n = weighted(rng, L.body.counts);
   else if (!sure.length && nextFloat(rng) < L.emptyChance) n = 0;
   else n = 1 + weighted(rng, L.countWeights);
-  n = Math.max(0, n - items.length);
+  // Guaranteed things come on top of the random ones, up to five in all.
+  n = Math.max(0, Math.min(n, 5 - items.length));
   const table = (L.tables[tableFor(sim, c)] || []).filter((e) => !e.in || e.in.includes(c.kind) || e.in.includes(c.furnType));
   const pool = table.slice();
   let rows = 0;

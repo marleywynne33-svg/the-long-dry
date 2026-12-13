@@ -10,6 +10,7 @@ import { Renderer } from '../render/renderer.js';
 import { zoomBy, screenToGround } from '../render/camera.js';
 import { attachFightSounds, bodySounds } from '../audio/fight.js';
 import { countCrossings } from '../world/lineofsight.js';
+import { IconBank } from '../render/icons.js';
 
 export class Game {
   /**
@@ -31,6 +32,11 @@ export class Game {
     this.pendingAttack = false;
     this.pendingShove = false;
     this.pendingShout = false;
+    /** Commands from the inventory windows and menus, sent with the next step. */
+    this.commands = [];
+    /** What the mouse points at (ui/picker.js), so E acts on it when it is in reach. */
+    this.useTarget = null;
+    this.icons = new IconBank(data.files.render.spriteOverrides);
     this.hitPause = 0;
     this.deathShown = false;
     /** Time the last simulation step took (debug panel and tools/perf.mjs). */
@@ -76,6 +82,13 @@ export class Game {
     this.unsubs = [];
   }
 
+  /**
+   * Queue a command for the simulation (systems/commands.js). Ignored while paused, like keys.
+   * @param {any} cmd
+   * @returns {void}
+   */
+  command(cmd) { if (!this.paused) this.commands.push(cmd); }
+
   /** Paused by the player or a menu (speed 0)? */
   get paused() { return this.sim.clock.speedIndex === 0; }
 
@@ -86,7 +99,7 @@ export class Game {
    */
   setPaused(want) {
     if (want === undefined || want !== this.paused) togglePause(this.sim.clock);
-    if (this.paused) { this.input.clear(); this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
+    if (this.paused) { this.input.clear(); this.commands.length = 0; this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
     return this.paused;
   }
 
@@ -130,6 +143,7 @@ export class Game {
       moveX: axes.x, moveY: axes.y, run: this.input.isHeld('run'), aim,
       interactPressed: this.pendingInteract, sneakPressed: this.pendingSneak,
       attackPressed: this.pendingAttack, shovePressed: this.pendingShove, shoutPressed: this.pendingShout,
+      commands: this.commands.length ? this.commands.splice(0) : undefined, useTarget: this.useTarget,
     }, dt);
     this.pendingInteract = false;
     this.pendingSneak = false;

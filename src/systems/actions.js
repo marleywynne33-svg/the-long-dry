@@ -1,0 +1,192 @@
+/**
+ * Timed actions (MILESTONE3.md): searching, moving items, equipping, wearing, opening tins, eating,
+ * drinking. They queue; the first runs while a bar fills over the player's head. Nothing changes
+ * until the bar is full, and then everything changes at once, so cancelling (moving, being hurt,
+ * attacking, shoving, Esc) can never lose or copy an item. A zombie coming into view does not
+ * cancel: it drops the game to 1x and warns in the log.
+ */
+import { getContainer, markSearched, inReach } from './containers.js';
+import { moveItem, moveBlocked } from './inventory.js';
+import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
+import { itemDef, unitWeight } from '../entities/items.js';
+import { emitNoise } from './noise.js';
+import { dropToNormalSpeed } from '../core/time.js';
+
+/**
+ * How long an action takes, in seconds.
+ * @param {any} sim
+ * @param {any} a action
+ * @returns {number}
+ */
+export function actionSeconds(sim, a) {
+  const S = sim.data.files.actions.seconds;
+  switch (a.kind) {
+    case 'search': return S.search;
+    case 'move': {
+      const list = a.from === 'inv' ? sim.player.inv : (getContainer(sim, a.from) || { items: [] }).items;
+      const it = list.find((s) => s.uid === a.uid);
+      const kg = it ? unitWeight(itemDef(sim.data, it.id), it) * Math.min(it.qty, a.qty ?? it.qty) : 0;
+      return Math.min(S.moveMax, S.moveBase + S.movePerKg * kg);
+    }
+    case 'equip': {
+      const it = carried(sim, a.uid), d = it && itemDef(sim.data, it.id);
+      if (d && d.weapon && (a.slot || 'main') === 'main') return S.equip;
+      return d && d.bag ? S.wearBag : d && d.category === 'clothing' ? S.wear : S.equip;
+    }
+    case 'unequip': {
+      const it = carried(sim, a.uid), d = it && itemDef(sim.data, it.id);
+      return d && d.bag ? S.takeOffBag : d && d.category === 'clothing' ? S.takeOff : S.unequip;
+    }
+    case 'openTin': return tinTool(sim) === 'opener' ? S.openTinOpener : S.openTinKnife;
+    case 'eat': return S.eat;
+    case 'drink': return S.drink;
+    case 'refill': return S.refill;
+    default: return 1;
+  }
+}
+
+/**
+ * Add an action to the queue. Returns false (and says why) if the queue is full.
+ * @param {any} sim
+ * @param {any} a {kind, ...} with what it needs (cid, from, to, uid, qty, slot)
+ * @returns {boolean}
+ */
+export function queueAction(sim, a) {
+  const p = sim.player;
+  if (!p.queue) p.queue = [];
+  if (p.dead || p.down || p.queue.length >= sim.data.files.actions.maxQueue) return false;
+  p.queue.push({ ...a, t: 0, dur: 0, started: false });
+  if (p.queue.length === 1) start(sim);
+  return true;
+}
+
+/** Begin the action at the head of the queue: its length is fixed now, and noisy ones make noise. */
+function start(sim) {
+  const a = sim.player.queue[0];
+  if (!a) return;
+  a.started = true;
+  a.t = 0;
+  a.dur = actionSeconds(sim, a);
+  const N = sim.data.files.actions.noise, p = sim.player;
+  if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
+  if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
+  sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
+}
+
+/**
+ * Cancel every queued action. Nothing they would have done happens.
+ * @param {any} sim
+ * @param {string} cause move | hurt | attack | shove | esc | down
+ * @returns {boolean} true if anything was cancelled
+ */
+export function cancelActions(sim, cause) {
+  const q = sim.player.queue;
+  if (!q || !q.length) return false;
+  const kind = q[0].kind;
+  q.length = 0;
+  sim.bus.emit('actionsCancelled', { cause, kind });
+  return true;
+}
+
+/** Say why an action could not finish. */
+function refuse(sim, why) {
+  const t = sim.data.files.text.inventory.why;
+  sim.bus.emit('message', { text: t[why] || t.gone, tone: 'warn' });
+}
+
+/** Do what a finished action does. */
+function finish(sim, a) {
+  switch (a.kind) {
+    case 'search': {
+      const c = getContainer(sim, a.cid);
+      if (!c) return refuse(sim, 'gone');
+      if (!inReach(sim, c)) return refuse(sim, 'outOfReach');
+      markSearched(sim, c);
+      return;
+    }
+    case 'move': {
+      const r = moveItem(sim, a.from, a.to, a.uid, a.qty);
+      if (!r.ok) return refuse(sim, r.reason);
+      if (r.left > 0) sim.bus.emit('message', { text: sim.data.files.text.inventory.why[r.reason] || '', tone: 'warn' });
+      return;
+    }
+    case 'equip': { const r = equip(sim, a.uid, a.slot); if (!r.ok) refuse(sim, r.why); return; }
+    case 'unequip': { const r = unequip(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'openTin': { const r = openTin(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'eat': case 'drink': {
+      // After opening a tin the opened one may be a new stack: eat from that.
+      let uid = a.uid;
+      const it = carried(sim, uid);
+      if (a.itemId && (!it || (it.id === a.itemId && !it.open && itemDef(sim.data, it.id).tags.includes('tin')))) {
+        const o = sim.player.inv.find((i) => i.id === a.itemId && i.open);
+        if (o) uid = o.uid;
+      }
+      const r = a.kind === 'eat' ? eat(sim, uid) : drink(sim, uid);
+      if (!r.ok) refuse(sim, r.why);
+      return;
+    }
+    case 'refill': { const r = refillTorch(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    default: return undefined;
+  }
+}
+
+/**
+ * Advance the queue by one step. Called after player control, so a step with movement has already
+ * cancelled it.
+ * @param {any} sim
+ * @param {number} dt
+ * @returns {void}
+ */
+export function stepActions(sim, dt) {
+  const q = sim.player.queue;
+  if (!q || !q.length) return;
+  const a = q[0];
+  if (!a.started) start(sim);
+  a.t += dt;
+  if (a.t + 1e-9 < a.dur) return;
+  q.shift();
+  finish(sim, a);
+  // A move that follows another (Take all) may have been made impossible; it says so when it runs.
+  if (q.length) start(sim);
+  else sim.bus.emit('actionsDone', {});
+}
+
+/**
+ * The action running now and how far along it is, for the bar over the player's head.
+ * @param {any} sim
+ * @returns {{kind:string, progress:number, left:number}|null}
+ */
+export function currentAction(sim) {
+  const q = sim.player.queue;
+  if (!q || !q.length) return null;
+  const a = q[0];
+  return { kind: a.kind, progress: a.dur > 0 ? Math.min(1, a.t / a.dur) : 0, left: q.length - 1 };
+}
+
+/**
+ * Hook the queue to the rest of the game: being hurt cancels it; a zombie coming into view while
+ * busy drops to 1x and warns once per action.
+ * @param {any} sim
+ * @returns {void}
+ */
+export function attachActions(sim) {
+  sim.player.queue = [];
+  sim.bus.on('playerHit', () => cancelActions(sim, 'hurt'));
+  sim.bus.on('zombieSeen', () => {
+    const q = sim.player.queue;
+    if (!q.length || q[0].warned) return;
+    q[0].warned = true;
+    dropToNormalSpeed(sim.clock);
+    sim.bus.emit('message', { text: sim.data.files.text.inventory.busySeen, tone: 'warn' });
+  });
+}
+
+/**
+ * Can this move start now? (Re-checked when it finishes.)
+ * @param {any} sim
+ * @param {any} a
+ * @returns {string|null}
+ */
+export function whyNotMove(sim, a) {
+  return moveBlocked(sim, a.from, a.to, a.uid);
+}

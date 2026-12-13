@@ -27,6 +27,9 @@ import { applyScenario } from './scenario.js';
 import { placeWorldItems, floorItems } from './items.js';
 import { initContainers } from './containers.js';
 import { initInventory } from './inventory.js';
+import { attachActions, stepActions, cancelActions } from './actions.js';
+import { applyCommands } from './commands.js';
+import { attachInventoryLog } from './invlog.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -41,6 +44,8 @@ export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
  * @property {boolean} [attackPressed]
  * @property {boolean} [shovePressed]
  * @property {boolean} [shoutPressed]
+ * @property {any[]} [commands]   from the inventory windows and menus (systems/commands.js)
+ * @property {any} [useTarget]     what the mouse points at, for E ({kind, id|index|uid})
  */
 
 /**
@@ -81,8 +86,10 @@ export function createSim(data, opts = {}) {
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
   initContainers(sim);
   initInventory(sim);
+  attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
+  attachInventoryLog(sim);
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
   else placeWorldItems(sim, null);
   const sc = sim.scenario;
@@ -141,11 +148,17 @@ export function stepSim(sim, input, dt) {
   if (!p.dead) {
     if (input.sneakPressed) toggleSneak(sim);
     if (input.shoutPressed) shout(sim);
-  }
+    applyCommands(sim, input.commands);
+    // Moving, attacking, shoving or being dragged down stops whatever you were doing.
+    if (p.queue.length) {
+      const cause = input.moveX || input.moveY ? 'move' : input.attackPressed ? 'attack' : input.shovePressed ? 'shove' : p.down ? 'down' : null;
+      if (cause) cancelActions(sim, cause);
+    }
+  } else if (p.queue.length) cancelActions(sim, 'dead');
   stepPlayerControl(sim, input, dt);
   stepDoors(sim.world, dt, sim.data.files.walls.door.swingSeconds);
   stepBarriers(sim.world, dt);
-  if (!p.dead) stepInteraction(sim, input);
+  if (!p.dead) { stepInteraction(sim, input); stepActions(sim, dt); }
   stepZombies(sim, dt);
   separate(sim);
   stepCombat(sim, input, dt);
