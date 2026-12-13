@@ -1,0 +1,164 @@
+/**
+ * Day and night. At night a dark navy layer covers the scene; light cuts holes in it:
+ * a small glow round the player, rooms with the power on, and the spill from their windows.
+ * The layer is drawn at reduced resolution and scaled up, which softens its edges for free.
+ * A warm tint is added inside light, and an orange tint at sunrise and sunset.
+ */
+import { makeCanvas } from './sprites.js';
+import { rgba } from './color.js';
+import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
+
+const HW = 32, HH = 16, ZP = 32, SQ2 = Math.SQRT2;
+
+/**
+ * Light sources that never move: lit rooms (as screen hexagons) and their windows.
+ * @param {any} world
+ * @returns {{rooms: {room:number, rects:number[][]}[], windows: {x:number, y:number, rooms:number[]}[]}}
+ */
+export function collectLights(world) {
+  const rooms = world.rooms.filter((r) => r.lit).map((r) => ({ room: r.index, rects: r.rects }));
+  const windows = [];
+  const L = world.levels[0];
+  const roomAt = (x, y) => (x < 0 || y < 0 || x >= world.width || y >= world.height ? -1 : L.room[y * world.width + x]);
+  for (let y = 0; y <= world.height; y++) {
+    for (let x = 0; x < world.width; x++) {
+      if (L.featN[edgeIndexN(world, x, y)] !== FEATURE.window) continue;
+      const a = roomAt(x, y - 1), b = roomAt(x, y);
+      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1 });
+    }
+  }
+  for (let y = 0; y < world.height; y++) {
+    for (let x = 0; x <= world.width; x++) {
+      if (L.featW[edgeIndexW(world, x, y)] !== FEATURE.window) continue;
+      const a = roomAt(x - 1, y), b = roomAt(x, y);
+      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0 });
+    }
+  }
+  return { rooms, windows };
+}
+
+function boxHull(g, x0, y0, x1, y1, h) {
+  // Outline of a box [x0,x1]x[y0,y1]x[0,h] as seen by the camera: a hexagon.
+  const P = (x, y, z, f) => { const u = (x - y) * HW, v = (x + y) * HH - z * ZP; if (f) g.moveTo(u, v); else g.lineTo(u, v); };
+  P(x0, y0, h, true); P(x1, y0, h); P(x1, y0, 0); P(x1, y1, 0); P(x0, y1, 0); P(x0, y1, h);
+  g.closePath();
+}
+
+export class Lighting {
+  /**
+   * @param {any} world
+   * @param {any} cfg data/render.json lighting
+   */
+  constructor(world, cfg) {
+    this.cfg = cfg;
+    this.world = world;
+    this.lights = collectLights(world);
+    this.canvas = null;
+    this.g = null;
+  }
+
+  /**
+   * Is a room's light on? (Milestone 1: lit rooms of powered buildings, whenever it is dark.)
+   * @param {number} room
+   * @returns {boolean}
+   */
+  roomLit(room) {
+    if (room < 0) return false;
+    const r = this.world.rooms[room];
+    return !!r.lit && !!this.world.buildings[r.building].power;
+  }
+
+  /**
+   * Draw the night layer and tints over the finished scene.
+   * @param {CanvasRenderingContext2D} ctx main context (any transform; reset here)
+   * @param {import('./camera.js').Camera} cam
+   * @param {number} darkness 0 day .. 1 full night
+   * @param {number} dusk 0..1 golden-hour strength
+   * @param {{x:number, y:number}} player interpolated position
+   * @returns {void}
+   */
+  draw(ctx, cam, darkness, dusk, player) {
+    const c = this.cfg;
+    const W = cam.viewW * cam.dpr, H = cam.viewH * cam.dpr;
+    if (dusk > 0.01) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = rgba(c.dusk, c.duskAlpha * dusk);
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (darkness < 0.01) return;
+    const k = c.lightmapScale;
+    const lw = Math.max(1, Math.ceil(W * k)), lh = Math.max(1, Math.ceil(H * k));
+    if (!this.canvas || this.canvas.width !== lw || this.canvas.height !== lh) {
+      this.canvas = makeCanvas(lw, lh);
+      this.g = /** @type {CanvasRenderingContext2D} */ (this.canvas.getContext('2d'));
+    }
+    const g = this.g;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, lw, lh);
+    g.fillStyle = rgba(c.night, c.nightAlpha * darkness);
+    g.fillRect(0, 0, lw, lh);
+    g.globalCompositeOperation = 'destination-out';
+    g.setTransform(cam.scale * k, 0, 0, cam.scale * k, cam.tx * k, cam.ty * k);
+    for (const r of this.lights.rooms) {
+      if (!this.roomLit(r.room)) continue;
+      g.fillStyle = rgba('#000000', c.roomLight.clear);
+      g.beginPath();
+      for (const [x, y, w, h] of r.rects) boxHull(g, x, y, x + w, y + h, 2.7);
+      g.fill();
+    }
+    for (const wdw of this.lights.windows) {
+      if (!this.roomLit(wdw.rooms[0]) && !this.roomLit(wdw.rooms[1])) continue;
+      const R = c.windowSpill.radius;
+      const gx = wdw.x + wdw.dx * R * 0.45, gy = wdw.y + wdw.dy * R * 0.45;
+      this.glow(g, gx, gy, 0.6, R, [[0.5, c.windowSpill.clear], [1, c.windowSpill.clear * 0.4]]);
+    }
+    const pg = c.playerGlow;
+    this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
+    g.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(/** @type {any} */ (this.canvas), 0, 0, lw, lh, 0, 0, W, H);
+    // Warm tint inside the light.
+    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+    ctx.globalCompositeOperation = 'lighter';
+    const u = (player.x - player.y) * HW, v = (player.x + player.y) * HH - 0.7 * ZP;
+    const R = pg.radius * HW * SQ2;
+    const grad = ctx.createRadialGradient(u, v, 0, u, v, R * 0.8);
+    grad.addColorStop(0, rgba(pg.warm, pg.warmAlpha * darkness));
+    grad.addColorStop(1, rgba(pg.warm, 0));
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.ellipse(u, v, R, R * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = rgba(c.roomLight.warm, c.roomLight.warmAlpha * darkness);
+    ctx.beginPath();
+    for (const r of this.lights.rooms) {
+      if (!this.roomLit(r.room)) continue;
+      for (const [x, y, w, h] of r.rects) boxHull(ctx, x, y, x + w, y + h, 2.7);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /**
+   * Cut a stepped round light into the night layer (destination-out). Bands are
+   * [fraction of radius, how much darkness is removed], outermost last; each band's
+   * removal is exact, not compounded.
+   */
+  glow(g, x, y, z, radius, bands) {
+    const u = (x - y) * HW, v = (x + y) * HH - z * ZP;
+    const rx = radius * HW * SQ2, ry = radius * HH * SQ2 * 1.25;
+    let remaining = 1;
+    for (let i = bands.length - 1; i >= 0; i--) {
+      const [f, clear] = bands[i];
+      const want = 1 - clear;
+      const a = remaining > 0 ? 1 - want / remaining : 0;
+      remaining = want;
+      if (a <= 0) continue;
+      g.fillStyle = rgba('#000000', Math.min(1, a));
+      g.beginPath();
+      g.ellipse(u, v, rx * f, ry * f, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}

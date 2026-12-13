@@ -1,0 +1,132 @@
+/**
+ * Main menu, pause menu, and the contents of the Settings and Controls windows.
+ * Menus call back into main.js; they never reach into the simulation.
+ */
+import { el, clear } from './dom.js';
+
+/**
+ * Format the version line shown on the main menu.
+ * @param {{version:string, milestone:number, milestoneName:string, updated:string}} v
+ * @returns {string}
+ */
+export function versionLine(v) {
+  let when = v.updated || '';
+  const d = new Date(when);
+  if (!Number.isNaN(d.getTime())) {
+    when = d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' +
+      d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  return 'Version ' + v.version + ' · Milestone ' + v.milestone + ' (' + v.milestoneName + ') · updated ' + when;
+}
+
+/**
+ * Build the main menu overlay.
+ * @param {any} files data files (text, version)
+ * @param {{onNew: () => void, onSettings: () => void, onControls: () => void}} cb
+ * @returns {HTMLElement}
+ */
+export function mainMenu(files, cb) {
+  const t = files.text;
+  return el('div', { class: 'menu-screen' },
+    el('div', { class: 'menu-card' },
+      el('h1', { class: 'title' }, t.title),
+      el('p', { class: 'tagline' }, t.tagline),
+      el('div', { class: 'menu-buttons' },
+        el('button', { class: 'btn btn-big', onclick: cb.onNew, autofocus: true }, 'New game'),
+        el('button', { class: 'btn btn-big', disabled: true, title: 'Saving and loading arrive in Milestone 5' }, 'Continue'),
+        el('button', { class: 'btn btn-big', onclick: cb.onSettings }, 'Settings'),
+        el('button', { class: 'btn btn-big', onclick: cb.onControls }, 'Controls')),
+      el('p', { class: 'menu-note' }, t.milestoneNote),
+      el('p', { class: 'version' }, versionLine(files.version))));
+}
+
+/**
+ * Build the pause menu overlay.
+ * @param {{onResume: () => void, onSettings: () => void, onControls: () => void, onQuit: () => void}} cb
+ * @returns {HTMLElement}
+ */
+export function pauseMenu(cb) {
+  return el('div', { class: 'menu-screen dim' },
+    el('div', { class: 'menu-card small' },
+      el('h2', {}, 'Paused'),
+      el('div', { class: 'menu-buttons' },
+        el('button', { class: 'btn btn-big', onclick: cb.onResume }, 'Resume'),
+        el('button', { class: 'btn btn-big', onclick: cb.onSettings }, 'Settings'),
+        el('button', { class: 'btn btn-big', onclick: cb.onControls }, 'Controls'),
+        el('button', { class: 'btn btn-big', onclick: cb.onQuit }, 'Quit to main menu')),
+      el('p', { class: 'menu-note' }, 'Esc closes this menu.')));
+}
+
+/**
+ * Controls list.
+ * @param {any} controls data/controls.json
+ * @returns {HTMLElement}
+ */
+export function controlsBody(controls) {
+  const row = ([what, keys]) => el('tr', {}, el('td', {}, what), el('td', { class: 'keys' }, keys));
+  return el('div', { class: 'controls' },
+    el('table', {}, el('tbody', {}, ...controls.help.map(row))),
+    el('h3', {}, 'Coming in later milestones'),
+    el('table', { class: 'later' }, el('tbody', {}, ...controls.comingLater.map(row))),
+    el('p', { class: 'small' }, 'W always moves up the screen. Keys are read by position, so they work on any keyboard layout.'));
+}
+
+function slider(label, value, onInput, fmt = (v) => Math.round(v * 100) + '%') {
+  const out = el('output', {}, fmt(value));
+  const input = el('input', { type: 'range', min: 0, max: 1, step: 0.01, value, 'aria-label': label });
+  input.addEventListener('input', () => { const v = Number(input.value); out.textContent = fmt(v); onInput(v); });
+  return el('label', { class: 'setting' }, el('span', {}, label), input, out);
+}
+
+function toggle(label, value, onChange, note) {
+  const input = el('input', { type: 'checkbox', checked: value });
+  input.addEventListener('change', () => onChange(input.checked));
+  return el('label', { class: 'setting toggle' }, input, el('span', {}, label), note ? el('small', {}, note) : null);
+}
+
+/**
+ * Settings window body with tabs: Video, Audio, Controls, Accessibility.
+ * @param {any} settings live settings
+ * @param {any} controls data/controls.json
+ * @param {(what: string) => void} changed called after a change (also saves)
+ * @returns {HTMLElement}
+ */
+export function settingsBody(settings, controls, changed) {
+  const pane = el('div', { class: 'tab-pane' });
+  const tabs = ['Video', 'Audio', 'Controls', 'Accessibility'];
+  const bar = el('div', { class: 'tabs', role: 'tablist' });
+  const show = (name) => {
+    for (const b of bar.children) b.setAttribute('aria-selected', String(b.textContent === name));
+    clear(pane);
+    if (name === 'Video') {
+      pane.append(
+        el('label', { class: 'setting' }, el('span', {}, 'Interface size'), (() => {
+          const i = el('input', { type: 'range', min: 0.8, max: 1.5, step: 0.05, value: settings.uiScale, 'aria-label': 'Interface size' });
+          const o = el('output', {}, Math.round(settings.uiScale * 100) + '%');
+          i.addEventListener('input', () => { settings.uiScale = Number(i.value); o.textContent = Math.round(settings.uiScale * 100) + '%'; changed('uiScale'); });
+          i._out = o;
+          return el('span', { class: 'pair' }, i, o);
+        })()),
+        toggle('Sharp detail on high-resolution screens', settings.maxPixelRatio > 1, (v) => { settings.maxPixelRatio = v ? 2 : 1; changed('video'); }, 'Turn off if the game runs slowly.'),
+        toggle('Show frames per second', settings.showFps, (v) => { settings.showFps = v; changed('video'); }),
+        toggle('Heat shimmer at midday', settings.heatShimmer, (v) => { settings.heatShimmer = v; changed('video'); }, 'Arrives with weather (Milestone 7).'));
+    } else if (name === 'Audio') {
+      pane.append(
+        toggle('Mute all sound', settings.muted, (v) => { settings.muted = v; changed('audio'); }),
+        slider('Master', settings.volume.master, (v) => { settings.volume.master = v; changed('audio'); }),
+        slider('Effects', settings.volume.effects, (v) => { settings.volume.effects = v; changed('audio'); }),
+        slider('Wind and wildlife', settings.volume.ambience, (v) => { settings.volume.ambience = v; changed('audio'); }),
+        slider('Interface clicks', settings.volume.interface, (v) => { settings.volume.interface = v; changed('audio'); }),
+        slider('Menu drone', settings.volume.menu, (v) => { settings.volume.menu = v; changed('audio'); }));
+    } else if (name === 'Controls') {
+      pane.append(controlsBody(controls), el('p', { class: 'small' }, 'Changing keys arrives in Milestone 8.'));
+    } else {
+      pane.append(
+        toggle('Screen shake', settings.screenShake, (v) => { settings.screenShake = v; changed('access'); }, 'Used once fighting arrives (Milestone 2).'),
+        el('p', { class: 'small' }, 'Use Interface size (Video) for larger text. Warnings always use words and symbols as well as colour.'));
+    }
+  };
+  for (const name of tabs) bar.appendChild(el('button', { class: 'tab', role: 'tab', onclick: () => show(name) }, name));
+  show('Video');
+  return el('div', { class: 'settings' }, bar, pane);
+}

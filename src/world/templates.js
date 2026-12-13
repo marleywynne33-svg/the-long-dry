@@ -22,7 +22,7 @@ export function stampBuilding(w, t, ox, oy, instanceId, defs, z = 0) {
   const [sw, sh] = t.size;
   if (!inBounds(w, ox, oy) || !inBounds(w, ox + sw - 1, oy + sh - 1)) throw new Error('Building "' + instanceId + '" does not fit on the map.');
   const bIdx = w.buildings.length;
-  const building = { id: instanceId, index: bIdx, template: t.id, name: t.name, x: ox, y: oy, w: sw, h: sh, power: !!t.power, rooms: [], roofs: [] };
+  const building = { id: instanceId, index: bIdx, template: t.id, name: t.name, x: ox, y: oy, w: sw, h: sh, power: !!t.power, exteriorWall: t.exteriorWall, rooms: [], roofs: [] };
   w.buildings.push(building);
 
   // Rooms: local grid of room indices (-1 none).

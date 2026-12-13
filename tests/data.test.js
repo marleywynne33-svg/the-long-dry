@@ -71,5 +71,6 @@ test('GitHub Pages essentials: .nojekyll and relative paths in index.html', () =
   assert.ok(existsSync(join(ROOT, '.nojekyll')));
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.ok(!/(src|href)="\//.test(html), 'no absolute paths');
-  assert.ok(!/https?:\/\//.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no CDN links');
+  assert.ok(!/(src|href)=["']?(https?:)?\/\//i.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'no CDN or external links');
+  assert.ok(/<script type="module" src="src\/main\.js">/.test(html), 'loads src/main.js as a module');
 });

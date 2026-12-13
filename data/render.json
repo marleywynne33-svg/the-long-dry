@@ -2,8 +2,17 @@
   "tileW": 64,
   "tileH": 32,
   "zPx": 32,
-  "zoom": { "min": 0.75, "max": 2.5, "default": 1.25, "wheelStep": 1.12, "keyStep": 1.2, "smoothing": 14 },
-  "camera": { "followSharpness": 9 },
+  "zoom": {
+    "min": 0.75,
+    "max": 2.5,
+    "default": 1.25,
+    "wheelStep": 1.12,
+    "keyStep": 1.2,
+    "smoothing": 14
+  },
+  "camera": {
+    "followSharpness": 9
+  },
   "chunkTiles": 8,
   "floorMaxScale": 2.5,
   "floorBakesPerFrame": 4,
@@ -12,18 +21,56 @@
   "outline": "#2b2620",
   "background": "#3b3426",
   "edgeOfWorld": "#2a2620",
-  "fade": { "alpha": 0.3, "speed": 7, "insideRadius": 7, "occluderMinHeight": 1.2, "playerPadPx": 18 },
+  "fade": {
+    "alpha": 0.3,
+    "speed": 7,
+    "insideRadius": 7,
+    "occluderMinHeight": 1.2,
+    "playerPadPx": 18
+  },
   "lighting": {
     "night": "#0d1830",
     "nightAlpha": 0.9,
     "dusk": "#ff8a3d",
     "duskAlpha": 0.14,
     "lightmapScale": 0.5,
-    "playerGlow": { "radius": 2.7, "bands": [[0.42, 0.52], [0.7, 0.34], [1.0, 0.17]], "warm": "#ff8f40", "warmAlpha": 0.2 },
-    "roomLight": { "clear": 0.7, "warm": "#ffc46e", "warmAlpha": 0.12 },
-    "windowSpill": { "radius": 1.9, "clear": 0.45 }
+    "playerGlow": {
+      "radius": 2.7,
+      "bands": [
+        [
+          0.42,
+          0.52
+        ],
+        [
+          0.7,
+          0.34
+        ],
+        [
+          1.0,
+          0.17
+        ]
+      ],
+      "warm": "#ff8f40",
+      "warmAlpha": 0.3
+    },
+    "roomLight": {
+      "clear": 0.34,
+      "warm": "#ffc46e",
+      "warmAlpha": 0.08
+    },
+    "windowSpill": {
+      "radius": 1.5,
+      "clear": 0.32
+    }
   },
-  "shadow": { "color": "#3a2d12", "character": { "rx": 0.3, "ry": 0.3, "alpha": 0.34 } },
+  "shadow": {
+    "color": "#3a2d12",
+    "character": {
+      "rx": 0.3,
+      "ry": 0.3,
+      "alpha": 0.34
+    }
+  },
   "palette": {
     "dryGrass": "#b9a66a",
     "redDirt": "#a4522d",
@@ -36,5 +83,10 @@
     "danger": "#d1432f",
     "safe": "#7fa65a"
   },
-  "roof": { "iron": "#9aa3a6", "ridge": "#c4cacc", "gutter": "#6d7577", "corrugation": 0.2 }
+  "roof": {
+    "iron": "#9aa3a6",
+    "ridge": "#c4cacc",
+    "gutter": "#6d7577",
+    "corrugation": 0.2
+  }
 }
