@@ -32,7 +32,7 @@
   `npm run hooks` once after cloning (noted in CLAUDE.md).
 
 ## Next
-- Milestone 2 "First blood" (see PLAN.md), after the owner says "continue".
+- Milestone 2 "First blood" in progress (MILESTONE2.md, PLAN.md).
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -63,3 +63,6 @@
   (data/render.json sortBox), small enough to sit inside the circle.
 - Sprites can be replaced by PNGs listed under `spriteOverrides` in data/render.json; the list is
   empty for now because all art is drawn in code.
+- Milestone 2 brief (MILESTONE2.md) wins over SPEC.md. SPEC.md updated to match: character height
+  58 px, Q to shout, zombie bashing and alert-cry noise radii, 12 zombies on the homestead, stamina
+  overdraft and run lockout, drag-down timing, death screen contents.
