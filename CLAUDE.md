@@ -1,0 +1,55 @@
+# The Long Dry: working notes for Claude
+
+SPEC.md is the source of truth. Re-read the relevant section before each task.
+PLAN.md holds the milestone checklist; PROGRESS.md holds done / broken / next / decisions.
+The owner is not a programmer: explain in plain language and never ask them to edit code or run commands.
+
+## Run
+- Plain static site, no build step. ES modules need http, so `file://` will not work.
+- Local server: `npm run serve` (serves the repo root on http://localhost:8080).
+- URL parameters: `?seed=abc` fixes randomness, `?debug=1` opens the debug panel,
+  `?scenario=<id>` skips the menu and loads a situation from `data/scenarios.json`,
+  `?mute=1` silences audio (used by automated screenshots).
+
+## Test
+- `npm test` runs `node --test tests/` with no packages.
+- Visual check: `node tools/shots.mjs [scenario ...]` drives the real game in headless Chromium
+  (pre-installed Playwright) at 1600x900, saves PNGs to `shots/` and fails on console errors.
+- Side by side with a reference: `node tools/compare.mjs shots/<file>.png reference/<file>.png out.png`.
+- A task is done only when tests pass, the game loads with a clean console, and you have looked at a screenshot.
+
+## Folder map
+- `index.html`: entry. `src/main.js`: boots data, sim, renderer, UI.
+- `src/core`: loop, event bus, seeded random, game clock, URL params, data loading.
+- `src/world`: tile/edge world model, building templates, map builder, collision, doors, queries.
+- `src/entities`: player (later zombies). `src/ai`: zombie brains (Milestone 2+).
+- `src/systems`: the simulation (`sim.js` creates and steps it), player control, interaction.
+- `src/render`: iso projection, camera, depth sort, sprite bank, drawing of terrain, walls, furniture,
+  props, characters, roofs, lighting, fading; `renderer.js` orchestrates a frame.
+- `src/ui`: input, HUD, menus, windows, error panel, styles. `src/audio`: Web Audio synthesis.
+- `src/save`: settings in localStorage (game saves arrive in Milestone 5). `src/debug`: overlay and panel.
+- `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
+- `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.
+- `reference/`: concept images. Direction only, never loaded by the game.
+
+## Conventions
+- Simulation (`core`, `world`, `entities`, `ai`, `systems`) never touches DOM, window or canvas. Rendering only reads state.
+- Fixed step 1/30 s, render interpolates (`prevX/prevY`). Catch-up capped (see `data/engine.json`).
+- `Math.random` is banned in `src/` except `src/audio`. Use `src/core/random.js` (sim RNG) or
+  `hash2/hashFloat` (stateless, for visuals). A test enforces this.
+- Systems talk through the event bus (`sim.bus`). UI and audio subscribe; they never reach into systems.
+- Balance numbers live in `data/`. JSDoc on every exported function (a test checks). One job per file, aim < 300 lines.
+- World axes: x goes down-right on screen (east), y goes down-left (south). North is up-right.
+  Tile (x,y) covers [x,x+1]x[y,y+1]. Edge `N` of a tile is its y=ty side, edge `W` its x=tx side.
+- Projection: u = (x-y)*32, v = (x+y)*16 - z*32 (world px at zoom 1). View direction is (1,1,1).
+- Sprites are looked up by ID in the sprite bank, so a PNG can replace any of them later.
+- Australian English in all player-facing text. Dry, quiet tone; no jokes in warnings.
+
+## Gotchas
+- Depth order is a topological sort of 3D boxes (`src/render/depthsort.js`), not a tile walk.
+  Keep sort boxes slightly inside collision boxes so touching objects stay separable.
+- Do not bind Ctrl/Meta/Alt combos or F5. Space must not click a focused button: blur after clicks.
+- Audio context is created on the first click or key press only.
+- Bump `version` in package.json for each milestone; the pre-commit hook runs `tools/stamp-version.mjs`
+  so `data/version.json` (shown on the main menu) carries the commit date.
+- GitHub Pages serves from `main`, root folder; all paths must stay relative. `.nojekyll` must stay.
