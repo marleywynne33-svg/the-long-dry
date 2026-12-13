@@ -1,0 +1,18 @@
+{
+  "volumes": { "master": 0.8, "effects": 0.9, "ambience": 0.55, "interface": 0.6, "menu": 0.5 },
+  "hearingRadius": 22,
+  "indoorMuffleHz": 900,
+  "outdoorHz": 16000,
+  "footsteps": {
+    "grass": { "kind": "crunch", "freq": 2600, "q": 0.8, "dur": 0.09, "gain": 0.32 },
+    "dirt": { "kind": "thud", "freq": 900, "q": 0.6, "dur": 0.08, "gain": 0.34 },
+    "gravel": { "kind": "crunch", "freq": 3600, "q": 0.6, "dur": 0.12, "gain": 0.32 },
+    "hard": { "kind": "scuff", "freq": 1800, "q": 1.2, "dur": 0.06, "gain": 0.26 },
+    "wood": { "kind": "knock", "freq": 210, "q": 6, "dur": 0.1, "gain": 0.5 },
+    "carpet": { "kind": "thud", "freq": 420, "q": 0.7, "dur": 0.06, "gain": 0.18 },
+    "lino": { "kind": "click", "freq": 2400, "q": 2.2, "dur": 0.05, "gain": 0.24 },
+    "water": { "kind": "splash", "freq": 1200, "q": 0.5, "dur": 0.2, "gain": 0.3 }
+  },
+  "modeGain": { "sneak": 0.35, "walk": 0.75, "run": 1.15 },
+  "ambience": { "wind": 0.35, "cicadas": 0.22, "crickets": 0.18 }
+}

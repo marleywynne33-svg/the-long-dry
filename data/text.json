@@ -1,0 +1,17 @@
+{
+  "title": "THE LONG DRY",
+  "tagline": "Carrow Creek. The fourth year of the drought.",
+  "intro": "14 January. The power is still on. Nobody is coming.",
+  "milestoneNote": "This build is Milestone 1: walk the house and yard, open the doors. Nothing can hurt you yet.",
+  "messages": {
+    "blocked": "Something is in the way.",
+    "inDoorway": "You're standing in the doorway.",
+    "paused": "Paused",
+    "autoPaused": "Paused while the window was in the background.",
+    "speed": "Time: {speed}"
+  },
+  "hints": { "open": "Open", "close": "Close" },
+  "modes": { "walk": "Walking", "run": "Running", "sneak": "Sneaking" },
+  "hands": "Bare hands",
+  "weather": "Clear"
+}

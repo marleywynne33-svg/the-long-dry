@@ -1,0 +1,28 @@
+{
+  "id": "shed_iron",
+  "name": "Corrugated iron shed",
+  "size": [7, 5],
+  "exteriorWall": "iron",
+  "interiorWall": "iron",
+  "power": false,
+  "rooms": [
+    { "id": "shed", "name": "Shed", "type": "shed", "floor": "concrete", "rects": [[0, 0, 7, 5]] }
+  ],
+  "openings": [
+    { "edge": "N", "at": [3, 5], "kind": "door", "hinge": "start", "name": "Shed door" },
+    { "edge": "W", "at": [0, 2], "kind": "window" }
+  ],
+  "fences": [],
+  "props": [],
+  "furniture": [
+    { "type": "workbench", "at": [1, 0], "face": "S" },
+    { "type": "shelf", "at": [4, 0], "face": "S" },
+    { "type": "shelf", "at": [5, 0], "face": "S" },
+    { "type": "drum", "at": [6, 3], "face": "S" },
+    { "type": "drum", "at": [6, 4], "face": "S" },
+    { "type": "shelf", "at": [0, 4], "face": "E" }
+  ],
+  "roofs": [
+    { "kind": "gable", "rect": [0, 0, 7, 5], "axis": "x", "overhang": 0.25, "eave": 2.5, "rise": 0.85, "covers": ["shed"] }
+  ]
+}

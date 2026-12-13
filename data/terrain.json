@@ -1,0 +1,19 @@
+{
+  "_about": "tones: per-tile colours. layer: draw order (higher covers lower). blend: how far, in metres, a tile's ragged edge spreads over lower layers. detail: pattern drawn on top.",
+  "types": [
+    {"id": "void", "name": "Nothing", "tones": ["#24211c"], "detail": "none", "step": "none", "walkable": false, "layer": 0, "blend": 0},
+    {"id": "grass", "name": "Dry grass", "tones": ["#c4b277", "#b9a66a", "#b29e61"], "detail": "tufts", "detailColor": "#8d7a48", "step": "grass", "walkable": true, "layer": 1, "blend": 0},
+    {"id": "dirt", "name": "Red dirt", "tones": ["#aa5730", "#a4522d", "#9d4d2a"], "detail": "pebbles", "detailColor": "#7d391d", "step": "dirt", "walkable": true, "layer": 3, "blend": 0.32},
+    {"id": "bitumen", "name": "Bitumen", "tones": ["#403e3b", "#3d3b39", "#3a3836"], "detail": "specks", "detailColor": "#4d4b48", "step": "hard", "walkable": true, "layer": 6, "blend": 0.05},
+    {"id": "gravel", "name": "Gravel", "tones": ["#a39579", "#9b8d72", "#94866b"], "detail": "gravel", "detailColor": "#6f6450", "step": "gravel", "walkable": true, "layer": 4, "blend": 0.18},
+    {"id": "concrete", "name": "Concrete", "tones": ["#b0aba0", "#aaa59a", "#a49f94"], "detail": "cracks", "detailColor": "#8b867b", "step": "hard", "walkable": true, "layer": 7, "blend": 0},
+    {"id": "floorboards", "name": "Floorboards", "tones": ["#8a5c37", "#865935", "#825633"], "detail": "boards", "detailColor": "#6c4528", "step": "wood", "walkable": true, "layer": 9, "blend": 0},
+    {"id": "deck", "name": "Verandah boards", "tones": ["#93795a", "#8e7456", "#887052"], "detail": "boards", "detailColor": "#6d5940", "step": "wood", "walkable": true, "layer": 8, "blend": 0},
+    {"id": "carpet", "name": "Carpet", "tones": ["#7a6e5c", "#766a58", "#726655"], "detail": "speckle", "detailColor": "#685d4c", "step": "carpet", "walkable": true, "layer": 9, "blend": 0},
+    {"id": "lino", "name": "Lino", "tones": ["#d3cfc3", "#c3bfb2"], "detail": "checker", "detailColor": "#a9a496", "step": "lino", "walkable": true, "layer": 9, "blend": 0},
+    {"id": "tiles", "name": "Bathroom tiles", "tones": ["#d7dbd6", "#cfd3ce"], "detail": "smalltiles", "detailColor": "#b6bbb5", "step": "lino", "walkable": true, "layer": 9, "blend": 0},
+    {"id": "creekbed", "name": "Creek bed", "tones": ["#93805d", "#8d7a58", "#867354"], "detail": "cracked", "detailColor": "#6e5d42", "step": "dirt", "walkable": true, "layer": 2, "blend": 0.3},
+    {"id": "water", "name": "Water", "tones": ["#41717c", "#3f6f7a", "#3c6a75"], "detail": "ripples", "detailColor": "#5d8b94", "step": "water", "walkable": false, "layer": 5, "blend": 0.22}
+  ],
+  "roadLine": { "color": "#d9d3c0", "dash": 1.6, "gap": 2.4, "width": 0.13 }
+}
