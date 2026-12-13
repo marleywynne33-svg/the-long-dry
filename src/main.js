@@ -118,7 +118,7 @@ async function main() {
     game.setPaused(true);
     input.enabled = false;
     pauseEl = pauseMenu({
-      onResume: closePause,
+      onResume: () => closePause(true),
       onSettings: openSettings,
       onControls: openControls,
       onQuit: () => { closePause(); showMenu(); },
@@ -126,16 +126,18 @@ async function main() {
     uiRoot.appendChild(pauseEl);
   };
 
-  const closePause = () => {
+  /** @param {boolean} [resume] the Resume button always carries on, even if Space paused before */
+  const closePause = (resume) => {
     if (!pauseEl) return;
     pauseEl.remove(); pauseEl = null;
     windows.close('settings'); windows.close('controls');
     input.enabled = true;
     input.clear();
-    if (!state.wasPaused) game.setPaused(false);
+    if (resume === true || !state.wasPaused) { game.setPaused(false); hud.autoPaused = false; }
     canvas.focus({ preventScroll: true });
   };
 
+  input.focusNav = () => !!(menuEl || pauseEl || windows.any());
   input.onAction = (action) => {
     if (action === 'menu') {
       if (windows.closeTop()) return true;

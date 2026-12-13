@@ -2,7 +2,8 @@
  * Plays the real game in headless Chromium and checks the Milestone 1 basics end to end:
  * menu -> new game, walking with WASD, running, sneaking, opening and closing a door with E,
  * pause with Space, speeds 1/2/3, Esc pause menu, auto-pause on focus loss, wheel zoom,
- * the "coming later" keys, the debug panel, and a clean console throughout.
+ * the "coming later" keys, keys while paused, Resume, Tab in menus, sliders and checkboxes handing
+ * the keyboard back, the debug panel, and a clean console throughout.
  * Usage: node tools/playcheck.mjs      (exit code 1 on any failure)
  */
 import path from 'node:path';
@@ -49,7 +50,7 @@ await page.waitForFunction(() => window.__longdry && window.__longdry.ready);
 let s = await S();
 check('main menu shows first, game paused behind it', s.screen === 'menu' && s.speed === 0 && s.hudHidden);
 const version = await page.textContent('.version');
-check('version and date on the main menu', /Version 0\.\d+\.\d+ .*updated \d/.test(version || ''), version);
+check('version and date on the main menu', /Version 0\.\d+\.\d+ [\s\S]*Updated \d/.test(version || ''), version);
 await page.click('.menu-card button:has-text("New game")');
 await page.waitForTimeout(300);
 s = await S();
@@ -161,12 +162,40 @@ check('I explains the inventory comes later', s.log.some((l) => l.includes('Mile
 const scrolled = await page.evaluate(() => window.scrollY + document.documentElement.scrollTop);
 check('page never scrolls', scrolled === 0);
 
-// 5. Debug panel.
+// 5. Keys while paused, the Resume button, keyboard in menus, sliders giving the keyboard back.
+await page.keyboard.press('Space');
+await page.keyboard.press('KeyE');
+await page.keyboard.press('KeyC');
+const pending = await page.evaluate(() => { const g = window.__longdry.game; return g.pendingInteract || g.pendingSneak; });
+check('E and C do nothing while paused (not even later)', pending === false);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(100);
+await page.keyboard.press('Tab');
+const tabbed = await page.evaluate(() => document.activeElement && document.activeElement.tagName);
+check('Tab moves through the pause menu buttons', tabbed === 'BUTTON', String(tabbed));
+await page.click('.menu-card button:has-text("Settings")');
+await page.waitForTimeout(100);
+const slider = await page.$('.window input[type="range"]');
+if (slider) await slider.click();
+await page.keyboard.press('Escape');
+await page.waitForTimeout(100);
+check('after using a slider, Esc still closes Settings', (await page.$$('.window')).length === 0);
+await page.click('.menu-card button:has-text("Resume")');
+await page.waitForTimeout(100);
+s = await S();
+check('Resume carries on even if Space had paused first', !s.pauseMenu && s.speed === 1);
+
+// 6. Debug panel.
 await page.goto(base + '?scenario=inside&debug=1&mute=1');
 await page.waitForFunction(() => window.__longdry && window.__longdry.ready);
 await page.waitForTimeout(600);
 s = await S();
 check('?debug=1 opens the debug panel', s.debug && /FPS/.test(await page.textContent('.dbg-stats') || ''));
+await page.click('.debug-panel input[type="checkbox"]');
+const b0 = await S();
+await hold('KeyW', 400);
+s = await S();
+check('after ticking a debug box, W still walks', Math.hypot(s.x - b0.x, s.y - b0.y) > 0.3, `moved ${Math.hypot(s.x - b0.x, s.y - b0.y).toFixed(2)} m`);
 await page.keyboard.press('Backquote');
 s = await S();
 check('` hides it', !s.debug);

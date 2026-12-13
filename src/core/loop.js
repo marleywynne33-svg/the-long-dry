@@ -1,13 +1,15 @@
 /**
  * Fixed-step game loop with render interpolation.
  * The simulation always advances in steps of `stepDt` seconds. Fast-forward runs more steps per frame.
- * Catch-up after a slow frame is capped; leftover time is dropped so the game never spirals.
+ * Catch-up after a slow frame is capped at `maxCatchUpSteps` (5) at 1x; fast-forward adds only the
+ * steps a 30 fps frame needs at that speed. Leftover time is dropped so the game never spirals:
+ * if frames get too slow at 20x, time simply runs a little slower than 20x.
  */
 
 /**
  * @typedef {Object} LoopOptions
  * @property {number} stepDt                  seconds per simulation step (1/30)
- * @property {number} maxCatchUpSteps         cap on steps per frame at 1x (scaled by speed)
+ * @property {number} maxCatchUpSteps         cap on steps per frame at 1x
  * @property {number} maxFrameSeconds         longest real frame we account for
  * @property {() => number} getSpeed          current speed multiplier (0 = paused)
  * @property {(dt: number) => void} step      advance the simulation one step
@@ -43,7 +45,7 @@ export function createLoop(o) {
     let steps = 0;
     if (speed > 0) {
       acc += dt * speed;
-      const cap = Math.max(1, Math.ceil(o.maxCatchUpSteps * speed));
+      const cap = o.maxCatchUpSteps + Math.max(0, Math.ceil(speed) - 1);
       while (acc >= o.stepDt && steps < cap) {
         o.step(o.stepDt);
         acc -= o.stepDt;

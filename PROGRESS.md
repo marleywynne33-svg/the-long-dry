@@ -8,17 +8,28 @@
   box depth sorting, roof hiding and wall fading, camera follow and zoom, day/night with room and
   window light, menus, settings, HUD, draggable windows, error panel, synthesised audio,
   Chrome traps, debug overlay and panel, 15 test scenarios.
-- Checks: `npm test` (68 tests), `node tools/playcheck.mjs` (25 end-to-end checks in Chromium),
-  `node tools/shots.mjs` (every scenario, clean console).
+- Checks: `npm test` (73 tests, including a sweep that stands the player at every legal spot
+  next to every object and checks the draw order against ray casting), `node tools/playcheck.mjs`
+  (30 end-to-end checks in Chromium), `node tools/shots.mjs` (every scenario, clean console).
+- Independent review against SPEC.md done at the end of Milestone 1. Fixed from it: checkboxes and
+  sliders no longer swallow the keyboard (Esc, WASD, Space); depth order at corners (round sort
+  boxes now fit inside their collision circles, intersecting boxes order along their least-overlap
+  axis, T-junction walls and gate posts no longer intersect); the ground cache now frees chunks
+  unseen for longest under a 48-megapixel budget and stays sharp on high-DPI screens; less garbage
+  per frame (fences, colours, light gradients, character pose); Ctrl+wheel is left to Chrome and
+  trackpads zoom smoothly; E/C pressed while paused are ignored; Resume always resumes; Tab and
+  Enter work in menus; a door reopened mid-swing no longer jumps; all text at least 14 px; JSDoc on
+  public class methods (now tested).
 
 ## Broken / known rough edges
 - Faint seam lines can show between some ground tiles at certain zoom levels.
 - Headless Chromium (software drawing) runs 20-35 fps; real Chrome with a graphics card should
   hold 60. Frames that bake new ground chunks take 20-30 ms in headless runs.
-- `poseFor` builds a small object each frame for each character. Fine for one player; revisit
-  when 150 zombies arrive in Milestone 2.
-- The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it. Run
-  `node tools/stamp-version.mjs` before committing from a new clone.
+- Walls and fences are drawn as vector shapes every frame (about 600 pieces, about 1.5-3 ms a frame in
+  headless Chromium). Baking them into cached pictures is the next step if the 150 zombies of
+  Milestone 2 push frame time up.
+- The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
+  `npm run hooks` once after cloning (noted in CLAUDE.md).
 
 ## Next
 - Milestone 2 "First blood" (see PLAN.md), after the owner says "continue".
@@ -42,5 +53,13 @@
 - Keys for later milestones (inventory, health, crafting, skills, map, F6/F9 quicksave, shove) show a one-line
   "comes in Milestone N" message instead of doing nothing.
 - Screenshots in `shots/` are not committed (they change every run).
+- Catch-up: at most 5 steps of catch-up per frame at 1x, as the spec says. Fast-forward adds only
+  the steps a 30 fps frame needs at that speed (20x: 24 a frame), so 20x holds at 30 fps or better
+  and slows gracefully instead of stalling when frames are slower.
+- E (use) and C (sneak) pressed while paused are ignored rather than saved for later.
+- Tab is the inventory key in play, but moves between buttons while a menu or window is open.
+- A door reopened while still swinging shut turns back the way it was going instead of flipping.
+- Round things (player, trees, posts) sort as squares 0.7 x their collision radius
+  (data/render.json sortBox), small enough to sit inside the circle.
 - Sprites can be replaced by PNGs listed under `spriteOverrides` in data/render.json; the list is
   empty for now because all art is drawn in code.

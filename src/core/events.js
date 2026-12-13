@@ -6,6 +6,7 @@
 /** @typedef {(payload: any, type: string) => void} Handler */
 
 export class EventBus {
+  /** An empty bus. */
   constructor() {
     /** @type {Map<string, Handler[]>} */
     this._handlers = new Map();

@@ -49,13 +49,31 @@ export class WindowManager {
     return w;
   }
 
+  /**
+   * Bring a window to the front.
+   * @param {HTMLElement} w
+   * @returns {void}
+   */
   front(w) { w.style.zIndex = String(++this.z); }
 
+  /**
+   * Move a window to a CSS px position, kept on screen.
+   * @param {any} w window element
+   * @param {number} x
+   * @param {number} y
+   * @returns {void}
+   */
   place(w, x, y) {
     w._x = x; w._y = y;
     this.keepInside(w);
   }
 
+  /**
+   * Pull a window back inside the browser window (after a resize or a drag off the edge).
+   * Its title bar always stays reachable.
+   * @param {any} w window element
+   * @returns {void}
+   */
   keepInside(w) {
     const r = w.getBoundingClientRect();
     const scale = r.width / (w.offsetWidth || r.width || 1);
@@ -66,6 +84,13 @@ export class WindowManager {
     w.style.top = Math.round(w._y) + 'px';
   }
 
+  /**
+   * Let a window be dragged by its title bar; the position is saved under its id.
+   * @param {any} w window element
+   * @param {HTMLElement} bar title bar
+   * @param {string} id
+   * @returns {void}
+   */
   drag(w, bar, id) {
     let sx = 0, sy = 0, ox = 0, oy = 0, active = false;
     bar.addEventListener('pointerdown', (e) => {

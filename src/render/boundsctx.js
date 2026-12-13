@@ -1,11 +1,13 @@
 /**
  * A stand-in 2D context that draws nothing but records how far a drawing reaches.
  * The sprite bank runs each sprite's draw function through it once to size the sprite's canvas.
+ * Its methods mirror CanvasRenderingContext2D one for one (see the browser's documentation).
  */
 
 const noop = () => {};
 const fakeGradient = { addColorStop: noop };
 
+/** @implements {Partial<CanvasRenderingContext2D>} */
 export class BoundsContext {
   constructor() {
     this.m = [1, 0, 0, 1, 0, 0];

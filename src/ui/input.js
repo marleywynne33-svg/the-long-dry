@@ -1,8 +1,9 @@
 /**
  * Keyboard and mouse. Keys are read by physical position (event.code), so WASD works on any layout.
- * Chrome traps handled here: Ctrl/Meta/Alt combinations and F5 are never captured; Space, arrows
- * and Tab do not scroll or move focus; the context menu is suppressed over the game; held keys are
- * cleared when the window loses focus; Space never clicks a focused button.
+ * Chrome traps handled here: Ctrl/Meta/Alt combinations (including Ctrl+wheel) and F5 are never
+ * captured; Space and arrows do not scroll; Tab moves focus only while a menu or window is open;
+ * the context menu is suppressed over the game; Space never clicks a focused button; checkboxes and
+ * sliders hand the keyboard back to the game; Esc always reaches the game.
  */
 
 /**
@@ -13,6 +14,27 @@
  * @property {{x:number, y:number}|null} mouse  CSS px over the canvas, or null if outside
  */
 
+/**
+ * Is this element a place to type text (where game keys must not fire)?
+ * @param {Element|null} el
+ * @returns {boolean}
+ */
+function isTextField(el) {
+  if (el instanceof HTMLTextAreaElement) return true;
+  if (el instanceof HTMLElement && el.isContentEditable) return true;
+  return el instanceof HTMLInputElement && TEXT_TYPES.has(el.type);
+}
+
+/**
+ * Is this element a checkbox, slider, list or similar control?
+ * @param {Element|null} el
+ * @returns {boolean}
+ */
+function isControl(el) {
+  return el instanceof HTMLSelectElement || (el instanceof HTMLInputElement && !TEXT_TYPES.has(el.type));
+}
+
+const TEXT_TYPES = new Set(['text', 'search', 'email', 'number', 'password', 'url', 'tel']);
 const SWALLOW = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backquote', 'F6', 'F9']);
 
 export class Input {
@@ -35,6 +57,8 @@ export class Input {
     this.enabled = true;
     /** @type {(action: string) => boolean} return true if the UI used the key (e.g. closing a window) */
     this.onAction = () => false;
+    /** @type {() => boolean} true while a menu or window is open, so Tab and Enter work its buttons */
+    this.focusNav = () => false;
     this._listen();
   }
 
@@ -43,8 +67,16 @@ export class Input {
     window.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'F5' || e.code === 'F11' || e.code === 'F12') return;
-      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
-      if (typing) return;
+      const active = document.activeElement;
+      if (isTextField(active)) {
+        if (e.code !== 'Escape') return;
+        /** @type {HTMLElement} */ (active).blur();
+      } else if (isControl(active)) {
+        // A ticked box, slider or list must not keep the keyboard: give it back to the game.
+        if (e.code !== 'Tab' && e.code !== 'Enter') /** @type {HTMLElement} */ (active).blur();
+      }
+      // Tab and Enter move through and press buttons while a menu or window is open.
+      if ((e.code === 'Tab' || e.code === 'Enter' || e.code === 'NumpadEnter') && this.focusNav()) return;
       const action = this.codeToAction.get(e.code);
       if (SWALLOW.has(e.code) || action) e.preventDefault();
       if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
@@ -67,12 +99,17 @@ export class Input {
       if (e.button === 0 || e.button === 2) this.clicks.push({ x: e.offsetX, y: e.offsetY, button: e.button });
     });
     t.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return; // Ctrl+wheel and trackpad pinch stay with Chrome's page zoom.
       e.preventDefault();
-      if (e.ctrlKey) return;
-      this.wheel += Math.sign(e.deltaY);
+      // Add up the real distance, so a trackpad glides instead of jumping a full step per event.
+      const unit = e.deltaMode === 1 ? 1 / 3 : e.deltaMode === 2 ? 1 : 1 / 100;
+      this.wheel += Math.max(-3, Math.min(3, e.deltaY * unit));
     }, { passive: false });
     document.addEventListener('click', (e) => {
-      if (e.target instanceof HTMLButtonElement) e.target.blur();
+      if (e.target instanceof HTMLButtonElement && e.detail > 0) e.target.blur();
+    }, true);
+    document.addEventListener('change', (e) => {
+      if (isControl(/** @type {Element} */ (e.target))) /** @type {HTMLElement} */ (e.target).blur();
     }, true);
   }
 

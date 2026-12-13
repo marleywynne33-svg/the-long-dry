@@ -1,9 +1,26 @@
 /**
- * Colour helpers for procedural art. Results are cached, so calling them while drawing is cheap.
+ * Colour helpers for procedural art. Results are cached, so calling them while drawing is cheap
+ * and makes no garbage: lookups go colour -> step number, with no key strings built per call.
  * Amounts are rounded to fixed steps so the cache stays small however values vary.
  */
 
-const cache = new Map();
+/** @type {Map<string, Map<number, string>>} */
+const shades = new Map();
+/** @type {Map<string, Map<number, string>>} */
+const alphas = new Map();
+/** @type {Map<string, Map<string, Map<number, string>>>} */
+const mixes = new Map();
+
+/**
+ * @param {Map<string, Map<number, string>>} m
+ * @param {string} k
+ * @returns {Map<number, string>}
+ */
+function inner(m, k) {
+  let v = m.get(k);
+  if (!v) { v = new Map(); m.set(k, v); }
+  return v;
+}
 
 /**
  * Parse "#rrggbb" to [r, g, b].
@@ -31,13 +48,14 @@ export function toHex(c) {
  * @returns {string}
  */
 export function shade(hex, amount) {
-  amount = Math.round(amount * 200) / 200;
-  const key = hex + '|' + amount;
-  let v = cache.get(key);
+  const step = Math.round(amount * 200);
+  const m = inner(shades, hex);
+  let v = m.get(step);
   if (v) return v;
+  amount = step / 200;
   const c = parseHex(hex);
   v = toHex(c.map((x) => (amount >= 0 ? x + (255 - x) * amount : x * (1 + amount))));
-  cache.set(key, v);
+  m.set(step, v);
   return v;
 }
 
@@ -49,13 +67,16 @@ export function shade(hex, amount) {
  * @returns {string}
  */
 export function mix(a, b, t) {
-  t = Math.round(t * 200) / 200;
-  const key = a + '|' + b + '|' + t;
-  let v = cache.get(key);
+  const step = Math.round(t * 200);
+  let mb = mixes.get(a);
+  if (!mb) { mb = new Map(); mixes.set(a, mb); }
+  const m = inner(mb, b);
+  let v = m.get(step);
   if (v) return v;
+  t = step / 200;
   const ca = parseHex(a), cb = parseHex(b);
   v = toHex(ca.map((x, i) => x + (cb[i] - x) * t));
-  cache.set(key, v);
+  m.set(step, v);
   return v;
 }
 
@@ -66,12 +87,12 @@ export function mix(a, b, t) {
  * @returns {string}
  */
 export function rgba(hex, alpha) {
-  alpha = Math.round(Math.max(0, Math.min(1, alpha)) * 255) / 255;
-  const key = hex + '@' + alpha;
-  let v = cache.get(key);
+  const step = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+  const m = inner(alphas, hex);
+  let v = m.get(step);
   if (v) return v;
   const [r, g, b] = parseHex(hex);
-  v = 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
-  cache.set(key, v);
+  v = 'rgba(' + r + ',' + g + ',' + b + ',' + step / 255 + ')';
+  m.set(step, v);
   return v;
 }

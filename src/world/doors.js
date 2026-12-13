@@ -95,7 +95,9 @@ export function findReachableDoor(w, px, py, facing, reach, z = 0) {
 export function toggleDoor(w, door, opener, bodies) {
   if (door.locked) return { ok: false, reason: 'locked' };
   if (!door.open) {
-    const swing = -sideOfDoor(door, opener.x, opener.y);
+    // Away from the opener; but a door still swinging shut reopens the way it is already turned,
+    // so it never jumps to the other side mid-swing.
+    const swing = door.anim > 0.02 ? door.swing : -sideOfDoor(door, opener.x, opener.y);
     if (bodyInSwing(w, door, swing, bodies)) return { ok: false, reason: 'blocked' };
     setDoorOpen(w, door, true, swing);
     return { ok: true, opened: true };

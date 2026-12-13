@@ -128,3 +128,21 @@ test('colours: shading and alpha strings are well formed and cached', () => {
   assert.match(rgba('#0d1830', 0.5), /^rgba\(13,\s?24,\s?48,\s?0\.5\d*\)$/);
   assert.equal(rgba('#0d1830', 0.3), rgba('#0d1830', 0.3 + 1e-9), 'near-equal alphas share one string');
 });
+
+test('ground cache frees the chunks unseen for longest, never the ones on screen', async () => {
+  const { FloorCache } = await import('../src/render/floor.js');
+  const data = await loadData();
+  const w = buildWorld(data, 'homestead', 7, createRng('w'));
+  const f = new FloorCache(w, data.files.render, data.files.terrain);
+  f.frame = 10;
+  const fake = (used) => ({ canvas: null, bi: 0, scale: 1, pixels: 1e6, used });
+  f.chunks[0] = fake(3); f.chunks[1] = fake(10); f.chunks[2] = fake(7); f.chunks[3] = fake(10);
+  f.pixels = 4e6;
+  f.evict(2.5e6);
+  assert.equal(f.chunks[0], null, 'oldest goes first');
+  assert.equal(f.chunks[2], null, 'then the next oldest');
+  assert.ok(f.chunks[1] && f.chunks[3], 'chunks drawn this frame stay');
+  f.evict(0);
+  assert.ok(f.chunks[1] && f.chunks[3], 'even over budget, nothing on screen is dropped');
+  assert.equal(f.stats().chunks, 2);
+});

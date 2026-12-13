@@ -28,6 +28,10 @@ export class FloorCache {
     this.shadowCasters = world.props.filter((p) => p.def.shadow);
     this.bakedThisFrame = 0;
     this.totalBakes = 0;
+    this.frame = 0;
+    /** Device pixels held by baked chunks. */
+    this.pixels = 0;
+    this.evictions = 0;
   }
 
   /**
@@ -38,9 +42,11 @@ export class FloorCache {
    * @returns {number} chunks drawn
    */
   draw(ctx, scale, view) {
-    const S = this.size;
-    const bi = bucketIndex(scale, this.cfg.floorMaxScale);
+    const S = this.size, cfg = this.cfg;
+    const bi = bucketIndex(scale, cfg.floorMaxScale);
     this.bakedThisFrame = 0;
+    let bakedPixels = 0;
+    const frame = ++this.frame;
     let drawn = 0;
     // Chunk (cx,cy) spans u in [(cx - cy - 1) * S * HW, (cx - cy + 1) * S * HW], v in [(cx + cy) * S * HH, (cx + cy + 2) * S * HH].
     for (let cy = 0; cy < this.rows; cy++) {
@@ -50,24 +56,55 @@ export class FloorCache {
         if (u1 < view[0] || u0 > view[2] || v1 < view[1] || v0 > view[3]) continue;
         const i = cy * this.cols + cx;
         let c = this.chunks[i];
-        if (!c || c.bi !== bi) {
-          if (!c || this.bakedThisFrame < this.cfg.floorBakesPerFrame) {
-            c = this.bake(cx, cy, bi);
-            this.chunks[i] = c;
-            this.bakedThisFrame++;
-          }
+        // A missing chunk is always painted; a blurry one (old zoom) waits its turn.
+        if (!c || (c.bi !== bi && this.bakedThisFrame < cfg.floorBakesPerFrame && bakedPixels < cfg.floorBakePixelsPerFrame)) {
+          c = this.bake(cx, cy, bi);
+          this.bakedThisFrame++;
+          bakedPixels += c.pixels;
         }
+        c.used = frame;
         const s = c.scale;
         ctx.drawImage(c.canvas, u0 - 2 / s, v0 - 2 / s, c.canvas.width / s, c.canvas.height / s);
         drawn++;
       }
     }
+    if (this.pixels > cfg.floorBudgetMegapixels * 1e6) this.evict(cfg.floorBudgetMegapixels * 1e6);
     return drawn;
+  }
+
+  /**
+   * Free the chunks unseen for longest until the cache fits the budget. Chunks on screen stay.
+   * @param {number} budget device pixels
+   * @returns {void}
+   */
+  evict(budget) {
+    while (this.pixels > budget) {
+      let oldest = -1, when = this.frame;
+      for (let i = 0; i < this.chunks.length; i++) {
+        const c = this.chunks[i];
+        if (c && c.used < when) { when = c.used; oldest = i; }
+      }
+      if (oldest < 0) return;
+      this.pixels -= this.chunks[oldest].pixels;
+      this.chunks[oldest] = null;
+      this.evictions++;
+    }
+  }
+
+  /**
+   * Cache size for the debug panel.
+   * @returns {{chunks: number, megapixels: number, evictions: number}}
+   */
+  stats() {
+    let n = 0;
+    for (const c of this.chunks) if (c) n++;
+    return { chunks: n, megapixels: this.pixels / 1e6, evictions: this.evictions };
   }
 
   /** Forget all bakes (map changed, or device pixel ratio changed). */
   invalidate() {
     this.chunks.fill(null);
+    this.pixels = 0;
   }
 
   /**
@@ -75,13 +112,15 @@ export class FloorCache {
    * @param {number} cx
    * @param {number} cy
    * @param {number} bi zoom bucket
-   * @returns {{canvas: any, bi: number, scale: number}}
+   * @returns {{canvas: any, bi: number, scale: number, pixels: number, used: number}}
    */
   bake(cx, cy, bi) {
     const S = this.size, s = bucketScale(bi);
     const W = Math.ceil(2 * S * HW * s) + 4, H = Math.ceil(2 * S * HH * s) + 4;
     const old = this.chunks[cy * this.cols + cx];
     const canvas = old && old.canvas.width === W && old.canvas.height === H ? old.canvas : makeCanvas(W, H);
+    if (old) this.pixels -= old.pixels;
+    this.pixels += W * H;
     const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -101,9 +140,20 @@ export class FloorCache {
     this.paintShadows(g, x0, y0, x1, y1);
     g.restore();
     this.totalBakes++;
-    return { canvas, bi, scale: s };
+    const rec = { canvas, bi, scale: s, pixels: W * H, used: this.frame };
+    this.chunks[cy * this.cols + cx] = rec;
+    return rec;
   }
 
+  /**
+   * Paint terrain tiles in layer order, then their detail, for tiles x0..x1, y0..y1 (end exclusive).
+   * @param {CanvasRenderingContext2D} g chunk context, in world px
+   * @param {number} x0
+   * @param {number} y0
+   * @param {number} x1
+   * @param {number} y1
+   * @returns {void}
+   */
   paintGround(g, x0, y0, x1, y1) {
     const w = this.w, L = w.levels[0], types = w.terrainTypes, seed = w.seed;
     const xa = Math.max(0, x0), ya = Math.max(0, y0), xb = Math.min(w.width, x1), yb = Math.min(w.height, y1);
@@ -128,6 +178,15 @@ export class FloorCache {
     }
   }
 
+  /**
+   * Paint the dashed centre line of every road crossing the tile range.
+   * @param {CanvasRenderingContext2D} g
+   * @param {number} x0
+   * @param {number} y0
+   * @param {number} x1
+   * @param {number} y1
+   * @returns {void}
+   */
   paintRoad(g, x0, y0, x1, y1) {
     const r = this.road;
     if (!r) return;
@@ -149,6 +208,15 @@ export class FloorCache {
     }
   }
 
+  /**
+   * Paint the soft ground shadows of static props near the tile range.
+   * @param {CanvasRenderingContext2D} g
+   * @param {number} x0
+   * @param {number} y0
+   * @param {number} x1
+   * @param {number} y1
+   * @returns {void}
+   */
   paintShadows(g, x0, y0, x1, y1) {
     const col = this.cfg.shadow.color;
     for (const p of this.shadowCasters) {

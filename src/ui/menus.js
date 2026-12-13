@@ -16,7 +16,7 @@ export function versionLine(v) {
     when = d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' +
       d.toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit', hour12: false });
   }
-  return 'Version ' + v.version + ' · Milestone ' + v.milestone + ' (' + v.milestoneName + ') · updated ' + when;
+  return 'Version ' + v.version + ' · Milestone ' + v.milestone + ' (' + v.milestoneName + ')\nUpdated ' + when;
 }
 
 /**

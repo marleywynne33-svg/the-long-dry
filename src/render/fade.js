@@ -6,6 +6,10 @@
  * Opacity eases toward its target, so nothing pops.
  */
 
+import { tieBreak } from './depthsort.js';
+
+const PAIR = new Float64Array(12);
+
 /**
  * True if box a is in front of box b (same separating-plane rule as the depth sort).
  * @param {number[]} a
@@ -20,7 +24,9 @@ export function boxInFront(a, b) {
   if (b[4] <= a[1] + e) return true;
   if (a[5] <= b[2] + e) return false;
   if (b[5] <= a[2] + e) return true;
-  return a[0] + a[1] + a[2] + a[3] + a[4] + a[5] > b[0] + b[1] + b[2] + b[3] + b[4] + b[5];
+  PAIR[0] = a[0]; PAIR[1] = a[1]; PAIR[2] = a[2]; PAIR[3] = a[3]; PAIR[4] = a[4]; PAIR[5] = a[5];
+  PAIR[6] = b[0]; PAIR[7] = b[1]; PAIR[8] = b[2]; PAIR[9] = b[3]; PAIR[10] = b[4]; PAIR[11] = b[5];
+  return tieBreak(PAIR, 0, 6) > 0;
 }
 
 /**

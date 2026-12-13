@@ -52,4 +52,5 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Audio context is created on the first click or key press only.
 - Bump `version` in package.json for each milestone; the pre-commit hook runs `tools/stamp-version.mjs`
   so `data/version.json` (shown on the main menu) carries the commit date.
+  The hook lives in `.git/hooks`, which a fresh clone lacks: run `npm run hooks` once after cloning.
 - GitHub Pages serves from `main`, root folder; all paths must stay relative. `.nojekyll` must stay.

@@ -54,7 +54,7 @@ Tick items only when tests pass, the game loads with a clean console, and the fe
 ### Verification
 - [x] Tests: random, events, time, loop, world build, edges, collision fuzz, doors, depth sort (ray-cast ground truth), sim determinism, data, Math.random ban, JSDoc, DOM-free sim
 - [x] Playwright screenshots of scenarios, compared side by side with reference 01 and 02
-- [ ] Fresh subagent review against the spec; fix gaps
+- [x] Fresh subagent review against the spec; fix gaps
 - [ ] Report with click-by-click PR / merge / Pages steps
 
 ## Milestone 2: First blood

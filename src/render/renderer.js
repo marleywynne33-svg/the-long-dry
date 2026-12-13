@@ -68,7 +68,7 @@ export class Renderer {
     this.flats = scene.flats;
     this.floor = new FloorCache(sim.world, this.cfg, this.files.terrain);
     this.lighting = new Lighting(sim.world, this.cfg.lighting);
-    this.player = makeDrawable('player', [0, 0, 0, 1, 1, 1.8], (ctx, d, rc) => drawCharacter(ctx, this.pv, this.look, rc), { pad: 0 });
+    this.player = makeDrawable('player', [0, 0, 0, 1, 1, this.cfg.sortBox.playerHeight], (ctx, d, rc) => drawCharacter(ctx, this.pv, this.look, rc), { pad: 0 });
     this.drawables.push(this.player);
     const zoom = sim.scenario && sim.scenario.zoom;
     snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
@@ -136,8 +136,8 @@ export class Renderer {
     pv.facing = lerpAngle(p.prevFacing, p.facing, alphaT);
     pv.mode = p.mode; pv.moving = p.moving; pv.idleTime = p.idleTime; pv.backwards = p.backwards;
     pv.phase = p.prevPhase + (p.phase - p.prevPhase) * alphaT;
-    const r = p.r * 0.9;
-    setBox(this.player, px - r, py - r, 0, px + r, py + r, 1.8);
+    const sb = this.cfg.sortBox, r = p.r * sb.circleFactor;
+    setBox(this.player, px - r, py - r, 0, px + r, py + r, sb.playerHeight);
     const pu = (px - py) * HW, pvv = (px + py) * HH;
     const R = this.player.rect;
     R[0] = pu - 26; R[2] = pu + 26; R[1] = pvv - 2.0 * ZP - 4; R[3] = pvv + 10;

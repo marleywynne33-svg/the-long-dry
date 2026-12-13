@@ -49,8 +49,10 @@ export class Game {
     });
   }
 
+  /** Start the frame loop. */
   start() { this.loop.start(); }
 
+  /** Stop the loop and unhook from the event bus (the game is being thrown away). */
   stop() {
     this.loop.stop();
     for (const u of this.unsubs) u();
@@ -79,8 +81,9 @@ export class Game {
   action(action) {
     const t = this.data.files.time, cam = this.renderer.camera, z = this.data.files.render.zoom;
     switch (action) {
-      case 'interact': this.pendingInteract = true; return true;
-      case 'sneak': this.pendingSneak = true; return true;
+      // While paused nothing happens in the world, and nothing is saved up for later.
+      case 'interact': if (!this.paused) this.pendingInteract = true; return true;
+      case 'sneak': if (!this.paused) this.pendingSneak = true; return true;
       case 'pause': {
         const p = this.setPaused();
         if (this.ui.hud) this.ui.hud.flashSpeed();

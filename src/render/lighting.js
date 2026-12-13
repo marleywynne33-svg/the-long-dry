@@ -55,6 +55,32 @@ export class Lighting {
     this.lights = collectLights(world);
     this.canvas = null;
     this.g = null;
+    const ws = cfg.windowSpill;
+    this.spillBands = [[0.5, ws.clear], [1, ws.clear * 0.4]];
+    /** Warm gradients, centred on the origin, by kind and alpha step: made once, reused. */
+    this.grads = new Map();
+  }
+
+  /**
+   * A warm radial gradient centred on (0, 0), cached by its strength (255 steps).
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {number} kind 0 player, 1 window
+   * @param {number} radius world px
+   * @param {string} color
+   * @param {number} alpha
+   * @returns {CanvasGradient}
+   */
+  warm(ctx, kind, radius, color, alpha) {
+    const step = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+    const key = kind * 256 + step;
+    let gr = this.grads.get(key);
+    if (!gr) {
+      gr = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+      gr.addColorStop(0, rgba(color, step / 255));
+      gr.addColorStop(1, rgba(color, 0));
+      this.grads.set(key, gr);
+    }
+    return gr;
   }
 
   /**
@@ -115,13 +141,12 @@ export class Lighting {
       if (!this.roomLit(wdw.rooms[0]) && !this.roomLit(wdw.rooms[1])) continue;
       // Light thrown out of a window on the far side of a roofed house would show on the roof.
       const own = this.world.rooms[this.roomLit(wdw.rooms[0]) ? wdw.rooms[0] : wdw.rooms[1]].building;
-      wdw.shown = false;
       if (wdw.dx + wdw.dy < 0 && own !== inside) continue;
       wdw.shown = true;
       const R = c.windowSpill.radius;
       const gx = wdw.x + wdw.dx * R * 0.45, gy = wdw.y + wdw.dy * R * 0.45;
       wdw.gx = gx; wdw.gy = gy;
-      this.glow(g, gx, gy, 0.6, R, [[0.5, c.windowSpill.clear], [1, c.windowSpill.clear * 0.4]]);
+      this.glow(g, gx, gy, 0.6, R, this.spillBands);
     }
     const pg = c.playerGlow;
     this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
@@ -130,26 +155,23 @@ export class Lighting {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(/** @type {any} */ (this.canvas), 0, 0, lw, lh, 0, 0, W, H);
-    // Warm tint inside the light.
-    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+    // Warm tint inside the light. Gradients sit at the origin; the transform moves them into place.
     ctx.globalCompositeOperation = 'lighter';
     const u = (player.x - player.y) * HW, v = (player.x + player.y) * HH - 0.7 * ZP;
     const R = pg.radius * HW * SQ2;
-    const grad = ctx.createRadialGradient(u, v, 0, u, v, R * 0.8);
-    grad.addColorStop(0, rgba(pg.warm, pg.warmAlpha * darkness));
-    grad.addColorStop(1, rgba(pg.warm, 0));
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.ellipse(u, v, R, R * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + u * cam.scale, cam.ty + v * cam.scale);
+    ctx.fillStyle = this.warm(ctx, 0, R * 0.8, pg.warm, pg.warmAlpha * darkness);
+    ctx.beginPath(); ctx.ellipse(0, 0, R, R * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    const R2 = c.windowSpill.radius * HW * SQ2;
+    const wg = this.warm(ctx, 1, R2, c.roomLight.warm, c.windowSpill.warmAlpha * darkness);
     for (const wdw of this.lights.windows) {
       if (!wdw.shown) continue;
-      const R2 = c.windowSpill.radius * HW * SQ2;
       const wu = (wdw.gx - wdw.gy) * HW, wv = (wdw.gx + wdw.gy) * HH - 0.6 * ZP;
-      const wg = ctx.createRadialGradient(wu, wv, 0, wu, wv, R2);
-      wg.addColorStop(0, rgba(c.roomLight.warm, 0.22 * darkness));
-      wg.addColorStop(1, rgba(c.roomLight.warm, 0));
+      ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + wu * cam.scale, cam.ty + wv * cam.scale);
       ctx.fillStyle = wg;
-      ctx.beginPath(); ctx.ellipse(wu, wv, R2, R2 * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, 0, R2, R2 * 0.62, 0, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     ctx.fillStyle = rgba(c.roomLight.warm, c.roomLight.warmAlpha * darkness);
     ctx.beginPath();
     for (const r of this.lights.rooms) {

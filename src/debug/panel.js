@@ -67,6 +67,7 @@ export class DebugPanel {
     return show;
   }
 
+  /** Is the panel showing? */
   get visible() { return !this.root.hidden; }
 
   /** Attach to a new game (fills the scenario list, sets the overlay). */
@@ -106,7 +107,7 @@ export class DebugPanel {
     this.stats.textContent = [
       'FPS ' + Math.round(game.fps) + '   frame ' + s.ms.toFixed(1) + ' ms',
       'Drawables ' + s.drawables + '  drawn ' + s.sorted + '  pairs ' + s.pairs,
-      'Floor chunks ' + s.chunks + ' on screen, ' + r.floor.totalBakes + ' painted',
+      'Floor chunks ' + s.chunks + ' on screen, ' + r.floor.totalBakes + ' painted, ' + r.floor.stats().megapixels.toFixed(1) + ' MP kept',
       'Sprites ' + sb.ids + ' ids, ' + sb.bakes + ' bakes, ' + sb.megapixels + ' Mpx',
       'Entities: player 1, zombies 0 (Milestone 2)',
       'Player ' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + '  tile ' + tx + ',' + ty,

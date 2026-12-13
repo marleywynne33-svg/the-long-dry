@@ -24,15 +24,24 @@ test('simulation folders never touch the DOM or a canvas', () => {
   assert.deepEqual(bad, []);
 });
 
-test('every exported function and class method has a JSDoc comment', () => {
+test('every exported function and public class method has a JSDoc comment', () => {
   const missing = [];
+  const documented = (lines, i) => {
+    let j = i - 1;
+    while (j >= 0 && lines[j].trim() === '') j--;
+    return j >= 0 && lines[j].trim().endsWith('*/');
+  };
   for (const p of srcFiles) {
     const lines = readFileSync(p, 'utf8').split('\n');
+    let inClass = false;
     lines.forEach((line, i) => {
-      if (!/^export (async )?function |^export class /.test(line)) return;
-      let j = i - 1;
-      while (j >= 0 && lines[j].trim() === '') j--;
-      if (!(j >= 0 && lines[j].trim().endsWith('*/')) && !line.startsWith('export class')) missing.push(rel(p) + ':' + (i + 1));
+      if (/^export (async )?function /.test(line) && !documented(lines, i)) missing.push(rel(p) + ':' + (i + 1));
+      // A class marked @implements mirrors a browser interface method for method; skip its methods.
+      if (/^export class /.test(line)) { inClass = !/@implements/.test(lines[i - 1] || ''); return; }
+      if (/^\S/.test(line) && !/^}/.test(line)) inClass = false;
+      // Public methods of exported classes: two-space indent, not starting with _ (private by convention).
+      const m = inClass && /^  (?:static |async |get |set )*([A-Za-z]\w*)\s*\([^)]*\)\s*\{/.exec(line);
+      if (m && !['if', 'for', 'while', 'switch'].includes(m[1]) && !documented(lines, i)) missing.push(rel(p) + ':' + (i + 1) + ' ' + m[1]);
     });
   }
   assert.deepEqual(missing, []);

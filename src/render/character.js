@@ -21,24 +21,34 @@ function put(j, f, s, z) {
 }
 
 /**
- * Character pose numbers for a mode at a phase (pure function, used by tests too).
+ * Character pose numbers for a mode at a phase. Fills and returns `out` (a shared object by default,
+ * so read it before the next call).
  * @param {'walk'|'run'|'sneak'} mode
  * @param {boolean} moving
  * @param {number} phase steps taken (one unit per footstep)
  * @param {number} idleTime seconds standing still
+ * @param {any} [out]
  * @returns {{hip:number, lean:number, swing:number, lift:number, arm:number, bob:number, elbow:number}}
  */
-export function poseFor(mode, moving, phase, idleTime) {
+export function poseFor(mode, moving, phase, idleTime, out = POSE) {
   const a = phase * Math.PI;
   if (!moving) {
     const breathe = Math.sin(idleTime * 2.2) * 0.008;
-    if (mode === 'sneak') return { hip: 0.74, lean: 0.16, swing: 0, lift: 0, arm: 0.05, bob: breathe, elbow: 0.5 };
-    return { hip: 0.92, lean: 0, swing: 0, lift: 0, arm: 0, bob: breathe, elbow: 0.1 };
+    if (mode === 'sneak') return setPose(out, 0.74, 0.16, 0, 0, 0.05, breathe, 0.5);
+    return setPose(out, 0.92, 0, 0, 0, 0, breathe, 0.1);
   }
   const s = Math.sin(a);
-  if (mode === 'run') return { hip: 0.9, lean: 0.12, swing: s * 0.42, lift: 0.16, arm: -s * 0.34, bob: Math.abs(Math.cos(a)) * 0.05, elbow: 0.9 };
-  if (mode === 'sneak') return { hip: 0.74, lean: 0.18, swing: s * 0.2, lift: 0.06, arm: -s * 0.08, bob: Math.abs(Math.cos(a)) * 0.015, elbow: 0.6 };
-  return { hip: 0.92, lean: 0.02, swing: s * 0.3, lift: 0.08, arm: -s * 0.22, bob: Math.abs(Math.cos(a)) * 0.025, elbow: 0.2 };
+  if (mode === 'run') return setPose(out, 0.9, 0.12, s * 0.42, 0.16, -s * 0.34, Math.abs(Math.cos(a)) * 0.05, 0.9);
+  if (mode === 'sneak') return setPose(out, 0.74, 0.18, s * 0.2, 0.06, -s * 0.08, Math.abs(Math.cos(a)) * 0.015, 0.6);
+  return setPose(out, 0.92, 0.02, s * 0.3, 0.08, -s * 0.22, Math.abs(Math.cos(a)) * 0.025, 0.2);
+}
+
+/** Shared pose, refilled on every call, so drawing a crowd makes no garbage. */
+const POSE = { hip: 0, lean: 0, swing: 0, lift: 0, arm: 0, bob: 0, elbow: 0 };
+
+function setPose(o, hip, lean, swing, lift, arm, bob, elbow) {
+  o.hip = hip; o.lean = lean; o.swing = swing; o.lift = lift; o.arm = arm; o.bob = bob; o.elbow = elbow;
+  return o;
 }
 
 /**

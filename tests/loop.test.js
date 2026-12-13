@@ -41,6 +41,18 @@ test('paused runs no steps but still renders; fast-forward runs more steps', () 
   assert.ok(total >= 590 && total <= 601, '20x for one second ' + total);
 });
 
+test('fast-forward never turns one slow frame into a long burst of steps', () => {
+  const { loop, setSpeed } = makeLoop(20);
+  setSpeed(20);
+  assert.equal(loop.tick(0.25).steps, 24, '5 catch-up steps plus the 19 extra a 30 fps frame needs at 20x');
+  setSpeed(5);
+  assert.equal(loop.tick(0.25).steps, 9);
+  setSpeed(20);
+  let total = 0;
+  for (let i = 0; i < 30; i++) total += loop.tick(1 / 30).steps;
+  assert.ok(total >= 595 && total <= 601, '20x holds at 30 fps: ' + total);
+});
+
 test('an error inside a frame stops the loop and is reported', () => {
   let reported = null, frameCb = null;
   const loop = createLoop({

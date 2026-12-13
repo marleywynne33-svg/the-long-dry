@@ -14,13 +14,20 @@
     "followSharpness": 9
   },
   "chunkTiles": 8,
-  "floorMaxScale": 2.5,
+  "floorMaxScale": 4,
   "floorBakesPerFrame": 4,
+  "floorBakePixelsPerFrame": 6000000,
+  "floorBudgetMegapixels": 48,
   "spriteMaxScale": 4,
   "spriteMaxPixels": 3000000,
   "outline": "#2b2620",
   "background": "#3b3426",
   "edgeOfWorld": "#2a2620",
+  "sortBox": {
+    "_about": "Round things (player, trees, posts) sort as squares this fraction of their collision radius. Below 0.707 the square fits inside the circle, so two things that cannot overlap always have a clean front-to-back order.",
+    "circleFactor": 0.7,
+    "playerHeight": 1.8
+  },
   "fade": {
     "alpha": 0.3,
     "speed": 7,
@@ -60,7 +67,8 @@
     },
     "windowSpill": {
       "radius": 1.5,
-      "clear": 0.32
+      "clear": 0.32,
+      "warmAlpha": 0.22
     }
   },
   "shadow": {

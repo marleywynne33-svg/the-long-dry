@@ -32,9 +32,9 @@ function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
   return d;
 }
 
-function propBox(p, z1) {
+function propBox(p, z1, circleFactor) {
   const c = p.collide;
-  if (c && c.circle) { const r = c.circle * 0.9; return [p.x - r, p.y - r, 0, p.x + r, p.y + r, z1]; }
+  if (c && c.circle) { const r = c.circle * circleFactor; return [p.x - r, p.y - r, 0, p.x + r, p.y + r, z1]; }
   if (c && c.rect) { const [a, b, e, f] = c.rect; return [a + 0.02, b + 0.02, 0, e - 0.02, f - 0.02, z1]; }
   return [p.x - 0.1, p.y - 0.1, 0, p.x + 0.1, p.y + 0.1, z1];
 }
@@ -48,6 +48,7 @@ function propBox(p, z1) {
  */
 export function buildScene(world, files, sprites, rc) {
   const fade = files.render.fade;
+  const cf = files.render.sortBox.circleFactor;
   const drawables = buildEdgeDrawables(world, files.walls);
   const flats = [];
   for (const f of world.furniture) {
@@ -73,7 +74,7 @@ export function buildScene(world, files, sprites, rc) {
     }
     if (kind === 'gum') {
       const forkZ = 2.0;
-      drawables.push(spriteDrawable(sprites, 'prop', base + ':trunk', (ctx) => drawGumTrunk(ctx, p.variant, rc), p.x, p.y, propBox(p, forkZ), { occluder: false, ref: p }));
+      drawables.push(spriteDrawable(sprites, 'prop', base + ':trunk', (ctx) => drawGumTrunk(ctx, p.variant, rc), p.x, p.y, propBox(p, forkZ, cf), { occluder: false, ref: p }));
       let R = 0.5, top = forkZ + 0.5;
       for (const [x, y, z, r] of gumClumps(p.variant)) { R = Math.max(R, Math.hypot(x, y) + r); top = Math.max(top, z + r * 0.6); }
       R *= 0.85;
@@ -86,7 +87,7 @@ export function buildScene(world, files, sprites, rc) {
       drawWindmill(/** @type {any} */ (b), p, rc, 0);
       const [u0, v0, u1, v1] = b.bounds();
       const u = isoU(p.x, p.y), v = isoV(p.x, p.y, 0);
-      const d = makeDrawable('prop', propBox(p, p.height), (ctx, dd, r) => {
+      const d = makeDrawable('prop', propBox(p, p.height, cf), (ctx, dd, r) => {
         ctx.save(); ctx.translate(dd.u, dd.v); drawWindmill(ctx, p, r, r.time); ctx.restore();
       }, { u, v, occluder: true, ref: p });
       d.rect[0] = u + u0 - 30; d.rect[1] = v + v0 - 30; d.rect[2] = u + u1 + 30; d.rect[3] = v + v1 + 30;
@@ -98,7 +99,7 @@ export function buildScene(world, files, sprites, rc) {
         : kind === 'rock' ? (ctx) => drawRock(ctx, p.variant, rc)
           : PROP_DRAW[kind] ? (ctx) => PROP_DRAW[kind](ctx, p, rc) : null;
     if (!fn) throw new Error('Prop "' + p.type + '" has no drawing called "' + kind + '".');
-    drawables.push(spriteDrawable(sprites, 'prop', base, fn, p.x, p.y, propBox(p, p.height), { occluder: occl, ref: p }));
+    drawables.push(spriteDrawable(sprites, 'prop', base, fn, p.x, p.y, propBox(p, p.height, cf), { occluder: occl, ref: p }));
   }
   const roofs = [];
   for (const b of world.buildings) {

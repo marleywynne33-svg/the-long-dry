@@ -53,6 +53,10 @@ export class AudioSystem {
     for (const k of ['effects', 'ambience', 'interface', 'menu']) this.buses[k].gain.setTargetAtTime(s.volume[k], t, 0.05);
   }
 
+  /**
+   * A looping white-noise source starting at a random point in the shared noise buffer.
+   * @returns {AudioBufferSourceNode}
+   */
   noiseSource() {
     const src = this.ctx.createBufferSource();
     src.buffer = this.noise;
@@ -61,7 +65,18 @@ export class AudioSystem {
     return src;
   }
 
-  /** One short shaped burst of filtered noise. */
+  /**
+   * One short shaped burst of filtered noise.
+   * @param {BiquadFilterType} type filter type
+   * @param {number} freq filter frequency, Hz
+   * @param {number} q filter Q
+   * @param {number} dur seconds
+   * @param {number} gain peak gain
+   * @param {AudioNode} bus where it plays
+   * @param {number} [pan] -1 left .. 1 right
+   * @param {number} [when] seconds from now
+   * @returns {void}
+   */
   burst(type, freq, q, dur, gain, bus, pan = 0, when = 0) {
     const c = this.ctx, t = c.currentTime + when;
     const src = this.noiseSource();
@@ -78,7 +93,18 @@ export class AudioSystem {
     src.stop(t + dur + 0.05);
   }
 
-  /** A short pitched tone with a decay. */
+  /**
+   * A short pitched tone with a decay, gliding from f0 to f1.
+   * @param {OscillatorType} wave
+   * @param {number} f0 start frequency, Hz
+   * @param {number} f1 end frequency, Hz
+   * @param {number} dur seconds
+   * @param {number} gain peak gain
+   * @param {AudioNode} bus where it plays
+   * @param {number} [when] seconds from now
+   * @param {number} [pan] -1 left .. 1 right
+   * @returns {void}
+   */
   tone(wave, f0, f1, dur, gain, bus, when = 0, pan = 0) {
     const c = this.ctx, t = c.currentTime + when;
     const o = c.createOscillator();
@@ -158,6 +184,10 @@ export class AudioSystem {
     this.tone('triangle', 1500, 900, 0.05, 0.12, this.buses.interface);
   }
 
+  /**
+   * Start the outdoor bed: wind and cicadas, faded by update() with the time of day.
+   * @returns {void}
+   */
   startAmbience() {
     const c = this.ctx;
     const wind = this.noiseSource();
@@ -204,6 +234,11 @@ export class AudioSystem {
     }
   }
 
+  /**
+   * One cricket chirp.
+   * @param {number} when AudioContext time
+   * @returns {void}
+   */
   chirp(when) {
     const c = this.ctx;
     const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 4300 + Math.random() * 300;

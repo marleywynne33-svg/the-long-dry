@@ -1,12 +1,15 @@
 /**
  * Turn the world's wall and fence edges into drawables.
- * Corner rule (keeps boxes from intersecting, so depth sorting stays exact):
- * an N edge grows by the neighbouring wall's half thickness where a W edge meets it,
- * and that W edge shrinks by the same amount. Door edges become two posts, a lintel and a leaf.
+ * Corner rule (keeps wall boxes from intersecting, so depth sorting stays exact):
+ * where a run of N edges ends at a W wall, the end N edge grows by that wall's half thickness;
+ * a W edge shrinks by the half thickness of any N wall at its ends. Collinear pieces just meet.
+ * Door edges become two posts, a lintel and a leaf; gateways become two posts and a leaf.
+ * tests/depthsweep.test.js checks the result against ray casting.
  */
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { makeDrawable } from './drawable.js';
-import { drawWall, drawLintel, drawPost, drawFence, drawLeaf, updateLeaf } from './walldraw.js';
+import { drawWall, drawLintel, drawPost, drawFence } from './walldraw.js';
+import { drawLeaf, updateLeaf } from './leafdraw.js';
 
 function typeAtN(w, L, x, y) {
   if (x < 0 || x >= w.width || y < 0 || y > w.height) return 0;
@@ -56,8 +59,9 @@ export function buildEdgeDrawables(w, wallsCfg) {
         // Extent along the edge after the corner rule.
         let a0, a1;
         if (isN) {
-          a0 = x - Math.max(halfT(w, typeAtW(w, L, x, y - 1)), halfT(w, typeAtW(w, L, x, y)));
-          a1 = x + 1 + Math.max(halfT(w, typeAtW(w, L, x + 1, y - 1)), halfT(w, typeAtW(w, L, x + 1, y)));
+          // Grow only where this run of wall ends; where it carries straight on, the two pieces meet.
+          a0 = x - (typeAtN(w, L, x - 1, y) ? 0 : Math.max(halfT(w, typeAtW(w, L, x, y - 1)), halfT(w, typeAtW(w, L, x, y))));
+          a1 = x + 1 + (typeAtN(w, L, x + 1, y) ? 0 : Math.max(halfT(w, typeAtW(w, L, x + 1, y - 1)), halfT(w, typeAtW(w, L, x + 1, y))));
         } else {
           a0 = y + Math.max(halfT(w, typeAtN(w, L, x - 1, y)), halfT(w, typeAtN(w, L, x, y)));
           a1 = y + 1 - Math.max(halfT(w, typeAtN(w, L, x - 1, y + 1)), halfT(w, typeAtN(w, L, x, y + 1)));
@@ -78,7 +82,14 @@ export function buildEdgeDrawables(w, wallsCfg) {
           const cont = isN ? typeAtN(w, L, x + 1, y) === ti : typeAtW(w, L, x, y + 1) === ti;
           // Fence boxes stay inside the tile edge; posts at the corners poke out a little.
           const fa0 = isN ? x : a0, fa1 = isN ? x + 1 : a1;
-          out.push(makeDrawable('fence', box(fa0, fa1, 0, type.height + 0.05), drawFence, { ...base, style, endPost: !cont, gate: feat === FEATURE.gate, pad: 6 }));
+          if (feat === FEATURE.gate) {
+            // A gateway is only its posts: one small box each, so the leaf between them sorts cleanly.
+            const lo = isN ? x : y, pb = 0.08, h = type.height + 0.05;
+            out.push(makeDrawable('fence', box(lo, lo + pb, 0, h), drawFence, { ...base, style, gate: true, postEnd: 'lo', pad: 6 }));
+            if (!cont) out.push(makeDrawable('fence', box(lo + 1 - pb, lo + 1, 0, h), drawFence, { ...base, style, gate: true, postEnd: 'hi', pad: 6 }));
+          } else {
+            out.push(makeDrawable('fence', box(fa0, fa1, 0, type.height + 0.05), drawFence, { ...base, style, endPost: !cont, gate: false, pad: 6 }));
+          }
         } else if (feat === FEATURE.door || feat === FEATURE.opening) {
           const lo = isN ? x : y, hi = lo + 1;
           if (feat === FEATURE.door) {

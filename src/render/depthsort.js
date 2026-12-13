@@ -25,6 +25,29 @@ export function compareBoxes(boxes, a, b) {
   return 0;
 }
 
+/**
+ * Order two boxes that intersect (no separating plane). They are put in order along the axis where
+ * they overlap least, which is the way they would separate if pushed apart; centre sums settle a
+ * perfect tie. Works on any array-like with boxes at offsets a and b.
+ * @param {ArrayLike<number>} boxes
+ * @param {number} a
+ * @param {number} b
+ * @returns {number} -1 if A is behind B, 1 if A is in front (never 0 for different boxes)
+ */
+export function tieBreak(boxes, a, b) {
+  let axis = 0, least = Infinity;
+  for (let k = 0; k < 3; k++) {
+    const lo = boxes[a + k] > boxes[b + k] ? boxes[a + k] : boxes[b + k];
+    const hi = boxes[a + k + 3] < boxes[b + k + 3] ? boxes[a + k + 3] : boxes[b + k + 3];
+    if (hi - lo < least) { least = hi - lo; axis = k; }
+  }
+  const ca = boxes[a + axis] + boxes[a + axis + 3], cb = boxes[b + axis] + boxes[b + axis + 3];
+  if (Math.abs(ca - cb) > EPS) return ca < cb ? -1 : 1;
+  let sa = 0, sb = 0;
+  for (let k = 0; k < 6; k++) { sa += boxes[a + k]; sb += boxes[b + k]; }
+  return sa < sb ? -1 : sa > sb ? 1 : 0;
+}
+
 export class DepthSorter {
   /** @param {number} [capacity] */
   constructor(capacity = 512) {
@@ -139,11 +162,7 @@ export class DepthSorter {
           if (Math.floor((ou - minU) / cell) !== cx || Math.floor((ov - minV) / cell) !== cy) continue;
           tested++;
           let cmp = compareBoxes(B, i * 6, j * 6);
-          if (cmp === 0) {
-            const si = B[i * 6] + B[i * 6 + 3] + B[i * 6 + 1] + B[i * 6 + 4] + B[i * 6 + 2] + B[i * 6 + 5];
-            const sj = B[j * 6] + B[j * 6 + 3] + B[j * 6 + 1] + B[j * 6 + 4] + B[j * 6 + 2] + B[j * 6 + 5];
-            cmp = si < sj || (si === sj && i < j) ? -1 : 1;
-          }
+          if (cmp === 0) cmp = tieBreak(B, i * 6, j * 6) || (i < j ? -1 : 1);
           if (cmp < 0) this._addEdge(j, i, e++); else this._addEdge(i, j, e++);
         }
       }
