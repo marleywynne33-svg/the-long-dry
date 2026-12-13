@@ -1,0 +1,270 @@
+# THE LONG DRY: complete build specification
+
+## FIRST ACTION
+
+Save this entire message, word for word, to `SPEC.md` in the repository root and commit it. It is the source of truth. Re-read the relevant sections before each task, because your memory of this message will fade as the session grows.
+
+Then write `CLAUDE.md` (under 100 lines: how to run, how to test, folder map, conventions, gotchas), `PLAN.md` (Milestone 1 broken into checkable tasks, later milestones as headings) and `PROGRESS.md` (done, broken, next, decisions made). Then build Milestone 1 without waiting for approval.
+
+Be ambitious within each milestone: handle empty states, error states and edge cases, not just the happy path. Do not work ahead into later milestones.
+
+---
+
+## REFERENCE IMAGES
+
+The repository holds four concept images. Move them into `reference/`, open and look at every one before writing any drawing or interface code. If any are missing, stop and tell me.
+
+| File | Match this |
+|---|---|
+| `01_gameplay_day.png` | camera angle, scale, colours, see-through near walls, HUD layout |
+| `02_gameplay_night.png` | darkness, torch cone, small glow around the player |
+| `03_inventory_and_health.png` | window style, item lists, body diagram |
+| `04_style_sheet.png` | palette, character shapes, tiles, props |
+
+They set the direction and the minimum quality. Improve on the detail (animation, texture, shading) but keep the look. Draw everything in code; do not use these images as game assets. Where an image and the written spec disagree, the spec wins (for example, unseen zombies are not drawn, even though the images show them all).
+
+Whenever you finish visual work, screenshot the game in the same situation at 1600x900, compare it side by side with the reference, list the differences, fix them and repeat. Show me both.
+
+---
+
+## 1. Context you cannot get from the repo
+
+- I am not a programmer. Explain things in plain language. Never ask me to edit code or run terminal commands.
+- I use Claude Code on the web in Chrome. I have no game engine and nothing installed locally.
+- The game must run in desktop Chrome from a GitHub Pages link.
+- I test by playing. Your report at the end of each milestone must tell me exactly what to click and what should happen.
+- This is a new, standalone, original game. Do not copy any existing game's names, art, map, text, UI layout or audio.
+
+## 2. Technical rules
+
+- Plain HTML, CSS and JavaScript (ES modules) with Canvas 2D. No framework, no bundler, no build step, no CDN, no runtime dependencies. All paths relative, so it works from a Pages subfolder.
+- `index.html` at the root. Code in `src/`, data in `data/` (JSON), tests in `tests/`, tools in `tools/`.
+- Folders in `src/`: `core` (loop, events, random, time), `world`, `entities`, `ai`, `systems`, `render`, `ui`, `audio`, `save`, `debug`.
+- JSDoc types on all exported functions. One job per file, aim for under 300 lines.
+- **Simulation never touches the DOM or canvas**, so it runs under Node. Rendering only reads state.
+- Fixed simulation step of 1/30 s with render interpolation. Cap catch-up at 5 steps per frame.
+- One seeded random generator for all gameplay randomness. `Math.random` is banned in `src/` outside audio noise.
+- Systems talk through an event bus.
+- All balance numbers live in `data/`, never buried in code. The numbers in this spec are starting values; put them there.
+- Target 60 fps with 150 active zombies; stay playable at 300. Off-screen zombies update at lower frequency. Cache static tiles to offscreen canvases per chunk. No per-frame allocations in hot loops.
+- Show a readable on-screen error panel for uncaught errors, with a "copy error" button so I can paste it to you.
+
+### Chrome traps (handle all of these)
+- Do not bind Ctrl, F5 or any browser shortcut (Ctrl+W closes the tab).
+- Suppress the context menu over the canvas.
+- Audio starts only after the first click.
+- Auto-pause when the tab is hidden or loses focus, and clear held keys.
+- Handle window resize and high-DPI screens. Keep pixel art crisp.
+- Stop the page scrolling on Space and arrow keys.
+- Warn before closing the tab with unsaved progress.
+
+## 3. Verification (required)
+
+- `npm test` runs `node --test` with no packages needed. Cover time, needs, damage, infection, inventory weight, loot, pathfinding, line of sight, noise, crafting and save round-trip.
+- For visuals, drive the real game in headless Chromium with Playwright as a development-only tool. Check for an already installed browser first. Take screenshots, look at them, and check the console has no errors. If you cannot get a browser working, tell me plainly and do not claim the visuals are verified.
+- Add `?seed=`, `?debug=1` and `?scenario=` URL parameters so any situation can be reproduced.
+- A task is done only when tests pass, the game loads with a clean console and you have seen the feature working. Show me the command output and screenshots as evidence.
+- At the end of each milestone, have a fresh subagent review the work against this spec and report gaps that affect correctness or play. Fix them.
+
+## 4. Git and publishing
+
+- Small commits with clear messages. Push often.
+- Add `.nojekyll`. At the end of Milestone 1, give me click-by-click steps to create the pull request, merge it and turn on GitHub Pages (deploy from `main`, root folder), and tell me the URL to expect.
+- Show the version and commit date on the main menu so I can tell whether the live page has updated.
+
+---
+
+# GAME DESIGN
+
+## 5. Pitch
+
+An isometric zombie survival simulation set in **Carrow Creek**, a fictional Australian country town in its fourth year of drought. The outbreak has happened. No rescue is coming. Survive as long as you can. There is no win screen; death shows how long you lasted, what killed you, distance walked, zombies put down, injuries and skills.
+
+**Priorities, in order:** tension, consequences, systems over scripts, readability. One zombie is manageable, three are dangerous, eight mean run. Every death must be traceable to something the player could have noticed.
+
+**Tone:** dry, quiet, understated. Australian English. No jokes in warnings or injury text. Violence is readable but not gory: small blood marks, no dismemberment.
+
+## 6. World, time and space
+
+- Grid of tiles, 1 tile = 1 metre. Isometric 2:1 diamonds, 64x32 px at 1x zoom. Zoom 0.75x to 2.5x on the mouse wheel.
+- Map 320x320 tiles in 32x32 chunks. Simulate 5x5 chunks around the player in full; the rest abstractly.
+- Data model supports floors -1 to 2. Only ground floor until Milestone 6.
+- Walls, doors, windows and fences sit on tile edges. Furniture occupies tiles.
+- Depth sorting must be correct from every side. Roofs hide when you are inside. Walls between the camera and you fade to 30% opacity.
+- 1 real second = 1 game minute (a day lasts 24 real minutes). Start at 07:00 on 14 January, high summer.
+- Speeds: paused, 1x, 5x, 20x. Drop to 1x when a zombie is seen, you are hurt, or a need turns critical.
+
+## 7. Art direction (all generated by code)
+
+Palette: bleached grass `#b9a66a`, red dirt `#a4522d`, bitumen `#3d3b39`, iron roof `#9aa3a6`, timber `#7a5534`, gum leaf `#6f7f5a`, water `#3f6f7a`, night `#0d1830`, danger `#d1432f`, safe `#7fa65a`.
+
+- Draw sprites procedurally to offscreen canvases at load, with seeded variation. Look everything up by sprite ID so any image can later be swapped for a PNG.
+- Characters about 48 px tall, 8 directions. Animations: idle, walk, run, sneak, swing, shove, stagger, fall, lie, die.
+- Zombies vary in clothing, hair, skin tone, posture and gait, and must be distinguishable from the player at a glance (hunched, uneven walk).
+- Terrain: dirt, dry grass, bitumen, gravel, concrete, floorboards, carpet, lino, creek bed, water.
+- Props: beds, couches, tables, chairs, fridges, stoves, sinks, cupboards, wardrobes, shelves, counters, toilets, sheds, rainwater tanks, windmills, fences, gum trees, dead trees, shrubs, rubbish.
+- Lighting: smooth day and night tint, warm window light while power is on, torch cone, soft shadows under objects, heat shimmer at midday (can be switched off).
+
+## 8. Sound (synthesised with Web Audio)
+
+Footsteps by surface, door open and close, locked rattle, window smash, melee whoosh and impact, zombie idle groan, alert cry and banging, heartbeat at high stress, wind, cicadas by day, crickets by night, rain, generator hum, UI clicks. Positional volume and panning, muffled through walls. Separate volume sliders and mute. No music except a short, sparse menu drone.
+
+## 9. Controls (rebindable)
+
+| Action | Key |
+|---|---|
+| Move | WASD |
+| Run | Shift |
+| Sneak (toggle) | C |
+| Face and aim | Mouse |
+| Attack | Left click |
+| Context menu | Right click |
+| Shove or stomp | F |
+| Interact | E |
+| Inventory | I or Tab |
+| Health | H |
+| Crafting | B |
+| Skills | K |
+| Map | M |
+| Pause | Space |
+| Speed | 1, 2, 3 |
+| Quicksave / quickload | F6 / F9 |
+| Close window or pause menu | Esc |
+
+WASD is relative to the screen: W moves up the screen.
+
+Speeds in tiles per second: sneak 1.2, walk 2.2, run 4.2. Zombie walk 1.1, chase 2.0. Injuries, load and exhaustion reduce your speed.
+
+## 10. Needs (each 0 to 100, with four named stages, an icon and a tooltip saying cause and cure)
+
+| Need | Rise per game hour | Effect at worst |
+|---|---|---|
+| Thirst | 4, doubled by heat or exertion | health loss, then death |
+| Hunger | 2.5 | slower healing, weak swings, then death |
+| Tiredness | 5 while awake | poor vision, slow actions, collapse into sleep |
+| Stress | from events | wider attack misses, heartbeat, poor sleep |
+| Boredom | 2 indoors and idle | feeds stress |
+| Pain | from injuries | slow actions, no sleep |
+
+- **Stamina** 0 to 100: running costs 6/s, a swing 4 to 14; recovers 8/s still, 4/s walking. Below 20, damage halves.
+- **Body temperature:** depends on air temperature, sun, shade, clothing, wetness and exertion. Heat exhaustion, then heat stroke. Summer days 38 to 44 degrees C.
+- Sleeping needs a safe spot, restores tiredness at 12 per hour, and can be interrupted by noise.
+
+## 11. Health and injuries
+
+- Body parts: head, neck, torso, left and right arm, hand, leg, foot. A body diagram shows each.
+- Hidden overall blood and condition, shown as words and colour, not a number.
+- Wounds: scratch, laceration, bite, fracture, burn. Each has bleeding rate, pain, healing time and dirtiness.
+- A zombie hit lands 70% scratch, 22% laceration, 8% bite. Clothing on that part can block it.
+- Zombie infection chance: scratch 7%, laceration 25%, bite 96%. Adjustable or off in world settings. The player is never told for certain: queasy at 6 to 12 h, fever at 24 h, death at 48 to 72 h. Ordinary fever can look the same.
+- Bacterial infection: dirty untreated wounds, curable with antibiotics.
+- Treatment: clean, disinfect, bandage (becomes dirty, needs changing), stitch, splint, painkillers, rest. Improvise bandages from clothing.
+
+## 12. Skills and character
+
+Skills 0 to 10, learned by doing: Blunt, Blade, Firearms, Sneak, Fitness, Strength, Carpentry, Mechanics, First Aid, Cooking, Farming, Fishing, Foraging, Electrical. Level n needs 100 x n XP. Skill books double XP for a level range.
+
+**Occupations** (points to spend on traits in brackets): Unemployed (8), Nurse (+3 First Aid; 4), Sparky (+3 Electrical; 4), Farmhand (+2 Farming, +1 Strength; 4), Chef (+3 Cooking, +1 Blade; 4), Mechanic (+3 Mechanics; 4), Teacher (books 25% faster; 6), Police (+2 Firearms, +1 Fitness; 2), Chippy (+3 Carpentry; 4).
+
+**Positive traits (cost):** Fit (4), Strong (4), Light Sleeper (2), Keen Eyes (3), Thick Skin (4), Heat Tolerant (3), Quiet Step (3), Organised (+25% container space, 2), Fast Healer (3).
+**Negative traits (refund):** Unfit (4), Weak (4), Heavy Sleeper (2), Short-Sighted (3), Thin Skin (4), Smoker (stress without cigarettes, 2), Clumsy (noisier, 2), Fear of Blood (3), Slow Healer (3), Big Eater (2).
+
+Opposite traits are mutually exclusive. Unspent points may not be negative.
+
+## 13. Inventory and items
+
+- Carry by weight: 12 kg comfortable, plus Strength and bags. Overload slows you and drains stamina.
+- Slots: head, torso, legs, feet, hands, back, belt, main hand, off hand. Containers nest once.
+- Two panels side by side (yours, and nearby containers and floor). Drag and drop, double-click to move, take all, sort, filter, tooltips with weight, condition and effect.
+- Transfers, eating, bandaging and crafting take time, show a progress bar and cancel on movement or damage.
+- Each item: id, name, category, weight, condition, stack limit, uses, spoil time, tags, sprite ID.
+
+**At least 90 items, including:** tinned beans, tinned fruit, bread, snags, meat pie, biscuits, instant noodles, rice, apples, potatoes; water bottle, jerry can, soft drink, cordial; bandage, rag, antiseptic, painkillers, antibiotics, suture kit, splint; cricket bat, hammer, crowbar, axe, shovel, fence picket, pipe, kitchen knife, machete; a rare single-barrel shotgun and bolt-action rifle with ammunition; planks, nails, sheet metal, tarp, rope, duct tape, wire, glue; torch, batteries, radio, lighter, matches, can opener; backpack, duffel, fanny pack; wide-brim hat, singlet, work shirt, jeans, boots, leather jacket, gloves; skill books, newspapers, deck of cards; seeds, fishing line, hooks, generator, fuel.
+
+## 14. Loot
+
+Tables per room type: kitchen, bedroom, bathroom, laundry, lounge, shed, pub, servo, supermarket, pharmacy, clinic, police station, school, hardware, farm store. Contents are decided on first opening, from the seed, and then persist. Scarcity setting: plentiful, normal, scarce. Police stations are not guaranteed to hold a gun. The starting house always has water, one day of food and one poor weapon.
+
+## 15. Noise, sight and stealth
+
+Noise radius in tiles: sneak step 2, walk 5, run 10, door 6, melee hit 8, window smash 20, shouting 25, hammering 25, generator 30, car 35, gunshot 80. Each closed wall or door in the way reduces it by 40%. Rain and wind mask it. Debug view draws the circles.
+
+Player sight: 120 degree cone, 20 tiles by day, 6 at night without light, plus 2 tiles all round for hearing-based awareness. Walls block sight, windows do not. Unseen zombies are not drawn. Explored areas stay dimly remembered.
+
+## 16. Zombies
+
+- States: idle, wander, investigate, chase, attack, bash, feed, stunned, down, dead. Each transition is testable.
+- Sight: 110 degree cone, 14 tiles by day, 8 at night. Detection builds over time and is slower if you sneak or use cover.
+- They remember your last known position and search it for 30 to 90 game minutes.
+- A* pathfinding with a per-frame budget; simple steering when the line is clear. They must not jitter, overlap completely or stick on corners.
+- Doors, windows and barricades have hit points; several zombies break them faster.
+- Attack has a visible wind-up you can dodge. Knocked-down zombies can be stomped. Three or more in contact can drag you down.
+- Groups form loosely and drift. Migration moves groups between areas every few game days.
+- Population: about 250 at start, denser in town. Settings: population, speed, strength, toughness, senses, respawn.
+
+## 17. Combat
+
+Swing has wind-up, arc and recovery. Facing matters. Weapons differ in damage, reach, speed, knockback, stamina cost, durability and targets per swing. Head hits kill faster. Shove is cheap and buys space. Weapons break. Guns jam when poor, reload slowly, scale with skill and bring the neighbourhood.
+
+## 18. The town
+
+Hand-laid main street with pub, servo, supermarket, clinic and chemist, police station, hardware store, primary school, hall and about 30 houses. Outskirts: grain silos, rail siding, caravan park, footy oval, cemetery, rubbish tip. Rural: 8 farm properties with windmills and tanks, a dry creek with a few waterholes, bushland. Invented signage and business names. Buildings are data templates with rooms, so they can be edited. Every building can be entered. The map screen fills in as you explore and allows personal markers.
+
+## 19. The world running down
+
+Mains power fails on a random day between 5 and 20, water between 3 and 15. Fridge food spoils. Then: tank water (boil creek water or risk illness), generators (need fuel; fumes kill indoors), gas bottles, campfires (visible and risky). Grass, weeds and broken windows increase over weeks.
+
+## 20. Building, crafting, food
+
+Barricade doors and windows, dismantle furniture, build fences, walls, doors, crates, rain collectors and beds. Craft bandages, splints, spears, torches, traps. Recipes are data with inputs, tools, skill and time, and show what is missing. Cook on stove or fire; food can burn or cause illness. Farm in plots that need water (scarce). Fish the waterholes, forage, set rabbit snares.
+
+## 21. Weather
+
+Clear, heatwave, dust storm, dry lightning, rare heavy storm, bushfire smoke. Forecast on the radio while broadcasts last. Each affects sight, hearing, temperature, water and fire.
+
+## 22. Vehicles (Milestone 9)
+
+Ute, sedan, old tractor. Fuel, battery, tyres, engine condition, boot storage, keys or hotwiring by skill. Momentum-based handling. Crashes injure. Engines draw crowds.
+
+## 23. Interface
+
+- HUD: need icons top right (only when relevant), time and temperature top centre, weapon and stamina bottom left, small message log bottom right.
+- Windows are draggable, remember position, close with Esc. UI scale 80 to 150%.
+- Menus: main, new game (character, world), load (3 slots), settings (video, audio, controls, accessibility), pause.
+- Accessibility: never rely on colour alone, screen shake off switch, readable fonts of at least 14 px.
+- A skippable tutorial of short prompts that appear when first relevant.
+
+## 24. Saving
+
+IndexedDB, 3 slots, versioned format with migration. Autosave on sleeping and every 3 game hours. Keep the previous save as backup and fall back to it if the newest is corrupt. Export and import save as a file. Permadeath on by default, with a clearly labelled option to turn it off. Loading must restore zombies, containers, doors, wounds, time and random state exactly.
+
+## 25. Debug menu (`?debug=1`)
+
+FPS, entity and chunk counts, spawn item or zombie, teleport, god mode, set time and weather, reveal map, show paths, sight cones and noise.
+
+---
+
+# 26. MILESTONES AND ACCEPTANCE TESTS
+
+Each ends with a playable build. Stop after each and wait for me to say "continue".
+
+1. **Walkabout.** Loop, iso render, one house and yard, movement, collision, doors, depth sorting, camera, zoom, debug overlay. *Accept:* I can walk all round the house, open every door and never walk through a wall or see wrong overlap.
+2. **First blood.** Zombies, sight, hearing, pathfinding, shove, melee, stamina, vision cone, simple health, death screen. *Accept:* I can sneak past one, lure it with noise, beat one, and be overwhelmed by eight.
+3. **Scavenger.** Inventory, containers, loot, context menu, timed actions, eating and drinking. *Accept:* I can search the house, carry loot in a bag and feel the weight limit.
+4. **Staying alive.** All needs, body-part wounds, infection, treatment, sleep, spoilage. *Accept:* I can get hurt, patch myself up and die of neglect.
+5. **The town.** Full map, chunks, map screen, save and load, export. *Accept:* save, close Chrome, reload, and everything is as I left it.
+6. **Holding out.** Barricades, building, crafting, skills, books, power and water failure, upper floors. *Accept:* I can secure a house and survive a week.
+7. **The long haul.** Weather, heat, farming, fishing, foraging, cooking, migration.
+8. **Who you are.** Character creation, occupations, traits, settings, rebinding, tutorial, accessibility.
+9. **Wheels.** Vehicles.
+10. **Polish.** Balance from my feedback, performance, audio, bug sweep, a README in plain language.
+
+Not wanted unless I ask: multiplayer, human NPCs, mobile or touch controls, controller support, mods.
+
+## 27. How to report back (every milestone)
+
+In plain language, under one screen: what works, how to get it onto my live link, what to try (5 numbered steps with expected results), known problems, what you decided on your own, and what comes next. Attach screenshots. Never describe something as working unless you ran it.
+
+## 28. When unsure
+
+Decide, note it in `PROGRESS.md` and keep going. Stop and ask only before deleting my work, changing the technology, adding a runtime dependency, or cutting a feature in this spec. If something is too big for one go, split it and say so. When I report a bug, reproduce it with a test or scenario first, then fix the cause.
