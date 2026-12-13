@@ -26,7 +26,7 @@ import { attachEventLog } from './eventlog.js';
 import { applyScenario } from './scenario.js';
 import { placeWorldItems, floorItems } from './items.js';
 import { initContainers } from './containers.js';
-import { initInventory } from './inventory.js';
+import { initInventory, loadInfo } from './inventory.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
 import { attachInventoryLog } from './invlog.js';
@@ -155,6 +155,8 @@ export function stepSim(sim, input, dt) {
       if (cause) cancelActions(sim, cause);
     }
   } else if (p.queue.length) cancelActions(sim, 'dead');
+  // What you carry slows you, tires you and can stop you running (MILESTONE3.md load stages).
+  p.load = loadInfo(sim);
   stepPlayerControl(sim, input, dt);
   stepDoors(sim.world, dt, sim.data.files.walls.door.swingSeconds);
   stepBarriers(sim.world, dt);

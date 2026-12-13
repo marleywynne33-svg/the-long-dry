@@ -90,7 +90,7 @@ export function playerView(v, sim, alphaT, dt) {
   v.dt = dt;
   const w = p.weapon ? c.weapons[p.weapon.type] : null;
   v.weapon = p.weapon ? p.weapon.type : null;
-  v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null;
+  v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null; v.weaponHead = w ? w.head || null : null;
   v.actionKind = 'none'; v.k = 0;
   if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
   if (p.down) {

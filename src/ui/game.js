@@ -9,6 +9,7 @@ import { speedMultiplier, setSpeed, togglePause, dropToNormalSpeed } from '../co
 import { Renderer } from '../render/renderer.js';
 import { zoomBy, screenToGround } from '../render/camera.js';
 import { attachFightSounds, bodySounds } from '../audio/fight.js';
+import { attachItemSounds } from '../audio/items.js';
 import { countCrossings } from '../world/lineofsight.js';
 import { IconBank } from '../render/icons.js';
 
@@ -55,6 +56,7 @@ export class Game {
     this.unsubs.push(bus.on('playerHit', (e) => { if (!e.god) shake(feel.shake * 0.8); }));
     if (ui.audio) {
       this.unsubs.push(...attachFightSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
+      this.unsubs.push(...attachItemSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
       this.unsubs.push(bus.on('footstep', (e) => ui.audio.footstep(e.surface, e.mode)));
       this.unsubs.push(bus.on('door', (e) => ui.audio.door(e.action, e.door.kind)));
     }

@@ -23,10 +23,12 @@ import { stopNavigating } from '../ai/navigate.js';
 export function startAttack(sim, kind, facing) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks[kind];
   if (!a || p.dead || p.action) return false;
-  const short = p.stamina < a.stamina;
+  // A heavy load makes every swing cost more (MILESTONE3.md load stages).
+  const cost = a.stamina * (p.load ? p.load.stamina : 1);
+  const short = p.stamina < cost;
   const weak = p.stamina < c.stamina.weakBelow;
   const k = short ? c.stamina.overdraftTime : 1;
-  p.stamina = Math.max(0, p.stamina - a.stamina);
+  p.stamina = Math.max(0, p.stamina - cost);
   p.facing = p.prevFacing = facing;
   p.action = { kind, t: 0, windup: a.windup * k, active: c.activeSeconds * k, recover: a.recover * k, hit: [], landed: 0, slow: short, weak };
   sim.bus.emit('attackStart', { kind, x: p.x, y: p.y, slow: short });
@@ -186,7 +188,7 @@ export function killZombie(sim, z, quiet = false) {
 export function shoveOff(sim) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks.shove;
   if (!p.down || p.standT > 0) return;
-  p.stamina = Math.max(0, p.stamina - a.stamina);
+  p.stamina = Math.max(0, p.stamina - a.stamina * (p.load ? p.load.stamina : 1));
   for (const z of sim.zombies) {
     if (z.state === 'dead' || z.state === 'down') continue;
     if (Math.hypot(z.x - p.x, z.y - p.y) - z.r > a.reach + 0.3) continue;

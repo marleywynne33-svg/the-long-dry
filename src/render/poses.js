@@ -23,7 +23,7 @@ function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); 
  * @property {number} idleTime
  * @property {boolean} [backwards]
  * @property {string} action     none | windup | strike | recover | stagger | fall | down | getup | dead | feed | bash | climb
- * @property {string} actionKind bat | picket | punch | shove | stomp | zombie
+ * @property {string} actionKind bat | picket | hammer | crowbar | axe | shovel | pipe | knife | machete | punch | shove | stomp | zombie
  * @property {number} k          progress through the action, 0..1
  * @property {string|null} weapon bat | picket | null
  * @property {number} weaponLength metres
@@ -116,6 +116,8 @@ function tip(P, df, ds, dz, len) {
   set(P, TIP, P[HAND_R * 3] + (df / l) * len, P[HAND_R * 3 + 1] + (ds / l) * len, P[HAND_R * 3 + 2] + (dz / l) * len);
 }
 
+const NOT_SWINGS = new Set(['punch', 'shove', 'stomp', 'zombie', 'none']);
+
 function actionArms(c, P, leanF, chestZ, hipZ) {
   const k = ease(c.k), K = c.actionKind, len = c.weaponLength || 0.85;
   if (c.action === 'none' || c.action === 'feed' && c.kind === 'player') return;
@@ -129,7 +131,17 @@ function actionArms(c, P, leanF, chestZ, hipZ) {
     if (c.weapon) tip(P, 0.3, 0.6, 0.2, len);
     return;
   }
-  if ((K === 'bat' || K === 'picket') && (c.action === 'windup' || c.action === 'strike' || c.action === 'recover')) {
+  const swinging = c.action === 'windup' || c.action === 'strike' || c.action === 'recover';
+  if (K === 'knife' && swinging) {
+    // A short stab from the hip, the blade forward.
+    const out = c.action === 'windup' ? -0.08 * k : c.action === 'strike' ? 0.5 : 0.5 * (1 - k);
+    set(P, HAND_R, leanF + out + 0.08, 0.12, chestZ - 0.14); set(P, EL_R, leanF + out * 0.5, 0.24, chestZ - 0.2);
+    set(P, HAND_L, leanF + 0.12, -0.18, chestZ - 0.2); set(P, EL_L, leanF + 0.02, -0.25, chestZ - 0.3);
+    tip(P, 1, -0.05, 0.1, len);
+    return;
+  }
+  // Every other weapon (bat, picket, hammer, crowbar, axe, shovel, pipe, machete) swings.
+  if (c.weapon && !NOT_SWINGS.has(K) && swinging) {
     // Two-handed swing: up and back, across the front from right to left, then down.
     let hf, hs, hz, df, ds, dz;
     if (c.action === 'windup') { hf = lerp(leanF + 0.1, leanF - 0.12, k); hs = lerp(0.2, 0.16, k); hz = lerp(chestZ - 0.42, chestZ + 0.22, k); df = lerp(-0.25, -0.7, k); ds = 0.25; dz = lerp(1, 0.45, k); }

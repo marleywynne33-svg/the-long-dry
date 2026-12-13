@@ -157,21 +157,47 @@ function boot(ctx, j, fx, fy, color, rc) {
 
 function weapon(ctx, c, rc) {
   const u0 = J[HAND_R * 3], v0 = J[HAND_R * 3 + 1], u1 = J[TIP * 3], v1 = J[TIP * 3 + 1];
-  const wide = c.weapon === 'bat';
+  const wide = c.weapon === 'bat', h = c.weaponHead, blade = h && h.shape === 'blade';
+  const thick = wide ? 4.6 : c.weapon === 'pipe' ? 4 : blade ? 3.6 : 3.4;
+  // A bat narrows to its handle, a blade starts past its grip: draw the main part from there.
+  const from = wide ? 0.3 : blade ? 0.36 : 0;
   for (let pass = 0; pass < 2; pass++) {
     ctx.strokeStyle = pass ? c.weaponColour || '#d9b67a' : rc.outline;
-    ctx.lineWidth = (wide ? 4.6 : 3.4) + (pass ? 0 : rc.lw * 2);
+    ctx.lineWidth = thick + (pass ? 0 : rc.lw * 2);
     ctx.beginPath();
-    // A bat narrows to its handle; draw the blade from a third of the way along.
-    ctx.moveTo(u0 + (u1 - u0) * (wide ? 0.3 : 0), v0 + (v1 - v0) * (wide ? 0.3 : 0));
+    ctx.moveTo(u0 + (u1 - u0) * from, v0 + (v1 - v0) * from);
     ctx.lineTo(u1, v1);
     ctx.stroke();
   }
-  if (wide) {
+  if (wide || blade) {
     for (let pass = 0; pass < 2; pass++) {
       ctx.strokeStyle = pass ? c.weaponGrip || '#6b4a2e' : rc.outline;
-      ctx.lineWidth = 2.2 + (pass ? 0 : rc.lw * 2);
-      ctx.beginPath(); ctx.moveTo(u0, v0); ctx.lineTo(u0 + (u1 - u0) * 0.32, v0 + (v1 - v0) * 0.32); ctx.stroke();
+      ctx.lineWidth = (blade ? 3 : 2.2) + (pass ? 0 : rc.lw * 2);
+      ctx.beginPath(); ctx.moveTo(u0, v0); ctx.lineTo(u0 + (u1 - u0) * (from + 0.02), v0 + (v1 - v0) * (from + 0.02)); ctx.stroke();
+    }
+  }
+  if (h && !blade) weaponHead(ctx, h, u0, v0, u1, v1, rc);
+}
+
+/** The working end of a tool held as a weapon: hammer head, crowbar hook, axe blade, spade. */
+function weaponHead(ctx, h, u0, v0, u1, v1, rc) {
+  const len = Math.hypot(u1 - u0, v1 - v0) || 1;
+  const dx = (u1 - u0) / len, dy = (v1 - v0) / len, nx = -dy, ny = dx;
+  const P = (a, b) => [u1 + dx * a + nx * b, v1 + dy * a + ny * b];
+  ctx.fillStyle = h.colour; ctx.strokeStyle = rc.outline; ctx.lineWidth = rc.lw;
+  const poly = (pts) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) ctx.lineTo(q[0], q[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  if (h.shape === 'hammer') poly([P(-2.6, -6), P(2.6, -6), P(2.6, 5), P(-2.6, 5)]);
+  else if (h.shape === 'axe') {
+    poly([P(-4, -1.5), P(3, -1.5), P(5.5, 9), P(-6.5, 9)]);
+    if (h.edge) { ctx.fillStyle = h.edge; poly([P(-6.5, 9), P(5.5, 9), P(5, 7), P(-6, 7)]); }
+  } else if (h.shape === 'spade') poly([P(-1, -4.2), P(10, -4.6), P(13, 0), P(10, 4.6), P(-1, 4.2)]);
+  else if (h.shape === 'hook') {
+    ctx.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? h.colour : rc.outline;
+      ctx.lineWidth = 3.4 + (pass ? 0 : rc.lw * 2);
+      const a = P(0, 0), b = P(4, 0), q = P(5, 5);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], q[0], q[1]); ctx.stroke();
     }
   }
 }

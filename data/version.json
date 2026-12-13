@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "milestone": 2,
   "milestoneName": "First blood",
-  "updated": "2026-12-13T11:54:56Z",
+  "updated": "2026-12-13T11:58:44Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
@@ -35,6 +35,7 @@
     "src/ai/senses.js",
     "src/audio/audio.js",
     "src/audio/fight.js",
+    "src/audio/items.js",
     "src/core/build.js",
     "src/core/data.js",
     "src/core/events.js",
