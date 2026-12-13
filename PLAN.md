@@ -55,7 +55,7 @@ Tick items only when tests pass, the game loads with a clean console, and the fe
 - [x] Tests: random, events, time, loop, world build, edges, collision fuzz, doors, depth sort (ray-cast ground truth), sim determinism, data, Math.random ban, JSDoc, DOM-free sim
 - [x] Playwright screenshots of scenarios, compared side by side with reference 01 and 02
 - [x] Fresh subagent review against the spec; fix gaps
-- [ ] Report with click-by-click PR / merge / Pages steps
+- [x] Report with click-by-click PR / merge / Pages steps
 
 ## Milestone 2: First blood
 
@@ -67,48 +67,48 @@ Details and numbers: MILESTONE2.md (wins over SPEC.md). Seconds are simulation s
 - [x] Stress test: 150 moving placeholders, frame times before and after
 
 ### Phase B: zombies and senses
-- [ ] Zombie data (health, speeds, radius, attack timings, damage, max 4 attackers) and seeded looks
-- [ ] Spawning: 12 outdoors, at least 20 m from the start, no respawn, `?zombies=N`
-- [ ] State machine: idle, wander, investigate, chase, attack, bash, feed, stunned, down, dead; table in ARCHITECTURE.md
-- [ ] Zombie sight: 110 degree cone, 14 m day / 8 m night blended; walls, closed doors, shed, tank, trunks block
-- [ ] Detection meter with distance formula, movement multipliers, saltbush cover, thresholds, decay, touch
-- [ ] Last known position search (6 m, 30-90 s), then wander
-- [ ] Player sight: 120 degree cone to the mouse, 20 m / 6 m, 2 m all round; unseen zombies hidden with 0.2 s fade
-- [ ] Ground outside the view dimmed a little; ripple and log line for unseen noises nearby
-- [ ] Drop to 1x when a zombie comes into view
-- [ ] Noise events with radii, x0.6 per wall or closed door, newer louder replaces, chasers ignore noise
-- [ ] Shout (Q), alert cry once per 30 s, idle groans (sound only)
+- [x] Zombie data (health, speeds, radius, attack timings, damage, max 4 attackers) and seeded looks
+- [x] Spawning: 12 outdoors, at least 20 m from the start, no respawn, `?zombies=N`
+- [x] State machine: idle, wander, investigate, chase, attack, bash, feed, stunned, down, dead; table in ARCHITECTURE.md
+- [x] Zombie sight: 110 degree cone, 14 m day / 8 m night blended; walls, closed doors, shed, tank, trunks block
+- [x] Detection meter with distance formula, movement multipliers, saltbush cover, thresholds, decay, touch
+- [x] Last known position search (6 m, 30-90 s), then wander
+- [x] Player sight: 120 degree cone to the mouse, 20 m / 6 m, 2 m all round; unseen zombies hidden with 0.2 s fade
+- [x] Ground outside the view dimmed a little; ripple and log line for unseen noises nearby
+- [x] Drop to 1x when a zombie comes into view
+- [x] Noise events with radii, x0.6 per wall or closed door, newer louder replaces, chasers ignore noise
+- [x] Shout (Q), alert cry once per 30 s, idle groans (sound only)
 
 ### Phase C: getting around
-- [ ] A* on tiles respecting edge walls, doors, gates and furniture; no corner cutting; budget per step
-- [ ] Straight steering when clear; chase repath every 0.5 s; stuck detection (2 s), repath, give up
-- [ ] Separation: no stacking, no jitter, no sticking on corners or frames
-- [ ] Barrier health (interior door 60, exterior 120, gate 80, window 30); bashing 10 per 1.2 s, shake, damage marks
-- [ ] Broken doors stay broken; broken windows climbable in 2 s, hittable while climbing
+- [x] A* on tiles respecting edge walls, doors, gates and furniture; no corner cutting; budget per step
+- [x] Straight steering when clear; chase repath every 0.5 s; stuck detection (2 s), repath, give up
+- [x] Separation: no stacking, no jitter, no sticking on corners or frames
+- [x] Barrier health (interior door 60, exterior 120, gate 80, window 30); bashing 10 per 1.2 s, shake, damage marks
+- [x] Broken doors stay broken; broken windows climbable in 2 s, hittable while climbing
 
 ### Phase D: fighting
-- [ ] Cricket bat on the verandah, fence picket by the woodpile; E swaps; punch when empty-handed
-- [ ] Attacks per the weapons table: wind-up, 0.1 s active strike, recover, arc, reach, targets, durability
-- [ ] Head hits (10%, double), stagger 0.5 s, knockdown 2.5-4 s, knockback never through walls
-- [ ] Shove and stomp on F
-- [ ] Stamina rules (run cost, recovery, under 20 half damage, overdraft 1.5x time, can't run under 5 until 20)
-- [ ] Zombie attack: wind-up 0.6 s with rearing pose and red ring, strike 0.15 s, cooldown 1 s, 8-14 damage, max 4
-- [ ] Combat feel: 60 ms hit pause, white flash, blood mark, weapon sounds, screen shake (setting), whoosh
-- [ ] Animations: player and zombie poses from reference 07, any direction, blended
+- [x] Cricket bat on the verandah, fence picket by the woodpile; E swaps; punch when empty-handed
+- [x] Attacks per the weapons table: wind-up, 0.1 s active strike, recover, arc, reach, targets, durability
+- [x] Head hits (10%, double), stagger 0.5 s, knockdown 2.5-4 s, knockback never through walls
+- [x] Shove and stomp on F
+- [x] Stamina rules (run cost, recovery, under 20 half damage, overdraft 1.5x time, can't run under 5 until 20)
+- [x] Zombie attack: wind-up 0.6 s with rearing pose and red ring, strike 0.15 s, cooldown 1 s, 8-14 damage, max 4
+- [x] Combat feel: 60 ms hit pause, white flash, blood mark, weapon sounds, screen shake (setting), whoosh
+- [x] Animations: player and zombie poses from reference 07, any direction, blended
 
 ### Phase E: health and death
-- [ ] Health 0-100; under 30: 85% speed and darkened screen edge
-- [ ] Drag down by 3+ in contact for 1.5 s; down: 1.5x damage, no attacks, F shoves off, 1.5 s to stand
-- [ ] Death: animation, zombies feed, 2 s fade, death screen (cause, time, distance, kills, hits, last five events)
-- [ ] Try again (same seed), New seed, Main menu; everything resets cleanly
-- [ ] HUD: health and stamina bottom centre, weapon and condition bottom left
+- [x] Health 0-100; under 30: 85% speed and darkened screen edge
+- [x] Drag down by 3+ in contact for 1.5 s; down: 1.5x damage, no attacks, F shoves off, 1.5 s to stand
+- [x] Death: animation, zombies feed, 2 s fade, death screen (cause, time, distance, kills, hits, last five events)
+- [x] Try again (same seed), New seed, Main menu; everything resets cleanly
+- [x] HUD: health and stamina bottom centre, weapon and condition bottom left
 
 ### Phase F: polish and proof
-- [ ] Sounds: groan, alert cry, bashing, door breaking, glass, whoosh, impacts per weapon, grunt, breathing, heartbeat, body fall; positional and muffled
-- [ ] Debug overlays (sight cones, detection, noise circles, paths, states); spawn at cursor, kill all, god mode
-- [ ] Scenarios m2_sneak, m2_lure, m2_duel, m2_horde8, m2_door_bash, m2_night, m2_stress150
-- [ ] Tests for everything listed under "Proof required"
-- [ ] Seven browser play-throughs with screenshots; compare with references 05 and 08
+- [x] Sounds: groan, alert cry, bashing, door breaking, glass, whoosh, impacts per weapon, grunt, breathing, heartbeat, body fall; positional and muffled
+- [x] Debug overlays (sight cones, detection, noise circles, paths, states); spawn at cursor, kill all, god mode
+- [x] Scenarios m2_sneak, m2_lure, m2_duel, m2_horde8, m2_door_bash, m2_night, m2_stress150
+- [x] Tests for everything listed under "Proof required"
+- [x] Seven browser play-throughs with screenshots; compare with references 05 and 08
 - [ ] 150 zombies performance numbers; fresh subagent review; IDEAS.md; report
 
 ## Milestone 3: Scavenger
