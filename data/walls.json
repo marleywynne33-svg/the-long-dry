@@ -33,5 +33,6 @@
     "gate": "#7a5534",
     "outline": "#2b2620"
   },
-  "door": { "swingSeconds": 0.28, "panelThickness": 0.05, "clearance": 0.02 }
+  "door": { "swingSeconds": 0.28, "panelThickness": 0.05, "clearance": 0.02 },
+  "barriers": { "_about": "Health of things zombies bash through (MILESTONE2.md).", "interiorDoor": 60, "exteriorDoor": 120, "gate": 80, "window": 30, "shakeSeconds": 0.2 }
 }

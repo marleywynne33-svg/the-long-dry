@@ -1,0 +1,10 @@
+{
+  "_about": "Noise radii in metres (MILESTONE2.md). Each wall, window or closed door between the source and a listener multiplies the radius by wallFactor.",
+  "wallFactor": 0.6,
+  "radius": {
+    "sneakStep": 2, "walkStep": 5, "runStep": 10, "door": 6, "meleeHit": 8,
+    "zombieBash": 10, "alertCry": 12, "windowSmash": 20, "shout": 25
+  },
+  "rememberSeconds": 1.5,
+  "ripple": { "maxDistance": 16, "messageEverySeconds": 6, "keepSeconds": 2 }
+}

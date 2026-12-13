@@ -4,6 +4,8 @@
  * ?debug=1          opens the debug panel and overlays
  * ?scenario=<id>    skips the menu and loads a situation from data/scenarios.json
  * ?mute=1           starts with sound muted (automated screenshots)
+ * ?zombies=<n>      overrides how many zombies a new game starts with (0-400)
+ * ?placeholders=<n> render stress test: n walking figures that are only drawn (0-400)
  */
 
 /**
@@ -12,7 +14,20 @@
  * @property {boolean} debug
  * @property {string|null} scenario
  * @property {boolean} mute
+ * @property {number|null} zombies
+ * @property {number} placeholders
  */
+
+/**
+ * A whole number from 0 to 400, or null if missing or not a number.
+ * @param {string|null} v
+ * @returns {number|null}
+ */
+function count(v) {
+  if (v === null || v.trim() === '') return null;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.max(0, Math.min(400, n)) : null;
+}
 
 /**
  * Parse a query string such as "?seed=abc&debug=1".
@@ -27,5 +42,7 @@ export function parseParams(search) {
     debug: p.get('debug') === '1' || p.get('debug') === 'true',
     scenario: clean(p.get('scenario')),
     mute: p.get('mute') === '1',
+    zombies: count(p.get('zombies')),
+    placeholders: count(p.get('placeholders')) || 0,
   };
 }

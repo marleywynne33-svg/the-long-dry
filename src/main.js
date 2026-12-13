@@ -9,7 +9,8 @@ import { Input } from './ui/input.js';
 import { Game } from './ui/game.js';
 import { Hud } from './ui/hud.js';
 import { WindowManager } from './ui/windows.js';
-import { mainMenu, pauseMenu, controlsBody, settingsBody } from './ui/menus.js';
+import { mainMenu, pauseMenu, controlsBody, settingsBody, deathScreen } from './ui/menus.js';
+import { deathSummary } from './systems/eventlog.js';
 import { installErrorPanel, showError } from './ui/errors.js';
 import { loadSettings, saveSettings } from './save/settings.js';
 import { AudioSystem } from './audio/audio.js';
@@ -17,6 +18,7 @@ import { DebugPanel } from './debug/panel.js';
 import { playerPlace } from './render/fade.js';
 import { hourOfDay, daylight } from './core/time.js';
 import { loadSpriteOverrides, loadImageElement } from './render/overrides.js';
+import { addPlaceholders } from './debug/stress.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -45,7 +47,6 @@ const LATER = {
   map: 'The map arrives in Milestone 5.',
   quicksave: 'Saving arrives in Milestone 5.',
   quickload: 'Loading arrives in Milestone 5.',
-  shove: 'Shoving arrives in Milestone 2.',
 };
 
 async function main() {
@@ -75,10 +76,20 @@ async function main() {
   const openSettings = () => windows.show('settings', 'Settings', settingsBody(settings, data.files.controls, () => { save(); applySettings(); }), { width: 460 });
   const openControls = () => windows.show('controls', 'Controls', controlsBody(data.files.controls), { width: 420 });
 
-  const makeGame = (scenario, paused) => {
+  // A seed for a fresh run: the ?seed= one if given, otherwise new each time.
+  const freshSeed = () => 'run-' + Date.now().toString(36);
+  const newSeed = () => params.seed || freshSeed();
+  let run = { scenario: 'start', seed: newSeed() };
+  let deathEl = null;
+
+  const makeGame = (scenario, paused, seed) => {
     if (game) game.stop();
-    game = new Game(data, { seed: params.seed, scenario }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    run = { scenario, seed };
+    hud.clearLog();
+    game = new Game(data, { seed, scenario, zombies: params.zombies }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game.onDeath = showDeath;
     state.game = game;
+    if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
     debug.attach(game);
     if (paused) game.setPaused(true);
     game.start();
@@ -88,11 +99,12 @@ async function main() {
     state.screen = 'menu';
     windows.closeAll();
     if (pauseEl) { pauseEl.remove(); pauseEl = null; }
-    makeGame('start', true);
+    if (deathEl) { deathEl.remove(); deathEl = null; }
+    makeGame('start', true, params.seed || 'carrow-creek');
     hud.root.hidden = true;
     input.enabled = false;
     menuEl = mainMenu(data.files, {
-      onNew: () => startPlaying(true),
+      onNew: () => { makeGame('start', true, newSeed()); startPlaying(true); },
       onSettings: openSettings,
       onControls: openControls,
     });
@@ -111,6 +123,24 @@ async function main() {
     if (fromMenu) { game.setPaused(false); hud.log(data.files.text.intro); }
     canvas.focus({ preventScroll: true });
   };
+
+  /** After the death fade: the death screen, with Try again, New seed and Main menu. */
+  function showDeath() {
+    state.screen = 'dead';
+    windows.closeAll();
+    hud.root.hidden = true;
+    input.enabled = false;
+    input.clear();
+    // A new game starts paused and is unpaused with its intro line; a test scenario just runs.
+    const fresh = run.scenario === 'start';
+    const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed); startPlaying(fresh); };
+    deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
+      onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),
+    });
+    uiRoot.appendChild(deathEl);
+    const first = deathEl.querySelector('button');
+    if (first) /** @type {HTMLElement} */ (first).focus({ preventScroll: true });
+  }
 
   const openPause = () => {
     if (pauseEl || state.screen !== 'game') return;
@@ -137,7 +167,7 @@ async function main() {
     canvas.focus({ preventScroll: true });
   };
 
-  input.focusNav = () => !!(menuEl || pauseEl || windows.any());
+  input.focusNav = () => !!(menuEl || pauseEl || deathEl || windows.any());
   input.onAction = (action) => {
     if (action === 'menu') {
       if (windows.closeTop()) return true;
@@ -150,6 +180,8 @@ async function main() {
       return true;
     }
     if (state.screen !== 'game' || pauseEl) return true;
+    // The debug panel's click modes (teleport, spawn) take the click instead of an attack.
+    if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };
@@ -184,7 +216,7 @@ async function main() {
 
   if (boot) boot.style.display = 'none';
   if (params.scenario) {
-    makeGame(params.scenario, false);
+    makeGame(params.scenario, false, newSeed());
     startPlaying(false);
   } else {
     showMenu();

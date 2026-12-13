@@ -1,12 +1,16 @@
 /**
- * Debug panel (?debug=1, or the ` key): frame rate and counts, player position, set time, speed,
- * teleport, open or close every door, and overlay switches. Tools that need later milestones
- * (spawning, god mode, weather, sight cones, noise) are listed but disabled.
+ * Debug panel (?debug=1, then the ` key): frame rate and counts, player position, set time, speed,
+ * scenarios, teleport or spawn a zombie where you click, open or close every door, kill all
+ * zombies, god mode, show hidden zombies, and overlay switches (including sight cones, detection
+ * meters, noise circles, routes and state names). Tools for later milestones are listed but disabled.
  */
 import { el } from '../ui/dom.js';
 import { makeOverlay } from './overlay.js';
 import { teleportPlayer, setAllDoors, applyScenario } from '../systems/sim.js';
 import { setSpeed } from '../core/time.js';
+import { addZombie } from '../systems/spawn.js';
+import { killZombie } from '../systems/combat.js';
+import { findFreeSpot } from '../world/collision.js';
 import { screenToGround } from '../render/camera.js';
 
 export class DebugPanel {
@@ -16,7 +20,7 @@ export class DebugPanel {
    */
   constructor(root, getGame) {
     this.getGame = getGame;
-    this.flags = { grid: false, chunks: false, rooms: false, collision: true, boxes: false, order: false, doors: true };
+    this.flags = { grid: false, chunks: false, rooms: false, collision: false, boxes: false, order: false, doors: true, sight: true, detection: true, states: true, paths: false, noise: true };
     this.overlay = makeOverlay(this.flags);
     this.clickTeleport = false;
     this.stats = el('pre', { class: 'dbg-stats' });
@@ -30,7 +34,15 @@ export class DebugPanel {
     this.scenSelect = scen;
     const g = () => this.getGame();
     const tp = el('input', { type: 'checkbox' });
-    tp.addEventListener('change', () => { this.clickTeleport = tp.checked; });
+    const sp = el('input', { type: 'checkbox' });
+    tp.addEventListener('change', () => { this.clickTeleport = tp.checked; if (tp.checked) { sp.checked = false; this.clickSpawn = false; } });
+    sp.addEventListener('change', () => { this.clickSpawn = sp.checked; if (sp.checked) { tp.checked = false; this.clickTeleport = false; } });
+    const god = el('input', { type: 'checkbox' });
+    god.addEventListener('change', () => { const game = g(); if (game) game.sim.god = god.checked; });
+    this.godBox = god;
+    const reveal = el('input', { type: 'checkbox' });
+    reveal.addEventListener('change', () => { const game = g(); if (game) game.renderer.revealAll = reveal.checked; });
+    this.revealBox = reveal;
     this.root = el('div', { class: 'debug-panel', hidden: true },
       el('div', { class: 'dbg-title' }, 'Debug  (` to hide)'),
       this.stats,
@@ -47,14 +59,22 @@ export class DebugPanel {
         game.renderer.snapToPlayer();
       } }, 'Go')),
       el('label', { class: 'dbg-check' }, tp, ' Click the ground to teleport'),
+      el('label', { class: 'dbg-check' }, sp, ' Click the ground to spawn a zombie'),
+      el('label', { class: 'dbg-check' }, god, ' God mode (nothing hurts you)'),
+      el('label', { class: 'dbg-check' }, reveal, ' Show hidden zombies'),
+      el('div', { class: 'dbg-row' }, el('button', { class: 'btn btn-small', onclick: () => {
+        const game = g(); if (!game) return;
+        for (const z of game.sim.zombies) if (z.state !== 'dead') killZombie(game.sim, z, true);
+      } }, 'Kill all zombies')),
       el('div', { class: 'dbg-row' },
         el('button', { class: 'btn btn-small', onclick: () => { const game = g(); if (game) setAllDoors(game.sim, true); } }, 'Open all doors'),
         el('button', { class: 'btn btn-small', onclick: () => { const game = g(); if (game) setAllDoors(game.sim, false); } }, 'Close all doors')),
       el('div', { class: 'dbg-sub' }, 'Overlay'),
       check('collision', 'Collision shapes'), check('boxes', 'Sort boxes'), check('order', 'Draw order'),
-      check('grid', 'Tile grid'), check('chunks', 'Chunk borders'), check('rooms', 'Rooms'), check('doors', 'Door states'),
+      check('grid', 'Tile grid'), check('chunks', 'Chunk borders'), check('rooms', 'Rooms'), check('doors', 'Door states and health'),
+      check('sight', 'Sight cones'), check('detection', 'Detection meters'), check('states', 'Zombie states'), check('paths', 'Zombie routes'), check('noise', 'Noise circles'),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
-      el('div', { class: 'dbg-row' }, ...['Spawn zombie', 'Spawn item', 'God mode', 'Weather', 'Reveal map', 'Sight cones', 'Noise'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
+      el('div', { class: 'dbg-row' }, ...['Spawn item', 'Weather', 'Reveal map'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
     root.appendChild(this.root);
     this.last = 0;
   }
@@ -72,6 +92,8 @@ export class DebugPanel {
 
   /** Attach to a new game (fills the scenario list, sets the overlay). */
   attach(game) {
+    if (this.godBox) this.godBox.checked = !!game.sim.god;
+    if (this.revealBox) game.renderer.revealAll = this.revealBox.checked;
     if (!this.scenSelect.options.length) {
       for (const [id, s] of Object.entries(game.data.files.scenarios)) {
         if (!id.startsWith('_')) this.scenSelect.appendChild(el('option', { value: id }, s.name || id));
@@ -87,10 +109,20 @@ export class DebugPanel {
    */
   handleClick(click) {
     const game = this.getGame();
-    if (!this.visible || !this.clickTeleport || !game) return false;
+    if (!this.visible || !this.clickMode() || !game) return false;
     const p = screenToGround(game.renderer.camera, click.x, click.y);
-    teleportPlayer(game.sim, p.x, p.y);
+    if (this.clickTeleport) { teleportPlayer(game.sim, p.x, p.y); return true; }
+    const spot = findFreeSpot(game.sim.world, p.x, p.y, game.data.files.zombies.radius + 0.02, 0, 3);
+    if (spot) addZombie(game.sim, spot.x, spot.y);
     return true;
+  }
+
+  /**
+   * Is a click mode on (clicks are for the panel, not attacks)?
+   * @returns {boolean}
+   */
+  clickMode() {
+    return !!(this.clickTeleport || this.clickSpawn);
   }
 
   /** Refresh the numbers (a few times a second). */
@@ -109,7 +141,8 @@ export class DebugPanel {
       'Drawables ' + s.drawables + '  drawn ' + s.sorted + '  pairs ' + s.pairs,
       'Floor chunks ' + s.chunks + ' on screen, ' + r.floor.totalBakes + ' painted, ' + r.floor.stats().megapixels.toFixed(1) + ' MP kept',
       'Sprites ' + sb.ids + ' ids, ' + sb.bakes + ' bakes, ' + sb.megapixels + ' Mpx',
-      'Entities: player 1, zombies 0 (Milestone 2)',
+      'Zombies ' + game.sim.zombies.length + ' (' + game.sim.zombies.filter((z) => z.state === 'dead').length + ' dead, ' + game.sim.zombies.filter((z) => z.seenByPlayer).length + ' in view)   kills ' + game.sim.stats.kills,
+      'Health ' + Math.round(p.health) + '  stamina ' + Math.round(p.stamina) + (p.down ? '  DOWN' : '') + (game.sim.god ? '  god' : ''),
       'Player ' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + '  tile ' + tx + ',' + ty,
       'Room ' + (room >= 0 ? w.rooms[room].name : 'outside') + '   mode ' + p.mode,
       'Zoom ' + r.camera.zoom.toFixed(2) + '   seed ' + game.sim.seedText,

@@ -1,0 +1,80 @@
+# Architecture
+
+How the game is put together, for whoever works on it next. CLAUDE.md has the folder map and
+conventions; this file explains how the moving parts fit.
+
+## One simulation step (src/systems/sim.js, 30 per second at 1x)
+
+1. Clock, route-search budget reset (`searchesPerStep`).
+2. Player: sneak toggle, shout (Q), movement (`systems/control.js`), stamina later in the step.
+3. Doors swing, barriers stop shaking (`world/doors.js`, `world/barriers.js`).
+4. E: pick up a weapon or open/close a door (`systems/interact.js`, `systems/items.js`).
+5. Zombies think and move (`ai/brain.js` -> `ai/senses.js`, `ai/navigate.js`, `ai/attack.js`).
+6. Crowding: overlapping bodies are eased apart (`ai/crowd.js`).
+7. Player attacks land (`systems/combat.js`).
+8. Body: stamina, warnings, dragged down, getting up (`systems/body.js`); damage and death in
+   `systems/health.js`.
+9. What the player can see (`systems/vision.js`): hides unseen zombies, drops 5x/20x to 1x.
+
+Systems talk through the event bus (`sim.bus`). Noises are made by subscribing to the bus
+(`footstep`, `door`) or by calling `emitNoise` directly (shout, bash, cry, melee hit, window).
+The UI, audio, renderer and the event log (`systems/eventlog.js`, the death screen's "What
+happened") only listen.
+
+## Zombie states (src/ai/brain.js)
+
+| From | To | When |
+|---|---|---|
+| idle | wander | its idle timer runs out and there is a free spot within 7 m |
+| wander | idle | it arrives, gets stuck, or the spot cannot be reached |
+| idle, wander, investigate | investigate | it hears a noise (a newer one replaces an older only if as loud), or its detection meter passes 0.35 while it can see the player |
+| idle, wander, investigate, bash | chase | the meter reaches 1, or the player touches it (alert cry, at most once per 30 s) |
+| investigate | (searching) | it reaches the spot: searches within 6 m for 30-90 s |
+| investigate (searching) | idle | the search time is up |
+| chase | attack | the player is seen within 0.9 m, its cooldown is over, and fewer than 4 are attacking |
+| attack | chase | after the 0.6 s wind-up and 0.15 s strike; a 1 s cooldown follows |
+| chase | investigate | it lost sight of the player and reached where it last saw them |
+| chase, investigate | bash | a closed door, gate or window is on its route |
+| bash | chase / investigate | the barrier breaks or is no longer in the way (back to what it was doing) |
+| any but dead | stunned | a blow lands without knocking it down (0.5 s) |
+| any but dead | down | a blow knocks it down (2.5-4 s, then about 1 s getting up) |
+| stunned, down | chase | it recovers (it knows where you are now) |
+| any | dead | its health reaches 0 |
+| chase, attack, bash, stunned, down | feed | the player is dead and it is within 6 m |
+
+Climbing through a broken window is part of moving (`z.climb`, 2 s), not a separate state; the
+zombie can be hit while climbing. Every transition is tested in `tests/states.test.js`.
+
+## Senses (src/ai/senses.js, src/systems/noise.js, src/systems/vision.js)
+
+- Sight: walls and closed doors block (`world/lineofsight.js`, mode `sight`); windows, open doors
+  and fences do not; props with `blocksSight` (tank, tree trunks) block with their circle.
+- Zombie detection meter: fills by `1 / (0.2 + 2.3 (d - 2) / (range - 2))` per second while it can
+  see you (d never below 2), times 0.7 still / 1 walking / 1.5 running / 0.5 sneaking (x0.5 again
+  just behind saltbush); falls by 0.35 per second unseen.
+- Noise: each wall, unbroken window or closed door between source and listener multiplies the radius
+  by 0.6 (`countCrossings` in mode `sound`).
+- Player sight: 120 degree cone toward the mouse, 20 m day / 6 m night, plus 2 m all round.
+
+## Getting around (src/ai/path.js, src/ai/navigate.js, src/ai/crowd.js)
+
+- A* on the 1 m tile grid. A tile is blocked if furniture, a prop or water fills its middle (built
+  once per world). Edges are free, costed (closed door 10, window 14, broken window 3 for zombies that
+  may bash) or impassable. Diagonals only when both side steps are free, so no corner cutting.
+- A zombie walks straight when a body-wide line is clear; otherwise it follows its route, skipping
+  ahead whenever the next point is directly reachable. Chasers re-plan every 0.5 s if the target moved.
+- No headway for 2 s: re-plan; after 2 fruitless re-plans it gives up.
+- Crowds: overlaps are eased apart a little each step with wall-safe moves.
+
+## Rendering (src/render)
+
+`renderer.js` draws a frame: ground chunks (cached, pixel-aligned), flats, blood marks and loose
+weapons, the dimmed ground outside the player's view, shadows, attack rings, then one depth-sorted
+pass (walls and fences from the sprite cache, furniture, props, doors, the player, zombies, roofs),
+night lighting, the low-health edge and the death fade. Characters are 3D paper dolls
+(`character.js` + `poses.js`); `actors.js` turns simulation state into poses.
+
+## Data
+
+Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player.json` (sight),
+`walls.json` (barrier health), `scenarios.json` (reproducible situations, `?scenario=`).

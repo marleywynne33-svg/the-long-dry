@@ -1,0 +1,186 @@
+/**
+ * Moving people: turns the simulation's player and zombies into views for src/render/character.js
+ * (position and facing between steps, gait, the action under way and how far through it) and
+ * keeps one depth-sorted drawable per zombie. Zombies the player cannot see fade out over 0.2 s
+ * and are not drawn; a body once seen dead stays where it fell.
+ */
+import { makeDrawable, setBox } from './drawable.js';
+import { drawCharacter } from './character.js';
+import { segmentBlocked } from '../world/lineofsight.js';
+
+const HW = 32, HH = 16, ZP = 32;
+
+function lerpAngle(a, b, t) {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+/**
+ * Someone on the ground lies along the screen's left-right line (world north-east to south-west),
+ * whichever way is nearer to how they fell: seen end-on, a body on its back reads as standing.
+ * w is how far through the fall (0 upright .. 1 flat).
+ * @param {number} facing
+ * @param {number} w
+ * @param {number} [target] the chosen lying direction (default: the nearer of the two)
+ * @returns {number}
+ */
+export function lyingFacing(facing, w, target) {
+  return lerpAngle(facing, target === undefined ? nearestLie(facing)[0] : target, Math.max(0, Math.min(1, w)));
+}
+
+/** The two lying directions, nearer to the facing first. */
+function nearestLie(facing) {
+  const a = -Math.PI / 4, b = (3 * Math.PI) / 4;
+  const da = Math.abs(Math.atan2(Math.sin(facing - a), Math.cos(facing - a)));
+  const db = Math.abs(Math.atan2(Math.sin(facing - b), Math.cos(facing - b)));
+  return da <= db ? [a, b] : [b, a];
+}
+
+/** Lie the way that keeps the body clear of walls and fences (it lies back from the feet). */
+function chooseLie(v, sim) {
+  const opts = nearestLie(v.facing);
+  for (const t of opts) {
+    const hx = v.x - Math.cos(t) * 1.7, hy = v.y - Math.sin(t) * 1.7;
+    if (!segmentBlocked(sim.world, v.x, v.y, hx, hy, 'move', 0)) return t;
+  }
+  return opts[0];
+}
+
+function settle(v, sim) {
+  const lying = v.action === 'fall' || v.action === 'down' || v.action === 'dead' || v.action === 'getup';
+  if (!lying) { v.lieTarget = undefined; return; }
+  if (v.lieTarget === undefined) v.lieTarget = chooseLie(v, sim);
+  const w = v.action === 'fall' ? v.k : v.action === 'getup' ? 1 - v.k : 1;
+  v.facing = lyingFacing(v.facing, w, v.lieTarget);
+}
+
+/**
+ * Fill a view from the player (action, gait, weapon).
+ * @param {any} v view
+ * @param {any} sim
+ * @param {number} alphaT
+ * @param {number} dt
+ * @returns {void}
+ */
+export function playerView(v, sim, alphaT, dt) {
+  const p = sim.player, c = sim.data.files.combat;
+  v.kind = 'player';
+  v.x = p.prevX + (p.x - p.prevX) * alphaT;
+  v.y = p.prevY + (p.y - p.prevY) * alphaT;
+  v.facing = lerpAngle(p.prevFacing, p.facing, alphaT);
+  v.mode = p.mode; v.moving = p.moving; v.idleTime = p.idleTime; v.backwards = p.backwards;
+  v.phase = p.prevPhase + (p.phase - p.prevPhase) * alphaT;
+  v.flash = p.flash > 0 ? (p.flash / c.health.flashSeconds) * 0.5 : 0;
+  v.dt = dt;
+  const w = p.weapon ? c.weapons[p.weapon.type] : null;
+  v.weapon = p.weapon ? p.weapon.type : null;
+  v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null;
+  v.actionKind = 'none'; v.k = 0;
+  if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
+  if (p.down) {
+    if (p.standT > 0) { v.action = 'getup'; v.k = 1 - p.standT / c.dragDown.standSeconds; }
+    else { v.action = 'down'; v.k = Math.min(1, (sim.time - (p.downAt || 0)) / 0.4); }
+    settle(v, sim);
+    return;
+  }
+  const a = p.action;
+  if (!a && p.stagger > 0) { v.action = 'stagger'; v.k = 1 - p.stagger / c.health.staggerSeconds; return; }
+  if (!a) { v.action = 'none'; return; }
+  v.actionKind = a.kind;
+  if (a.t < a.windup) { v.action = 'windup'; v.k = a.t / a.windup; }
+  else if (a.t < a.windup + a.active) { v.action = 'strike'; v.k = (a.t - a.windup) / a.active; }
+  else { v.action = 'recover'; v.k = Math.min(1, (a.t - a.windup - a.active) / a.recover); }
+}
+
+/**
+ * Fill a view from a zombie.
+ * @param {any} v
+ * @param {any} z
+ * @param {any} sim
+ * @param {number} alphaT
+ * @param {number} dt
+ * @param {number} time renderer clock, for idle sway
+ * @returns {void}
+ */
+export function zombieView(v, z, sim, alphaT, dt, time) {
+  const zd = sim.data.files.zombies;
+  v.kind = 'zombie';
+  v.x = z.prevX + (z.x - z.prevX) * alphaT;
+  v.y = z.prevY + (z.y - z.prevY) * alphaT;
+  v.facing = lerpAngle(z.prevFacing, z.facing, alphaT);
+  v.moving = z.moving; v.mode = z.state === 'chase' ? 'chase' : 'walk';
+  v.phase = z.prevPhase + (z.phase - z.prevPhase) * alphaT;
+  v.idleTime = 0; v.backwards = false; v.weapon = null; v.dt = dt;
+  v.time = time + z.id * 1.37;
+  v.flash = z.flash > 0 ? z.flash / zd.hit.flashSeconds : 0;
+  v.actionKind = 'none'; v.k = 0; v.action = 'none';
+  switch (z.state) {
+    case 'dead': v.action = 'dead'; v.k = Math.min(1, (sim.time - (z.diedAt || 0)) / 0.45); break;
+    case 'down':
+      if (z.getUp > 0) { v.action = 'getup'; v.k = z.getUp / zd.hit.getUpSeconds; } else { v.action = 'down'; v.k = Math.min(1, z.stateTime / 0.4); }
+      break;
+    case 'stunned': v.action = 'stagger'; v.k = Math.min(1, z.stateTime / zd.hit.staggerSeconds); break;
+    case 'attack':
+      v.actionKind = 'zombie';
+      if (z.attackPhase === 'windup') { v.action = 'windup'; v.k = Math.min(1, z.attackT / zd.attack.windup); }
+      else { v.action = 'strike'; v.k = Math.min(1, z.attackT / zd.attack.strike); }
+      break;
+    case 'bash': v.action = 'bash'; v.k = (z.bashT || 0) / zd.bash.everySeconds; break;
+    case 'feed': v.action = 'feed'; break;
+    default: if (z.climb) { v.action = 'climb'; v.k = z.climb.t / zd.bash.climbSeconds; }
+  }
+  settle(v, sim);
+}
+
+/**
+ * Keep a drawable per zombie, fading with what the player can see.
+ * @param {any} renderer
+ * @param {any} sim
+ * @param {number} alphaT
+ * @param {number} dt
+ * @returns {void}
+ */
+export function syncZombies(renderer, sim, alphaT, dt) {
+  const map = renderer.zombieDrawables, fade = sim.data.files.player.sight.fadeSeconds;
+  for (const z of sim.zombies) {
+    let d = map.get(z.id);
+    if (!d) {
+      const view = { mem: null };
+      d = makeDrawable('zombie', [0, 0, 0, 1, 1, 1.8], (ctx, dd, rc) => drawCharacter(ctx, dd.view, dd.look, rc), { pad: 0, view, look: z.look, vis: 0, zid: z.id });
+      map.set(z.id, d);
+      renderer.drawables.push(d);
+    }
+    zombieView(d.view, z, sim, alphaT, dt, renderer.time);
+    if (z.state === 'dead' && z.seenByPlayer) d.seenDead = true;
+    const want = z.seenByPlayer || d.seenDead || renderer.revealAll ? 1 : 0;
+    d.vis += (want - d.vis) * Math.min(1, dt / Math.max(0.01, fade) * 2.2);
+    if (Math.abs(want - d.vis) < 0.02) d.vis = want;
+    placeBody(d, d.view, z.r);
+  }
+}
+
+/**
+ * Sort box and screen rectangle for a character, standing or lying on its back.
+ * @param {any} d drawable
+ * @param {any} v view
+ * @param {number} r body radius
+ * @returns {void}
+ */
+export function placeBody(d, v, r) {
+  const lying = v.action === 'dead' || v.action === 'down' || (v.action === 'getup' && v.k < 0.6) || (v.action === 'fall');
+  const x = v.x, y = v.y, R = d.rect;
+  if (lying) {
+    // The body lies back along the way it was facing: from the feet to about 1.7 m behind.
+    const bx = x - Math.cos(v.facing) * 1.7, by = y - Math.sin(v.facing) * 1.7;
+    setBox(d, Math.min(x, bx) - 0.2, Math.min(y, by) - 0.2, 0, Math.max(x, bx) + 0.2, Math.max(y, by) + 0.2, 0.35);
+    const u0 = (Math.min(x, bx) - Math.max(y, by)) * HW, u1 = (Math.max(x, bx) - Math.min(y, by)) * HW;
+    R[0] = u0 - 30; R[2] = u1 + 30; R[1] = (Math.min(x, bx) + Math.min(y, by)) * HH - 24; R[3] = (Math.max(x, bx) + Math.max(y, by)) * HH + 14;
+    return;
+  }
+  const k = r * 0.7;
+  setBox(d, x - k, y - k, 0, x + k, y + k, 1.8);
+  const u = (x - y) * HW, vv = (x + y) * HH;
+  R[0] = u - 34; R[2] = u + 34; R[1] = vv - 2.4 * ZP - 4; R[3] = vv + 12;
+}

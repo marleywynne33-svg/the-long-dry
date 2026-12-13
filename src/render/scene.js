@@ -11,6 +11,7 @@ import { PROP_DRAW, drawWindmill, drawSteps, drawRubbish } from './propdraw.js';
 import { drawGumTrunk, drawGumCanopy, drawDeadTree, drawSaltbush, drawRock, gumClumps } from './trees.js';
 import { roofGeometry, roofDrawFn } from './roofs.js';
 import { BoundsContext } from './boundsctx.js';
+import { windowOnEdge } from '../world/barriers.js';
 
 /**
  * Draw a drawable through the sprite bank.
@@ -32,6 +33,53 @@ function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
   return d;
 }
 
+// Walls, posts, lintels and fences never change shape, so each is painted once into the sprite
+// bank and reused. A wall with a window gets a second picture with the glass lit, used at night
+// while its room light is on. Fading still works: the renderer sets globalAlpha before drawing.
+const DAY_RC = { night: 0, roomLit: () => false };
+const LIT_RC = { night: 1, roomLit: () => true };
+
+function cacheEdge(sprites, d, rc, world) {
+  const paint = d.draw, b = d.box;
+  const u = isoU(b[0], b[1]), v = isoV(b[0], b[1], 0);
+  const id = 'edge:' + d.side + ':' + d.x + ':' + d.y + ':' + (d.part || d.kind) + ':' + (d.postEnd || '') + ':' + b.join(',');
+  const variant = (name, base, winState) => sprites.register(id + ':' + name, (g) => {
+    g.translate(-u, -v);
+    paint(g, d, { ...base, outline: rc.outline, lw: rc.lw, winState });
+  });
+  d.rec = variant('day', DAY_RC, 'whole');
+  if (d.window) {
+    d.win = windowOnEdge(world, d.side, d.x, d.y, 0);
+    d.recs = {
+      lit: variant('lit', LIT_RC, 'whole'), cracked: variant('cracked', DAY_RC, 'cracked'), crackedLit: variant('crackedLit', LIT_RC, 'cracked'),
+      broken: variant('broken', DAY_RC, 'broken'), brokenLit: variant('brokenLit', LIT_RC, 'broken'),
+    };
+  }
+  d.u = u; d.v = v;
+  d.draw = drawEdgeSprite;
+}
+
+/**
+ * Draw a cached wall or fence piece. A window wall picks the picture for its glass (whole,
+ * cracked or broken; lit when its room light shows at night) and shakes while being bashed.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} d
+ * @param {any} rc
+ * @returns {void}
+ */
+export function drawEdgeSprite(ctx, d, rc) {
+  let rec = d.rec, du = 0;
+  if (d.recs) {
+    const lit = rc.night > 0.3 && (rc.roomLit(d.front) || rc.roomLit(d.back));
+    const w = d.win;
+    if (w && w.broken) rec = lit ? d.recs.brokenLit : d.recs.broken;
+    else if (w && w.hp < w.maxHp) rec = lit ? d.recs.crackedLit : d.recs.cracked;
+    else if (lit) rec = d.recs.lit;
+    if (w && w.shake > 0) du = Math.sin(rc.time * 70) * 1.5;
+  }
+  rc.sprites.drawRec(ctx, rec, d.u + du, d.v, rc.scale);
+}
+
 function propBox(p, z1, circleFactor) {
   const c = p.collide;
   if (c && c.circle) { const r = c.circle * circleFactor; return [p.x - r, p.y - r, 0, p.x + r, p.y + r, z1]; }
@@ -50,6 +98,7 @@ export function buildScene(world, files, sprites, rc) {
   const fade = files.render.fade;
   const cf = files.render.sortBox.circleFactor;
   const drawables = buildEdgeDrawables(world, files.walls);
+  for (const d of drawables) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
   const flats = [];
   for (const f of world.furniture) {
     const id = furnitureSpriteId(f);

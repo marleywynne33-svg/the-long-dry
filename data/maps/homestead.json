@@ -103,5 +103,9 @@
     { "type": "shrub", "count": 70, "rect": [25, 25, 78, 78], "on": ["grass", "dirt"], "clearance": 1.4 },
     { "type": "rock", "count": 10, "rect": [25, 25, 78, 50], "on": ["grass", "dirt", "creekbed"], "clearance": 1.6 }
   ],
+  "items": [
+    { "type": "bat", "at": [65.4, 64.15], "rot": 0.5 },
+    { "type": "picket", "at": [68.3, 45.2], "rot": -0.2 }
+  ],
   "start": { "at": [63.5, 60.5], "face": "S" }
 }

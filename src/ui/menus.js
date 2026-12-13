@@ -130,3 +130,27 @@ export function settingsBody(settings, controls, changed) {
   show('Video');
   return el('div', { class: 'settings' }, bar, pane);
 }
+
+/**
+ * The death screen (reference 08): the cause, how long you lasted and what you did, the last five
+ * things that happened, and Try again (same seed), New seed or Main menu.
+ * @param {any} text data/text.json death
+ * @param {{cause:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}} s
+ * @param {{onAgain: () => void, onNewSeed: () => void, onMenu: () => void}} cb
+ * @returns {HTMLElement}
+ */
+export function deathScreen(text, s, cb) {
+  const L = text.labels, B = text.buttons;
+  const row = (label, value) => el('div', { class: 'death-row' }, el('span', { class: 'death-label' }, label), el('span', { class: 'death-value' }, String(value)));
+  return el('div', { class: 'menu-screen death-screen' },
+    el('div', { class: 'menu-card death-card', role: 'dialog', 'aria-label': text.title },
+      el('h1', { class: 'death-title' }, text.title),
+      el('p', { class: 'death-cause' }, s.cause),
+      el('div', { class: 'death-stats' }, row(L.survived, s.survived), row(L.distance, s.distance), row(L.kills, s.kills), row(L.hits, s.hits)),
+      el('h2', { class: 'death-happened' }, L.happened),
+      el('div', { class: 'death-events' }, ...s.events.map((e) => el('div', { class: 'death-event' }, el('span', { class: 'death-time' }, e.clock), el('span', {}, e.text)))),
+      el('div', { class: 'death-buttons' },
+        el('button', { class: 'btn btn-big', onclick: cb.onAgain }, B.again),
+        el('button', { class: 'btn btn-big', onclick: cb.onNewSeed }, B.newSeed),
+        el('button', { class: 'btn btn-big', onclick: cb.onMenu }, B.menu))));
+}

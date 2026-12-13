@@ -5,6 +5,7 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { SHAPE_RECT } from '../world/colliders.js';
+import { drawZombieDebug } from './zoverlay.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -20,7 +21,8 @@ function rect(ctx, x0, y0, x1, y1) {
 
 /**
  * Make an overlay function for the renderer.
- * @param {{grid:boolean, chunks:boolean, rooms:boolean, collision:boolean, boxes:boolean, order:boolean, doors:boolean}} flags live toggles
+ * @param {any} flags live toggles: grid, chunks, rooms, collision, boxes, order, doors, and the zombie
+ *   layers sight, detection, states, paths, noise (src/debug/zoverlay.js)
  * @returns {(ctx: CanvasRenderingContext2D, renderer: any, info: any) => void}
  */
 export function makeOverlay(flags) {
@@ -133,13 +135,14 @@ export function makeOverlay(flags) {
       for (const d of w.doors) {
         const cx = d.side === 'N' ? d.x + 0.5 : d.x, cy = d.side === 'N' ? d.y : d.y + 0.5;
         if (Math.abs(cx - px) > R || Math.abs(cy - py) > R) continue;
-        const label = (d.open ? 'open' : 'shut') + (sim.focus && sim.focus.door === d ? ' ◆' : '');
+        const label = (d.broken ? 'broken' : (d.open ? 'open' : 'shut') + ' ' + d.hp) + (sim.focus && sim.focus.door === d ? ' ◆' : '');
         const u = (cx - cy) * HW, v = (cx + cy) * HH - 2.4 * ZP;
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(u - 20, v - 9, 40, 12);
+        ctx.fillRect(u - 26, v - 9, 52, 12);
         ctx.fillStyle = d.open ? '#8fe08f' : '#ffb070';
         ctx.fillText(label, u, v);
       }
     }
+    drawZombieDebug(ctx, renderer, flags);
   };
 }

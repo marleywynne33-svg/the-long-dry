@@ -35,15 +35,20 @@ export class FloorCache {
   }
 
   /**
-   * Draw every chunk overlapping the view rectangle (world px). Context in world px.
+   * Draw every chunk overlapping the view rectangle (world px). The context is in world px on entry
+   * and is left in world px. Once the zoom has settled, chunks are re-painted at exactly the
+   * screen's scale and copied onto whole device pixels, which is far cheaper than stretching them
+   * (and sharper). While zooming, the existing pictures are stretched.
    * @param {CanvasRenderingContext2D} ctx
-   * @param {number} scale device px per world px
+   * @param {{scale:number, tx:number, ty:number}} cam device px per world px and the offset
    * @param {Float64Array|number[]} view [u0,v0,u1,v1]
+   * @param {boolean} settled true when the zoom is not changing
    * @returns {number} chunks drawn
    */
-  draw(ctx, scale, view) {
-    const S = this.size, cfg = this.cfg;
-    const bi = bucketIndex(scale, cfg.floorMaxScale);
+  draw(ctx, cam, view, settled) {
+    const S = this.size, cfg = this.cfg, scale = cam.scale;
+    // The scale to paint at: exact when settled (capped for memory), else the nearest preset.
+    const want = settled ? Math.min(scale, cfg.floorMaxScale) : bucketScale(bucketIndex(scale, cfg.floorMaxScale));
     this.bakedThisFrame = 0;
     let bakedPixels = 0;
     const frame = ++this.frame;
@@ -56,15 +61,21 @@ export class FloorCache {
         if (u1 < view[0] || u0 > view[2] || v1 < view[1] || v0 > view[3]) continue;
         const i = cy * this.cols + cx;
         let c = this.chunks[i];
-        // A missing chunk is always painted; a blurry one (old zoom) waits its turn.
-        if (!c || (c.bi !== bi && this.bakedThisFrame < cfg.floorBakesPerFrame && bakedPixels < cfg.floorBakePixelsPerFrame)) {
-          c = this.bake(cx, cy, bi);
+        // A missing chunk is always painted; one at another scale waits its turn (settled only).
+        if (!c || (settled && c.scale !== want && this.bakedThisFrame < cfg.floorBakesPerFrame && bakedPixels < cfg.floorBakePixelsPerFrame)) {
+          c = this.bake(cx, cy, want);
           this.bakedThisFrame++;
           bakedPixels += c.pixels;
         }
         c.used = frame;
-        const s = c.scale;
-        ctx.drawImage(c.canvas, u0 - 2 / s, v0 - 2 / s, c.canvas.width / s, c.canvas.height / s);
+        if (c.scale === scale) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(c.canvas, c.ox + cam.tx, c.oy + cam.ty);
+          ctx.setTransform(scale, 0, 0, scale, cam.tx, cam.ty);
+        } else {
+          const s = c.scale;
+          ctx.drawImage(c.canvas, c.ox / s, c.oy / s, c.canvas.width / s, c.canvas.height / s);
+        }
         drawn++;
       }
     }
@@ -111,12 +122,12 @@ export class FloorCache {
    * Paint one chunk.
    * @param {number} cx
    * @param {number} cy
-   * @param {number} bi zoom bucket
-   * @returns {{canvas: any, bi: number, scale: number, pixels: number, used: number}}
+   * @param {number} s device px per world px to paint at
+   * @returns {{canvas: any, scale: number, ox: number, oy: number, pixels: number, used: number}}
    */
-  bake(cx, cy, bi) {
-    const S = this.size, s = bucketScale(bi);
-    const W = Math.ceil(2 * S * HW * s) + 4, H = Math.ceil(2 * S * HH * s) + 4;
+  bake(cx, cy, s) {
+    const S = this.size;
+    const W = Math.ceil(2 * S * HW * s) + 6, H = Math.ceil(2 * S * HH * s) + 6;
     const old = this.chunks[cy * this.cols + cx];
     const canvas = old && old.canvas.width === W && old.canvas.height === H ? old.canvas : makeCanvas(W, H);
     if (old) this.pixels -= old.pixels;
@@ -125,22 +136,31 @@ export class FloorCache {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
     const u0 = (cx - cy - 1) * S * HW, v0 = (cx + cy) * S * HH;
-    g.setTransform(s, 0, 0, s, 2 - u0 * s, 2 - v0 * s);
+    // Pixel (i, j) of the picture is world px ((i + ox) / s, (j + oy) / s). Whole-number offsets
+    // keep the picture on the same pixel grid as the screen, so it can be copied without stretching.
+    const ox = Math.floor(u0 * s) - 2, oy = Math.floor(v0 * s) - 2;
+    g.setTransform(s, 0, 0, s, -ox, -oy);
     const x0 = cx * S, y0 = cy * S, x1 = Math.min(this.w.width, x0 + S), y1 = Math.min(this.w.height, y0 + S);
     g.save();
+    // Clip to the chunk's diamond grown by about 1.5 device px, so neighbouring chunks overlap
+    // slightly instead of leaving a soft see-through line where their edges meet. The overlap
+    // holds the same tiles in both chunks (each paints one tile beyond its border).
+    const cu = ((x0 - y0) + (x1 - y1)) / 2 * HW, cv = ((x0 + y0) + (x1 + y1)) / 2 * HH;
+    const grow = 1 + 1.5 / (Math.max(1, (x1 - x0 + y1 - y0) / 2) * HH * s);
     g.beginPath();
-    g.moveTo((x0 - y0) * HW, (x0 + y0) * HH);
-    g.lineTo((x1 - y0) * HW, (x1 + y0) * HH);
-    g.lineTo((x1 - y1) * HW, (x1 + y1) * HH);
-    g.lineTo((x0 - y1) * HW, (x0 + y1) * HH);
+    g.moveTo(cu + ((x0 - y0) * HW - cu) * grow, cv + ((x0 + y0) * HH - cv) * grow);
+    g.lineTo(cu + ((x1 - y0) * HW - cu) * grow, cv + ((x1 + y0) * HH - cv) * grow);
+    g.lineTo(cu + ((x1 - y1) * HW - cu) * grow, cv + ((x1 + y1) * HH - cv) * grow);
+    g.lineTo(cu + ((x0 - y1) * HW - cu) * grow, cv + ((x0 + y1) * HH - cv) * grow);
     g.closePath();
     g.clip();
+    this.seamWidth = 1.25 / s;
     this.paintGround(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1);
     this.paintRoad(g, x0, y0, x1, y1);
     this.paintShadows(g, x0, y0, x1, y1);
     g.restore();
     this.totalBakes++;
-    const rec = { canvas, bi, scale: s, pixels: W * H, used: this.frame };
+    const rec = { canvas, scale: s, ox, oy, pixels: W * H, used: this.frame };
     this.chunks[cy * this.cols + cx] = rec;
     return rec;
   }
@@ -157,16 +177,23 @@ export class FloorCache {
   paintGround(g, x0, y0, x1, y1) {
     const w = this.w, L = w.levels[0], types = w.terrainTypes, seed = w.seed;
     const xa = Math.max(0, x0), ya = Math.max(0, y0), xb = Math.min(w.width, x1), yb = Math.min(w.height, y1);
+    g.lineWidth = this.seamWidth || 0.02;
+    g.lineJoin = 'round';
     for (const layer of this.layers) {
       for (let y = ya; y < yb; y++) {
         for (let x = xa; x < xb; x++) {
           const t = types[L.terrain[y * w.width + x]];
           if ((t.layer || 0) !== layer) continue;
-          g.fillStyle = tileTone(t, x, y, seed);
+          const tone = tileTone(t, x, y, seed);
+          g.fillStyle = tone;
           g.beginPath();
           // Indoor floors stay crisp even if their terrain normally blends.
           tileShape(g, x, y, L.room[y * w.width + x] >= 0 ? 0 : t.blend || 0, seed);
           g.fill();
+          // A thin outline in the same colour closes the soft gap that smoothing leaves between
+          // two tiles, which otherwise shows as a faint dark grid.
+          g.strokeStyle = tone;
+          g.stroke();
         }
       }
     }

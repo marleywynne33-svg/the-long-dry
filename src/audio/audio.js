@@ -35,6 +35,9 @@ export class AudioSystem {
     master.connect(ctx.destination);
     const bus = (name) => { const g = ctx.createGain(); g.connect(master); return g; };
     this.buses = { master, effects: bus(), ambience: bus(), interface: bus(), menu: bus() };
+    // Effects heard through walls go through a low-pass first (src/audio/fight.js).
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = this.cfg.indoorMuffleHz; lp.connect(this.buses.effects);
+    this.buses.muffled = lp;
     const len = ctx.sampleRate * 2;
     this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noise.getChannelData(0);

@@ -78,7 +78,7 @@ Whenever you finish visual work, screenshot the game in the same situation at 16
 
 ## 5. Pitch
 
-An isometric zombie survival simulation set in **Carrow Creek**, a fictional Australian country town in its fourth year of drought. The outbreak has happened. No rescue is coming. Survive as long as you can. There is no win screen; death shows how long you lasted, what killed you, distance walked, zombies put down, injuries and skills.
+An isometric zombie survival simulation set in **Carrow Creek**, a fictional Australian country town in its fourth year of drought. The outbreak has happened. No rescue is coming. Survive as long as you can. There is no win screen; death shows how long you lasted, what killed you, distance walked, zombies put down, hits taken, injuries and skills, and the last five events with clock times.
 
 **Priorities, in order:** tension, consequences, systems over scripts, readability. One zombie is manageable, three are dangerous, eight mean run. Every death must be traceable to something the player could have noticed.
 
@@ -99,7 +99,7 @@ An isometric zombie survival simulation set in **Carrow Creek**, a fictional Aus
 Palette: bleached grass `#b9a66a`, red dirt `#a4522d`, bitumen `#3d3b39`, iron roof `#9aa3a6`, timber `#7a5534`, gum leaf `#6f7f5a`, water `#3f6f7a`, night `#0d1830`, danger `#d1432f`, safe `#7fa65a`.
 
 - Draw sprites procedurally to offscreen canvases at load, with seeded variation. Look everything up by sprite ID so any image can later be swapped for a PNG.
-- Characters about 48 px tall, 8 directions. Animations: idle, walk, run, sneak, swing, shove, stagger, fall, lie, die.
+- Characters about 58 px tall (a 1.8 m person at 1x zoom; changed from 48 px after Milestone 1), 8 directions. Animations: idle, walk, run, sneak, swing, shove, stagger, fall, lie, die.
 - Zombies vary in clothing, hair, skin tone, posture and gait, and must be distinguishable from the player at a glance (hunched, uneven walk).
 - Terrain: dirt, dry grass, bitumen, gravel, concrete, floorboards, carpet, lino, creek bed, water.
 - Props: beds, couches, tables, chairs, fridges, stoves, sinks, cupboards, wardrobes, shelves, counters, toilets, sheds, rainwater tanks, windmills, fences, gum trees, dead trees, shrubs, rubbish.
@@ -120,6 +120,7 @@ Footsteps by surface, door open and close, locked rattle, window smash, melee wh
 | Attack | Left click |
 | Context menu | Right click |
 | Shove or stomp | F |
+| Shout | Q |
 | Interact | E |
 | Inventory | I or Tab |
 | Health | H |
@@ -146,7 +147,7 @@ Speeds in tiles per second: sneak 1.2, walk 2.2, run 4.2. Zombie walk 1.1, chase
 | Boredom | 2 indoors and idle | feeds stress |
 | Pain | from injuries | slow actions, no sleep |
 
-- **Stamina** 0 to 100: running costs 6/s, a swing 4 to 14; recovers 8/s still, 4/s walking. Below 20, damage halves.
+- **Stamina** 0 to 100: running costs 6/s, a swing 4 to 14; recovers 8/s still, 4/s walking. Below 20, damage halves. An attack that costs more than you have still happens but takes 1.5 times as long. Under 5 you cannot run again until you reach 20.
 - **Body temperature:** depends on air temperature, sun, shade, clothing, wetness and exertion. Heat exhaustion, then heat stroke. Summer days 38 to 44 degrees C.
 - Sleeping needs a safe spot, restores tiredness at 12 per hour, and can be interrupted by noise.
 
@@ -187,7 +188,7 @@ Tables per room type: kitchen, bedroom, bathroom, laundry, lounge, shed, pub, se
 
 ## 15. Noise, sight and stealth
 
-Noise radius in tiles: sneak step 2, walk 5, run 10, door 6, melee hit 8, window smash 20, shouting 25, hammering 25, generator 30, car 35, gunshot 80. Each closed wall or door in the way reduces it by 40%. Rain and wind mask it. Debug view draws the circles.
+Noise radius in tiles: sneak step 2, walk 5, run 10, door 6, melee hit 8, zombie bashing 10, zombie alert cry 12, window smash 20, shouting 25, hammering 25, generator 30, car 35, gunshot 80. Each closed wall or door in the way reduces it by 40%. Rain and wind mask it. Debug view draws the circles.
 
 Player sight: 120 degree cone, 20 tiles by day, 6 at night without light, plus 2 tiles all round for hearing-based awareness. Walls block sight, windows do not. Unseen zombies are not drawn. Explored areas stay dimly remembered.
 
@@ -198,9 +199,9 @@ Player sight: 120 degree cone, 20 tiles by day, 6 at night without light, plus 2
 - They remember your last known position and search it for 30 to 90 game minutes.
 - A* pathfinding with a per-frame budget; simple steering when the line is clear. They must not jitter, overlap completely or stick on corners.
 - Doors, windows and barricades have hit points; several zombies break them faster.
-- Attack has a visible wind-up you can dodge. Knocked-down zombies can be stomped. Three or more in contact can drag you down.
+- Attack has a visible wind-up you can dodge. Knocked-down zombies can be stomped. Three or more in contact for 1.5 s drag you down (you take 1.5x damage while down; F shoves them off and you take 1.5 s to stand).
 - Groups form loosely and drift. Migration moves groups between areas every few game days.
-- Population: about 250 at start, denser in town. Settings: population, speed, strength, toughness, senses, respawn.
+- Population: about 250 at start, denser in town. On the homestead map (Milestone 2): 12 at the start, all outdoors and at least 20 m from you, no respawning; `?zombies=N` overrides. Settings: population, speed, strength, toughness, senses, respawn.
 
 ## 17. Combat
 
@@ -268,3 +269,7 @@ In plain language, under one screen: what works, how to get it onto my live link
 ## 28. When unsure
 
 Decide, note it in `PROGRESS.md` and keep going. Stop and ask only before deleting my work, changing the technology, adding a runtime dependency, or cutting a feature in this spec. If something is too big for one go, split it and say so. When I report a bug, reproduce it with a test or scenario first, then fix the cause.
+
+---
+
+Milestone 2 details (zombie numbers, detection formula, weapons table, barrier health, death screen) are in `MILESTONE2.md`, which wins where the two differ.

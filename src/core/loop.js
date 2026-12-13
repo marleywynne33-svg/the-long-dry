@@ -40,7 +40,7 @@ export function createLoop(o) {
   const stats = { steps: 0, dropped: 0 };
 
   function tick(frameSeconds) {
-    const speed = o.getSpeed();
+    let speed = o.getSpeed();
     const dt = Math.min(Math.max(frameSeconds, 0), o.maxFrameSeconds);
     let steps = 0;
     if (speed > 0) {
@@ -50,6 +50,10 @@ export function createLoop(o) {
         o.step(o.stepDt);
         acc -= o.stepDt;
         steps++;
+        // A step can change the speed (a zombie comes into view at 20x, a hit pause): scale what
+        // is left of this frame's time to the new speed straight away.
+        const now = o.getSpeed();
+        if (now !== speed) { acc = now > 0 ? (acc * now) / speed : 0; speed = now; if (now <= 0) break; }
       }
       if (steps >= cap && acc >= o.stepDt) {
         stats.dropped += Math.floor(acc / o.stepDt);

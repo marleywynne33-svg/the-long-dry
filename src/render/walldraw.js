@@ -75,9 +75,11 @@ function drawWindow(ctx, d, rc) {
   ctx.fillStyle = c.frame;
   faceQuad(ctx, d, w0 - f, w1 + f, h.windowSill - f, h.windowHead + f); ctx.fill();
   const lit = rc.night > 0.3 && (rc.roomLit(d.front) || rc.roomLit(d.back));
-  ctx.fillStyle = lit ? c.glassLit : c.glass;
+  const state = rc.winState || 'whole';
+  ctx.fillStyle = state === 'broken' ? '#2a2723' : lit ? c.glassLit : c.glass;
   faceQuad(ctx, d, w0 + 0.02, w1 - 0.02, h.windowSill + 0.02, h.windowHead - 0.02); ctx.fill();
-  if (!lit) {
+  if (state !== 'whole') windowDamage(ctx, d, w0, w1, h, c, state, lit);
+  if (!lit && state === 'whole') {
     ctx.strokeStyle = c.glassShine;
     ctx.lineWidth = 2;
     ctx.beginPath(); line(ctx, d, w0 + 0.12, h.windowSill + 0.15, w0 + 0.3, h.windowHead - 0.25); ctx.stroke();
@@ -88,6 +90,28 @@ function drawWindow(ctx, d, rc) {
   ctx.strokeStyle = rc.outline;
   ctx.lineWidth = rc.lw * 0.8;
   faceQuad(ctx, d, w0 - f, w1 + f, h.windowSill - f, h.windowHead + f); ctx.stroke();
+}
+
+/** Cracks across the glass, or a broken pane with jagged shards left in the frame. */
+function windowDamage(ctx, d, w0, w1, h, c, state, lit) {
+  const s0 = h.windowSill, s1 = h.windowHead, m = (w0 + w1) / 2;
+  if (state === 'broken') {
+    ctx.fillStyle = lit ? c.glassLit : c.glass;
+    for (const [a0, a1, z0, z1] of [[w0 + 0.02, w0 + 0.16, s1 - 0.02, s1 - 0.45], [w1 - 0.18, w1 - 0.02, s1 - 0.02, s1 - 0.3], [w0 + 0.02, w0 + 0.12, s0 + 0.02, s0 + 0.25], [m + 0.05, w1 - 0.02, s0 + 0.02, s0 + 0.18]]) {
+      ctx.beginPath();
+      ctx.moveTo(fu(d, a0), fv(d, a0, z0)); ctx.lineTo(fu(d, a1), fv(d, a1, z0)); ctx.lineTo(fu(d, a0), fv(d, a0, z1)); ctx.closePath();
+      ctx.fill();
+    }
+    return;
+  }
+  ctx.strokeStyle = 'rgba(235, 240, 240, 0.8)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  line(ctx, d, m - 0.1, (s0 + s1) / 2, w0 + 0.05, s1 - 0.1);
+  line(ctx, d, m - 0.1, (s0 + s1) / 2, w1 - 0.06, s0 + 0.2);
+  line(ctx, d, m - 0.1, (s0 + s1) / 2, w0 + 0.1, s0 + 0.12);
+  line(ctx, d, m - 0.1, (s0 + s1) / 2, m + 0.15, s1 - 0.05);
+  ctx.stroke();
 }
 
 /**
