@@ -6,5 +6,5 @@
     "zombieBash": 10, "alertCry": 12, "windowSmash": 20, "shout": 25
   },
   "rememberSeconds": 1.5,
-  "ripple": { "maxDistance": 16, "messageEverySeconds": 6, "keepSeconds": 2 }
+  "ripple": { "maxDistance": 32, "messageEverySeconds": 6, "keepSeconds": 2 }
 }

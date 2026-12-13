@@ -1,6 +1,6 @@
 {
   "volumes": { "master": 0.8, "effects": 0.9, "ambience": 0.55, "interface": 0.6, "menu": 0.5 },
-  "hearingRadius": 22,
+  "hearingRadius": 32,
   "indoorMuffleHz": 900,
   "outdoorHz": 16000,
   "footsteps": {

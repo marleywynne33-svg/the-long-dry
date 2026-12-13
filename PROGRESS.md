@@ -135,7 +135,9 @@ which a graphics card does far faster.
 - `?zombies=N` (0-400) and `?placeholders=N` URL parameters.
 - After the first play test ("no zombies"): new-game zombies now start in a ring 20 to 35 m from the
   player (still outdoors, still at least 20 m away), instead of anywhere on the 128 m map; walking
-  round the yard, one comes into view within about 10 s.
+  round the yard, one comes into view within about 10 s. Unseen zombies' groans are heard, and named
+  in the log ("You hear a groan to the south-west"), out to 32 m instead of 16, so you know they are
+  out there before you see them.
 - The game checks its own build stamp (src/core/build.js) against data/version.json at start-up;
   if the browser kept old code after an update (GitHub Pages lets browsers keep files for ten
   minutes), it fetches every game file again and reloads once. The commit hook writes both stamps.
