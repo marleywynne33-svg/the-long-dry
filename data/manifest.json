@@ -16,6 +16,7 @@
     "scenarios": "data/scenarios.json",
     "text": "data/text.json",
     "items": "data/items.json",
+    "loot": "data/loot.json",
     "version": "data/version.json"
   },
   "buildings": [

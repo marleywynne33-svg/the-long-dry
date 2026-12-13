@@ -1,7 +1,7 @@
 /**
  * Items (data/items.json): the catalogue, and item instances. An instance is one stack in one place:
  *   { uid, id, qty, cond, uses, open?, charge?, slot?, x?, y?, rot? }
- * cond is 0..100 (weapons and tools wear), uses counts serves or charges left, open marks an opened
+ * type is the combat weapon (bat, axe...) for weapons. cond is 0..100 (weapons and tools wear), uses counts serves or charges left, open marks an opened
  * tin, charge is torch seconds left, slot says where the player wears or holds it, and x/y/rot place
  * it on the floor. Only stacks in exactly the same state merge. Pure data, no DOM.
  */
@@ -46,6 +46,7 @@ export function makeItem(sim, id, opts = {}) {
   const d = itemDef(sim.data, id);
   sim.nextUid = (sim.nextUid || 0) + 1;
   const it = { uid: sim.nextUid, id, qty: Math.max(1, Math.min(d.stack, opts.qty || 1)), cond: opts.cond ?? d.condition, uses: opts.uses ?? d.uses };
+  if (d.weapon) it.type = d.weapon;
   if (d.charge) it.charge = opts.charge ?? d.charge;
   if (opts.open) it.open = true;
   return it;

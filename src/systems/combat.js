@@ -5,6 +5,7 @@
  * If it costs more stamina than you have it still happens, 1.5 times slower. Hits stagger (0.5 s)
  * or knock down (2.5-4 s), push back (never through walls), and 10% are head hits for double.
  */
+import { wearWeapon as wearHeld } from './items.js';
 import { range, chance } from '../core/random.js';
 import { angleDelta } from './control.js';
 import { segmentBlocked } from '../world/lineofsight.js';
@@ -155,13 +156,7 @@ export function hitZombie(sim, z, kind, a) {
 function wearWeapon(sim, kind) {
   const p = sim.player, c = sim.data.files.combat;
   if (!p.weapon || c.weapons[p.weapon.type].attack !== kind) return;
-  p.weapon.hits++;
-  const a = c.attacks[kind];
-  if (a.breaksAfter && p.weapon.hits >= a.breaksAfter) {
-    const name = c.weapons[p.weapon.type].name;
-    sim.bus.emit('weaponBroke', { type: p.weapon.type, name, x: p.x, y: p.y });
-    p.weapon = null;
-  }
+  wearHeld(sim);
 }
 
 /**

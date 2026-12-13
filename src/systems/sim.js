@@ -24,7 +24,9 @@ import { stepCombat } from './combat.js';
 import { stepBody } from './body.js';
 import { attachEventLog } from './eventlog.js';
 import { applyScenario } from './scenario.js';
-import { placeWorldItems } from './items.js';
+import { placeWorldItems, floorItems } from './items.js';
+import { initContainers } from './containers.js';
+import { initInventory } from './inventory.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -52,7 +54,7 @@ export function emptyInput() {
 /**
  * Create a simulation.
  * @param {import('../core/data.js').GameData} data
- * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null}} [opts]
+ * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null}} [opts]
  * @returns {any}
  */
 export function createSim(data, opts = {}) {
@@ -70,11 +72,15 @@ export function createSim(data, opts = {}) {
   const player = createPlayer(world.start.x, world.start.y, world.start.face, data.files.player, data.files.combat);
   const sim = {
     data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
-    zombies: [], nextZombieId: 0, items: [], noises: [], ripples: [], log: [], pathBudget: 0,
+    zombies: [], nextZombieId: 0, nextUid: 0, noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0,
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead' },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null },
   };
+  // Everything lying on the ground, as one list (it lives in the floor containers).
+  Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
+  initContainers(sim);
+  initInventory(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);

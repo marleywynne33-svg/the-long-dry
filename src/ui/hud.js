@@ -6,6 +6,7 @@
  */
 import { el } from './dom.js';
 import { weaponCondition } from '../systems/items.js';
+import { itemDef } from '../entities/items.js';
 import { fKind } from '../systems/combat.js';
 import { dayNumber, formatClock, airTemperature } from '../core/time.js';
 import { worldToScreen } from '../render/camera.js';
@@ -112,9 +113,8 @@ export class Hud {
       const verb = d.open ? this.text.hints.close : this.text.hints.open;
       this.placeHint(s, verb + ' ' + d.name.toLowerCase());
     } else if (f && f.item && !paused) {
-      const W = this.files.combat.weapons[f.item.type];
       const s = worldToScreen(game.renderer.camera, f.item.x, f.item.y, 0.5);
-      this.placeHint(s, this.files.text.hud.pickUp + ' ' + (W ? W.name.toLowerCase() : f.item.type));
+      this.placeHint(s, this.files.text.hud.pickUp + ' ' + itemDef(sim.data, f.item.id).name.toLowerCase());
     } else {
       this.hint.hidden = true;
     }

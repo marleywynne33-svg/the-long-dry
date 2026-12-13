@@ -134,6 +134,17 @@
         "back": "Worn: back",
         "belt": "Worn: belt"
       }
+    },
+    "why": {
+      "same": "It is already there.",
+      "gone": "That is not there any more.",
+      "notSearched": "Search it first.",
+      "outOfReach": "Out of reach.",
+      "takeOffFirst": "Take it off first.",
+      "tooHeavy": "Too heavy to carry.",
+      "overloaded": "You are carrying too much to pick anything else up.",
+      "full": "No room in there.",
+      "empty": "Nothing in there."
     }
   }
 }

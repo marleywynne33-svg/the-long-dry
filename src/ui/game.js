@@ -14,14 +14,14 @@ import { countCrossings } from '../world/lineofsight.js';
 export class Game {
   /**
    * @param {any} data game data
-   * @param {{seed:string|null, scenario:string|null, zombies?:number|null}} opts
+   * @param {{seed:string|null, scenario:string|null, zombies?:number|null, loot?:string|null}} opts
    * @param {{canvas: HTMLCanvasElement, input: import('./input.js').Input, hud?: any, audio?: any, settings?: any, overrides?: any[], onError: (e: unknown) => void, onFrame?: () => void}} ui
    */
   constructor(data, opts, ui) {
     this.data = data;
     this.ui = ui;
     this.opts = opts;
-    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null });
+    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);

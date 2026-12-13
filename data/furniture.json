@@ -146,7 +146,7 @@
    ]
   },
   "bedside": {
-   "name": "Bedside table",
+   "name": "Bedside table", "container": "drawer",
    "tiles": [
     1,
     1
@@ -223,7 +223,7 @@
    ]
   },
   "wardrobe": {
-   "name": "Wardrobe",
+   "name": "Wardrobe", "container": "wardrobe",
    "tiles": [
     2,
     1
@@ -294,7 +294,7 @@
    ]
   },
   "dresser": {
-   "name": "Chest of drawers",
+   "name": "Chest of drawers", "container": "drawer",
    "tiles": [
     2,
     1
@@ -367,7 +367,7 @@
    ]
   },
   "desk": {
-   "name": "Desk",
+   "name": "Desk", "container": "drawer",
    "tiles": [
     1,
     1
@@ -764,7 +764,7 @@
    ]
   },
   "tv_unit": {
-   "name": "Television cabinet",
+   "name": "Television cabinet", "container": "cupboard",
    "tiles": [
     2,
     1
@@ -824,7 +824,7 @@
    ]
   },
   "bookshelf": {
-   "name": "Bookshelf",
+   "name": "Bookshelf", "container": "shelf",
    "tiles": [
     1,
     1
@@ -957,7 +957,7 @@
    ]
   },
   "counter": {
-   "name": "Kitchen cupboard",
+   "name": "Kitchen cupboard", "container": "cupboard",
    "tiles": [
     1,
     1
@@ -1026,7 +1026,7 @@
    ]
   },
   "counter_sink": {
-   "name": "Kitchen sink",
+   "name": "Kitchen sink", "container": "cupboard",
    "tiles": [
     1,
     1
@@ -1229,7 +1229,7 @@
    ]
   },
   "fridge": {
-   "name": "Fridge",
+   "name": "Fridge", "container": "fridge",
    "tiles": [
     1,
     1
@@ -1287,7 +1287,7 @@
    ]
   },
   "pantry": {
-   "name": "Pantry cupboard",
+   "name": "Pantry cupboard", "container": "cupboard",
    "tiles": [
     1,
     1
@@ -1450,7 +1450,7 @@
    ]
   },
   "vanity": {
-   "name": "Bathroom sink",
+   "name": "Bathroom sink", "container": "cupboard",
    "tiles": [
     1,
     1
@@ -1566,7 +1566,7 @@
    ]
   },
   "laundry_trough": {
-   "name": "Laundry tub",
+   "name": "Laundry tub", "container": "cupboard",
    "tiles": [
     1,
     1
@@ -1644,7 +1644,7 @@
    ]
   },
   "shelf": {
-   "name": "Shelves",
+   "name": "Shelves", "container": "shelf",
    "tiles": [
     1,
     1
@@ -1733,7 +1733,7 @@
    ]
   },
   "workbench": {
-   "name": "Workbench",
+   "name": "Workbench", "container": "workbench",
    "tiles": [
     2,
     1
@@ -1833,7 +1833,7 @@
    ]
   },
   "drum": {
-   "name": "Fuel drum",
+   "name": "Fuel drum", "container": "drum",
    "tiles": [
     1,
     1
@@ -1873,7 +1873,7 @@
    ]
   },
   "hall_table": {
-   "name": "Hall table",
+   "name": "Hall table", "container": "drawer",
    "tiles": [
     1,
     1

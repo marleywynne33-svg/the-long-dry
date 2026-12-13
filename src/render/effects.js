@@ -5,6 +5,8 @@
  *   - a red ring under a zombie winding up an attack; faint ripples where unseen zombies made a sound;
  *   - the darkened screen edge at low health, and the fade to black after death.
  */
+import { IconBank, iconVariant } from './icons.js';
+import { itemDef } from '../entities/items.js';
 import { firstCrossing } from '../world/lineofsight.js';
 import { rangeNow } from '../ai/senses.js';
 import { hashFloat } from '../core/random.js';
@@ -107,26 +109,51 @@ export function drawGround(ctx, fx, sim, rc) {
     ctx.fill();
   }
   const W = sim.data.files.combat.weapons;
-  for (const it of sim.items) {
-    const w = W[it.type];
-    if (!w) continue;
-    const dx = Math.cos(it.rot) * w.length / 2, dy = Math.sin(it.rot) * w.length / 2;
-    const ax = it.x - dx, ay = it.y - dy, bx = it.x + dx, by = it.y + dy;
-    const au = (ax - ay) * HW, av = (ax + ay) * HH - 0.04 * ZP, bu = (bx - by) * HW, bv = (bx + by) * HH - 0.04 * ZP;
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.strokeStyle = pass ? w.colour : rc.outline;
-      ctx.lineWidth = (it.type === 'bat' ? 5 : 3.6) + (pass ? 0 : rc.lw * 2);
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(bu, bv); ctx.stroke();
+  for (const c of sim.floor.values()) {
+    for (const it of c.items) {
+      const w = it.type ? W[it.type] : null;
+      if (w) drawWeaponOnGround(ctx, it, w, rc);
+      else drawItemOnGround(ctx, sim, it, rc);
+      if (sim.focus && sim.focus.item === it) {
+        ctx.strokeStyle = 'rgba(255, 236, 170, 0.8)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse((it.x - it.y) * HW, (it.x + it.y) * HH, 22, 11, 0, 0, Math.PI * 2); ctx.stroke();
+      }
     }
-    ctx.strokeStyle = w.grip; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(au + (bu - au) * 0.3, av + (bv - av) * 0.3); ctx.stroke();
-    if (sim.focus && sim.focus.item === it) {
-      ctx.strokeStyle = 'rgba(255, 236, 170, 0.8)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse((it.x - it.y) * HW, (it.x + it.y) * HH, 22, 11, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.lineCap = 'butt';
   }
+}
+
+/** A weapon lying flat: an outlined stick with its grip. */
+function drawWeaponOnGround(ctx, it, w, rc) {
+  const dx = Math.cos(it.rot) * w.length / 2, dy = Math.sin(it.rot) * w.length / 2;
+  const ax = it.x - dx, ay = it.y - dy, bx = it.x + dx, by = it.y + dy;
+  const au = (ax - ay) * HW, av = (ax + ay) * HH - 0.04 * ZP, bu = (bx - by) * HW, bv = (bx + by) * HH - 0.04 * ZP;
+  ctx.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.strokeStyle = pass ? w.colour : rc.outline;
+    ctx.lineWidth = (it.type === 'bat' ? 5 : 3.6) + (pass ? 0 : rc.lw * 2);
+    ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(bu, bv); ctx.stroke();
+  }
+  ctx.strokeStyle = w.grip; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(au, av); ctx.lineTo(au + (bu - au) * 0.3, av + (bv - av) * 0.3); ctx.stroke();
+  if (w.head) {
+    ctx.fillStyle = w.head.colour; ctx.strokeStyle = rc.outline; ctx.lineWidth = rc.lw;
+    ctx.beginPath(); ctx.ellipse(bu, bv, 4.5, 3, Math.atan2(bv - av, bu - au), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
+let groundIcons = null;
+/** Anything else lying on the ground: its icon, lying back a little, with a soft shadow. */
+function drawItemOnGround(ctx, sim, it, rc) {
+  if (!groundIcons) groundIcons = new IconBank(sim.data.files.render.spriteOverrides);
+  const u = (it.x - it.y) * HW, v = (it.x + it.y) * HH;
+  const d = itemDef(sim.data, it.id), size = d.weight >= 3 ? 30 : d.weight >= 1 ? 25 : 20;
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.beginPath(); ctx.ellipse(u, v + 1, size * 0.42, size * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(u, v); ctx.transform(1, 0, -0.25, 0.62, 0, 0);
+  ctx.drawImage(groundIcons.canvas(it.id, 64, iconVariant(d, it)), -size / 2, -size * 0.92, size, size);
+  ctx.restore();
+  void rc;
 }
 
 /**
