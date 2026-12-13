@@ -72,6 +72,11 @@ function impact(audio, kind, head, pl, o) {
       audio.burst('bandpass', 750 * jitter(0.2), 3, 0.07, 0.55 * g, o, pl.pan);
       audio.tone('triangle', 190, 115, 0.13, 0.3 * g, o, 0, pl.pan);
       break;
+    case 'picket':
+      // Thinner, harder wood: a sharp crack with a short ring.
+      audio.burst('bandpass', 1500 * jitter(0.2), 5, 0.05, 0.5 * g, o, pl.pan);
+      audio.tone('triangle', 420, 260, 0.08, 0.22 * g, o, 0, pl.pan);
+      break;
     case 'fist': audio.burst('lowpass', 260, 1, 0.08, 0.55 * g, o, pl.pan); break;
     case 'stomp': audio.burst('lowpass', 120, 1, 0.16, 0.8 * g, o, pl.pan); audio.burst('bandpass', 600, 2, 0.05, 0.2 * g, o, pl.pan); break;
     case 'shove': audio.burst('bandpass', 500, 0.8, 0.1, 0.28 * g, o, pl.pan); break;

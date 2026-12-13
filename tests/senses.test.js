@@ -58,6 +58,7 @@ test('detection timing in the world at 2 m and 14 m with the player standing sti
 
 test('sneaking halves detection, and sneaking just behind saltbush halves it again', () => {
   const sim = fresh();
+  openGround(sim);
   const p = sim.player, m = det.multipliers;
   const z = addZombie(sim, p.x + 6, p.y, Math.PI);
   p.moving = true; p.mode = 'walk';
@@ -78,6 +79,7 @@ test('sneaking halves detection, and sneaking just behind saltbush halves it aga
 
 test('unseen, the meter falls; touching sets it to 1 at once', () => {
   const sim = fresh();
+  openGround(sim);
   const p = sim.player;
   const z = addZombie(sim, p.x + 0.3 + p.r + 0.02, p.y, 0); // facing away, but touching
   updateDetection(sim, z, 1 / 30);

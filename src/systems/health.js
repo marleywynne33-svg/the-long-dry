@@ -19,7 +19,7 @@ export function hurtPlayer(sim, amount, by) {
   p.health = Math.max(0, p.health - dmg);
   p.hitsTaken++;
   p.lastHurtBy = by ? by.id : -1;
-  p.flash = 0.15;
+  p.flash = sim.data.files.combat.health.flashSeconds;
   p.stagger = sim.data.files.combat.health.staggerSeconds;
   sim.stats.hitsTaken++;
   sim.bus.emit('playerHit', { damage: dmg, by: by ? by.id : -1, x: p.x, y: p.y, health: p.health });

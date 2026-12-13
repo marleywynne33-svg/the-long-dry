@@ -74,3 +74,24 @@ export function separate(sim) {
   }
   return pairs;
 }
+
+/**
+ * The player cannot walk into zombies: after the player moves, push the player back out of any
+ * zombie they overlap (never through a wall). Called from player control.
+ * @param {any} sim
+ * @returns {void}
+ */
+export function keepPlayerOut(sim) {
+  const p = sim.player, w = sim.world;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const z of sim.zombies) {
+      if (!solid(z)) continue;
+      const dx = p.x - z.x, dy = p.y - z.y, min = p.r + z.r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      const d = Math.sqrt(d2) || 1e-4;
+      const ux = d2 > 1e-8 ? dx / d : 1, uy = d2 > 1e-8 ? dy / d : 0;
+      moveCircle(w, p, ux * (min - d), uy * (min - d), p.r, p.z, MOVE);
+    }
+  }
+}

@@ -1,11 +1,13 @@
 /**
  * Putting zombies into the world: a new game scatters them outdoors, at least minDistance metres
- * from the player, never on top of anything or each other. Scenarios can place them exactly.
+ * from the player, never on top of anything or each other, and only where they could find a way to
+ * the player (outside the boundary fences does not count). Scenarios can place them exactly.
  */
 import { range, int } from '../core/random.js';
 import { isFree } from '../world/collision.js';
 import { roomAt } from '../world/world.js';
 import { createZombie } from '../entities/zombie.js';
+import { reachableFrom } from '../ai/path.js';
 
 /**
  * Add one zombie at a point (the nearest free spot is not searched for: the caller checks).
@@ -34,6 +36,7 @@ export function addZombie(sim, x, y, facing) {
 export function spawnZombies(sim, n, area = null) {
   const zd = sim.data.files.zombies, s = zd.spawn, w = sim.world, p = sim.player;
   const minD = area ? area.minDistance : s.minDistance;
+  const reach = reachableFrom(w, w.nav, p.x, p.y, zd.path);
   let placed = 0;
   for (let tries = 0; placed < n && tries < s.attempts + n * 40; tries++) {
     let x, y;
@@ -46,6 +49,8 @@ export function spawnZombies(sim, n, area = null) {
       y = range(sim.rng, s.edgeMargin, w.height - s.edgeMargin);
     }
     if (Math.hypot(x - p.x, y - p.y) < minD) continue;
+    // Only where there is some way (perhaps through a door or window) to the player.
+    if (!reach[Math.floor(y) * w.width + Math.floor(x)]) continue;
     if (s.outdoorsOnly) {
       const r = roomAt(w, Math.floor(x), Math.floor(y), 0);
       if (r >= 0 && !w.rooms[r].outdoor) continue;

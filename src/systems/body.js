@@ -4,6 +4,7 @@
  * three or more zombies hold on for 1.5 s. Down, you take more damage and cannot attack; F shoves
  * them off and you take 1.5 s to stand.
  */
+import { segmentBlocked } from '../world/lineofsight.js';
 
 /**
  * Zombies touching the player (able to grab: not dead, down, stunned or climbing).
@@ -15,7 +16,7 @@ export function contacts(sim) {
   let n = 0;
   for (const z of sim.zombies) {
     if (z.state === 'dead' || z.state === 'down' || z.state === 'stunned' || z.climb) continue;
-    if (Math.hypot(z.x - p.x, z.y - p.y) <= z.r + p.r + slack) n++;
+    if (Math.hypot(z.x - p.x, z.y - p.y) <= z.r + p.r + slack && !segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', 0)) n++;
   }
   return n;
 }

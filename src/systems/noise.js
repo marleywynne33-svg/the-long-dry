@@ -69,6 +69,12 @@ export function hear(sim, z, x, y, loud, kind, source) {
   // Busy: mid-attack, reeling, or already bashing its way in.
   if (z.state === 'attack' || z.state === 'stunned' || z.state === 'bash') return false;
   if (z.state === 'chase' && z.seesPlayer) return false;
+  if (z.state === 'chase') {
+    // Lost sight of the player: head for the noise at a run, still chasing.
+    z.lastSeen = { x, y, t: sim.time };
+    z.heard = { x, y, loud, kind, t: sim.time, byPlayer: !source };
+    return true;
+  }
   const zd = sim.data.files.zombies;
   const cur = z.heard;
   // Still on its way to an earlier noise: only an equally loud or louder one replaces it.

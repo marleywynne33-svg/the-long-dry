@@ -150,7 +150,9 @@ export function behindCover(sim, zx, zy) {
 export function updateDetection(sim, z, dt) {
   const p = sim.player, det = sim.data.files.zombies.detection, s = sim.data.files.zombies.sight;
   const d = Math.hypot(p.x - z.x, p.y - z.y);
-  if (!p.dead && d <= z.r + p.r + det.touchSlack) { z.seesPlayer = true; z.detection = 1; return 1; }
+  if (!p.dead && d <= z.r + p.r + det.touchSlack && !segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z)) {
+    z.seesPlayer = true; z.detection = 1; return 1;
+  }
   z.seesPlayer = zombieSeesPlayer(sim, z);
   if (z.seesPlayer) {
     const range = rangeNow(sim, s.dayRange, s.nightRange);

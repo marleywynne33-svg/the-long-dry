@@ -64,7 +64,7 @@ export class DebugPanel {
       el('label', { class: 'dbg-check' }, reveal, ' Show hidden zombies'),
       el('div', { class: 'dbg-row' }, el('button', { class: 'btn btn-small', onclick: () => {
         const game = g(); if (!game) return;
-        for (const z of game.sim.zombies) if (z.state !== 'dead') killZombie(game.sim, z);
+        for (const z of game.sim.zombies) if (z.state !== 'dead') killZombie(game.sim, z, true);
       } }, 'Kill all zombies')),
       el('div', { class: 'dbg-row' },
         el('button', { class: 'btn btn-small', onclick: () => { const game = g(); if (game) setAllDoors(game.sim, true); } }, 'Open all doors'),

@@ -109,7 +109,7 @@ Details and numbers: MILESTONE2.md (wins over SPEC.md). Seconds are simulation s
 - [x] Scenarios m2_sneak, m2_lure, m2_duel, m2_horde8, m2_door_bash, m2_night, m2_stress150
 - [x] Tests for everything listed under "Proof required"
 - [x] Seven browser play-throughs with screenshots; compare with references 05 and 08
-- [ ] 150 zombies performance numbers; fresh subagent review; IDEAS.md; report
+- [x] 150 zombies performance numbers; fresh subagent review; IDEAS.md; report
 
 ## Milestone 3: Scavenger
 ## Milestone 4: Staying alive

@@ -108,20 +108,37 @@ if (want(1)) {
   const s = await watch();
   await shot(1, 'sneak');
   const z = s.z[0];
-  record(1, 'sneak past one zombie', s.p.x > 70 && z.state !== 'chase' && worst < 1, `got to x=${s.p.x.toFixed(1)}; zombie ${z.state}, its meter peaked at ${worst.toFixed(2)}`);
+  // The same route walking instead of sneaking: footsteps carry 5 m, so it hears and turns.
+  await open('scenario=m2_sneak');
+  await page.keyboard.press('KeyC');
+  let noticed = false;
+  for (const [x, y] of [[61, 68.1], [64.5, 67.9], [67.5, 67.9], [71, 68.3]]) {
+    await walkTo(x, y, { near: 0.45, lookAt: [x + 3, y - 3] });
+    const w = await S();
+    if (w.z[0].state !== 'idle') noticed = true;
+  }
+  record(1, 'sneak past one zombie', s.p.x > 70 && z.state !== 'chase' && worst < 1 && noticed, `sneaking: got to x=${s.p.x.toFixed(1)}, zombie ${z.state}, its meter peaked at ${worst.toFixed(2)}; walking the same route instead, it ${noticed ? 'heard and turned' : 'did not notice either'}`);
 }
 
-// 2. Lure one away with a shout from the verandah.
+// 2. Lure one away: it stands at the front gate looking out at the road. From just inside the open
+//    front door you shout, shut the door and slip off down the hall. It leaves the gate and comes
+//    to the house to find where the shout came from.
 if (want(2)) {
   await open('scenario=m2_lure');
   const before = (await S()).z[0];
+  await aim(63.5, 63.3); await sleep(150);
   await page.keyboard.press('KeyQ');
-  await sleep(2500);
+  await sleep(120);
+  await page.keyboard.press('KeyE');                        // shut the front door
+  let worst = 0;
+  const track = async () => { const s = await S(); worst = Math.max(worst, s.z[0].detection); return s; };
+  await walkTo(62.5, 55.5, { near: 0.5, lookAt: [62.5, 52] }); await track();
+  for (let i = 0; i < 10; i++) { await sleep(500); await track(); }
+  const after = await track();
   await shot(2, 'lure');
-  const after = (await S()).z[0];
-  const moved = Math.hypot(after.x - before.x, after.y - before.y);
-  const closer = Math.hypot(after.x - 58.2, after.y - 64.3) < Math.hypot(before.x - 58.2, before.y - 64.3) - 1.5;
-  record(2, 'lure one away with a shout', (after.state === 'investigate' || after.state === 'chase') && moved > 1.5 && closer, `it went from ${before.state} to ${after.state} and walked ${moved.toFixed(1)} m toward the shout`);
+  const z = after.z[0];
+  const moved = Math.hypot(z.x - before.x, z.y - before.y);
+  record(2, 'lure one away with a shout', moved > 5 && z.state !== 'chase' && worst < 1 && !after.doors['Front door'].open, `front door shut behind the shout; it left the gate, walked ${moved.toFixed(1)} m to the house and is now ${z.state}; its meter peaked at ${worst.toFixed(2)}`);
 }
 
 // 3. Beat one with the bat.

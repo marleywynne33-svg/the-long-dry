@@ -13,7 +13,7 @@
 import { range } from '../core/random.js';
 import { updateDetection } from './senses.js';
 import { navigate, stopNavigating } from './navigate.js';
-import { turnToward, standStill, resetProgress } from './move.js';
+import { turnToward, standStill, resetProgress, stepToward } from './move.js';
 import { emitNoise } from '../systems/noise.js';
 import { stepZombieAttack, attackersOn } from './attack.js';
 import { findFreeSpot, isFree, moveCircle } from '../world/collision.js';
@@ -79,7 +79,10 @@ export function startChase(sim, z) {
  * @returns {void}
  */
 export function stepZombies(sim, dt) {
-  for (const z of sim.zombies) stepZombie(sim, z, dt);
+  // Start with a different zombie each step, so the route-search budget is shared fairly.
+  const zs = sim.zombies, n = zs.length;
+  const first = n ? sim.tick % n : 0;
+  for (let i = 0; i < n; i++) stepZombie(sim, zs[(first + i) % n], dt);
 }
 
 /**
@@ -100,7 +103,7 @@ export function stepZombie(sim, z, dt) {
     case 'dead': return;
     case 'down': stepDown(sim, z, dt); return;
     case 'stunned': standStill(z, dt); z.timer -= dt; if (z.timer <= 0) wakeUp(sim, z); return;
-    case 'feed': standStill(z, dt); return;
+    case 'feed': stepFeed(sim, z, dt); return;
     case 'attack': stepZombieAttack(sim, z, dt); return;
     default: break;
   }
@@ -206,14 +209,18 @@ function stepInvestigate(sim, z, dt) {
 function stepChase(sim, z, dt) {
   const zd = sim.data.files.zombies, p = sim.player;
   const d = Math.hypot(p.x - z.x, p.y - z.y);
-  if (!z.climb && z.seesPlayer && d <= zd.attack.range) {
-    standStill(z, dt);
+  // In reach with nothing between them (glass counts: a window must be broken first).
+  if (!z.climb && z.seesPlayer && d <= zd.attack.range && !segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z)) {
     turnToward(z, Math.atan2(p.y - z.y, p.x - z.x), zd.turnRateRadPerSec, dt);
     if (z.cooldown <= 0 && attackersOn(sim) < zd.attack.maxAttackers) {
+      standStill(z, dt);
       setState(z, 'attack');
       z.attackPhase = 'windup'; z.attackT = 0; z.attackHit = false;
       sim.bus.emit('zombieWindup', { id: z.id, x: z.x, y: z.y });
-    }
+    } else if (d > z.r + p.r + zd.attack.pressGap) {
+      // Waiting for a turn to strike: crowd in and get a hand on the player.
+      stepToward(sim, z, p.x, p.y, z.walkSpeed * zd.attack.pressSpeed, dt);
+    } else standStill(z, dt);
     return;
   }
   const gx = z.seesPlayer ? p.x : z.lastSeen ? z.lastSeen.x : p.x;
@@ -238,6 +245,15 @@ function wakeUp(sim, z) {
   setState(z, 'chase');
   z.lastSeen = { x: sim.player.x, y: sim.player.y, t: sim.time };
   resetProgress(z); stopNavigating(z);
+}
+
+/** Feeding: walk up to the body first, then crouch over it. */
+function stepFeed(sim, z, dt) {
+  const p = sim.player, f = sim.data.files.zombies.feed;
+  const d = Math.hypot(p.x - z.x, p.y - z.y);
+  if (d > f.reach) { navigate(sim, z, p.x, p.y, z.walkSpeed, dt, { bash: false }); return; }
+  standStill(z, dt);
+  turnToward(z, Math.atan2(p.y - z.y, p.x - z.x), 4, dt);
 }
 
 function goIdle(sim, z) {

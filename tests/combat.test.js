@@ -139,7 +139,7 @@ test('knockback never pushes a zombie through a wall or a closed door', () => {
 });
 
 test('three in contact for 1.5 s drag you down; down you take 1.5x; F shoves them off; 1.5 s to stand', () => {
-  const sim = fresh();
+  const sim = fresh({ scenario: 'yard' });
   const p = sim.player;
   const zs = [0, 2.1, 4.2].map((a) => addZombie(sim, p.x + Math.cos(a) * 0.6, p.y + Math.sin(a) * 0.6, a + Math.PI));
   for (const z of zs) { z.state = 'chase'; z.health = 1e6; }

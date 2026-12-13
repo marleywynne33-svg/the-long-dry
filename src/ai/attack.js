@@ -7,6 +7,7 @@ import { range } from '../core/random.js';
 import { turnToward, standStill } from './move.js';
 import { angleDelta } from '../systems/control.js';
 import { hurtPlayer } from '../systems/health.js';
+import { segmentBlocked } from '../world/lineofsight.js';
 
 /**
  * How many zombies are attacking right now.
@@ -32,7 +33,7 @@ export function stepZombieAttack(sim, z, dt) {
   z.attackT += dt;
   if (z.attackPhase === 'windup') {
     // It keeps half an eye on the player while rearing back, but turns slowly: step aside to dodge.
-    turnToward(z, Math.atan2(p.y - z.y, p.x - z.x), 2.5, dt);
+    turnToward(z, Math.atan2(p.y - z.y, p.x - z.x), a.windupTurnRate, dt);
     if (z.attackT >= a.windup) { z.attackPhase = 'strike'; z.attackT = 0; strike(sim, z); }
     return;
   }
@@ -55,6 +56,7 @@ export function strikeReaches(sim, z) {
   if (p.dead) return false;
   const d = Math.hypot(p.x - z.x, p.y - z.y);
   if (d > a.range + a.reachGrace) return false;
+  if (segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z)) return false;
   const ang = Math.abs(angleDelta(z.facing, Math.atan2(p.y - z.y, p.x - z.x)));
   return ang <= (a.hitArcDeg * Math.PI) / 360;
 }

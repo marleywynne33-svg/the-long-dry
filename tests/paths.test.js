@@ -120,7 +120,7 @@ test('eight chasing the player through the yard never stack, and never get stuck
       worst = Math.max(worst, a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y));
     }
   }
-  for (const z of zs) if (z.stuckCount > pc.giveUpAfter) still++;
+  for (const z of zs) if (z.gaveUp) still++;
   assert.ok(worst < 0.25, 'zombies overlap at most a little in a scrum: ' + worst.toFixed(2) + ' m');
   assert.equal(still, 0, 'none gave up stuck');
 });

@@ -4,6 +4,7 @@
  */
 import { moveCircle } from '../world/collision.js';
 import { terrainAt } from '../world/world.js';
+import { keepPlayerOut } from '../ai/crowd.js';
 
 /**
  * @typedef {Object} ControlInput
@@ -83,6 +84,7 @@ export function stepPlayerControl(sim, input, dt) {
   if (wants) {
     const ox = p.x, oy = p.y;
     moveCircle(w, p, dir.x * speed * dt, dir.y * speed * dt, p.r, p.z, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
+    keepPlayerOut(sim);
     moved = Math.hypot(p.x - ox, p.y - oy);
     p.backwards = dir.x * Math.cos(p.facing) + dir.y * Math.sin(p.facing) < -0.3;
   }

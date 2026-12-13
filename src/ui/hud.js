@@ -75,6 +75,12 @@ export class Hud {
     while (this.lines.length > 4) this.lines.shift().node.remove();
   }
 
+  /** Empty the message log (a new game or Try again). */
+  clearLog() {
+    for (const l of this.lines) l.node.remove();
+    this.lines = [];
+  }
+
   /** Briefly highlight the speed indicator (after Space or 1/2/3). */
   flashSpeed() { this.flashUntil = performance.now() + 900; }
 

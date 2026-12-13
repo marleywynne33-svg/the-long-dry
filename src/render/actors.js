@@ -6,6 +6,7 @@
  */
 import { makeDrawable, setBox } from './drawable.js';
 import { drawCharacter } from './character.js';
+import { segmentBlocked } from '../world/lineofsight.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -22,19 +23,37 @@ function lerpAngle(a, b, t) {
  * w is how far through the fall (0 upright .. 1 flat).
  * @param {number} facing
  * @param {number} w
+ * @param {number} [target] the chosen lying direction (default: the nearer of the two)
  * @returns {number}
  */
-export function lyingFacing(facing, w) {
+export function lyingFacing(facing, w, target) {
+  return lerpAngle(facing, target === undefined ? nearestLie(facing)[0] : target, Math.max(0, Math.min(1, w)));
+}
+
+/** The two lying directions, nearer to the facing first. */
+function nearestLie(facing) {
   const a = -Math.PI / 4, b = (3 * Math.PI) / 4;
   const da = Math.abs(Math.atan2(Math.sin(facing - a), Math.cos(facing - a)));
   const db = Math.abs(Math.atan2(Math.sin(facing - b), Math.cos(facing - b)));
-  return lerpAngle(facing, da <= db ? a : b, Math.max(0, Math.min(1, w)));
+  return da <= db ? [a, b] : [b, a];
 }
 
-function settle(v) {
-  if (v.action === 'fall') v.facing = lyingFacing(v.facing, v.k);
-  else if (v.action === 'down' || v.action === 'dead') v.facing = lyingFacing(v.facing, 1);
-  else if (v.action === 'getup') v.facing = lyingFacing(v.facing, 1 - v.k);
+/** Lie the way that keeps the body clear of walls and fences (it lies back from the feet). */
+function chooseLie(v, sim) {
+  const opts = nearestLie(v.facing);
+  for (const t of opts) {
+    const hx = v.x - Math.cos(t) * 1.7, hy = v.y - Math.sin(t) * 1.7;
+    if (!segmentBlocked(sim.world, v.x, v.y, hx, hy, 'move', 0)) return t;
+  }
+  return opts[0];
+}
+
+function settle(v, sim) {
+  const lying = v.action === 'fall' || v.action === 'down' || v.action === 'dead' || v.action === 'getup';
+  if (!lying) { v.lieTarget = undefined; return; }
+  if (v.lieTarget === undefined) v.lieTarget = chooseLie(v, sim);
+  const w = v.action === 'fall' ? v.k : v.action === 'getup' ? 1 - v.k : 1;
+  v.facing = lyingFacing(v.facing, w, v.lieTarget);
 }
 
 /**
@@ -53,17 +72,17 @@ export function playerView(v, sim, alphaT, dt) {
   v.facing = lerpAngle(p.prevFacing, p.facing, alphaT);
   v.mode = p.mode; v.moving = p.moving; v.idleTime = p.idleTime; v.backwards = p.backwards;
   v.phase = p.prevPhase + (p.phase - p.prevPhase) * alphaT;
-  v.flash = p.flash > 0 ? p.flash / 0.15 * 0.5 : 0;
+  v.flash = p.flash > 0 ? (p.flash / c.health.flashSeconds) * 0.5 : 0;
   v.dt = dt;
   const w = p.weapon ? c.weapons[p.weapon.type] : null;
   v.weapon = p.weapon ? p.weapon.type : null;
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null;
   v.actionKind = 'none'; v.k = 0;
-  if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v); return; }
+  if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
   if (p.down) {
     if (p.standT > 0) { v.action = 'getup'; v.k = 1 - p.standT / c.dragDown.standSeconds; }
     else { v.action = 'down'; v.k = Math.min(1, (sim.time - (p.downAt || 0)) / 0.4); }
-    settle(v);
+    settle(v, sim);
     return;
   }
   const a = p.action;
@@ -112,7 +131,7 @@ export function zombieView(v, z, sim, alphaT, dt, time) {
     case 'feed': v.action = 'feed'; break;
     default: if (z.climb) { v.action = 'climb'; v.k = z.climb.t / zd.bash.climbSeconds; }
   }
-  settle(v);
+  settle(v, sim);
 }
 
 /**

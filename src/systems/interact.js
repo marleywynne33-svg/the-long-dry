@@ -24,7 +24,10 @@ export function stepInteraction(sim, input) {
   sim.focus = itemFirst ? { kind: 'item', item } : door ? { kind: door.kind, door } : null;
   if (!input.interactPressed || !sim.focus) return;
   if (itemFirst) { pickUp(sim, item); return; }
-  const res = toggleDoor(sim.world, door, p, [p]);
+  // Zombies standing in the way stop a door shutting (or swinging open into them).
+  const bodies = [p];
+  for (const z of sim.zombies) if (z.state !== 'dead' && z.state !== 'down') bodies.push(z);
+  const res = toggleDoor(sim.world, door, p, bodies);
   const c = doorCentre(door);
   if (res.ok) {
     sim.bus.emit('door', { door, action: res.opened ? 'open' : 'close', x: c.x, y: c.y });

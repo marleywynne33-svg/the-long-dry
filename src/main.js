@@ -77,13 +77,15 @@ async function main() {
   const openControls = () => windows.show('controls', 'Controls', controlsBody(data.files.controls), { width: 420 });
 
   // A seed for a fresh run: the ?seed= one if given, otherwise new each time.
-  const newSeed = () => params.seed || 'run-' + Date.now().toString(36);
+  const freshSeed = () => 'run-' + Date.now().toString(36);
+  const newSeed = () => params.seed || freshSeed();
   let run = { scenario: 'start', seed: newSeed() };
   let deathEl = null;
 
   const makeGame = (scenario, paused, seed) => {
     if (game) game.stop();
     run = { scenario, seed };
+    hud.clearLog();
     game = new Game(data, { seed, scenario, zombies: params.zombies }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
@@ -133,7 +135,7 @@ async function main() {
     const fresh = run.scenario === 'start';
     const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed); startPlaying(fresh); };
     deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
-      onAgain: again(run.seed), onNewSeed: () => again(newSeed())(), onMenu: () => showMenu(),
+      onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),
     });
     uiRoot.appendChild(deathEl);
     const first = deathEl.querySelector('button');

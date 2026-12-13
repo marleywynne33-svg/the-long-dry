@@ -146,5 +146,5 @@ export function stepSim(sim, input, dt) {
   stepBody(sim, dt);
   updateVision(sim);
   pruneNoises(sim);
-  if (sim.ripples.length && sim.time - sim.ripples[0].t > 2) sim.ripples.shift();
+  if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();
 }

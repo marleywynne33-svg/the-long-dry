@@ -214,3 +214,35 @@ export function findPath(w, nav, sx, sy, gx, gy, o, pc) {
   else if (!moved) { out[out.length - 1].x = gx; out[out.length - 1].y = gy; }
   return out;
 }
+
+/**
+ * Which tiles a zombie could get to from (sx, sy) if it broke through doors and windows: a flood
+ * fill over the walkable tiles, crossing any edge that is not a wall or fence. Used so new zombies
+ * never start somewhere they could never reach the player from.
+ * @param {any} w
+ * @param {any} nav from buildNavGrid
+ * @param {number} sx
+ * @param {number} sy
+ * @param {any} pc data/zombies.json path
+ * @returns {Uint8Array} 1 for reachable tiles
+ */
+export function reachableFrom(w, nav, sx, sy, pc) {
+  const W = nav.width, H = nav.height, out = new Uint8Array(W * H);
+  const start = Math.floor(sy) * W + Math.floor(sx);
+  const queue = new Int32Array(W * H);
+  let head = 0, tail = 0;
+  out[start] = 1; queue[tail++] = start;
+  while (head < tail) {
+    const cur = queue[head++], cx = cur % W, cy = (cur - cx) / W;
+    for (let k = 0; k < 4; k++) {
+      const dx = DIRS[k][0], dy = DIRS[k][1], nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const ni = ny * W + nx;
+      if (out[ni] || nav.blocked[ni]) continue;
+      const [side, ex, ey] = stepEdge(cx, cy, dx, dy);
+      if (edgeCost(w, side, ex, ey, { bash: true }, pc) === Infinity) continue;
+      out[ni] = 1; queue[tail++] = ni;
+    }
+  }
+  return out;
+}

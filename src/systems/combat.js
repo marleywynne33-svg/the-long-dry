@@ -23,10 +23,11 @@ export function startAttack(sim, kind, facing) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks[kind];
   if (!a || p.dead || p.action) return false;
   const short = p.stamina < a.stamina;
+  const weak = p.stamina < c.stamina.weakBelow;
   const k = short ? c.stamina.overdraftTime : 1;
   p.stamina = Math.max(0, p.stamina - a.stamina);
   p.facing = p.prevFacing = facing;
-  p.action = { kind, t: 0, windup: a.windup * k, active: c.activeSeconds * k, recover: a.recover * k, hit: [], landed: 0, slow: short };
+  p.action = { kind, t: 0, windup: a.windup * k, active: c.activeSeconds * k, recover: a.recover * k, hit: [], landed: 0, slow: short, weak };
   sim.bus.emit('attackStart', { kind, x: p.x, y: p.y, slow: short });
   return true;
 }
@@ -122,7 +123,9 @@ export function hitZombie(sim, z, kind, a) {
   const head = a.damage[1] > 0 && kind !== 'stomp' && kind !== 'shove' && chance(sim.rng, c.headHitChance);
   let dmg = a.damage[1] > 0 ? range(sim.rng, a.damage[0], a.damage[1]) : 0;
   if (head) dmg *= c.headHitMultiplier;
-  if (p.stamina < c.stamina.weakBelow) dmg *= c.stamina.weakDamage;
+  // Tired blows are weak: judged on the stamina you had when you swung.
+  const weak = p.action ? p.action.weak : p.stamina < c.stamina.weakBelow;
+  if (weak) dmg *= c.stamina.weakDamage;
   dmg = Math.round(dmg);
   const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 1;
   z.health -= dmg;
@@ -130,7 +133,8 @@ export function hitZombie(sim, z, kind, a) {
   z.detection = 1;
   z.lastSeen = { x: p.x, y: p.y, t: sim.time };
   if (z.state === 'attack') { z.attackPhase = null; z.cooldown = zd.attack.cooldown; }
-  if (a.knockback > 0) z.knock = { x: (dx / d) * a.knockback, y: (dy / d) * a.knockback, t: 0.15, left: 0.15 };
+  const ks = c.knockSeconds;
+  if (a.knockback > 0) z.knock = { x: (dx / d) * a.knockback, y: (dy / d) * a.knockback, t: ks, left: ks };
   sim.bus.emit('hit', { kind, impact: a.impact, damage: dmg, head, x: z.x, y: z.y, id: z.id, dx: dx / d, dy: dy / d });
   if (a.noise) emitNoise(sim, z.x, z.y, sim.data.files.noise.radius.meleeHit, 'meleeHit');
   wearWeapon(sim, kind);
@@ -161,17 +165,19 @@ function wearWeapon(sim, kind) {
 }
 
 /**
- * A zombie's health has run out.
+ * A zombie's health has run out. `quiet` (the debug panel) leaves it out of the kill count and record.
  * @param {any} sim
  * @param {any} z
+ * @param {boolean} [quiet]
  * @returns {void}
  */
-export function killZombie(sim, z) {
+export function killZombie(sim, z, quiet = false) {
   setState(z, 'dead');
   z.health = 0;
   z.climb = null; z.climbing = false; z.bash = null;
   z.vx = z.vy = 0;
   z.diedAt = sim.time;
+  if (quiet) return;
   sim.stats.kills++;
   sim.bus.emit('zombieKilled', { id: z.id, x: z.x, y: z.y });
 }

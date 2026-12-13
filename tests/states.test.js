@@ -188,3 +188,26 @@ test('a zombie put in a state without a destination (wander, investigate) copes 
   assert.ok(['wander', 'idle'].includes(a.state));
   assert.equal(b.state, 'idle');
 });
+
+test('investigate -> bash -> back to investigating once the door gives way', () => {
+  const sim = createSim(data, { seed: 'states', scenario: 'm2_door_bash' });
+  // Swap the chasers for one zombie that only heard something inside.
+  sim.zombies.length = 0;
+  sim.player.x = sim.player.prevX = 5; sim.player.y = sim.player.prevY = 5;
+  const z = addZombie(sim, 63.5, 64.2, -Math.PI / 2);
+  z.state = 'investigate'; z.goal = { x: 63.5, y: 60.5 }; z.goalKind = 'noise';
+  assert.ok(run(sim, 4, () => z.state === 'bash'), 'bashes the front door: ' + z.state);
+  const door = sim.world.doors.find((d) => d.name === 'Front door');
+  assert.ok(run(sim, 20, () => door.broken), 'breaks it on its own');
+  assert.ok(run(sim, 1, () => z.state === 'investigate'), 'back to investigating: ' + z.state);
+});
+
+test('stunned, down and bashing zombies near the body all turn to feeding', () => {
+  const sim = world(); const g = openGround(sim);
+  const a = addZombie(sim, g.x + 1.2, g.y, Math.PI); a.state = 'stunned'; a.timer = 0.2;
+  const b = addZombie(sim, g.x - 1.2, g.y, 0); b.state = 'down'; b.timer = 0.2; b.getUp = 0;
+  const c = addZombie(sim, g.x, g.y + 1.4, 0); c.state = 'bash'; c.bash = null;
+  killPlayer(sim, a);
+  run(sim, 3);
+  for (const z of [a, b, c]) assert.equal(z.state, 'feed', 'from ' + z.prevState);
+});

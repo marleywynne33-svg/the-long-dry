@@ -6,7 +6,7 @@
   "speeds": { "walk": 1.1, "chase": 2.0, "vary": 0.1, "wander": 0.7, "search": 0.9 },
   "turnRateRadPerSec": 7,
   "accel": 6,
-  "attack": { "range": 0.9, "windup": 0.6, "strike": 0.15, "cooldown": 1.0, "damage": [8, 14], "maxAttackers": 4, "hitArcDeg": 120, "reachGrace": 0.15 },
+  "attack": { "range": 0.9, "windup": 0.6, "strike": 0.15, "cooldown": 1.0, "damage": [8, 14], "maxAttackers": 4, "hitArcDeg": 120, "reachGrace": 0.15, "windupTurnRate": 2.5, "pressGap": 0.04, "pressSpeed": 0.6 },
   "sight": { "fovDeg": 110, "dayRange": 14, "nightRange": 8 },
   "detection": {
     "base": 0.2, "slope": 2.3, "minDistance": 2,
@@ -20,10 +20,10 @@
   "alertCryCooldown": 30,
   "groanSeconds": [6, 18],
   "hit": { "staggerSeconds": 0.5, "knockdownSeconds": [2.5, 4], "getUpSeconds": 0.9, "flashSeconds": 0.12 },
-  "path": { "searchesPerStep": 4, "maxNodes": 6000, "chaseRepathSeconds": 0.5, "stuckSeconds": 2, "stuckDistance": 0.25, "giveUpAfter": 2, "straightMax": 12, "closedDoorCost": 10, "windowCost": 14, "brokenWindowCost": 3 },
-  "separation": { "push": 0.5, "playerShare": 0.15 },
+  "path": { "searchesPerStep": 4, "maxNodes": 6000, "chaseRepathSeconds": 0.5, "retrySeconds": 1, "stuckSeconds": 2, "stuckDistance": 0.25, "giveUpAfter": 1, "straightMax": 12, "closedDoorCost": 10, "windowCost": 14, "brokenWindowCost": 3 },
+  "separation": { "push": 0.8, "playerShare": 0.15 },
   "bash": { "damage": 10, "everySeconds": 1.2, "climbSeconds": 2 },
-  "feed": { "radius": 6 },
+  "feed": { "radius": 6, "reach": 0.9 },
   "looks": {
     "skin": ["#9aa58a", "#a2a891", "#8f9c82", "#aab39b", "#939f8f", "#b0ae96"],
     "hair": ["#2e2a24", "#3d3127", "#4a3b2c", "#6b5a45", "#8a8172", "#1f1d1a", "#5b4632"],

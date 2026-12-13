@@ -1,6 +1,6 @@
 {
   "_about": "Player health, stamina and attacks (MILESTONE2.md). Seconds are simulation seconds. damage [min, max]; reach and knockback in metres; arc in degrees.",
-  "health": { "max": 100, "lowAt": 30, "lowSpeed": 0.85, "staggerSeconds": 0.3 },
+  "health": { "max": 100, "lowAt": 30, "lowSpeed": 0.85, "staggerSeconds": 0.3, "flashSeconds": 0.15 },
   "stamina": {
     "max": 100, "runCostPerSecond": 6, "recoverStill": 8, "recoverWalking": 4,
     "weakBelow": 20, "weakDamage": 0.5, "overdraftTime": 1.5, "lockBelow": 5, "unlockAt": 20
@@ -9,12 +9,13 @@
   "moveWhileAttacking": 0.5,
   "attacks": {
     "bat":    { "name": "Cricket bat",  "damage": [22, 30], "reach": 1.4, "arc": 90,  "windup": 0.25, "recover": 0.45, "stamina": 9,  "knockback": 0.6,  "knockdown": 0.25, "targets": 2, "breaksAfter": 40, "noise": 8, "impact": "wood" },
-    "picket": { "name": "Fence picket", "damage": [12, 18], "reach": 1.3, "arc": 70,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.35, "knockdown": 0.1,  "targets": 1, "breaksAfter": 15, "noise": 8, "impact": "wood" },
+    "picket": { "name": "Fence picket", "damage": [12, 18], "reach": 1.3, "arc": 70,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.35, "knockdown": 0.1,  "targets": 1, "breaksAfter": 15, "noise": 8, "impact": "picket" },
     "punch":  { "name": "Bare hands",   "damage": [4, 6],   "reach": 0.8, "arc": 45,  "windup": 0.15, "recover": 0.35, "stamina": 4,  "knockback": 0.1,  "knockdown": 0,    "targets": 1, "breaksAfter": 0,  "noise": 8, "impact": "fist" },
     "shove":  { "name": "Shove",        "damage": [0, 0],   "reach": 1.0, "arc": 120, "windup": 0.1,  "recover": 0.4,  "stamina": 8,  "knockback": 1.0,  "knockdown": 0.3,  "targets": 3, "breaksAfter": 0,  "noise": 0, "impact": "shove" },
     "stomp":  { "name": "Stomp",        "damage": [35, 35], "reach": 0.8, "arc": 70,  "windup": 0.35, "recover": 0.5,  "stamina": 10, "knockback": 0,    "knockdown": 0,    "targets": 1, "breaksAfter": 0,  "noise": 8, "impact": "stomp" }
   },
   "activeSeconds": 0.1,
+  "knockSeconds": 0.15,
   "weapons": {
     "bat":    { "attack": "bat",    "name": "Cricket bat",  "length": 0.85, "colour": "#d9b67a", "grip": "#6b4a2e" },
     "picket": { "attack": "picket", "name": "Fence picket", "length": 1.0,  "colour": "#9c7a52", "grip": "#7a5534" }

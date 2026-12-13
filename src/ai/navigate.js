@@ -114,12 +114,15 @@ export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
   const moved = !z.pathGoal || Math.hypot(z.pathGoal.x - gx, z.pathGoal.y - gy) > (o.chase ? 0.75 : 0.3);
   const stale = o.chase ? z.pathAge >= pc.chaseRepathSeconds && moved : moved;
   if (!z.path || stale) {
+    // After a failed search, wait a moment before asking again so one zombie that cannot get
+    // there does not use up every zombie's searches.
+    if (!z.path && sim.time < (z.pathRetryAt || 0)) { standStill(z, dt); return 'unreachable'; }
     if (sim.pathBudget <= 0) { if (!z.path) { standStill(z, dt); return 'moving'; } }
     else {
       sim.pathBudget--;
       z.path = findPath(w, w.nav, z.x, z.y, gx, gy, { bash: !!o.bash }, pc);
       z.pathIndex = 0; z.pathGoal = { x: gx, y: gy }; z.pathAge = 0;
-      if (!z.path) { standStill(z, dt); return 'unreachable'; }
+      if (!z.path) { z.pathRetryAt = sim.time + pc.retrySeconds; standStill(z, dt); return 'unreachable'; }
     }
   }
   const path = z.path;
@@ -163,7 +166,7 @@ function stuckOrMoving(sim, z, dt, o) {
   if (!checkStuck(sim, z, dt)) return 'moving';
   z.stuckCount++;
   z.path = null;
-  if (z.stuckCount > sim.data.files.zombies.path.giveUpAfter) { resetProgress(z); return 'stuck'; }
+  if (z.stuckCount > sim.data.files.zombies.path.giveUpAfter) { z.gaveUp = (z.gaveUp || 0) + 1; resetProgress(z); return 'stuck'; }
   return 'moving';
 }
 
