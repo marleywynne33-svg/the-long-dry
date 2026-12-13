@@ -76,7 +76,7 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 3 "Scavenger" after the owner says "continue".
+- Milestone 3 "Scavenger" in progress (MILESTONE3.md, PLAN.md).
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -141,3 +141,5 @@ which a graphics card does far faster.
 - The game checks its own build stamp (src/core/build.js) against data/version.json at start-up;
   if the browser kept old code after an update (GitHub Pages lets browsers keep files for ten
   minutes), it fetches every game file again and reloads once. The commit hook writes both stamps.
+- Milestone 3 brief (MILESTONE3.md) wins over SPEC.md. SPEC.md updated to match: G to throw and T for
+  the torch, load stages and bag sizes, what cancels a timed action, homestead loot rooms and guarantees.
