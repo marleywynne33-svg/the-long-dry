@@ -1,0 +1,20 @@
+{
+  "_about": "Outdoor and fixed props. collide: circle radius or rect [x0,y0,x1,y1] around the prop centre (rect rotates with rot). height in metres. shadow radii in metres.",
+  "types": {
+    "gum_tree": { "name": "Gum tree", "draw": "gum", "variants": 4, "collide": { "circle": 0.2 }, "height": 4.4, "occluder": true, "shadow": { "rx": 1.05, "ry": 1.05, "alpha": 0.24, "dx": 0.15, "dy": 0.15 } },
+    "dead_tree": { "name": "Dead tree", "draw": "deadtree", "variants": 3, "collide": { "circle": 0.16 }, "height": 3.6, "occluder": true, "shadow": { "rx": 0.6, "ry": 0.6, "alpha": 0.2, "dx": 0.1, "dy": 0.1 } },
+    "shrub": { "name": "Saltbush", "draw": "saltbush", "variants": 4, "collide": { "circle": 0.34 }, "height": 0.75, "shadow": { "rx": 0.55, "ry": 0.55, "alpha": 0.2, "dx": 0.08, "dy": 0.08 } },
+    "water_tank": { "name": "Rainwater tank", "draw": "tank", "collide": { "circle": 1.15 }, "radius": 1.12, "height": 2.15, "occluder": true, "shadow": { "rx": 1.35, "ry": 1.35, "alpha": 0.26, "dx": 0.35, "dy": 0.2 } },
+    "windmill": { "name": "Windmill", "draw": "windmill", "collide": { "rect": [-0.75, -0.75, 0.75, 0.75] }, "height": 7.6, "occluder": true, "shadow": { "rx": 1.0, "ry": 1.0, "alpha": 0.14, "dx": 0.2, "dy": 0.2 } },
+    "trough": { "name": "Stock trough", "draw": "trough", "collide": { "rect": [-1.0, -0.35, 1.0, 0.35] }, "height": 0.6, "shadow": { "rx": 1.1, "ry": 0.5, "alpha": 0.18, "dx": 0.1, "dy": 0.1 } },
+    "clothesline": { "name": "Rotary clothes line", "draw": "hoist", "collide": { "circle": 0.08 }, "height": 2.1, "shadow": { "rx": 0.25, "ry": 0.25, "alpha": 0.15, "dx": 0, "dy": 0 } },
+    "woodpile": { "name": "Woodpile", "draw": "woodpile", "collide": { "rect": [-0.95, -0.4, 0.95, 0.4] }, "height": 0.8, "shadow": { "rx": 1.05, "ry": 0.55, "alpha": 0.2, "dx": 0.1, "dy": 0.1 } },
+    "letterbox": { "name": "Letterbox", "draw": "letterbox", "collide": { "circle": 0.14 }, "height": 1.15, "shadow": { "rx": 0.25, "ry": 0.25, "alpha": 0.18, "dx": 0.05, "dy": 0.05 } },
+    "post": { "name": "Verandah post", "draw": "post", "collide": { "circle": 0.07 }, "height": 2.45 },
+    "steps": { "name": "Steps", "draw": "steps", "collide": null, "height": 0.3, "flat": true },
+    "barrier": { "name": "Road barrier", "draw": "barrier", "collide": { "rect": [-0.5, -0.12, 0.5, 0.12] }, "height": 1.0, "shadow": { "rx": 0.6, "ry": 0.3, "alpha": 0.18, "dx": 0.05, "dy": 0.05 } },
+    "wheelie_bin": { "name": "Wheelie bin", "draw": "bin", "collide": { "rect": [-0.3, -0.3, 0.3, 0.3] }, "height": 1.05, "shadow": { "rx": 0.38, "ry": 0.38, "alpha": 0.2, "dx": 0.05, "dy": 0.05 } },
+    "rock": { "name": "Rock", "draw": "rock", "variants": 3, "collide": { "circle": 0.3 }, "height": 0.4, "shadow": { "rx": 0.4, "ry": 0.4, "alpha": 0.18, "dx": 0.05, "dy": 0.05 } },
+    "rubbish": { "name": "Rubbish", "draw": "rubbish", "variants": 3, "collide": null, "height": 0.2, "flat": true }
+  }
+}

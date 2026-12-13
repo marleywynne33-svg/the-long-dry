@@ -12,7 +12,7 @@ The owner is not a programmer: explain in plain language and never ask them to e
   `?mute=1` silences audio (used by automated screenshots).
 
 ## Test
-- `npm test` runs `node --test tests/` with no packages.
+- `npm test` runs `node --test "tests/*.test.js"` with no packages.
 - Visual check: `node tools/shots.mjs [scenario ...]` drives the real game in headless Chromium
   (pre-installed Playwright) at 1600x900, saves PNGs to `shots/` and fails on console errors.
 - Side by side with a reference: `node tools/compare.mjs shots/<file>.png reference/<file>.png out.png`.

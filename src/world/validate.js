@@ -1,0 +1,96 @@
+/**
+ * Map checks run by the tests: furniture overlap, furniture through walls,
+ * doors with no room to stand either side, and every door and room reachable from the start.
+ */
+import { isFree } from './collision.js';
+import { segmentBlocked } from './lineofsight.js';
+import { doorCentre } from './doorgeom.js';
+import { roomAt } from './world.js';
+
+function rectsOverlap(a, b) {
+  return a[0] < b[2] - 1e-6 && b[0] < a[2] - 1e-6 && a[1] < b[3] - 1e-6 && b[1] < a[3] - 1e-6;
+}
+
+/**
+ * Flood fill on a half-metre grid from a start point, with every door treated as open and leaf-free.
+ * @param {import('./world.js').World} w
+ * @param {number} sx
+ * @param {number} sy
+ * @param {number} r body radius
+ * @returns {{reached: Uint8Array, cols: number, rows: number, step: number}}
+ */
+export function reachableGrid(w, sx, sy, r) {
+  const saved = w.doors.map((d) => [d.open, d.leafRect]);
+  for (const d of w.doors) { d.open = true; d.leafRect = null; }
+  const step = 0.5, cols = Math.floor(w.width / step) + 1, rows = Math.floor(w.height / step) + 1;
+  const free = new Int8Array(cols * rows).fill(-1);
+  const reached = new Uint8Array(cols * rows);
+  const isFreeAt = (i) => {
+    if (free[i] === -1) free[i] = isFree(w, (i % cols) * step, Math.floor(i / cols) * step, r) ? 1 : 0;
+    return free[i] === 1;
+  };
+  const start = Math.round(sy / step) * cols + Math.round(sx / step);
+  const queue = [start];
+  if (isFreeAt(start)) reached[start] = 1;
+  else queue.length = 0;
+  while (queue.length) {
+    const i = queue.pop();
+    const cx = i % cols, cy = Math.floor(i / cols);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+      const j = ny * cols + nx;
+      if (reached[j] || !isFreeAt(j)) continue;
+      if (segmentBlocked(w, cx * step, cy * step, nx * step, ny * step, 'move')) continue;
+      reached[j] = 1;
+      queue.push(j);
+    }
+  }
+  w.doors.forEach((d, k) => { d.open = saved[k][0]; d.leafRect = saved[k][1]; });
+  return { reached, cols, rows, step };
+}
+
+/**
+ * Check a built world. Returns a list of problems in plain language (empty if all is well).
+ * @param {import('./world.js').World} w
+ * @param {number} r body radius
+ * @returns {string[]}
+ */
+export function validateWorld(w, r) {
+  const problems = [];
+  const solid = w.furniture.filter((f) => f.solid);
+  for (let i = 0; i < solid.length; i++) {
+    for (let j = i + 1; j < solid.length; j++) {
+      if (rectsOverlap(solid[i].collide, solid[j].collide)) problems.push('Furniture overlaps: ' + solid[i].type + ' #' + solid[i].id + ' and ' + solid[j].type + ' #' + solid[j].id + '.');
+    }
+  }
+  for (const f of solid) {
+    const [x0, y0, x1, y1] = f.collide;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (segmentBlocked(w, x0 + 0.01, cy, x1 - 0.01, cy, 'move') || segmentBlocked(w, cx, y0 + 0.01, cx, y1 - 0.01, 'move')) {
+      problems.push('Furniture ' + f.type + ' #' + f.id + ' at ' + f.x + ',' + f.y + ' crosses a wall.');
+    }
+  }
+  const grid = reachableGrid(w, w.start.x, w.start.y, r);
+  const at = (x, y) => grid.reached[Math.round(y / grid.step) * grid.cols + Math.round(x / grid.step)] === 1;
+  const reachedNear = (x, y, rad) => {
+    for (let dy = -rad; dy <= rad + 1e-9; dy += grid.step) for (let dx = -rad; dx <= rad + 1e-9; dx += grid.step) if (at(x + dx, y + dy)) return true;
+    return false;
+  };
+  if (!at(w.start.x, w.start.y)) problems.push('The start position ' + w.start.x + ',' + w.start.y + ' has no room to stand.');
+  for (const d of w.doors) {
+    const c = doorCentre(d);
+    const off = 0.5;
+    const a = d.side === 'N' ? [c.x, c.y - off] : [c.x - off, c.y];
+    const b = d.side === 'N' ? [c.x, c.y + off] : [c.x + off, c.y];
+    if (!at(a[0], a[1]) || !at(b[0], b[1])) problems.push(d.name + ' (' + d.side + ' ' + d.x + ',' + d.y + ') cannot be reached from both sides.');
+  }
+  for (const room of w.rooms) {
+    let ok = false;
+    for (const [rx, ry, rw, rh] of room.rects) {
+      for (let y = ry; y < ry + rh && !ok; y++) for (let x = rx; x < rx + rw && !ok; x++) if (roomAt(w, x, y) === room.index && reachedNear(x + 0.5, y + 0.5, 0.5)) ok = true;
+    }
+    if (!ok) problems.push('Room ' + room.id + ' cannot be reached.');
+  }
+  return problems;
+}

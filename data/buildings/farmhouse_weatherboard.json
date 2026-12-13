@@ -1,0 +1,113 @@
+{
+  "id": "farmhouse_weatherboard",
+  "name": "Weatherboard farmhouse",
+  "_about": "Local tile coordinates. rects are [x, y, width, depth]. Walls are derived from room boundaries; openings override single edges. edge N at [x,y] is the north side of tile (x,y); edge W is its west side. hinge start = hinge at the lower-coordinate end.",
+  "size": [14, 13],
+  "exteriorWall": "weatherboard",
+  "interiorWall": "plaster",
+  "power": true,
+  "rooms": [
+    { "id": "kitchen", "name": "Kitchen", "type": "kitchen", "floor": "lino", "rects": [[0, 0, 6, 6]] },
+    { "id": "lounge", "name": "Lounge room", "type": "lounge", "floor": "floorboards", "rects": [[0, 6, 6, 5]] },
+    { "id": "hall", "name": "Hallway", "type": "hall", "floor": "floorboards", "rects": [[6, 0, 2, 11]] },
+    { "id": "bathroom", "name": "Bathroom", "type": "bathroom", "floor": "tiles", "rects": [[8, 0, 3, 3]] },
+    { "id": "laundry", "name": "Laundry", "type": "laundry", "floor": "tiles", "rects": [[11, 0, 3, 3]] },
+    { "id": "bedroom2", "name": "Small bedroom", "type": "bedroom", "floor": "carpet", "rects": [[8, 3, 6, 3]] },
+    { "id": "bedroom1", "name": "Main bedroom", "type": "bedroom", "floor": "carpet", "rects": [[8, 6, 6, 5]] },
+    { "id": "verandah", "name": "Front verandah", "type": "verandah", "floor": "deck", "rects": [[0, 11, 14, 2]], "outdoor": true }
+  ],
+  "openings": [
+    { "edge": "N", "at": [7, 11], "kind": "door", "hinge": "start", "name": "Front door" },
+    { "edge": "N", "at": [6, 0], "kind": "door", "hinge": "end", "name": "Back door" },
+    { "edge": "W", "at": [6, 8], "kind": "door", "hinge": "end", "name": "Lounge door" },
+    { "edge": "W", "at": [8, 8], "kind": "door", "hinge": "start", "name": "Main bedroom door" },
+    { "edge": "W", "at": [8, 4], "kind": "door", "hinge": "start", "name": "Small bedroom door" },
+    { "edge": "W", "at": [8, 1], "kind": "door", "hinge": "start", "name": "Bathroom door" },
+    { "edge": "W", "at": [11, 1], "kind": "door", "hinge": "end", "name": "Laundry inner door" },
+    { "edge": "W", "at": [14, 1], "kind": "door", "hinge": "start", "name": "Laundry door" },
+    { "edge": "W", "at": [6, 2], "kind": "opening" },
+    { "edge": "W", "at": [6, 3], "kind": "opening" },
+    { "edge": "N", "at": [4, 6], "kind": "opening" },
+    { "edge": "N", "at": [5, 6], "kind": "opening" },
+    { "edge": "N", "at": [2, 0], "kind": "window" },
+    { "edge": "N", "at": [3, 0], "kind": "window" },
+    { "edge": "W", "at": [0, 2], "kind": "window" },
+    { "edge": "N", "at": [1, 11], "kind": "window" },
+    { "edge": "N", "at": [2, 11], "kind": "window" },
+    { "edge": "N", "at": [4, 11], "kind": "window" },
+    { "edge": "W", "at": [0, 8], "kind": "window" },
+    { "edge": "N", "at": [10, 11], "kind": "window" },
+    { "edge": "N", "at": [11, 11], "kind": "window" },
+    { "edge": "W", "at": [14, 8], "kind": "window" },
+    { "edge": "W", "at": [14, 4], "kind": "window" },
+    { "edge": "N", "at": [9, 0], "kind": "window" },
+    { "edge": "N", "at": [12, 0], "kind": "window" }
+  ],
+  "fences": [
+    { "type": "rail_verandah", "path": [[7, 13], [0, 13], [0, 11]] },
+    { "type": "rail_verandah", "path": [[8, 13], [14, 13], [14, 11]] }
+  ],
+  "props": [
+    { "type": "post", "at": [0.1, 12.9] },
+    { "type": "post", "at": [4.7, 12.9] },
+    { "type": "post", "at": [7.0, 12.9] },
+    { "type": "post", "at": [8.0, 12.9] },
+    { "type": "post", "at": [11.3, 12.9] },
+    { "type": "post", "at": [13.9, 12.9] },
+    { "type": "steps", "at": [7.5, 13.32] }
+  ],
+  "furniture": [
+    { "type": "counter", "at": [0, 0], "face": "S" },
+    { "type": "stove", "at": [1, 0], "face": "S" },
+    { "type": "counter_sink", "at": [2, 0], "face": "S" },
+    { "type": "counter", "at": [3, 0], "face": "S" },
+    { "type": "counter", "at": [4, 0], "face": "S" },
+    { "type": "fridge", "at": [5, 0], "face": "S" },
+    { "type": "pantry", "at": [0, 1], "face": "E" },
+    { "type": "counter", "at": [0, 2], "face": "E" },
+    { "type": "counter", "at": [0, 3], "face": "E" },
+    { "type": "dining_table", "at": [2, 3], "face": "S" },
+    { "type": "chair", "at": [2, 2], "face": "S" },
+    { "type": "chair", "at": [3, 2], "face": "S" },
+    { "type": "chair", "at": [2, 4], "face": "N" },
+    { "type": "chair", "at": [3, 4], "face": "N" },
+
+    { "type": "rug", "at": [0, 7], "face": "S" },
+    { "type": "tv_unit", "at": [1, 6], "face": "S" },
+    { "type": "coffee_table", "at": [1, 8], "face": "S" },
+    { "type": "couch_3", "at": [1, 10], "face": "N" },
+    { "type": "armchair", "at": [0, 8], "face": "E" },
+    { "type": "bookshelf", "at": [5, 10], "face": "W" },
+
+    { "type": "runner", "at": [6, 2], "face": "S" },
+    { "type": "hall_table", "at": [7, 6], "face": "W" },
+
+    { "type": "bath", "at": [9, 0], "face": "S" },
+    { "type": "toilet", "at": [10, 2], "face": "N" },
+    { "type": "vanity", "at": [8, 2], "face": "N" },
+
+    { "type": "shelf", "at": [11, 0], "face": "S" },
+    { "type": "washing_machine", "at": [12, 0], "face": "S" },
+    { "type": "laundry_trough", "at": [13, 0], "face": "S" },
+    { "type": "shelf", "at": [12, 2], "face": "N" },
+
+    { "type": "bed_single", "at": [12, 3], "face": "W" },
+    { "type": "bedside", "at": [13, 4], "face": "W" },
+    { "type": "desk", "at": [10, 3], "face": "S" },
+    { "type": "chair", "at": [10, 4], "face": "N" },
+    { "type": "wardrobe", "at": [11, 5], "face": "N" },
+
+    { "type": "bed_double", "at": [12, 7], "face": "W" },
+    { "type": "bedside", "at": [13, 6], "face": "W" },
+    { "type": "bedside", "at": [13, 9], "face": "W" },
+    { "type": "wardrobe", "at": [9, 6], "face": "S" },
+    { "type": "dresser", "at": [10, 10], "face": "N" },
+
+    { "type": "cane_chair", "at": [2, 11], "face": "S" },
+    { "type": "cane_chair", "at": [4, 11], "face": "S" }
+  ],
+  "roofs": [
+    { "kind": "hip", "rect": [0, 0, 14, 11], "overhang": 0.4, "eave": 2.7, "rise": 1.75, "covers": ["kitchen", "lounge", "hall", "bathroom", "laundry", "bedroom2", "bedroom1"] },
+    { "kind": "skillion", "rect": [0, 11, 14, 2], "overhang": 0.25, "high": 2.62, "low": 2.32, "slope": "S", "covers": ["verandah"] }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "stepHz": 30,
+  "maxCatchUpSteps": 5,
+  "maxFrameSeconds": 0.25
+}

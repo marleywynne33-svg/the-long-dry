@@ -1,0 +1,19 @@
+{
+  "radius": 0.25,
+  "height": 1.5,
+  "speeds": { "sneak": 1.2, "walk": 2.2, "run": 4.2 },
+  "strideMetres": { "sneak": 0.5, "walk": 0.72, "run": 1.05 },
+  "reach": 1.35,
+  "turnRateRadPerSec": 14,
+  "collisionIterations": 4,
+  "maxSubstepMetres": 0.1,
+  "appearance": {
+    "skin": "#e2a77c",
+    "hat": "#8a6440",
+    "hatBand": "#5b3f27",
+    "shirt": "#2f7c88",
+    "pants": "#2b3953",
+    "boots": "#3b2e25",
+    "hair": "#5a3b24"
+  }
+}

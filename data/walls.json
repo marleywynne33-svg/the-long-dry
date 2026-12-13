@@ -1,0 +1,37 @@
+{
+  "types": [
+    { "id": "none" },
+    { "id": "weatherboard", "name": "Weatherboard wall", "kind": "wall", "height": 2.7, "thickness": 0.12, "blocksMove": true, "blocksSight": true, "ext": "weatherboard", "int": "vj" },
+    { "id": "plaster", "name": "Inside wall", "kind": "wall", "height": 2.7, "thickness": 0.1, "blocksMove": true, "blocksSight": true, "ext": "vj", "int": "vj" },
+    { "id": "iron", "name": "Iron wall", "kind": "wall", "height": 2.5, "thickness": 0.08, "blocksMove": true, "blocksSight": true, "ext": "iron", "int": "ironInside" },
+    { "id": "fence_rail", "name": "Post-and-rail fence", "kind": "fence", "style": "rail", "height": 1.1, "thickness": 0.1, "blocksMove": true, "blocksSight": false },
+    { "id": "fence_wire", "name": "Wire fence", "kind": "fence", "style": "wire", "height": 1.15, "thickness": 0.06, "blocksMove": true, "blocksSight": false },
+    { "id": "rail_verandah", "name": "Verandah rail", "kind": "fence", "style": "balustrade", "height": 0.9, "thickness": 0.08, "blocksMove": true, "blocksSight": false }
+  ],
+  "features": ["none", "window", "door", "opening", "gate"],
+  "materials": {
+    "weatherboard": { "color": "#ddd2b2", "line": "#c2b593", "board": 0.17, "seam": "#5c5446" },
+    "vj": { "color": "#e4dcc6", "line": "#d4cab0", "board": 0, "vgroove": 0.2, "seam": "#6a6250" },
+    "iron": { "color": "#a3acaf", "line": "#8d9699", "rib": 0.15, "seam": "#5d6567" },
+    "ironInside": { "color": "#959ea1", "line": "#858e91", "rib": 0.15, "seam": "#5d6567" }
+  },
+  "fenceStyles": {
+    "rail": { "post": "#6b4a2e", "rail": "#7a5534", "postEvery": 1, "rails": [0.45, 0.95] },
+    "wire": { "post": "#55524d", "wire": "#8f8a80", "postEvery": 3, "wires": [0.35, 0.65, 0.95] },
+    "balustrade": { "post": "#e8e1cf", "rail": "#e8e1cf", "postEvery": 1, "rails": [0.85], "balusters": 0.18 }
+  },
+  "openingHeights": { "door": 2.1, "windowSill": 0.95, "windowHead": 2.0, "gate": 1.1 },
+  "frameWidth": 0.08,
+  "colors": {
+    "frame": "#efe8d5",
+    "glass": "#3f6474",
+    "glassShine": "#5f8796",
+    "glassLit": "#f3cf7c",
+    "door": "#7a5534",
+    "doorPanel": "#6a492c",
+    "knob": "#c9b27a",
+    "gate": "#7a5534",
+    "outline": "#2b2620"
+  },
+  "door": { "swingSeconds": 0.28, "panelThickness": 0.05, "clearance": 0.02 }
+}

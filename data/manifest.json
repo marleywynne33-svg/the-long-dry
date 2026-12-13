@@ -1,0 +1,24 @@
+{
+  "files": {
+    "engine": "data/engine.json",
+    "time": "data/time.json",
+    "player": "data/player.json",
+    "render": "data/render.json",
+    "terrain": "data/terrain.json",
+    "walls": "data/walls.json",
+    "furniture": "data/furniture.json",
+    "props": "data/props.json",
+    "controls": "data/controls.json",
+    "audio": "data/audio.json",
+    "scenarios": "data/scenarios.json",
+    "text": "data/text.json",
+    "version": "data/version.json"
+  },
+  "buildings": [
+    "data/buildings/farmhouse_weatherboard.json",
+    "data/buildings/shed_iron.json"
+  ],
+  "maps": [
+    "data/maps/homestead.json"
+  ]
+}

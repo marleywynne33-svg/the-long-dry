@@ -1,0 +1,17 @@
+{
+  "start": { "month": 1, "day": 14, "hour": 7, "minute": 0 },
+  "gameMinutesPerRealSecond": 1,
+  "speeds": [0, 1, 5, 20],
+  "speedLabels": ["Paused", "1×", "5×", "20×"],
+  "sunriseHour": 6.1,
+  "sunsetHour": 20.2,
+  "twilightHours": 1.0,
+  "climate": {
+    "peakMin": 38,
+    "peakMax": 44,
+    "lowMin": 21,
+    "lowMax": 26,
+    "coolestHour": 5.5,
+    "hottestHour": 15.5
+  }
+}
