@@ -117,6 +117,16 @@ function tip(P, df, ds, dz, len) {
 function actionArms(c, P, leanF, chestZ, hipZ) {
   const k = ease(c.k), K = c.actionKind, len = c.weaponLength || 0.85;
   if (c.action === 'none' || c.action === 'feed' && c.kind === 'player') return;
+  if (c.action === 'dead' || c.action === 'down' || c.action === 'fall') {
+    // Arms fall to the sides; one stays a little raised while it is only down.
+    for (let sg = -1; sg <= 1; sg += 2) {
+      const up = c.action === 'down' && sg > 0 ? 0.25 : 0;
+      set(P, sg > 0 ? HAND_R : HAND_L, leanF + 0.08 + up, sg * 0.3, hipZ - 0.02 + up);
+      set(P, sg > 0 ? EL_R : EL_L, leanF + 0.03 + up * 0.5, sg * 0.3, chestZ - 0.28 + up * 0.5);
+    }
+    if (c.weapon) tip(P, 0.3, 0.6, 0.2, len);
+    return;
+  }
   if ((K === 'bat' || K === 'picket') && (c.action === 'windup' || c.action === 'strike' || c.action === 'recover')) {
     // Two-handed swing: up and back, across the front from right to left, then down.
     let hf, hs, hz, df, ds, dz;

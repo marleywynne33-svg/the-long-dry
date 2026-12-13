@@ -62,7 +62,46 @@ function P(ctx, x, y, z, first) {
 export function drawLeaf(ctx, d, rc) {
   const q = d.poly, H = d.height, p = d.pose;
   if (!p) return;
-  if (d.style) return drawGateLeaf(ctx, d, rc);
+  const door = d.door;
+  // Shake while being bashed.
+  const shaking = door.shake > 0;
+  if (shaking) { ctx.save(); ctx.translate(Math.sin(rc.time * 80) * 1.6, Math.cos(rc.time * 63) * 0.6); }
+  if (d.style) drawGateLeaf(ctx, d, rc);
+  else drawDoorLeaf(ctx, d, rc, q, H, p);
+  if (door.hp < door.maxHp) damage(ctx, d, q, H, door);
+  if (shaking) ctx.restore();
+}
+
+/** Splits across the leaf, more as it loses health; a broken leaf also loses a panel. */
+function damage(ctx, d, q, H, door) {
+  const hurt = 1 - door.hp / door.maxHp;
+  // The broad face toward the camera: the two long corners on the side with the larger x + y.
+  const front = q[0] + q[1] > q[6] + q[7] ? 0 : 6;
+  const ax = q[front], ay = q[front + 1], bx = q[front === 0 ? 2 : 4], by = q[front === 0 ? 3 : 5];
+  ctx.strokeStyle = 'rgba(30, 20, 12, 0.85)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const n = Math.ceil(hurt * 5);
+  for (let i = 0; i < n; i++) {
+    const t = 0.25 + 0.5 * ((i * 0.37) % 1), z = H * (0.35 + 0.4 * ((i * 0.61) % 1));
+    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+    P(ctx, x, y, z, true);
+    P(ctx, x + (bx - ax) * 0.12, y + (by - ay) * 0.12, z + 0.25, false);
+    P(ctx, x - (bx - ax) * 0.08, y - (by - ay) * 0.08, z - 0.3, false);
+  }
+  ctx.stroke();
+  if (door.broken && !d.style) {
+    ctx.fillStyle = '#2a2018';
+    ctx.beginPath();
+    P(ctx, ax + (bx - ax) * 0.2, ay + (by - ay) * 0.2, H * 0.85, true);
+    P(ctx, ax + (bx - ax) * 0.75, ay + (by - ay) * 0.75, H * 0.78, false);
+    P(ctx, ax + (bx - ax) * 0.6, ay + (by - ay) * 0.6, H * 0.5, false);
+    P(ctx, ax + (bx - ax) * 0.3, ay + (by - ay) * 0.3, H * 0.56, false);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawDoorLeaf(ctx, d, rc, q, H, p) {
   const col = d.colors.door;
   const cx = (q[0] + q[4]) / 2, cy = (q[1] + q[5]) / 2;
   for (let i = 0; i < 4; i++) {

@@ -17,6 +17,27 @@ function lerpAngle(a, b, t) {
 }
 
 /**
+ * Someone on the ground lies along the screen's left-right line (world north-east to south-west),
+ * whichever way is nearer to how they fell: seen end-on, a body on its back reads as standing.
+ * w is how far through the fall (0 upright .. 1 flat).
+ * @param {number} facing
+ * @param {number} w
+ * @returns {number}
+ */
+export function lyingFacing(facing, w) {
+  const a = -Math.PI / 4, b = (3 * Math.PI) / 4;
+  const da = Math.abs(Math.atan2(Math.sin(facing - a), Math.cos(facing - a)));
+  const db = Math.abs(Math.atan2(Math.sin(facing - b), Math.cos(facing - b)));
+  return lerpAngle(facing, da <= db ? a : b, Math.max(0, Math.min(1, w)));
+}
+
+function settle(v) {
+  if (v.action === 'fall') v.facing = lyingFacing(v.facing, v.k);
+  else if (v.action === 'down' || v.action === 'dead') v.facing = lyingFacing(v.facing, 1);
+  else if (v.action === 'getup') v.facing = lyingFacing(v.facing, 1 - v.k);
+}
+
+/**
  * Fill a view from the player (action, gait, weapon).
  * @param {any} v view
  * @param {any} sim
@@ -38,10 +59,11 @@ export function playerView(v, sim, alphaT, dt) {
   v.weapon = p.weapon ? p.weapon.type : null;
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null;
   v.actionKind = 'none'; v.k = 0;
-  if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); return; }
+  if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v); return; }
   if (p.down) {
     if (p.standT > 0) { v.action = 'getup'; v.k = 1 - p.standT / c.dragDown.standSeconds; }
     else { v.action = 'down'; v.k = Math.min(1, (sim.time - (p.downAt || 0)) / 0.4); }
+    settle(v);
     return;
   }
   const a = p.action;
@@ -89,6 +111,7 @@ export function zombieView(v, z, sim, alphaT, dt, time) {
     case 'feed': v.action = 'feed'; break;
     default: if (z.climb) { v.action = 'climb'; v.k = z.climb.t / zd.bash.climbSeconds; }
   }
+  settle(v);
 }
 
 /**
