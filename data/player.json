@@ -33,5 +33,6 @@
     "dimAlpha": 0.14,
     "rays": 120
   },
-  "shoutCooldown": 2.5
+  "shoutCooldown": 2.5,
+  "doorReach": 1.6
 }

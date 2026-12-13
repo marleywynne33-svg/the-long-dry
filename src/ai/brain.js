@@ -160,12 +160,18 @@ function stepIdle(sim, z, dt) {
 
 function stepWander(sim, z, dt) {
   const zd = sim.data.files.zombies;
+  if (!z.goal) {
+    // Set wandering without a destination (a scenario, say): pick one, or stand a while.
+    z.goal = pickNearbySpot(sim, z, z.x, z.y, zd.wander.radius);
+    if (!z.goal) { goIdle(sim, z); return; }
+  }
   const res = navigate(sim, z, z.goal.x, z.goal.y, zd.speeds.wander * (z.walkSpeed / zd.speeds.walk), dt, { bash: false });
   if (res === 'arrived' || res === 'stuck' || res === 'unreachable') goIdle(sim, z);
 }
 
 function stepInvestigate(sim, z, dt) {
   const zd = sim.data.files.zombies;
+  if (!z.searching && !z.goal) { goIdle(sim, z); return; }
   if (!z.searching) {
     const res = navigate(sim, z, z.goal.x, z.goal.y, z.walkSpeed, dt, { bash: true });
     if (res === 'arrived' || res === 'stuck' || res === 'unreachable') {

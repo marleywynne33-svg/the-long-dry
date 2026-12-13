@@ -20,7 +20,7 @@ const depth = new Float64Array(8);
 const F = new Float64Array(6);
 let FL = 0;
 /** A colour pushed toward white while the character flashes from a hit. */
-function col(hex) { return FL ? mix(hex, '#ffffff', FL * 0.85) : hex; }
+function col(hex) { return FL ? mix(hex, '#ffffff', FL * 0.5) : hex; }
 const DEFAULTS = { kind: 'player', action: 'none', actionKind: 'none', k: 0, weapon: null, weaponLength: 0.85, time: 0, flash: 0 };
 
 /** Joint j gets (u, v, depth) for a point in the body frame (forward, side, up). */

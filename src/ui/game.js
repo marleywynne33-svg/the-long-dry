@@ -8,6 +8,8 @@ import { createLoop } from '../core/loop.js';
 import { speedMultiplier, setSpeed, togglePause, dropToNormalSpeed } from '../core/time.js';
 import { Renderer } from '../render/renderer.js';
 import { zoomBy, screenToGround } from '../render/camera.js';
+import { attachFightSounds, bodySounds } from '../audio/fight.js';
+import { countCrossings } from '../world/lineofsight.js';
 
 export class Game {
   /**
@@ -31,6 +33,8 @@ export class Game {
     this.pendingShout = false;
     this.hitPause = 0;
     this.deathShown = false;
+    /** Time the last simulation step took (debug panel and tools/perf.mjs). */
+    this.stats = { stepMs: 0 };
     /** Called once the death fade has finished (main.js shows the death screen). */
     this.onDeath = null;
     this.frameCount = 0;
@@ -44,6 +48,7 @@ export class Game {
     this.unsubs.push(bus.on('hit', (e) => { if (e.kind !== 'shove') { this.hitPause = feel.hitPauseMs / 1000; shake(feel.shake * (e.head ? 1.4 : 1)); } }));
     this.unsubs.push(bus.on('playerHit', (e) => { if (!e.god) shake(feel.shake * 0.8); }));
     if (ui.audio) {
+      this.unsubs.push(...attachFightSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
       this.unsubs.push(bus.on('footstep', (e) => ui.audio.footstep(e.surface, e.mode)));
       this.unsubs.push(bus.on('door', (e) => ui.audio.door(e.action, e.door.kind)));
     }
@@ -119,7 +124,8 @@ export class Game {
     const axes = this.input.moveAxes();
     let aim = null;
     const m = this.input.mouse;
-    if (m) aim = screenToGround(this.renderer.camera, m.x, m.y);
+    if (m) aim = this.zombieUnder(m.x, m.y) || screenToGround(this.renderer.camera, m.x, m.y);
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     stepSim(this.sim, {
       moveX: axes.x, moveY: axes.y, run: this.input.isHeld('run'), aim,
       interactPressed: this.pendingInteract, sneakPressed: this.pendingSneak,
@@ -130,6 +136,7 @@ export class Game {
     this.pendingAttack = false;
     this.pendingShove = false;
     this.pendingShout = false;
+    if (t0) this.stats.stepMs = performance.now() - t0;
   }
 
   /** Draw a frame and refresh the HUD. */
@@ -147,6 +154,7 @@ export class Game {
     this._fpsT += dt; this._fpsN++;
     if (this._fpsT >= 0.5) { this.fps = this._fpsN / this._fpsT; this._fpsT = 0; this._fpsN = 0; }
     if (this.ui.hud) this.ui.hud.update(this);
+    if (this.ui.audio) bodySounds(this.ui.audio, this.sim.player, this.data.files.combat, dt, !this.paused && this.input.enabled);
     if (this.ui.onFrame) this.ui.onFrame();
   }
 
@@ -163,5 +171,43 @@ export class Game {
       this.deathShown = true;
       if (this.onDeath) this.onDeath();
     }
+  }
+
+  /**
+   * Where a sound at (x, y) is for the player's ears: louder nearer, panned by where it is on
+   * screen, quieter and muffled for each wall or closed door in between.
+   * @param {number} x
+   * @param {number} y
+   * @returns {{gain:number, pan:number, muffled:boolean}}
+   */
+  locateSound(x, y) {
+    const p = this.sim.player, a = this.data.files.audio;
+    const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy);
+    if (d > a.hearingRadius) return { gain: 0, pan: 0, muffled: false };
+    const walls = d > 0.5 ? countCrossings(this.sim.world, p.x, p.y, x, y, 'sound', 0, null, 3) : 0;
+    const gain = Math.pow(1 - d / a.hearingRadius, 1.3) * Math.pow(this.data.files.noise.wallFactor, walls);
+    return { gain, pan: Math.max(-1, Math.min(1, (dx - dy) / 10)), muffled: walls > 0 };
+  }
+
+  /**
+   * The ground point of a zombie whose drawn body is under the mouse (CSS px), so clicking on a
+   * zombie aims at it rather than at the ground behind it. Only zombies the player can see count.
+   * @param {number} mx
+   * @param {number} my
+   * @returns {{x:number, y:number}|null}
+   */
+  zombieUnder(mx, my) {
+    const c = this.renderer.camera;
+    const u = (mx * c.dpr - c.tx) / c.scale, v = (my * c.dpr - c.ty) / c.scale;
+    let best = null, bd = Infinity;
+    for (const z of this.sim.zombies) {
+      if (!z.seenByPlayer || z.state === 'dead') continue;
+      const zu = (z.x - z.y) * 32, zv = (z.x + z.y) * 16;
+      const top = z.state === 'down' ? zv - 22 : zv - 62;
+      if (u < zu - 18 || u > zu + 18 || v < top || v > zv + 8) continue;
+      const d = Math.abs(u - zu) + Math.abs(v - (zv - 25));
+      if (d < bd) { bd = d; best = { x: z.x, y: z.y }; }
+    }
+    return best;
   }
 }

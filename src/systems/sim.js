@@ -83,6 +83,8 @@ export function createSim(data, opts = {}) {
   if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : data.files.zombies.spawn.count), sc && sc.spawnArea);
   else if (opts.zombies !== null && opts.zombies !== undefined) spawnZombies(sim, Math.max(0, opts.zombies - sim.zombies.length));
   sim.stats.startMinutes = clock.minutes;
+  // Where everyone started, so a restart can be checked against the first run.
+  sim.startState = sim.zombies.map((z) => [z.x, z.y, z.health, z.state]);
   updateVision(sim);
   return sim;
 }

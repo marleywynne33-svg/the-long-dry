@@ -13,6 +13,67 @@ import { rgba } from './color.js';
 const HW = 32, HH = 16, ZP = 32;
 
 /**
+ * Remember a blow for its impact lines (a white burst at the point of contact for a moment).
+ * @param {any} fx
+ * @param {any} e hit event
+ * @param {number} now renderer time
+ * @returns {void}
+ */
+export function addImpact(fx, e, now) {
+  if (e.kind === 'shove') return;
+  fx.impacts.push({ x: e.x - (e.dx || 0) * 0.2, y: e.y - (e.dy || 0) * 0.2, t: now, head: e.head });
+  if (fx.impacts.length > 12) fx.impacts.shift();
+}
+
+/**
+ * The pale arc of a swing in front of the player while it strikes, and white lines where blows land.
+ * @param {CanvasRenderingContext2D} ctx context in world px
+ * @param {any} fx
+ * @param {any} sim
+ * @param {number} now renderer time
+ * @param {{x:number, y:number, facing:number}} pv the player's view
+ * @returns {void}
+ */
+export function drawStrikes(ctx, fx, sim, now, pv) {
+  const a = sim.player.action;
+  if (a && a.kind !== 'stomp' && a.t >= a.windup && a.t < a.windup + a.active + a.recover * 0.35) {
+    const at = sim.data.files.combat.attacks[a.kind], half = (at.arc * Math.PI) / 360;
+    const k = 1 - Math.min(1, (a.t - a.windup) / (a.active + a.recover * 0.35));
+    ctx.fillStyle = rgba('#f3dfb4', 0.32 * k);
+    ctx.beginPath();
+    const z = 0.95, r0 = 0.35, r1 = at.reach;
+    for (let i = 0; i <= 12; i++) {
+      const ang = pv.facing - half + (2 * half * i) / 12;
+      const x = pv.x + Math.cos(ang) * r1, y = pv.y + Math.sin(ang) * r1;
+      if (i === 0) ctx.moveTo((x - y) * HW, (x + y) * HH - z * ZP); else ctx.lineTo((x - y) * HW, (x + y) * HH - z * ZP);
+    }
+    for (let i = 12; i >= 0; i--) {
+      const ang = pv.facing - half + (2 * half * i) / 12;
+      const x = pv.x + Math.cos(ang) * r0, y = pv.y + Math.sin(ang) * r0;
+      ctx.lineTo((x - y) * HW, (x + y) * HH - z * ZP);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.lineCap = 'round';
+  for (const m of fx.impacts) {
+    const age = now - m.t;
+    if (age > 0.16) continue;
+    const k = age / 0.16, u = (m.x - m.y) * HW, v = (m.x + m.y) * HH - 1.25 * ZP;
+    ctx.strokeStyle = rgba('#fff8e0', 0.95 * (1 - k));
+    ctx.lineWidth = m.head ? 2.6 : 2;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2 + 0.3;
+      const r0 = 5 + 6 * k, r1 = r0 + (m.head ? 11 : 8);
+      ctx.moveTo(u + Math.cos(ang) * r0, v + Math.sin(ang) * r0);
+      ctx.lineTo(u + Math.cos(ang) * r1, v + Math.sin(ang) * r1);
+    }
+    ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
+/**
  * Remember where blows land, for blood marks (oldest dropped past the limit).
  * @param {any} fx effects state
  * @param {any} e hit event

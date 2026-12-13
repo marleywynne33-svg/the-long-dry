@@ -179,3 +179,12 @@ test('investigate -> bash a closed window when that is the way to the noise; cli
   const inside = win.side === 'N' ? z.y > win.y : z.x > win.x;
   assert.ok(inside, 'ends up inside');
 });
+
+test('a zombie put in a state without a destination (wander, investigate) copes instead of failing', () => {
+  const sim = world(); const g = openGround(sim); away(sim, g);
+  const a = addZombie(sim, g.x + 5, g.y, 0); a.state = 'wander'; a.goal = null;
+  const b = addZombie(sim, g.x + 8, g.y, 0); b.state = 'investigate'; b.goal = null;
+  run(sim, 2);
+  assert.ok(['wander', 'idle'].includes(a.state));
+  assert.equal(b.state, 'idle');
+});

@@ -14,7 +14,7 @@ import { drawCharacter } from './character.js';
 import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
 import { playerView, syncZombies, placeBody } from './actors.js';
-import { addBloodMark, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
+import { addBloodMark, addImpact, drawStrikes, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
 import { rgba } from './color.js';
 
 const HW = 32, HH = 16;
@@ -74,9 +74,9 @@ export class Renderer {
     this.drawables.push(this.player);
     this.pv.mem = null;
     this.zombieDrawables = new Map();
-    this.fx = { marks: [], count: 0, vignette: null, fadeMax: this.files.combat.death.fadeMax };
+    this.fx = { marks: [], count: 0, impacts: [], vignette: null, fadeMax: this.files.combat.death.fadeMax };
     const feel = this.files.combat.feel;
-    sim.bus.on('hit', (e) => addBloodMark(this.fx, e, feel.bloodMarks));
+    sim.bus.on('hit', (e) => { addBloodMark(this.fx, e, feel.bloodMarks); addImpact(this.fx, e, this.time); });
     sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });
     const zoom = sim.scenario && sim.scenario.zoom;
     snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
@@ -149,6 +149,7 @@ export class Renderer {
     for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawWarnings(ctx, sim, this.zombieDrawables);
+    drawStrikes(ctx, this.fx, sim, this.time, pv);
 
     // The player's drawable.
     placeBody(this.player, pv, p.r);

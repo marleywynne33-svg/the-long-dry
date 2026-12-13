@@ -16,7 +16,8 @@ export function stepInteraction(sim, input) {
   const p = sim.player;
   const reach = sim.data.files.player.reach;
   if (p.down) { sim.focus = null; return; }
-  const door = findReachableDoor(sim.world, p.x, p.y, p.facing, reach, p.z);
+  // Doors reach a little further than hands, so you can shut one behind you from clear of its swing.
+  const door = findReachableDoor(sim.world, p.x, p.y, p.facing, sim.data.files.player.doorReach || reach, p.z);
   const item = itemInReach(sim);
   // A weapon at your feet wins over a door further off.
   const itemFirst = item && (!door || Math.hypot(item.x - p.x, item.y - p.y) <= Math.hypot(doorCentre(door).x - p.x, doorCentre(door).y - p.y) + 0.2);
