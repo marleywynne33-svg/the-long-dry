@@ -133,3 +133,9 @@ which a graphics card does far faster.
   `m2_horde8` ring is the "overwhelmed" test. Added `m2_combat` for the reference 05 comparison.
 - A window with furniture under it cannot be climbed through (its tile is blocked).
 - `?zombies=N` (0-400) and `?placeholders=N` URL parameters.
+- After the first play test ("no zombies"): new-game zombies now start in a ring 20 to 35 m from the
+  player (still outdoors, still at least 20 m away), instead of anywhere on the 128 m map; walking
+  round the yard, one comes into view within about 10 s.
+- The game checks its own build stamp (src/core/build.js) against data/version.json at start-up;
+  if the browser kept old code after an update (GitHub Pages lets browsers keep files for ten
+  minutes), it fetches every game file again and reloads once. The commit hook writes both stamps.

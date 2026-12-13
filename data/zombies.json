@@ -1,6 +1,6 @@
 {
   "_about": "Zombie numbers for Milestone 2 (MILESTONE2.md). Seconds are simulation seconds at 1x (one game minute each). Ranges [a, b] are picked per zombie from the world seed.",
-  "spawn": { "count": 12, "minDistance": 20, "outdoorsOnly": true, "attempts": 4000, "edgeMargin": 3 },
+  "spawn": { "count": 12, "minDistance": 20, "maxDistance": 35, "outdoorsOnly": true, "attempts": 4000, "edgeMargin": 3 },
   "health": [60, 80],
   "radius": 0.3,
   "speeds": { "walk": 1.1, "chase": 2.0, "vary": 0.1, "wander": 0.7, "search": 0.9 },

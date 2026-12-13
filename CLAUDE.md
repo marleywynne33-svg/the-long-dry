@@ -51,6 +51,7 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Do not bind Ctrl/Meta/Alt combos or F5. Space must not click a focused button: blur after clicks.
 - Audio context is created on the first click or key press only.
 - Bump `version` in package.json for each milestone; the pre-commit hook runs `tools/stamp-version.mjs`
-  so `data/version.json` (shown on the main menu) carries the commit date.
+  so `data/version.json` (shown on the main menu) and `src/core/build.js` carry the commit date; the
+  game compares the two at start-up and refreshes a stale browser copy (`src/ui/fresh.js`).
   The hook lives in `.git/hooks`, which a fresh clone lacks: run `npm run hooks` once after cloning.
 - GitHub Pages serves from `main`, root folder; all paths must stay relative. `.nojekyll` must stay.
