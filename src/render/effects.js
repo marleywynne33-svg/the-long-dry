@@ -5,10 +5,10 @@
  *   - a red ring under a zombie winding up an attack; faint ripples where unseen zombies made a sound;
  *   - the darkened screen edge at low health, and the fade to black after death.
  */
+import { playerSightRange } from '../systems/torch.js';
 import { IconBank, iconVariant } from './icons.js';
 import { itemDef } from '../entities/items.js';
 import { firstCrossing } from '../world/lineofsight.js';
-import { rangeNow } from '../ai/senses.js';
 import { hashFloat } from '../core/random.js';
 import { rgba } from './color.js';
 
@@ -200,7 +200,7 @@ export function drawWarnings(ctx, sim, drawables) {
 export function dimOutsideView(ctx, sim, px, py, facing, view) {
   const s = sim.data.files.player.sight;
   if (sim.player.dead || s.dimAlpha <= 0) return;
-  const range = rangeNow(sim, s.dayRange, s.nightRange);
+  const range = playerSightRange(sim);
   const half = (s.fovDeg * Math.PI) / 360, n = s.rays, w = sim.world, B = w.sightBlockers;
   ctx.beginPath();
   ctx.rect(view[0], view[1], view[2] - view[0], view[3] - view[1]);

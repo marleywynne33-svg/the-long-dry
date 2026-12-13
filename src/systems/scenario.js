@@ -4,6 +4,9 @@
  * god mode, and place zombies exactly (position, facing, state, how alert) or set how many to
  * scatter (optionally within an area).
  */
+import { makeItem, itemDef } from '../entities/items.js';
+import { syncHands } from './inventory.js';
+import { markSearched, putOnFloor } from './containers.js';
 import { findFreeSpot } from '../world/collision.js';
 import { compassToAngle } from '../world/orient.js';
 import { setDoorOpen, bodyInSwing } from '../world/doors.js';
@@ -45,7 +48,9 @@ export function setAllDoors(sim, open) {
 }
 
 /**
- * Apply a scenario: time, position, facing, doors, weapon, health, stamina and zombies.
+ * Apply a scenario: time, position, facing, doors, weapon, health, stamina, zombies, and (Milestone 3)
+ * what the player carries: inventory [{id, qty, slot, charge (0..1), uses, lit}], searched rooms
+ * (their containers are searched already) and floor items [{id, at, qty}].
  * Every new game also lays out the world's loose items (the bat and the picket).
  * @param {any} sim
  * @param {string} id
@@ -71,6 +76,17 @@ export function applyScenario(sim, id) {
   if (sc.face !== undefined) sim.player.facing = sim.player.prevFacing = compassToAngle(sc.face);
   placeWorldItems(sim, sc.weapon || null);
   if (sc.weapon) giveWeapon(sim, sc.weapon);
+  for (const s of sc.inventory || []) {
+    const d = itemDef(sim.data, s.id);
+    const it = makeItem(sim, s.id, { qty: s.qty || 1, uses: s.uses, charge: s.charge !== undefined && d.charge ? Math.round(d.charge * s.charge) : undefined });
+    if (s.slot) for (const o of sim.player.inv) if (o.slot === s.slot) delete o.slot;
+    if (s.slot) it.slot = s.slot;
+    if (s.lit) it.lit = true;
+    sim.player.inv.push(it);
+  }
+  syncHands(sim);
+  for (const room of sc.searched || []) for (const c of sim.containers.values()) if (c.roomLocal === room) markSearched(sim, c);
+  for (const f of sc.floor || []) putOnFloor(sim, makeItem(sim, f.id, { qty: f.qty || 1 }), f.at[0], f.at[1]);
   if (sc.sneak) sim.player.sneakToggled = true;
   if (sc.god) sim.god = true;
   if (sc.health !== undefined) sim.player.health = sc.health;

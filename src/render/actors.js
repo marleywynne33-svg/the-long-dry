@@ -99,6 +99,9 @@ export function playerView(v, sim, alphaT, dt) {
     settle(v, sim);
     return;
   }
+  // Throwing a lure: the arm goes back, then over.
+  if (p.throwing) { v.action = 'windup'; v.actionKind = 'throw'; v.k = Math.min(1, p.throwing.t / p.throwing.windup); return; }
+  if (p.thrownAt !== undefined && sim.time - p.thrownAt < 0.3) { v.action = 'strike'; v.actionKind = 'throw'; v.k = (sim.time - p.thrownAt) / 0.3; return; }
   const a = p.action;
   if (!a && p.stagger > 0) { v.action = 'stagger'; v.k = 1 - p.stagger / c.health.staggerSeconds; return; }
   if (!a) { v.action = 'none'; return; }

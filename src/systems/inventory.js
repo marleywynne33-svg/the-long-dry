@@ -149,6 +149,7 @@ export function moveItem(sim, from, to, uid, qty) {
   const part = takeFromList(sim, src, uid, n);
   if (!part) return { ok: false, moved: 0, left: it.qty, reason: 'gone', item: it };
   if (part.slot === 'main' || part.slot === 'off') delete part.slot;
+  if (to !== 'inv') delete part.lit;
   if (to === 'inv') addToList(sim.data, sim.player.inv, part);
   else {
     const c = getContainer(sim, to);

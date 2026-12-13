@@ -12,6 +12,7 @@ import { queueAction, cancelActions } from './actions.js';
 import { carried, tinTool } from './useitems.js';
 import { itemDef, stateWord } from '../entities/items.js';
 import { useDoor, doorInReach } from './interact.js';
+import { toggleTorch } from './torch.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -67,6 +68,7 @@ export function applyCommands(sim, cmds) {
     if (p.dead) return;
     switch (c.do) {
       case 'cancel': cancelActions(sim, 'esc'); break;
+      case 'torch': toggleTorch(sim); break;
       case 'door': {
         const d = sim.world.doors[c.index];
         if (d && doorInReach(sim, d)) useDoor(sim, d); else say(sim, why(sim, 'outOfReach'), 'warn');

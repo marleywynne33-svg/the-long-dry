@@ -1,0 +1,9 @@
+{
+  "_about": "Throwing a lure and the torch (MILESTONE3.md). throw: range and speed in metres and m/s, windup in seconds, stamina cost; the order lures are picked in when none is chosen; each kind's noise radius in metres at the landing spot and whether it breaks. holdBack: how far short of a wall it falls. torch: night view and how far zombies with you in their cone see you while it is on; the beam drawn; flicker below this fraction of charge. Battery seconds are the torch's charge in items.json.",
+  "throw": {
+    "range": 12, "windup": 0.4, "stamina": 3, "speed": 13, "minDistance": 1.2, "holdBack": 0.3, "arcHeight": 0.22,
+    "order": ["empty_bottle", "empty_can"],
+    "kinds": { "bottle": { "noise": 14, "breaks": true }, "can": { "noise": 10, "breaks": false } }
+  },
+  "torch": { "viewRange": 14, "seenRange": 14, "flickerBelow": 0.1, "beamDeg": 70, "beamClear": 0.85, "coneClear": 0.45, "warm": "#ffd98a", "warmAlpha": 0.16 }
+}

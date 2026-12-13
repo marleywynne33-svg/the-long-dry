@@ -132,6 +132,15 @@ function actionArms(c, P, leanF, chestZ, hipZ) {
     return;
   }
   const swinging = c.action === 'windup' || c.action === 'strike' || c.action === 'recover';
+  if (K === 'throw') {
+    // Overarm: the right hand goes back past the head, then forward and down as it lets go.
+    const back = c.action === 'windup' ? k : 1 - k;
+    set(P, HAND_R, leanF - 0.25 * back + 0.45 * (1 - back), 0.22, chestZ + 0.25 * back - 0.05 * (1 - back));
+    set(P, EL_R, leanF - 0.08 * back + 0.2 * (1 - back), 0.27, chestZ + 0.05);
+    set(P, HAND_L, leanF + 0.3, -0.18, chestZ - 0.1); set(P, EL_L, leanF + 0.12, -0.26, chestZ - 0.22);
+    if (c.weapon) tip(P, -0.2, 0.3, 1, len);
+    return;
+  }
   if (K === 'knife' && swinging) {
     // A short stab from the hip, the blade forward.
     const out = c.action === 'windup' ? -0.08 * k : c.action === 'strike' ? 0.5 : 0.5 * (1 - k);

@@ -100,7 +100,8 @@ export class Lighting {
    * @param {import('./camera.js').Camera} cam
    * @param {number} darkness 0 day .. 1 full night
    * @param {number} dusk 0..1 golden-hour strength
-   * @param {{x:number, y:number}} player interpolated position
+   * @param {{x:number, y:number, torch?: any}} player interpolated position, and the torch beam
+   *   ({cone, beam} polygons in world px and its strength 0..1) when it is on
    * @param {number} inside building the player is inside (its roof is off, so its rooms show), or -1
    * @returns {void}
    */
@@ -150,6 +151,14 @@ export class Lighting {
     }
     const pg = c.playerGlow;
     this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
+    const tc = player.torch, T = this.torchCfg;
+    if (tc && T) {
+      // The torch: the whole view cone lit a little, the beam in the middle lit well.
+      const a1 = T.coneClear * tc.strength, want = 1 - T.beamClear * tc.strength;
+      this.poly(g, tc.cone, rgba('#000000', a1));
+      // The beam is cut again so that, together with the cone, it removes exactly beamClear.
+      this.poly(g, tc.beam, rgba('#000000', Math.max(0, 1 - want / (1 - a1))));
+    }
     g.globalCompositeOperation = 'source-over';
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -162,6 +171,10 @@ export class Lighting {
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + u * cam.scale, cam.ty + v * cam.scale);
     ctx.fillStyle = this.warm(ctx, 0, R * 0.8, pg.warm, pg.warmAlpha * darkness);
     ctx.beginPath(); ctx.ellipse(0, 0, R, R * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    if (tc && T) {
+      ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+      this.poly(ctx, tc.beam, rgba(T.warm, T.warmAlpha * darkness * tc.strength));
+    }
     const R2 = c.windowSpill.radius * HW * SQ2;
     const wg = this.warm(ctx, 1, R2, c.roomLight.warm, c.windowSpill.warmAlpha * darkness);
     for (const wdw of this.lights.windows) {
@@ -180,6 +193,22 @@ export class Lighting {
     }
     ctx.fill();
     ctx.restore();
+  }
+
+  /**
+   * Fill a polygon given as flat [u0, v0, u1, v1, ...] world px.
+   * @param {CanvasRenderingContext2D} g
+   * @param {number[]} pts
+   * @param {string} fill
+   * @returns {void}
+   */
+  poly(g, pts, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+    g.closePath();
+    g.fill();
   }
 
   /**

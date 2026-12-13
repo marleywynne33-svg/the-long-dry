@@ -30,6 +30,8 @@ import { initInventory, loadInfo } from './inventory.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
 import { attachInventoryLog } from './invlog.js';
+import { startThrow, stepThrows } from './throw.js';
+import { toggleTorch, stepTorch } from './torch.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -46,6 +48,8 @@ export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
  * @property {boolean} [shoutPressed]
  * @property {any[]} [commands]   from the inventory windows and menus (systems/commands.js)
  * @property {any} [useTarget]     what the mouse points at, for E ({kind, id|index|uid})
+ * @property {{x:number, y:number}|null} [throwAt] G let go: throw a lure toward this point
+ * @property {boolean} [torchPressed] T
  */
 
 /**
@@ -77,7 +81,7 @@ export function createSim(data, opts = {}) {
   const player = createPlayer(world.start.x, world.start.y, world.start.face, data.files.player, data.files.combat);
   const sim = {
     data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
-    zombies: [], nextZombieId: 0, nextUid: 0, noises: [], ripples: [], log: [], pathBudget: 0,
+    zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0,
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
     opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null },
@@ -149,6 +153,8 @@ export function stepSim(sim, input, dt) {
     if (input.sneakPressed) toggleSneak(sim);
     if (input.shoutPressed) shout(sim);
     applyCommands(sim, input.commands);
+    if (input.torchPressed) toggleTorch(sim);
+    if (input.throwAt) startThrow(sim, input.throwAt);
     // Moving, attacking, shoving or being dragged down stops whatever you were doing.
     if (p.queue.length) {
       const cause = input.moveX || input.moveY ? 'move' : input.attackPressed ? 'attack' : input.shovePressed ? 'shove' : p.down ? 'down' : null;
@@ -161,6 +167,8 @@ export function stepSim(sim, input, dt) {
   stepDoors(sim.world, dt, sim.data.files.walls.door.swingSeconds);
   stepBarriers(sim.world, dt);
   if (!p.dead) { stepInteraction(sim, input); stepActions(sim, dt); }
+  stepThrows(sim, dt);
+  stepTorch(sim, dt);
   stepZombies(sim, dt);
   separate(sim);
   stepCombat(sim, input, dt);

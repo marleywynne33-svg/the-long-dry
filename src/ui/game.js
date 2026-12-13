@@ -35,6 +35,10 @@ export class Game {
     this.pendingShout = false;
     /** Commands from the inventory windows and menus, sent with the next step. */
     this.commands = [];
+    /** G held: aiming a throw; let go to throw at the ground under the mouse. T: the torch. */
+    this.aimingThrow = false;
+    this.pendingThrow = null;
+    this.pendingTorch = false;
     /** What the mouse points at (ui/picker.js), so E acts on it when it is in reach. */
     this.useTarget = null;
     this.icons = new IconBank(data.files.render.spriteOverrides);
@@ -101,7 +105,7 @@ export class Game {
    */
   setPaused(want) {
     if (want === undefined || want !== this.paused) togglePause(this.sim.clock);
-    if (this.paused) { this.input.clear(); this.commands.length = 0; this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
+    if (this.paused) { this.input.clear(); this.commands.length = 0; this.aimingThrow = false; this.pendingThrow = null; this.pendingTorch = false; this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
     return this.paused;
   }
 
@@ -119,6 +123,8 @@ export class Game {
       case 'attack': if (!this.paused) this.pendingAttack = true; return true;
       case 'shove': if (!this.paused) this.pendingShove = true; return true;
       case 'shout': if (!this.paused) this.pendingShout = true; return true;
+      case 'throw': if (!this.paused) this.aimingThrow = true; return true;
+      case 'torch': if (!this.paused) this.pendingTorch = true; return true;
       case 'pause': {
         const p = this.setPaused();
         if (this.ui.hud) this.ui.hud.flashSpeed();
@@ -146,7 +152,10 @@ export class Game {
       interactPressed: this.pendingInteract, sneakPressed: this.pendingSneak,
       attackPressed: this.pendingAttack, shovePressed: this.pendingShove, shoutPressed: this.pendingShout,
       commands: this.commands.length ? this.commands.splice(0) : undefined, useTarget: this.useTarget,
+      throwAt: this.pendingThrow, torchPressed: this.pendingTorch,
     }, dt);
+    this.pendingThrow = null;
+    this.pendingTorch = false;
     this.pendingInteract = false;
     this.pendingSneak = false;
     this.pendingAttack = false;
@@ -158,6 +167,7 @@ export class Game {
   /** Draw a frame and refresh the HUD. */
   render(alpha, dt) {
     for (const a of this.input.takePressed()) this.action(a);
+    this.updateThrowAim();
     const wheel = this.input.takeWheel();
     if (wheel) zoomBy(this.renderer.camera, Math.pow(1 / this.data.files.render.zoom.wheelStep, wheel));
     const c = this.ui.canvas;
@@ -172,6 +182,17 @@ export class Game {
     if (this.ui.hud) this.ui.hud.update(this);
     if (this.ui.audio) bodySounds(this.ui.audio, this.sim.player, this.data.files.combat, dt, !this.paused && this.input.enabled);
     if (this.ui.onFrame) this.ui.onFrame();
+  }
+
+  /** While G is held, show where a throw would land; when it is let go, throw there. */
+  updateThrowAim() {
+    const m = this.input.mouse;
+    const aim = m ? screenToGround(this.renderer.camera, m.x, m.y) : null;
+    if (this.aimingThrow && !this.input.isHeld('throw')) {
+      this.aimingThrow = false;
+      if (aim && !this.paused) this.pendingThrow = aim;
+    }
+    this.renderer.throwAim = this.aimingThrow && aim ? aim : null;
   }
 
   /** Darkened edges at low health; after death, the fade to black and then the death screen. */

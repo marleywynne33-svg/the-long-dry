@@ -13,6 +13,8 @@ import { worldToScreen } from '../render/camera.js';
 import { doorCentre } from '../world/doorgeom.js';
 import { loadInfo } from '../systems/inventory.js';
 import { currentAction } from '../systems/actions.js';
+import { lureItem } from '../systems/throw.js';
+import { readyTorch } from '../systems/torch.js';
 
 const SPEED_TEXT = ['Paused', '1×', '5×', '20×'];
 const SPEED_ICON = ['❚❚', '▶', '▶▶', '▶▶▶'];
@@ -183,6 +185,9 @@ export class Hud {
     const f = p.dead ? '' : fKind(sim);
     const keys = [f === 'stomp' ? H.hints.stomp : f === 'shoveOff' ? H.hints.shoveOff : H.hints.shove];
     if (sim.focus && sim.focus.item) keys.push(H.hints.pickUp);
+    if (!p.dead && lureItem(sim)) keys.push(H.hints.throw);
+    const torch = p.dead ? null : readyTorch(sim);
+    if (torch) keys.push(torch.lit ? H.hints.torchOff : H.hints.torchOn);
     setText(this.handsKeys, p.dead ? '' : keys.join('  ·  '));
     const hp = p.health / p.maxHealth, st = p.stamina / p.maxStamina;
     this.healthFill.style.width = Math.round(hp * 100) + '%';

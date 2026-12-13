@@ -105,7 +105,10 @@
       "shoveOff": "F shove them off",
       "pickUp": "E pick up",
       "attack": "Click to swing",
-      "punch": "Click to punch"
+      "punch": "Click to punch",
+      "throw": "G throw",
+      "torchOn": "T torch",
+      "torchOff": "T torch off"
     },
     "pickUp": "Pick up",
     "down": "You're on the ground. F to shove them off.",
@@ -158,7 +161,9 @@
       "treatLater": "Nothing to treat yet.",
       "broken": "It's broken.",
       "holdTorch": "Hold it or clip it to your belt first.",
-      "flat": "The batteries are flat."
+      "flat": "The batteries are flat.",
+      "noTorch": "You have no torch.",
+      "nothingToThrow": "Nothing to throw. An empty bottle or can makes a good lure."
     },
     "you": "You",
     "floor": "Floor",
@@ -276,6 +281,7 @@
       "weapon": "Damage {lo} to {hi}, reach {reach} m",
       "later": "Hunger and thirst are not counted yet."
     },
-    "wornFree": "Worn clothing does not count toward your load."
+    "wornFree": "Worn clothing does not count toward your load.",
+    "torchDied": "The torch fades out. The batteries are flat."
   }
 }
