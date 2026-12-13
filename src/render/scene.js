@@ -32,6 +32,38 @@ function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
   return d;
 }
 
+// Walls, posts, lintels and fences never change shape, so each is painted once into the sprite
+// bank and reused. A wall with a window gets a second picture with the glass lit, used at night
+// while its room light is on. Fading still works: the renderer sets globalAlpha before drawing.
+const DAY_RC = { night: 0, roomLit: () => false };
+const LIT_RC = { night: 1, roomLit: () => true };
+
+function cacheEdge(sprites, d, rc) {
+  const paint = d.draw, b = d.box;
+  const u = isoU(b[0], b[1]), v = isoV(b[0], b[1], 0);
+  const day = { ...DAY_RC, outline: rc.outline, lw: rc.lw };
+  const id = 'edge:' + d.side + ':' + d.x + ':' + d.y + ':' + (d.part || d.kind) + ':' + (d.postEnd || '') + ':' + b.join(',');
+  d.rec = sprites.register(id, (g) => { g.translate(-u, -v); paint(g, d, day); });
+  if (d.window) {
+    const lit = { ...LIT_RC, outline: rc.outline, lw: rc.lw };
+    d.recLit = sprites.register(id + ':lit', (g) => { g.translate(-u, -v); paint(g, d, lit); });
+  }
+  d.u = u; d.v = v;
+  d.draw = drawEdgeSprite;
+}
+
+/**
+ * Draw a cached wall or fence piece (the lit-window picture when its room light shows at night).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} d
+ * @param {any} rc
+ * @returns {void}
+ */
+export function drawEdgeSprite(ctx, d, rc) {
+  const rec = d.recLit && rc.night > 0.3 && (rc.roomLit(d.front) || rc.roomLit(d.back)) ? d.recLit : d.rec;
+  rc.sprites.drawRec(ctx, rec, d.u, d.v, rc.scale);
+}
+
 function propBox(p, z1, circleFactor) {
   const c = p.collide;
   if (c && c.circle) { const r = c.circle * circleFactor; return [p.x - r, p.y - r, 0, p.x + r, p.y + r, z1]; }
@@ -50,6 +82,7 @@ export function buildScene(world, files, sprites, rc) {
   const fade = files.render.fade;
   const cf = files.render.sortBox.circleFactor;
   const drawables = buildEdgeDrawables(world, files.walls);
+  for (const d of drawables) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc);
   const flats = [];
   for (const f of world.furniture) {
     const id = furnitureSpriteId(f);

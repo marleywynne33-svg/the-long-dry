@@ -121,7 +121,7 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     viewRect(cam, 8, this.view);
     const view = this.view;
-    this.stats.chunks = this.floor.draw(ctx, cam.scale, view);
+    this.stats.chunks = this.floor.draw(ctx, cam, view, Math.abs(cam.zoom - cam.targetZoom) < 1e-4);
 
     for (const f of this.flats) {
       if (f.u + 300 < view[0] || f.u - 300 > view[2] || f.v + 200 < view[1] || f.v - 200 > view[3]) continue;

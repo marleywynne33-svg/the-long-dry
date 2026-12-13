@@ -22,14 +22,29 @@
   public class methods (now tested).
 
 ## Broken / known rough edges
-- Faint seam lines can show between some ground tiles at certain zoom levels.
 - Headless Chromium (software drawing) runs 20-35 fps; real Chrome with a graphics card should
   hold 60. Frames that bake new ground chunks take 20-30 ms in headless runs.
-- Walls and fences are drawn as vector shapes every frame (about 600 pieces, about 1.5-3 ms a frame in
-  headless Chromium). Baking them into cached pictures is the next step if the 150 zombies of
-  Milestone 2 push frame time up.
 - The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
   `npm run hooks` once after cloning (noted in CLAUDE.md).
+
+## Performance log
+Measured with `node tools/perf.mjs "<query>" --seconds=5` in headless Chromium at 1600x900, which
+draws without a graphics card: treat as relative numbers. fps is capped at 60 by the screen.
+
+| When | Situation | fps | renderer ms (mean / p95) |
+|---|---|---|---|
+| Before Phase A | yard, zoom 1.3 | 39.9 | 20.4 / 28.6 |
+| Before Phase A | yard + 150 placeholders | 22.9 | 27.0 / 28.4 |
+| Before Phase A | lounge + 150 placeholders | 22.9 | 3.6 / 4.0 |
+| After Phase A | yard, zoom 1.3 | 60.1 | 0.65 / 0.9 |
+| After Phase A | yard + 150 placeholders | 35.1 | 2.5 / 3.0 |
+| After Phase A | lounge + 150 placeholders | 35.9 | 2.6 / 3.1 |
+
+What changed: fences (about 450 pieces) and walls are painted once into cached pictures; the ground
+is re-painted at the exact zoom once zooming stops and copied onto whole pixels instead of being
+stretched every frame (stretching cost about 16 ms a frame without a graphics card at zooms such as
+1.3x and 2.2x). With 150 figures the remaining time is the browser painting the figures themselves,
+which a graphics card does far faster.
 
 ## Next
 - Milestone 2 "First blood" in progress (MILESTONE2.md, PLAN.md).
@@ -66,3 +81,6 @@
 - Milestone 2 brief (MILESTONE2.md) wins over SPEC.md. SPEC.md updated to match: character height
   58 px, Q to shout, zombie bashing and alert-cry noise radii, 12 zombies on the homestead, stamina
   overdraft and run lockout, drag-down timing, death screen contents.
+- Ground tiles get a hairline outline in their own colour, and each ground chunk is grown by about
+  1.5 device pixels, which removes the faint grid between tiles and chunks at every zoom.
+- Walls and fences are cached pictures; a window wall keeps two (glass dark, glass lit).

@@ -17,6 +17,7 @@ import { DebugPanel } from './debug/panel.js';
 import { playerPlace } from './render/fade.js';
 import { hourOfDay, daylight } from './core/time.js';
 import { loadSpriteOverrides, loadImageElement } from './render/overrides.js';
+import { addPlaceholders } from './debug/stress.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -79,6 +80,7 @@ async function main() {
     if (game) game.stop();
     game = new Game(data, { seed: params.seed, scenario }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     state.game = game;
+    if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
     debug.attach(game);
     if (paused) game.setPaused(true);
     game.start();
