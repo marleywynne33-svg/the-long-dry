@@ -109,5 +109,31 @@
     },
     "pickUp": "Pick up",
     "down": "You're on the ground. F to shove them off."
+  },
+  "inventory": {
+    "state": {
+      "sealed": "Sealed",
+      "open": "Open",
+      "full": "Full",
+      "empty": "Empty",
+      "of": "of",
+      "left": "left",
+      "none": "—",
+      "good": "Good",
+      "worn": "Worn",
+      "damaged": "Damaged",
+      "nearlyBroken": "Nearly broken",
+      "slots": {
+        "main": "In hand",
+        "off": "Off hand",
+        "head": "Worn: head",
+        "torso": "Worn: body",
+        "legs": "Worn: legs",
+        "feet": "Worn: feet",
+        "hands": "Worn: hands",
+        "back": "Worn: back",
+        "belt": "Worn: belt"
+      }
+    }
   }
 }
