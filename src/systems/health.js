@@ -2,6 +2,7 @@
  * The player's health (0 to 100; no wounds or healing until Milestone 4). Damage is taken here
  * so every hit is counted, logged and announced in one place.
  */
+import { dropToNormalSpeed } from '../core/time.js';
 
 /**
  * Hurt the player. Being dragged down multiplies the damage. Returns the damage taken.
@@ -37,6 +38,10 @@ export function killPlayer(sim, by) {
   if (p.dead) return;
   p.dead = true;
   p.deadAt = sim.time;
-  sim.death = { t: sim.time, minutes: sim.clock.minutes, by: by ? by.id : -1, x: p.x, y: p.y, down: !!p.down };
+  // How many were on the player at the end, for the death screen's one-line cause.
+  let near = 0;
+  for (const z of sim.zombies) if (z.state !== 'dead' && z.state !== 'down' && Math.hypot(z.x - p.x, z.y - p.y) <= 1.6) near++;
+  sim.death = { t: sim.time, minutes: sim.clock.minutes, by: by ? by.id : -1, x: p.x, y: p.y, down: !!p.down, attackers: near };
+  dropToNormalSpeed(sim.clock);
   sim.bus.emit('playerDied', sim.death);
 }

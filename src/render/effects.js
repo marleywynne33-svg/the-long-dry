@@ -175,7 +175,8 @@ export function drawScreenOverlays(ctx, fx, W, H, low, fade) {
     ctx.globalAlpha = 1;
   }
   if (fade > 0.001) {
-    ctx.fillStyle = rgba('#000000', Math.min(1, fade));
+    // Not quite to black: the world stays faintly visible behind the death screen.
+    ctx.fillStyle = rgba('#000000', Math.min(1, fade) * fx.fadeMax);
     ctx.fillRect(0, 0, W, H);
   }
 }

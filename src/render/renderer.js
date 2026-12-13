@@ -74,7 +74,7 @@ export class Renderer {
     this.drawables.push(this.player);
     this.pv.mem = null;
     this.zombieDrawables = new Map();
-    this.fx = { marks: [], count: 0, vignette: null };
+    this.fx = { marks: [], count: 0, vignette: null, fadeMax: this.files.combat.death.fadeMax };
     const feel = this.files.combat.feel;
     sim.bus.on('hit', (e) => addBloodMark(this.fx, e, feel.bloodMarks));
     sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });

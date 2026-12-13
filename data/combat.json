@@ -20,6 +20,6 @@
     "picket": { "attack": "picket", "name": "Fence picket", "length": 1.0,  "colour": "#9c7a52", "grip": "#7a5534" }
   },
   "dragDown": { "contacts": 3, "seconds": 1.5, "damageMultiplier": 1.5, "standSeconds": 1.5, "contactSlack": 0.12 },
-  "death": { "fadeSeconds": 2, "feedSeconds": 1 },
+  "death": { "fadeSeconds": 2, "feedSeconds": 1, "fadeMax": 0.8 },
   "feel": { "hitPauseMs": 60, "shake": 4, "shakeSeconds": 0.18, "bloodMarks": 80 }
 }

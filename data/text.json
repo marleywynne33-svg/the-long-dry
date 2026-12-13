@@ -62,5 +62,52 @@
     "kill": "You put one down {place}.",
     "shout": "You shouted {place}.",
     "died": "You died."
+  },
+  "death": {
+    "title": "YOU DIED",
+    "dragged": "Dragged down by {count} of them {place}.",
+    "many": "Brought down by {count} of them {place}.",
+    "one": "Caught by one of them {place}.",
+    "unknown": "You died {place}.",
+    "survived": "{days} days, {hours} h {minutes} min",
+    "labels": {
+      "survived": "Survived",
+      "distance": "Distance walked",
+      "kills": "Zombies put down",
+      "hits": "Hits taken",
+      "happened": "What happened"
+    },
+    "buttons": {
+      "again": "Try again",
+      "newSeed": "New seed",
+      "menu": "Main menu"
+    }
+  },
+  "hud": {
+    "health": "Health",
+    "stamina": "Stamina",
+    "condition": "Condition",
+    "healthWords": [
+      "Badly hurt",
+      "Hurt",
+      "Scratched",
+      "Fine"
+    ],
+    "staminaWords": [
+      "Winded",
+      "Tiring",
+      "Steady",
+      "Fresh"
+    ],
+    "hints": {
+      "shove": "F shove",
+      "stomp": "F stomp",
+      "shoveOff": "F shove them off",
+      "pickUp": "E pick up",
+      "attack": "Click to swing",
+      "punch": "Click to punch"
+    },
+    "pickUp": "Pick up",
+    "down": "You're on the ground. F to shove them off."
   }
 }

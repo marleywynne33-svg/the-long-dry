@@ -64,3 +64,29 @@ export function attachEventLog(sim) {
   sim.bus.on('shout', () => record(sim, L.shout.replace('{place}', where()), true, 'shout', 3));
   sim.bus.on('playerDied', () => record(sim, L.died, false));
 }
+
+/**
+ * What the death screen shows: the cause in one plain sentence, time survived, distance walked,
+ * zombies put down, hits taken, and the last five things that happened with their clock times.
+ * @param {any} sim
+ * @returns {{cause:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}}
+ */
+export function deathSummary(sim) {
+  const p = sim.player, d = sim.death || { minutes: sim.clock.minutes, x: p.x, y: p.y, down: false };
+  const C = sim.data.files.text.death;
+  let near = d.attackers;
+  if (near === undefined) { near = 0; for (const z of sim.zombies) if (z.state !== 'dead' && Math.hypot(z.x - d.x, z.y - d.y) <= 1.6) near++; }
+  const where = placeName(sim, d.x, d.y);
+  const many = countWord(Math.max(1, near)).toLowerCase();
+  let cause;
+  if (d.down) cause = C.dragged.replace('{count}', many);
+  else if (near >= 2) cause = C.many.replace('{count}', many);
+  else if (near === 1) cause = C.one;
+  else cause = C.unknown;
+  cause = cause.replace('{place}', where);
+  const mins = Math.max(0, Math.round(d.minutes - sim.stats.startMinutes));
+  const survived = C.survived.replace('{days}', String(Math.floor(mins / 1440))).replace('{hours}', String(Math.floor((mins % 1440) / 60))).replace('{minutes}', String(mins % 60));
+  const m = p.distance;
+  const distance = m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
+  return { cause, survived, distance, kills: sim.stats.kills, hits: sim.stats.hitsTaken, events: sim.log.slice(-5).map((l) => ({ clock: l.clock, text: l.text })) };
+}
