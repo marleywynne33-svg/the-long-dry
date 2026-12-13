@@ -42,6 +42,8 @@ export class Renderer {
     this.dpr = 1;
     this.stats = { drawables: 0, sorted: 0, pairs: 0, chunks: 0, ms: 0 };
     this.overlay = null;
+    /** @type {{id:string, img:any, ax:number, ay:number, k:number}[]} PNG art loaded by main.js */
+    this.overrides = [];
     this.look = files.player.appearance;
     this.pv = { x: 0, y: 0, facing: 0, mode: 'walk', moving: false, phase: 0, idleTime: 0, backwards: false };
     this.pbox = [0, 0, 0, 0, 0, 0];
@@ -60,6 +62,7 @@ export class Renderer {
   setSim(sim) {
     this.sim = sim;
     this.sprites.clear();
+    for (const o of this.overrides) this.sprites.setImage(o.id, o.img, o.ax, o.ay, o.k);
     const scene = buildScene(sim.world, this.files, this.sprites, this.rc);
     this.drawables = scene.drawables;
     this.flats = scene.flats;
@@ -153,7 +156,8 @@ export class Renderer {
       if (q[2] < view[0] || q[0] > view[2] || q[3] < view[1] || q[1] > view[3]) continue;
       vis.push(d);
     }
-    updateFades(vis, playerPlace(sim.world, px, py), px, py, pb, pr, this.cfg.fade, dt);
+    const place = playerPlace(sim.world, px, py);
+    updateFades(vis, place, px, py, pb, pr, this.cfg.fade, dt);
     const sorter = this.sorter;
     sorter.reset();
     for (const d of vis) {
@@ -174,7 +178,7 @@ export class Renderer {
     this.stats.sorted = drawn;
     this.stats.pairs = sorter.pairsTested;
 
-    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py });
+    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py }, place.inside);
     if (this.overlay) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       this.overlay(ctx, this, { px, py, vis, order });

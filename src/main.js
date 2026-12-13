@@ -16,6 +16,7 @@ import { AudioSystem } from './audio/audio.js';
 import { DebugPanel } from './debug/panel.js';
 import { playerPlace } from './render/fade.js';
 import { hourOfDay, daylight } from './core/time.js';
+import { loadSpriteOverrides, loadImageElement } from './render/overrides.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -52,6 +53,7 @@ async function main() {
   state.data = data;
   const v = data.files.version;
   versionText = 'v' + v.version + ' (' + v.updated + ')';
+  const overrides = await loadSpriteOverrides(data.files.render.spriteOverrides, loadImageElement);
   const settings = loadSettings();
   const save = () => saveSettings(settings);
   const audio = new AudioSystem(data.files.audio, settings);
@@ -75,7 +77,7 @@ async function main() {
 
   const makeGame = (scenario, paused) => {
     if (game) game.stop();
-    game = new Game(data, { seed: params.seed, scenario }, { canvas, input, hud, audio, onError: fail, onFrame });
+    game = new Game(data, { seed: params.seed, scenario }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     state.game = game;
     debug.attach(game);
     if (paused) game.setPaused(true);

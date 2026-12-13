@@ -75,9 +75,10 @@ export class Lighting {
    * @param {number} darkness 0 day .. 1 full night
    * @param {number} dusk 0..1 golden-hour strength
    * @param {{x:number, y:number}} player interpolated position
+   * @param {number} inside building the player is inside (its roof is off, so its rooms show), or -1
    * @returns {void}
    */
-  draw(ctx, cam, darkness, dusk, player) {
+  draw(ctx, cam, darkness, dusk, player, inside) {
     const c = this.cfg;
     const W = cam.viewW * cam.dpr, H = cam.viewH * cam.dpr;
     if (dusk > 0.01) {
@@ -100,17 +101,26 @@ export class Lighting {
     g.fillRect(0, 0, lw, lh);
     g.globalCompositeOperation = 'destination-out';
     g.setTransform(cam.scale * k, 0, 0, cam.scale * k, cam.tx * k, cam.ty * k);
+    // Room light only where the player can see in: the building they are inside has no roof drawn.
+    // From outside, lit rooms show through their windows instead.
     for (const r of this.lights.rooms) {
-      if (!this.roomLit(r.room)) continue;
+      if (!this.roomLit(r.room) || this.world.rooms[r.room].building !== inside) continue;
       g.fillStyle = rgba('#000000', c.roomLight.clear);
       g.beginPath();
       for (const [x, y, w, h] of r.rects) boxHull(g, x, y, x + w, y + h, 2.7);
       g.fill();
     }
     for (const wdw of this.lights.windows) {
+      wdw.shown = false;
       if (!this.roomLit(wdw.rooms[0]) && !this.roomLit(wdw.rooms[1])) continue;
+      // Light thrown out of a window on the far side of a roofed house would show on the roof.
+      const own = this.world.rooms[this.roomLit(wdw.rooms[0]) ? wdw.rooms[0] : wdw.rooms[1]].building;
+      wdw.shown = false;
+      if (wdw.dx + wdw.dy < 0 && own !== inside) continue;
+      wdw.shown = true;
       const R = c.windowSpill.radius;
       const gx = wdw.x + wdw.dx * R * 0.45, gy = wdw.y + wdw.dy * R * 0.45;
+      wdw.gx = gx; wdw.gy = gy;
       this.glow(g, gx, gy, 0.6, R, [[0.5, c.windowSpill.clear], [1, c.windowSpill.clear * 0.4]]);
     }
     const pg = c.playerGlow;
@@ -130,10 +140,20 @@ export class Lighting {
     grad.addColorStop(1, rgba(pg.warm, 0));
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.ellipse(u, v, R, R * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    for (const wdw of this.lights.windows) {
+      if (!wdw.shown) continue;
+      const R2 = c.windowSpill.radius * HW * SQ2;
+      const wu = (wdw.gx - wdw.gy) * HW, wv = (wdw.gx + wdw.gy) * HH - 0.6 * ZP;
+      const wg = ctx.createRadialGradient(wu, wv, 0, wu, wv, R2);
+      wg.addColorStop(0, rgba(c.roomLight.warm, 0.22 * darkness));
+      wg.addColorStop(1, rgba(c.roomLight.warm, 0));
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.ellipse(wu, wv, R2, R2 * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = rgba(c.roomLight.warm, c.roomLight.warmAlpha * darkness);
     ctx.beginPath();
     for (const r of this.lights.rooms) {
-      if (!this.roomLit(r.room)) continue;
+      if (!this.roomLit(r.room) || this.world.rooms[r.room].building !== inside) continue;
       for (const [x, y, w, h] of r.rects) boxHull(ctx, x, y, x + w, y + h, 2.7);
     }
     ctx.fill();

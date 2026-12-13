@@ -32,7 +32,7 @@
     "night": "#0d1830",
     "nightAlpha": 0.9,
     "dusk": "#ff8a3d",
-    "duskAlpha": 0.14,
+    "duskAlpha": 0.2,
     "lightmapScale": 0.5,
     "playerGlow": {
       "radius": 2.7,
@@ -88,5 +88,8 @@
     "ridge": "#c4cacc",
     "gutter": "#6d7577",
     "corrugation": 0.2
+  },
+  "spriteOverrides": {
+    "_about": "Sprite ID -> { src, anchor: [x, y] image pixel on the anchor point, pxPerWorldPx }. Empty: everything is drawn in code."
   }
 }

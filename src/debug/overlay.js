@@ -1,5 +1,5 @@
 /**
- * Debug overlay drawn over the game in world px: tile grid, collision shapes (walls, frames,
+ * Debug overlay drawn over the game in world px: tile grid, chunk borders, rooms, collision shapes (walls, frames,
  * door leaves, furniture, props, the player), depth-sort boxes and draw order, door states.
  * Only reads state.
  */
@@ -20,7 +20,7 @@ function rect(ctx, x0, y0, x1, y1) {
 
 /**
  * Make an overlay function for the renderer.
- * @param {{grid:boolean, collision:boolean, boxes:boolean, order:boolean, doors:boolean}} flags live toggles
+ * @param {{grid:boolean, chunks:boolean, rooms:boolean, collision:boolean, boxes:boolean, order:boolean, doors:boolean}} flags live toggles
  * @returns {(ctx: CanvasRenderingContext2D, renderer: any, info: any) => void}
  */
 export function makeOverlay(flags) {
@@ -36,6 +36,32 @@ export function makeOverlay(flags) {
       for (let y = y0; y <= y1; y++) { P(ctx, x0, y, 0, true); P(ctx, x1, y, 0); }
       for (let x = x0; x <= x1; x++) { P(ctx, x, y0, 0, true); P(ctx, x, y1, 0); }
       ctx.stroke();
+    }
+    if (flags.chunks) {
+      const C = renderer.cfg.chunkTiles;
+      ctx.strokeStyle = 'rgba(255,160,40,0.8)';
+      ctx.beginPath();
+      for (let y = Math.ceil(y0 / C) * C; y <= y1; y += C) { P(ctx, x0, y, 0, true); P(ctx, x1, y, 0); }
+      for (let x = Math.ceil(x0 / C) * C; x <= x1; x += C) { P(ctx, x, y0, 0, true); P(ctx, x, y1, 0); }
+      ctx.stroke();
+    }
+    if (flags.rooms) {
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      for (const r of w.rooms) {
+        for (const [rx, ry, rw, rh] of r.rects) {
+          const cx = rx + rw / 2, cy = ry + rh / 2;
+          if (cx < x0 - 4 || cx > x1 + 4 || cy < y0 - 4 || cy > y1 + 4) continue;
+          ctx.strokeStyle = 'rgba(120,220,255,0.7)';
+          ctx.beginPath(); rect(ctx, rx + 0.05, ry + 0.05, rx + rw - 0.05, ry + rh - 0.05); ctx.stroke();
+          const u = (cx - cy) * HW, v = (cx + cy) * HH;
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          const label = r.name + (r.lit ? ' (power)' : '');
+          ctx.fillRect(u - label.length * 3.2, v - 10, label.length * 6.4, 14);
+          ctx.fillStyle = '#bfefff';
+          ctx.fillText(label, u, v);
+        }
+      }
     }
     if (flags.collision) {
       ctx.strokeStyle = 'rgba(255,60,60,0.9)';

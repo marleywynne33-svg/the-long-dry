@@ -13,13 +13,14 @@ export class Game {
   /**
    * @param {any} data game data
    * @param {{seed:string|null, scenario:string|null}} opts
-   * @param {{canvas: HTMLCanvasElement, input: import('./input.js').Input, hud?: any, audio?: any, onMenu?: () => void, onError: (e: unknown) => void, onFrame?: () => void}} ui
+   * @param {{canvas: HTMLCanvasElement, input: import('./input.js').Input, hud?: any, audio?: any, settings?: any, overrides?: any[], onError: (e: unknown) => void, onFrame?: () => void}} ui
    */
   constructor(data, opts, ui) {
     this.data = data;
     this.ui = ui;
     this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start' });
     this.renderer = new Renderer(ui.canvas, data.files);
+    this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);
     this.input = ui.input;
     this.pendingInteract = false;
@@ -115,7 +116,8 @@ export class Game {
     const wheel = this.input.takeWheel();
     if (wheel) zoomBy(this.renderer.camera, Math.pow(1 / this.data.files.render.zoom.wheelStep, wheel));
     const c = this.ui.canvas;
-    this.renderer.resize(c.clientWidth, c.clientHeight, Math.min(3, window.devicePixelRatio || 1));
+    const maxDpr = this.ui.settings ? this.ui.settings.maxPixelRatio : 2;
+    this.renderer.resize(c.clientWidth, c.clientHeight, Math.max(1, Math.min(maxDpr, window.devicePixelRatio || 1)));
     this.renderer.frame(alpha, dt, performance.now());
     this.frameCount++;
     this._fpsT += dt; this._fpsN++;

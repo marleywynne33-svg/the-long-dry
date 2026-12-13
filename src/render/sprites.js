@@ -86,6 +86,8 @@ export class SpriteBank {
   setImage(id, img, ax, ay, pxPerWorldPx) {
     const r = this.register(id, () => {});
     r.image = { img, ax, ay, k: pxPerWorldPx };
+    r.bounds = null;
+    r.baked.fill(null);
   }
 
   /**

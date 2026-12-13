@@ -16,7 +16,7 @@ export class DebugPanel {
    */
   constructor(root, getGame) {
     this.getGame = getGame;
-    this.flags = { grid: false, collision: true, boxes: false, order: false, doors: true };
+    this.flags = { grid: false, chunks: false, rooms: false, collision: true, boxes: false, order: false, doors: true };
     this.overlay = makeOverlay(this.flags);
     this.clickTeleport = false;
     this.stats = el('pre', { class: 'dbg-stats' });
@@ -52,7 +52,7 @@ export class DebugPanel {
         el('button', { class: 'btn btn-small', onclick: () => { const game = g(); if (game) setAllDoors(game.sim, false); } }, 'Close all doors')),
       el('div', { class: 'dbg-sub' }, 'Overlay'),
       check('collision', 'Collision shapes'), check('boxes', 'Sort boxes'), check('order', 'Draw order'),
-      check('grid', 'Tile grid'), check('doors', 'Door states'),
+      check('grid', 'Tile grid'), check('chunks', 'Chunk borders'), check('rooms', 'Rooms'), check('doors', 'Door states'),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
       el('div', { class: 'dbg-row' }, ...['Spawn zombie', 'Spawn item', 'God mode', 'Weather', 'Reveal map', 'Sight cones', 'Noise'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
     root.appendChild(this.root);
