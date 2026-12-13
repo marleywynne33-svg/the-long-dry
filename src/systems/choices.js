@@ -6,7 +6,7 @@
  */
 import { getContainer, inReach } from './containers.js';
 import { itemDef } from '../entities/items.js';
-import { carryRoomFor } from './inventory.js';
+import { carryRoomFor, loadInfo } from './inventory.js';
 import { tinTool } from './useitems.js';
 
 /**
@@ -37,7 +37,7 @@ export function itemChoices(sim, where, it) {
   const out = [];
   const ok = (cond, reason) => (!reach ? [false, W.outOfReach] : cond ? [true] : [false, reason]);
   if (!mine) {
-    const [k, r] = ok(carryRoomFor(sim, it) > 0, W.tooHeavy);
+    const [k, r] = ok(carryRoomFor(sim, it) > 0, loadInfo(sim).canPickUp ? W.tooHeavy : W.overloaded);
     out.push(opt(V.take, k, r, [{ do: 'move', from: where, to: 'inv', uid: it.uid }], { primary: true }));
   }
   if (d.category === 'food') {
@@ -76,9 +76,10 @@ export function itemChoices(sim, where, it) {
   if (d.category === 'medical') out.push(opt(V.use, false, W.treatLater));
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {
-    const worn = it.slot && it.slot !== 'main' && !(it.slot === 'off' && !d.bag) && it.slot !== 'belt';
-    const beltBag = it.slot === 'belt' && d.bag;
-    out.push(opt(V.drop, !worn && !beltBag, W.takeOffFirst, [{ do: 'drop', uid: it.uid }]));
+    // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
+    const held = it.slot === 'main' || it.slot === 'off' || it.slot === 'belt';
+    const worn = !!it.slot && (!held || !!d.bag);
+    out.push(opt(V.drop, !worn, W.takeOffFirst, [{ do: 'drop', uid: it.uid }]));
   }
   out.push(opt(V.inspect, true, '', [{ do: 'inspect', where, uid: it.uid }]));
   return { title: d.name + (it.qty > 1 ? ' ×' + it.qty : ''), options: out };

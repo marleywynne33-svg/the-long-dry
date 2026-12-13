@@ -7,7 +7,7 @@
  */
 import { itemDef, takeFromList, addToList, makeItem } from '../entities/items.js';
 import { syncHands, carryRoomFor } from './inventory.js';
-import { putOnFloor } from './containers.js';
+import { putOnFloor, besideYou } from './containers.js';
 
 /**
  * The instance with this uid in the player's inventory, or null.
@@ -48,7 +48,7 @@ function changeOne(sim, it, fn) {
 function leaveEmpty(sim, id) {
   const e = makeItem(sim, id), p = sim.player;
   if (carryRoomFor(sim, e) >= 1) addToList(sim.data, p.inv, e);
-  else putOnFloor(sim, e, p.x + Math.cos(p.facing) * 0.3, p.y + Math.sin(p.facing) * 0.3);
+  else { const at = besideYou(sim, p.x + Math.cos(p.facing) * 0.3, p.y + Math.sin(p.facing) * 0.3); putOnFloor(sim, e, at.x, at.y); }
   return e;
 }
 

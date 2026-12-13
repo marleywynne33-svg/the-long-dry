@@ -10,7 +10,9 @@ import { getContainer, inReach } from './containers.js';
 import { moveBlocked, floorHere } from './inventory.js';
 import { queueAction, cancelActions } from './actions.js';
 import { carried, tinTool } from './useitems.js';
-import { itemDef, stateWord } from '../entities/items.js';
+import { itemDef, stateWord, unitWeight } from '../entities/items.js';
+import { carryLimit, carriedWeight } from './inventory.js';
+import { listWords } from './invlog.js';
 import { useDoor, doorInReach } from './interact.js';
 import { toggleTorch } from './torch.js';
 
@@ -50,8 +52,12 @@ export function searchOrOpen(sim, id) {
   if (!c) { say(sim, why(sim, 'gone')); return false; }
   if (!inReach(sim, c)) { say(sim, why(sim, 'outOfReach'), 'warn'); return false; }
   if (c.searched) { sim.bus.emit('openContainer', { id }); return true; }
+  // Already searching it: pressing again changes nothing.
+  if ((sim.player.queue || []).some((a) => a.kind === 'search' && a.cid === id)) return false;
   const T = sim.data.files.text.inventory;
   say(sim, T.searchStart.replace('{name}', c.name.toLowerCase()));
+  // The first time in a run, say what stops a timed action (reference 10).
+  if (!sim.toldHowToStop) { sim.toldHowToStop = true; say(sim, T.howToStop); }
   return queueAction(sim, { kind: 'search', cid: id });
 }
 
@@ -81,13 +87,7 @@ export function applyCommands(sim, cmds) {
         for (const it of src.filter((s) => s.id === c.id && (c.from !== 'inv' || !s.slot))) queueMove(sim, c.from, c.to, it.uid);
         break;
       }
-      case 'takeAll': {
-        const box = getContainer(sim, c.from);
-        if (!box) break;
-        if (!box.items.length) { say(sim, why(sim, 'empty')); break; }
-        for (const it of box.items.slice()) if (!queueMove(sim, c.from, 'inv', it.uid)) break;
-        break;
-      }
+      case 'takeAll': takeAllPlanned(sim, c.from); break;
       case 'drop': queueMove(sim, 'inv', floorHere(sim).id, c.uid, c.qty); break;
       case 'equip': { const u = fetchFirst(sim, c.from, c.uid); if (u !== null) queueAction(sim, { kind: 'equip', uid: u, slot: c.slot }); break; }
       case 'unequip': if (carried(sim, c.uid)) queueAction(sim, { kind: 'unequip', uid: c.uid }); break;
@@ -117,6 +117,39 @@ export function applyCommands(sim, cmds) {
       default: break;
     }
   }
+}
+
+/**
+ * Take all: queue moves for as much as will fit (part of a stack if need be) and say what is left.
+ * @param {any} sim
+ * @param {string} from container id
+ * @returns {void}
+ */
+export function takeAllPlanned(sim, from) {
+  const box = getContainer(sim, from);
+  if (!box) return;
+  if (!box.items.length) { say(sim, why(sim, 'empty')); return; }
+  const reason = moveBlocked(sim, from, 'inv', box.items[0].uid);
+  if (reason === 'outOfReach' || reason === 'notSearched' || reason === 'overloaded') { say(sim, why(sim, reason), 'warn'); return; }
+  const C = sim.data.files.player.carry, T = sim.data.files.text.inventory;
+  let room = carryLimit(sim) * C.pickUpLimit - carriedWeight(sim) + 1e-9;
+  const left = [];
+  // Moves already queued (a second Take all) are not queued again, and their weight is spoken for.
+  const queued = new Set();
+  for (const a of sim.player.queue || []) {
+    if (a.kind !== 'move' || a.to !== 'inv') continue;
+    queued.add(a.uid);
+    const q = (getContainer(sim, a.from) || { items: [] }).items.find((i) => i.uid === a.uid);
+    if (q) room -= unitWeight(itemDef(sim.data, q.id), q) * Math.min(q.qty, a.qty ?? q.qty);
+  }
+  for (const it of box.items.slice()) {
+    if (queued.has(it.uid)) continue;
+    const unit = unitWeight(itemDef(sim.data, it.id), it);
+    const n = unit <= 0 ? it.qty : Math.min(it.qty, Math.floor(room / unit));
+    if (n > 0) { queueAction(sim, { kind: 'move', from, to: 'inv', uid: it.uid, qty: n }); room -= n * unit; }
+    if (n < it.qty) left.push(itemDef(sim.data, it.id).name.toLowerCase() + (it.qty - n > 1 ? ' \u00d7' + (it.qty - n) : ''));
+  }
+  if (left.length) say(sim, T.leftBehind.replace('{list}', listWords(left)), 'warn');
 }
 
 /** An item in a container's list. */

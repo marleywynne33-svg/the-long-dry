@@ -93,7 +93,8 @@ export class ItemUI {
    */
   escape() {
     const game = this.getGame();
-    if (game && game.sim.player.queue && game.sim.player.queue.length) { game.command({ do: 'cancel' }); return true; }
+    // While paused nothing can be stopped (nothing is happening): Esc goes on to windows and the menu.
+    if (game && !game.paused && game.sim.player.queue && game.sim.player.queue.length) { game.command({ do: 'cancel' }); return true; }
     return this.menu.close();
   }
 

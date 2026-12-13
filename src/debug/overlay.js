@@ -6,6 +6,7 @@
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { SHAPE_RECT } from '../world/colliders.js';
 import { drawZombieDebug } from './zoverlay.js';
+import { drawLootLabels } from './itemtools.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -144,5 +145,6 @@ export function makeOverlay(flags) {
       }
     }
     drawZombieDebug(ctx, renderer, flags);
+    if (flags.loot) drawLootLabels(ctx, sim, px, py, renderer.camera.zoom);
   };
 }

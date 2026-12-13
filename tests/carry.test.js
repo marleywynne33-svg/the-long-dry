@@ -116,3 +116,22 @@ function require_reach(sim, id) {
   const c = getContainer(sim, id);
   return c && Math.hypot(c.x - sim.player.x, c.y - sim.player.y) < 1.6 + 1;
 }
+
+test('Take all takes what fits (part of a stack if need be) and says what was left', async () => {
+  const { createSim: cs, stepSim, emptyInput } = await import('../src/systems/sim.js');
+  const sim = cs(await loadData(), { seed: 'takeall', zombies: 0 });
+  const fridge = [...sim.containers.values()].find((c) => c.kind === 'fridge');
+  teleportPlayer(sim, fridge.x, fridge.box[3] + 0.5);
+  markSearched(sim, fridge);
+  fridge.items.length = 0;
+  fridge.items.push(makeItem(sim, 'tinned_beans', { qty: 10 }), makeItem(sim, 'jerry_water'));
+  carryNails(sim, 15);
+  const lines = [];
+  sim.bus.on('message', (m) => lines.push(m.text));
+  stepSim(sim, { ...emptyInput(), commands: [{ do: 'takeAll', from: fridge.id }] }, 1 / 30);
+  assert.ok(lines.some((l) => l.includes('Left behind') && l.includes('jerry can of water') && l.includes('tinned beans')), lines.join(' | '));
+  for (let i = 0; i < 30 * 12; i++) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(sim.player.inv.filter((i) => i.id === 'tinned_beans').reduce((n, i) => n + i.qty, 0), 7, '3 kg of room: 7 tins fit, 3 stay');
+  assert.ok(fridge.items.some((i) => i.id === 'jerry_water'));
+  assert.ok(Math.abs(loadInfo(sim).kg - 17.8) < 1e-6);
+});

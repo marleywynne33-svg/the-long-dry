@@ -150,6 +150,31 @@ export function inReach(sim, c) {
 }
 
 /**
+ * Can the player reach this one thing on the floor? Measured to where it lies, not to its tile.
+ * @param {any} sim
+ * @param {any} it instance with x, y
+ * @returns {boolean}
+ */
+export function itemReachable(sim, it) {
+  const p = sim.player;
+  if (it.x === undefined || Math.hypot(it.x - p.x, it.y - p.y) > sim.data.files.loot.reach) return false;
+  return !segmentBlocked(sim.world, p.x, p.y, it.x, it.y, 'sound', p.z);
+}
+
+/**
+ * A spot to put something down near (x, y) that is on the player's side of any wall (else at
+ * the player's feet), so nothing set down ends up out of reach in the next room.
+ * @param {any} sim
+ * @param {number} x
+ * @param {number} y
+ * @returns {{x:number, y:number}}
+ */
+export function besideYou(sim, x, y) {
+  const p = sim.player;
+  return segmentBlocked(sim.world, p.x, p.y, x, y, 'sound', p.z) ? { x: p.x, y: p.y } : { x, y };
+}
+
+/**
  * Weight of what a container holds, in kg.
  * @param {any} sim
  * @param {any} c

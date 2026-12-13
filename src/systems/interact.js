@@ -7,9 +7,10 @@
  */
 import { findReachableDoor, toggleDoor } from '../world/doors.js';
 import { doorCentre } from '../world/doorgeom.js';
-import { itemInReach, pickUp } from './items.js';
-import { containersInReach, nearestPoint, getContainer, inReach } from './containers.js';
+import { itemInReach } from './items.js';
+import { containersInReach, nearestPoint, getContainer, inReach, itemReachable } from './containers.js';
 import { searchOrOpen, queueMove } from './commands.js';
+import { queueAction } from './actions.js';
 import { itemDef } from '../entities/items.js';
 
 /**
@@ -70,7 +71,7 @@ export function findFocus(sim, target) {
       if (d && doorInReach(sim, d)) return { kind: d.kind, door: d };
     } else if (target.kind === 'item') {
       const it = sim.items.find((i) => i.uid === target.uid);
-      if (it && Math.hypot(it.x - p.x, it.y - p.y) <= sim.data.files.loot.reach) return { kind: 'item', item: it };
+      if (it && itemReachable(sim, it)) return { kind: 'item', item: it };
     }
   }
   const reach = sim.data.files.player.reach;
@@ -101,7 +102,8 @@ export function findFocus(sim, target) {
 export function useFocus(sim, f) {
   if (!f) return;
   if (f.kind === 'item') {
-    if (itemDef(sim.data, f.item.id).weapon) { pickUp(sim, f.item); return; }
+    // A weapon is swapped for the one in your hand: as long as taking it and readying it take.
+    if (itemDef(sim.data, f.item.id).weapon) { queueAction(sim, { kind: 'swap', uid: f.item.uid }); return; }
     const c = getContainer(sim, 'floor:' + Math.floor(f.item.x) + ',' + Math.floor(f.item.y));
     if (c) queueMove(sim, c.id, 'inv', f.item.uid);
     return;

@@ -5,7 +5,8 @@
  * attacking, shoving, Esc) can never lose or copy an item. A zombie coming into view does not
  * cancel: it drops the game to 1x and warns in the log.
  */
-import { getContainer, markSearched, inReach } from './containers.js';
+import { getContainer, markSearched, inReach, itemReachable } from './containers.js';
+import { pickUp } from './items.js';
 import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
@@ -37,6 +38,12 @@ export function actionSeconds(sim, a) {
       const it = carried(sim, a.uid), d = it && itemDef(sim.data, it.id);
       return d && d.bag ? S.takeOffBag : d && d.category === 'clothing' ? S.takeOff : S.unequip;
     }
+    case 'swap': {
+      // Picking up a weapon from the floor and readying it.
+      const it = sim.items.find((i) => i.uid === a.uid);
+      const kg = it ? itemDef(sim.data, it.id).weight : 0;
+      return Math.min(S.moveMax, S.moveBase + S.movePerKg * kg) + S.equip;
+    }
     case 'openTin': return tinTool(sim) === 'opener' ? S.openTinOpener : S.openTinKnife;
     case 'eat': return S.eat;
     case 'drink': return S.drink;
@@ -54,7 +61,11 @@ export function actionSeconds(sim, a) {
 export function queueAction(sim, a) {
   const p = sim.player;
   if (!p.queue) p.queue = [];
-  if (p.dead || p.down || p.queue.length >= sim.data.files.actions.maxQueue) return false;
+  if (p.dead || p.down) return false;
+  if (p.queue.length >= sim.data.files.actions.maxQueue) {
+    sim.bus.emit('message', { text: sim.data.files.text.inventory.why.queueFull, tone: 'info' });
+    return false;
+  }
   p.queue.push({ ...a, t: 0, dur: 0, started: false });
   if (p.queue.length === 1) start(sim);
   return true;
@@ -108,6 +119,13 @@ function finish(sim, a) {
       const r = moveItem(sim, a.from, a.to, a.uid, a.qty);
       if (!r.ok) return refuse(sim, r.reason);
       if (r.left > 0) sim.bus.emit('message', { text: sim.data.files.text.inventory.why[r.reason] || '', tone: 'warn' });
+      return;
+    }
+    case 'swap': {
+      const it = sim.items.find((i) => i.uid === a.uid);
+      if (!it) return refuse(sim, 'gone');
+      if (!itemReachable(sim, it)) return refuse(sim, 'outOfReach');
+      pickUp(sim, it);
       return;
     }
     case 'equip': { const r = equip(sim, a.uid, a.slot); if (!r.ok) refuse(sim, r.why); return; }

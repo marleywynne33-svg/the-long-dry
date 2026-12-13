@@ -2,11 +2,12 @@
  * Loose items and the weapon in hand. Items on the ground live in floor containers (one per tile,
  * systems/containers.js) and keep the spot they were dropped on. The map lays a cricket bat on the
  * verandah and a fence picket by the woodpile. E on a weapon at your feet swaps it with the one in
- * your hand (that one is put down where you stand); E on anything else takes it. A weapon wears with
+ * your hand (that one is put down where you stand) once the swap has had time; E on anything else
+ * takes it. Both only within reach with no wall or glass between. A weapon wears with
  * every hit and breaks after its number of hits (data/combat.json breaksAfter).
  */
 import { makeItem, itemDef, itemIndex, addToList, takeFromList } from '../entities/items.js';
-import { putOnFloor } from './containers.js';
+import { putOnFloor, itemReachable, besideYou } from './containers.js';
 import { syncHands, carryRoomFor, loadInfo } from './inventory.js';
 
 /**
@@ -98,7 +99,7 @@ export function itemInReach(sim) {
     if (!c.items.length || Math.abs(c.x - p.x) > reach + 1 || Math.abs(c.y - p.y) > reach + 1) continue;
     for (const it of c.items) {
       const dx = it.x - p.x, dy = it.y - p.y, d = Math.hypot(dx, dy);
-      if (d > reach) continue;
+      if (d > reach || !itemReachable(sim, it)) continue;
       const toward = d > 1e-6 ? (dx * fx + dy * fy) / d : 1;
       const score = d - 0.45 * toward;
       if (score < bestScore) { bestScore = score; best = it; }
@@ -134,7 +135,8 @@ export function pickUp(sim, item) {
   const it = takeFromList(sim, c.items, item.uid);
   if (held) {
     takeFromList(sim, p.inv, held.uid);
-    putOnFloor(sim, held, p.x + Math.cos(p.facing + 2.2) * 0.35, p.y + Math.sin(p.facing + 2.2) * 0.35, p.facing);
+    const spot = besideYou(sim, p.x + Math.cos(p.facing + 2.2) * 0.35, p.y + Math.sin(p.facing + 2.2) * 0.35);
+    putOnFloor(sim, held, spot.x, spot.y, p.facing);
     sim.bus.emit('itemDropped', { type: held.type, id: held.id, name: itemDef(sim.data, held.id).name, x: held.x, y: held.y });
   }
   if (d.weapon && !p.inv.some((i) => i.slot === 'main')) { it.slot = 'main'; p.inv.push(it); }

@@ -81,6 +81,11 @@ test('guarantees hold across 1000 seeds at every scarcity; counts, capacity and 
     if (level === 'normal') assert.ok(empty / plain > 0.15 && empty / plain < 0.26, 'about 1 in 5 empty: ' + (empty / plain).toFixed(3));
   }
   assert.ok(totals.scarce < totals.normal && totals.normal < totals.plentiful, JSON.stringify(totals));
+  // Leaving out the guaranteed nine, scarce is about half of normal and plentiful well above it
+  // (short of 1.5 because a container still holds at most five stacks).
+  const extra = (lv) => totals[lv] / 1000 - 9;
+  assert.ok(Math.abs(extra('scarce') / extra('normal') - 0.5) < 0.08, 'scarce halves: ' + (extra('scarce') / extra('normal')).toFixed(2));
+  assert.ok(extra('plentiful') / extra('normal') > 1.25, 'plentiful adds: ' + (extra('plentiful') / extra('normal')).toFixed(2));
 });
 
 test('the bat stays on the verandah and the picket by the woodpile', async () => {
@@ -129,4 +134,19 @@ test('reach: within 1.6 m, nothing solid or glass between; fences do not stop it
   teleportPlayer(sim, wardrobe.x, wardrobe.box[3] + 0.4);
   assert.ok(!inReach(sim, wardrobe), 'not from the next room, through the wall behind it');
   assert.ok(listWeight(sim.data, []) === 0);
+});
+
+test('the debug loot report: guaranteed things in every run, and the game is left as it was', async () => {
+  const { lootTotals, lootReportText } = await import('../src/debug/lootreport.js');
+  const sim = createSim(await loadData(), { seed: 'report', zombies: 0 });
+  const uid = sim.nextUid, seed = sim.seedText;
+  for (const level of ['plentiful', 'normal', 'scarce']) {
+    const r = lootTotals(sim, 200, level);
+    const row = (id) => r.rows.find((x) => x.id === id);
+    for (const id of ['water_bottle', 'can_opener', 'backpack', 'torch', 'batteries']) assert.equal(row(id).runsWithAny, 1, `${level}: ${id} in every run`);
+    if (level === 'normal') assert.ok(r.emptyShare > 0.1 && r.emptyShare < 0.3, 'about a fifth empty');
+    assert.ok(lootReportText(r).includes('Water bottle'));
+  }
+  assert.equal(sim.nextUid, uid); assert.equal(sim.seedText, seed);
+  for (const c of sim.containers.values()) assert.equal(c.searched, false);
 });

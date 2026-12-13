@@ -5,7 +5,7 @@
  * (with fair rounding), and the guarantees are added on top at every scarcity.
  */
 import { createRng, int, nextFloat, pick } from '../core/random.js';
-import { makeItem, itemDef } from '../entities/items.js';
+import { makeItem, itemDef, sameState } from '../entities/items.js';
 
 /**
  * The scarcity multiplier for this run (?loot= or the default).
@@ -91,10 +91,16 @@ export function rollLoot(sim, c) {
   const rng = createRng(sim.seedText + ':loot:' + c.id);
   const mult = scarcity(sim);
   const items = [];
+  // Bodies hold 0 to 2 small things; everything else 0 to 5 stacks.
+  const maxRows = c.kind === 'body' ? 2 : 5;
   let kg = 0;
   const add = (inst) => {
-    const w = itemDef(sim.data, inst.id).weight * inst.qty;
+    const d = itemDef(sim.data, inst.id), w = d.weight * inst.qty;
     if (kg + w > c.capacity + 1e-9) return false;
+    // Alike things share a stack, as they would after a search.
+    const same = d.stack > 1 && items.find((o) => sameState(o, inst) && o.qty + inst.qty <= d.stack);
+    if (same) { same.qty += inst.qty; kg += w; return true; }
+    if (items.length >= maxRows) return false;
     items.push(inst); kg += w;
     return true;
   };
@@ -105,18 +111,20 @@ export function rollLoot(sim, c) {
   else if (!sure.length && nextFloat(rng) < L.emptyChance) n = 0;
   else n = 1 + weighted(rng, L.countWeights);
   // Guaranteed things come on top of the random ones, up to five in all.
-  n = Math.max(0, Math.min(n, 5 - items.length));
+  n = Math.max(0, Math.min(n, maxRows - items.length));
   const table = (L.tables[tableFor(sim, c)] || []).filter((e) => !e.in || e.in.includes(c.kind) || e.in.includes(c.furnType));
   const pool = table.slice();
-  let rows = 0;
-  while (rows < n && pool.length) {
+  // n picks from the table. Scarcity scales how many of each pick there are, so a scarce pick can
+  // come to nothing (and a plentiful one to more), and the pick is used up either way.
+  for (let k = 0; k < n && pool.length; k++) {
     const e = pool.splice(weighted(rng, pool.map((p) => p.chance)), 1)[0];
     const d = itemDef(sim.data, e.item);
-    const qty = fairRound(rng, int(rng, e.qty[0], e.qty[1]) * mult);
-    for (let left = qty; left > 0 && rows < n;) {
+    let qty = fairRound(rng, int(rng, e.qty[0], e.qty[1]) * mult);
+    if (c.kind === 'body') qty = Math.min(qty, maxRows - items.length);
+    for (let left = qty; left > 0;) {
       const take = Math.min(left, d.stack);
       if (!add(found(sim, rng, e.item, { qty: take }))) break;
-      left -= take; rows++;
+      left -= take;
     }
   }
   return items;

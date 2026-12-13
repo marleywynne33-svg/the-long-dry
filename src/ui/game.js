@@ -93,7 +93,11 @@ export class Game {
    * @param {any} cmd
    * @returns {void}
    */
-  command(cmd) { if (!this.paused) this.commands.push(cmd); }
+  command(cmd) {
+    if (!this.paused) { this.commands.push(cmd); return; }
+    // Say so, rather than doing nothing without a word.
+    if (this.ui.hud) this.ui.hud.log(this.data.files.text.inventory.paused);
+  }
 
   /** Paused by the player or a menu (speed 0)? */
   get paused() { return this.sim.clock.speedIndex === 0; }

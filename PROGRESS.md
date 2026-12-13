@@ -37,11 +37,45 @@
   zombie re-plans once, then gives up; the debug "kill all" is not counted; New seed is always new.
   Ten new tests cover these, and the lure and sneak play-throughs were made stricter.
 
+- Milestone 3 "Scavenger" (version 0.3.0): 93 items with drawn icons; every cupboard, drawer unit,
+  fridge, wardrobe, shelf, workbench, drum, bin and the letterbox is a container, plus bodies and
+  the floor; loot from the seed and the container id, one table per room type, scarcity and the
+  guarantees; carrying with bags and four load stages; inventory windows (drag and drop,
+  double-click, Shift-click, Take all, sort, filter, tooltips); right-click menus on anything; E on
+  what the mouse points at; timed actions with a bar over your head that a move, a hit, a swing, a
+  shove or Esc cancels whole; tins, serves and empties; seven new weapons; throwing a lure (G); the
+  torch (T); item debug tools and a loot report over 1000 seeds; six m3 scenarios.
+  Checks: `npm test` (185 tests), `node tools/playthrough3.mjs` (the eight Milestone 3 situations),
+  `node tools/m3shots.mjs` (references 09, 10 and 12 side by side), and the Milestone 1 and 2 tools.
+- Independent review of Milestone 3 against MILESTONE3.md done. Fixed from it: scarcity now really
+  halves (or adds half again to) what turns up; E no longer takes a weapon through a wall or window
+  and swapping one takes the move and equip time; anything put down beside you stays on your side
+  of a wall; reach to a thing on the floor is measured to the thing; Esc while paused goes on to
+  the windows and the pause menu (and commands while paused say so); a torch on the belt can be
+  dropped straight away; alike loot shares a stack; pressing E twice does not search twice, and
+  Take all twice does not queue things twice; Take says "carrying too much" past 150%. Six new
+  tests (tests/review3.test.js).
+- Found while testing Milestone 3 and fixed: pressing Tab or Enter during play in 0.2.0 raised an
+  error (a window check written as a property but called as a function).
+
 ## Broken / known rough edges
 - Headless Chromium (software drawing) runs 20-35 fps; real Chrome with a graphics card should
   hold 60. Frames that bake new ground chunks take 20-30 ms in headless runs.
 - The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
   `npm run hooks` once after cloning (noted in CLAUDE.md).
+
+## Performance log (Milestone 3, inventory open with 150 zombies)
+`node tools/perf.mjs "<query>" --seconds=6 [--keys=KeyI]` in headless Chromium (no graphics card):
+
+| Situation | inventory | fps | frame ms (mean / p95) | renderer ms | simulation step ms |
+|---|---|---|---|---|---|
+| m3_overloaded + 150 zombies (in view only drawn) | shut | 56.3 | 17.8 / 22.4 | 1.3 | 0.54 |
+| m3_overloaded + 150 zombies | open | 54.2 | 18.4 / 23.6 | 1.4 | 0.57 |
+| m2_stress150 (150 swarming, all drawn) | shut | 42.8 | 23.4 / 32.1 | 2.1 | 1.16 |
+| m2_stress150 | open | 43.2 | 23.1 / 30.3 | 2.1 | 1.06 |
+
+The windows only rebuild their rows when something in them changes, so having them open costs
+nothing measurable.
 
 ## Performance log (Milestone 2, 150 zombies)
 `node tools/perf.mjs "scenario=m2_stress150" --seconds=6` (150 zombies, god mode, headless Chromium
@@ -76,7 +110,7 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 3 "Scavenger" in progress (MILESTONE3.md, PLAN.md).
+- Milestone 3 "Scavenger" is done and waiting for the owner's play test. Milestone 4 not started.
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -94,7 +128,7 @@ which a graphics card does far faster.
   camera and you fade to 30%").
 - Verandah posts are 2.3 m so the skillion roof sits cleanly on them.
 - The debug panel's ` key works only with `?debug=1`, so players cannot open it by accident.
-- Keys for later milestones (inventory, health, crafting, skills, map, F6/F9 quicksave, shove) show a one-line
+- Keys for later milestones (health, crafting, skills, map, F6/F9 quicksave) show a one-line
   "comes in Milestone N" message instead of doing nothing.
 - Screenshots in `shots/` are not committed (they change every run).
 - Catch-up: at most 5 steps of catch-up per frame at 1x, as the spec says. Fast-forward adds only
@@ -143,3 +177,34 @@ which a graphics card does far faster.
   minutes), it fetches every game file again and reloads once. The commit hook writes both stamps.
 - Milestone 3 brief (MILESTONE3.md) wins over SPEC.md. SPEC.md updated to match: G to throw and T for
   the torch, load stages and bag sizes, what cancels a timed action, homestead loot rooms and guarantees.
+- Carrying is one list ("pool"): bags you wear add to how much you can carry comfortably and count
+  toward your load, but things are not filed into a particular bag. That is what the brief's rules
+  describe (taking a bag off keeps what you hold), and it keeps the windows simple. A bag that is
+  not worn is just an item and holds nothing.
+- Small food is food of 0.5 kg or less (stacks of 10); drinks do not stack (the brief lists only
+  nails, small food and medical as stacking).
+- Multi-serve food (bread, cheese, jam...) has serves like drinks; each Eat takes 4 s and one serve.
+  Raw food (rice, pasta, flour, potatoes, eggs, frozen snags) and coffee and tea are greyed "Needs
+  cooking" / "Needs hot water" until cooking arrives. Medical things are greyed "Nothing to treat yet".
+- Taking clothes or a bag off takes as long as putting them on (2 s / 1.5 s); putting a weapon away
+  0.5 s. The brief gives only the putting-on times.
+- E on a weapon on the floor swaps it for the one in your hand (as in Milestone 2), now taking the
+  move time plus the 0.8 s equip time; the weapon you held is put down beside you.
+- Kitchen counters count as cupboards (20 kg); bedside tables, the chest of drawers, the desk and
+  the hall table as drawer units (8 kg); the TV cabinet, bathroom and laundry cabinets as cupboards;
+  the bookshelf as a shelf. The stove, beds and seats hold nothing.
+- Guaranteed loot is put into a container chosen from the seed among those that fit (the fridge for
+  water, the pantry for tins, one of the kitchen counters for the can opener, the small bedroom's
+  wardrobe for the backpack, one of the laundry shelves for the torch and batteries), on top of the
+  random loot, five stacks at most. The laundry also gets a spare Batteries with the torch.
+- A container holds at most five stacks, so plentiful loot adds about a third, not a full half, to
+  what is found (scarce halves it as the brief says).
+- Reach (1.6 m, nothing solid between) uses the same rule as sound: walls, closed doors and unbroken
+  windows block it; fences and open doorways do not, so you can reach the letterbox over the fence.
+- E acts on what the mouse points at when it is in reach (the line of sight through the mouse picks
+  the first thing it meets), otherwise on the nearest thing; doors win ties, so E still shuts the
+  door you face in a hurry.
+- The torch lights the whole view cone a little and a 70 degree beam well. It changes nothing by day.
+- A thrown lure goes over fences but not through walls, closed doors or windows (it drops 0.3 m on
+  your side). Its noise is muffled like any other.
+- Weapons found in containers are worn (35 to 100% condition); the bat and picket start new.

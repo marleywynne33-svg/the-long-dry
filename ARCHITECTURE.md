@@ -78,3 +78,30 @@ night lighting, the low-health edge and the death fade. Characters are 3D paper 
 
 Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player.json` (sight),
 `walls.json` (barrier health), `scenarios.json` (reproducible situations, `?scenario=`).
+
+## Items, containers and timed actions (Milestone 3)
+
+```
+ interface (ui/invwindow, ui/itemui, ui/contextmenu, ui/picker, E, G, T)
+        │ game.command({do: ...}) and step input (useTarget, throwAt, torchPressed)
+        ▼
+ systems/commands ──► systems/actions (queue: one bar at a time, cancelled whole)
+        │                     │ when a bar fills
+        ▼                     ▼
+ systems/choices       systems/inventory (moves), useitems (eat, drink, open, wear),
+ (what can be done,    containers (search, floor), items (weapon swap and wear)
+  greyed with why)            │
+                              ▼
+                  entities/items (instances, stacks, weights)   systems/loot (first search)
+```
+
+- An item instance is `{uid, id, qty, cond, uses, open?, charge?, lit?, slot?, x?, y?}`. It lives in
+  exactly one list: the player's `inv`, a container's `items`, or a floor tile's `items`. Moving
+  takes it out of one list and adds it to another in the same step, so counts always add up.
+- Containers are `sim.containers` (furniture `f:<id>`, props `p:<id>`, bodies `z:<id>`) and
+  `sim.floor` (`floor:x,y`). Contents are rolled on first search from `seed + ':loot:' + id`, with
+  their own random numbers, and then kept as they are.
+- The interface reads the simulation to draw lists and menus, but never changes it: every change is
+  a command, checked when it is queued and again when its bar fills.
+- Throws and the torch: `systems/throw.js` (lures in the air in `sim.projectiles`, noise where they
+  land) and `systems/torch.js` (sight ranges for the player and for zombies, battery).

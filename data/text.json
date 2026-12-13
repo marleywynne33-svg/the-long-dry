@@ -2,7 +2,7 @@
   "title": "THE LONG DRY",
   "tagline": "Carrow Creek. The fourth year of the drought.",
   "intro": "14 January. The power is still on. Nobody is coming.",
-  "milestoneNote": "This build is Milestone 2: there are twelve of them out there. Sneak, run, or fight.",
+  "milestoneNote": "This build is Milestone 3: search the house, carry what you can and use what you find. Twelve of them are still out there.",
   "messages": {
     "blocked": "Something is in the way.",
     "inDoorway": "You're standing in the doorway.",
@@ -163,7 +163,8 @@
       "holdTorch": "Hold it or clip it to your belt first.",
       "flat": "The batteries are flat.",
       "noTorch": "You have no torch.",
-      "nothingToThrow": "Nothing to throw. An empty bottle or can makes a good lure."
+      "nothingToThrow": "Nothing to throw. An empty bottle or can makes a good lure.",
+      "queueFull": "That is enough to be getting on with. Let some of it finish first."
     },
     "you": "You",
     "floor": "Floor",
@@ -216,7 +217,8 @@
       "openTin": "Opening the tin",
       "eat": "Eating",
       "drink": "Drinking",
-      "refill": "Changing batteries"
+      "refill": "Changing batteries",
+      "swap": "Swapping"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -282,6 +284,9 @@
       "later": "Hunger and thirst are not counted yet."
     },
     "wornFree": "Worn clothing does not count toward your load.",
-    "torchDied": "The torch fades out. The batteries are flat."
+    "torchDied": "The torch fades out. The batteries are flat.",
+    "leftBehind": "Too heavy to take it all. Left behind: {list}.",
+    "paused": "The game is paused. Press Space to carry on.",
+    "howToStop": "Moving or being hit will stop you."
   }
 }

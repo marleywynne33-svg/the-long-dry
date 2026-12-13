@@ -6,7 +6,7 @@
  * container is all-or-nothing per call: the counts always add up, nothing is lost or copied.
  */
 import { makeItem, itemDef, stackWeight, unitWeight, addToList, takeFromList } from '../entities/items.js';
-import { getContainer, inReach, roomFor, putOnFloor, floorAt } from './containers.js';
+import { getContainer, inReach, roomFor, putOnFloor, floorAt, itemReachable } from './containers.js';
 
 /**
  * Give the player the starting clothes (work shirt, jeans, boots) and nothing else.
@@ -121,8 +121,11 @@ export function moveBlocked(sim, from, to, uid) {
   const list = listOf(sim, from);
   const it = list && list.find((s) => s.uid === uid);
   if (!it) return 'gone';
-  if (from === 'inv' && it.slot && it.slot !== 'main' && it.slot !== 'off') return 'takeOffFirst';
-  if (from === 'inv' && it.slot === 'off' && itemDef(sim.data, it.id).bag) return 'takeOffFirst';
+  // On the floor, reach is to the thing itself, not just to its tile.
+  if (from.startsWith('floor:') && !itemReachable(sim, it)) return 'outOfReach';
+  // Clothes and bags come off first; things in your hands or clipped to your belt can go straight.
+  const held = it.slot === 'main' || it.slot === 'off' || it.slot === 'belt';
+  if (from === 'inv' && it.slot && (!held || itemDef(sim.data, it.id).bag)) return 'takeOffFirst';
   if (to === 'inv' && carryRoomFor(sim, it) === 0) return loadInfo(sim).canPickUp ? 'tooHeavy' : 'overloaded';
   if (to !== 'inv') { const c = getContainer(sim, to); if (c && roomFor(sim, c, it) === 0) return 'full'; }
   return null;
@@ -148,7 +151,7 @@ export function moveItem(sim, from, to, uid, qty) {
   const n = Math.min(want, fits);
   const part = takeFromList(sim, src, uid, n);
   if (!part) return { ok: false, moved: 0, left: it.qty, reason: 'gone', item: it };
-  if (part.slot === 'main' || part.slot === 'off') delete part.slot;
+  if (part.slot === 'main' || part.slot === 'off' || part.slot === 'belt') delete part.slot;
   if (to !== 'inv') delete part.lit;
   if (to === 'inv') addToList(sim.data, sim.player.inv, part);
   else {

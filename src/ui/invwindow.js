@@ -61,7 +61,7 @@ export class InventoryWindows {
   _buildBox() {
     this.boxNote = el('div', { class: 'inv-box-note' });
     this.boxList = el('div', { class: 'inv-list', role: 'list' });
-    this.boxSection = el('div', { class: 'inv-section' }, this.boxNote, this._head(), this.boxList);
+    this.boxSection = el('div', { class: 'inv-section inv-boxsec' }, this.boxNote, this._head(), this.boxList);
     this.floorTitle = el('div', { class: 'inv-sub' });
     this.floorList = el('div', { class: 'inv-list', role: 'list' });
     this.floorSection = el('div', { class: 'inv-section' }, this.floorTitle, this.floorList);

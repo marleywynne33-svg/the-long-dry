@@ -1,8 +1,9 @@
 /**
  * Debug panel (?debug=1, then the ` key): frame rate and counts, player position, set time, speed,
  * scenarios, teleport or spawn a zombie where you click, open or close every door, kill all
- * zombies, god mode, show hidden zombies, and overlay switches (including sight cones, detection
- * meters, noise circles, routes and state names). Tools for later milestones are listed but disabled.
+ * zombies, god mode, show hidden zombies, overlay switches (including sight cones, detection
+ * meters, noise circles, routes and state names), and item tools (debug/itemtools.js). Tools for
+ * later milestones are listed but disabled.
  */
 import { el } from '../ui/dom.js';
 import { makeOverlay } from './overlay.js';
@@ -12,6 +13,7 @@ import { addZombie } from '../systems/spawn.js';
 import { killZombie } from '../systems/combat.js';
 import { findFreeSpot } from '../world/collision.js';
 import { screenToGround } from '../render/camera.js';
+import { itemTools } from './itemtools.js';
 
 export class DebugPanel {
   /**
@@ -73,10 +75,25 @@ export class DebugPanel {
       check('collision', 'Collision shapes'), check('boxes', 'Sort boxes'), check('order', 'Draw order'),
       check('grid', 'Tile grid'), check('chunks', 'Chunk borders'), check('rooms', 'Rooms'), check('doors', 'Door states and health'),
       check('sight', 'Sight cones'), check('detection', 'Detection meters'), check('states', 'Zombie states'), check('paths', 'Zombie routes'), check('noise', 'Noise circles'),
+      itemTools(g, this.flags, (title, text) => this.showText(title, text)),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
-      el('div', { class: 'dbg-row' }, ...['Spawn item', 'Weather', 'Reveal map'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
+      el('div', { class: 'dbg-row' }, ...['Weather', 'Reveal map'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
     root.appendChild(this.root);
     this.last = 0;
+  }
+
+  /**
+   * A small window with a text report (the loot report).
+   * @param {string} title
+   * @param {string} text
+   * @returns {void}
+   */
+  showText(title, text) {
+    if (this.report) this.report.remove();
+    this.report = el('div', { class: 'dbg-report panel' }, el('div', { class: 'dbg-title' }, title),
+      el('button', { class: 'btn btn-small', onclick: () => { this.report.remove(); this.report = null; } }, 'Close'),
+      el('pre', {}, text));
+    this.root.parentElement.appendChild(this.report);
   }
 
   /** Show or hide; returns the new visibility. */
