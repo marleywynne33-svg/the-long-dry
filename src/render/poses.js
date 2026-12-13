@@ -99,6 +99,8 @@ export function buildPose(c, P) {
   if (c.action === 'climb') { set(P, KNEE_R, 0.35, 0.1, hipZ * 0.9); set(P, FOOT_R, 0.3, 0.12, 0.45 + Math.sin(c.k * Math.PI) * 0.2); }
   const tilt = tiltFor(c);
   if (tilt) applyTilt(P, tilt);
+  // Curled up (no room to lie flat): knees drawn in, body shortened toward the feet.
+  if (c.curl && tilt) { const sq = 1 - 0.45 * (tilt / (Math.PI / 2)); for (let j = 0; j < JOINTS; j++) P[j * 3] *= sq; }
 }
 
 /** Weapon held up over the shoulder while walking (reference 07, idle/walk). */

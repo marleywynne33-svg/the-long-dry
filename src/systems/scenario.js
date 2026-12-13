@@ -85,6 +85,7 @@ export function applyScenario(sim, id) {
       if (zs.detection !== undefined) z.detection = zs.detection;
       if (zs.health !== undefined) z.health = z.maxHealth = zs.health;
       if (zs.state === 'chase') z.lastSeen = { x: sim.player.x, y: sim.player.y, t: 0 };
+      if (zs.state === 'dead') { z.health = 0; z.diedAt = sim.time - 5; }
     }
   }
   return { id, ...sc };

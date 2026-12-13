@@ -7,6 +7,7 @@
 import { makeDrawable, setBox } from './drawable.js';
 import { drawCharacter } from './character.js';
 import { segmentBlocked } from '../world/lineofsight.js';
+import { clearLine } from '../ai/navigate.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -38,19 +39,32 @@ function nearestLie(facing) {
   return da <= db ? [a, b] : [b, a];
 }
 
-/** Lie the way that keeps the body clear of walls and fences (it lies back from the feet). */
+/**
+ * Lie the way that keeps the body clear of walls, fences, furniture and props (it lies back from the
+ * feet): the two screen-level directions first, then the other six. With no room anywhere the body
+ * curls up short instead (v.curl), so it never lies across a bed or a bench.
+ */
 function chooseLie(v, sim) {
-  const opts = nearestLie(v.facing);
-  for (const t of opts) {
-    const hx = v.x - Math.cos(t) * 1.7, hy = v.y - Math.sin(t) * 1.7;
-    if (!segmentBlocked(sim.world, v.x, v.y, hx, hy, 'move', 0)) return t;
-  }
-  return opts[0];
+  const pref = nearestLie(v.facing), opts = [pref[0], pref[1]];
+  for (let k = 0; k < 8; k++) { const a = -Math.PI + (k * Math.PI) / 4; if (!opts.some((o) => Math.abs(Math.atan2(Math.sin(o - a), Math.cos(o - a))) < 0.01)) opts.push(a); }
+  v.curl = false;
+  for (const t of opts) if (bodyFits(sim, v.x, v.y, t, BODY_LEN)) { v.lieLen = BODY_LEN; return t; }
+  for (const t of opts) if (bodyFits(sim, v.x, v.y, t, CURLED_LEN)) { v.curl = true; v.lieLen = CURLED_LEN; return t; }
+  v.curl = true; v.lieLen = CURLED_LEN;
+  return pref[0];
+}
+
+const BODY_LEN = 1.7, CURLED_LEN = 0.95;
+
+/** True when a body of this length fits behind the feet: no wall, fence, furniture, prop or water, head room included. */
+function bodyFits(sim, x, y, t, len) {
+  const reach = len + 0.15, hx = x - Math.cos(t) * reach, hy = y - Math.sin(t) * reach;
+  return !segmentBlocked(sim.world, x, y, hx, hy, 'move', 0) && clearLine(sim.world, x, y, hx, hy, 0.16);
 }
 
 function settle(v, sim) {
   const lying = v.action === 'fall' || v.action === 'down' || v.action === 'dead' || v.action === 'getup';
-  if (!lying) { v.lieTarget = undefined; return; }
+  if (!lying) { v.lieTarget = undefined; v.curl = false; return; }
   if (v.lieTarget === undefined) v.lieTarget = chooseLie(v, sim);
   const w = v.action === 'fall' ? v.k : v.action === 'getup' ? 1 - v.k : 1;
   v.facing = lyingFacing(v.facing, w, v.lieTarget);
@@ -172,8 +186,9 @@ export function placeBody(d, v, r) {
   const lying = v.action === 'dead' || v.action === 'down' || (v.action === 'getup' && v.k < 0.6) || (v.action === 'fall');
   const x = v.x, y = v.y, R = d.rect;
   if (lying) {
-    // The body lies back along the way it was facing: from the feet to about 1.7 m behind.
-    const bx = x - Math.cos(v.facing) * 1.7, by = y - Math.sin(v.facing) * 1.7;
+    // The body lies back along the way it was facing: from the feet to about 1.7 m behind (less curled up).
+    const len = v.lieLen || BODY_LEN;
+    const bx = x - Math.cos(v.facing) * len, by = y - Math.sin(v.facing) * len;
     setBox(d, Math.min(x, bx) - 0.2, Math.min(y, by) - 0.2, 0, Math.max(x, bx) + 0.2, Math.max(y, by) + 0.2, 0.35);
     const u0 = (Math.min(x, bx) - Math.max(y, by)) * HW, u1 = (Math.max(x, bx) - Math.min(y, by)) * HW;
     R[0] = u0 - 30; R[2] = u1 + 30; R[1] = (Math.min(x, bx) + Math.min(y, by)) * HH - 24; R[3] = (Math.max(x, bx) + Math.max(y, by)) * HH + 14;
