@@ -26,6 +26,7 @@ export function initContainers(sim) {
       id, kind, name, box, furnType, ref,
       x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2,
       capacity: L.kinds[kind].capacity,
+      buildingId: room && room.building >= 0 ? w.buildings[room.building].id : null,
       roomId: room ? room.id : null, roomLocal: room ? room.id.split(':').pop() : null,
       roomType: room ? (room.outdoor ? 'outdoors' : room.type) : 'outdoors', roomName: room ? room.name : null,
       items: [], rolled: false, searched: false,

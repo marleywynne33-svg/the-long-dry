@@ -32,6 +32,8 @@ export class FloorCache {
     /** Device pixels held by baked chunks. */
     this.pixels = 0;
     this.evictions = 0;
+    /** False until the first view has been painted in full (a new game, a load, a teleport). */
+    this.warm = false;
   }
 
   /**
@@ -43,16 +45,20 @@ export class FloorCache {
    * @param {{scale:number, tx:number, ty:number}} cam device px per world px and the offset
    * @param {Float64Array|number[]} view [u0,v0,u1,v1]
    * @param {boolean} settled true when the zoom is not changing
+   * @param {boolean} [canPrefetch] false when the last frame ran late (no look-ahead bake on top of it)
    * @returns {number} chunks drawn
    */
-  draw(ctx, cam, view, settled) {
+  draw(ctx, cam, view, settled, canPrefetch = true) {
     const S = this.size, cfg = this.cfg, scale = cam.scale;
     // The scale to paint at: exact when settled (capped for memory), else the nearest preset.
     const want = settled ? Math.min(scale, cfg.floorMaxScale) : bucketScale(bucketIndex(scale, cfg.floorMaxScale));
     this.bakedThisFrame = 0;
-    let bakedPixels = 0;
+    let bakedPixels = 0, missingBaked = 0;
     const frame = ++this.frame;
     let drawn = 0;
+    // The very first view is painted in full; after that, new ground is baked a chunk a frame
+    // (and ahead of the view, below), so walking across a big map never stalls a frame.
+    const cold = !this.warm;
     // Chunk (cx,cy) spans u in [(cx - cy - 1) * S * HW, (cx - cy + 1) * S * HW], v in [(cx + cy) * S * HH, (cx + cy + 2) * S * HH].
     for (let cy = 0; cy < this.rows; cy++) {
       for (let cx = 0; cx < this.cols; cx++) {
@@ -61,8 +67,15 @@ export class FloorCache {
         if (u1 < view[0] || u0 > view[2] || v1 < view[1] || v0 > view[3]) continue;
         const i = cy * this.cols + cx;
         let c = this.chunks[i];
-        // A missing chunk is always painted; one at another scale waits its turn (settled only).
-        if (!c || (settled && c.scale !== want && this.bakedThisFrame < cfg.floorBakesPerFrame && bakedPixels < cfg.floorBakePixelsPerFrame)) {
+        if (!c) {
+          // A missing chunk waits its turn once the view is warm (it is drawn on a later frame).
+          if (!cold && missingBaked >= cfg.floorMissingBakesPerFrame) continue;
+          c = this.bake(cx, cy, want);
+          missingBaked++;
+          this.bakedThisFrame++;
+          bakedPixels += c.pixels;
+        } else if (settled && c.scale !== want && this.bakedThisFrame < cfg.floorBakesPerFrame && bakedPixels < cfg.floorBakePixelsPerFrame) {
+          // One at another scale waits its turn too (settled only).
           c = this.bake(cx, cy, want);
           this.bakedThisFrame++;
           bakedPixels += c.pixels;
@@ -79,8 +92,38 @@ export class FloorCache {
         drawn++;
       }
     }
+    this.warm = true;
+    if (settled && canPrefetch && this.bakedThisFrame === 0) this.prefetch(view, want);
     if (this.pixels > cfg.floorBudgetMegapixels * 1e6) this.evict(cfg.floorBudgetMegapixels * 1e6);
     return drawn;
+  }
+
+  /**
+   * On a frame that baked nothing, bake the missing chunk nearest the view that lies just outside
+   * it (a margin of floorPrefetchPx), so it is there before you walk into it.
+   * @param {Float64Array|number[]} view [u0,v0,u1,v1]
+   * @param {number} scale device px per world px to paint at
+   * @returns {void}
+   */
+  prefetch(view, scale) {
+    const S = this.size, [mu, mv] = this.cfg.floorPrefetchPx;
+    const cu = (view[0] + view[2]) / 2, cv = (view[1] + view[3]) / 2;
+    let best = -1, bd = Infinity, bx = 0, by = 0;
+    for (let cy = 0; cy < this.rows; cy++) {
+      for (let cx = 0; cx < this.cols; cx++) {
+        const u0 = (cx - cy - 1) * S * HW, u1 = u0 + 2 * S * HW;
+        const v0 = (cx + cy) * S * HH, v1 = v0 + 2 * S * HH;
+        if (u1 < view[0] - mu || u0 > view[2] + mu || v1 < view[1] - mv || v0 > view[3] + mv) continue;
+        const i = cy * this.cols + cx;
+        if (this.chunks[i]) continue;
+        const d = Math.hypot((u0 + u1) / 2 - cu, (v0 + v1) / 2 - cv);
+        if (d < bd) { bd = d; best = i; bx = cx; by = cy; }
+      }
+    }
+    if (best < 0) return;
+    const c = this.bake(bx, by, scale);
+    c.used = this.frame - 1;
+    this.bakedThisFrame++;
   }
 
   /**
@@ -116,6 +159,7 @@ export class FloorCache {
   invalidate() {
     this.chunks.fill(null);
     this.pixels = 0;
+    this.warm = false;
   }
 
   /**

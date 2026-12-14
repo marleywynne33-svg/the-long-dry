@@ -32,6 +32,7 @@
     "data/buildings/shed_iron.json"
   ],
   "maps": [
-    "data/maps/homestead.json"
+    "data/maps/homestead.json",
+    "data/maps/carrow.json"
   ]
 }

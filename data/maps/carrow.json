@@ -1,0 +1,99 @@
+{
+ "id": "carrow",
+ "name": "Carrow Creek",
+ "_about": "Milestone 5: the whole town, 320 x 320 m in 32 x 32 chunks (x east, y south from the north-west corner). The Pryor place is the homestead map stamped in whole at (0,192) and kept exactly as it was (a test checks). Terrain ops apply in order after the blocks. Phase A: the block and the Pryor link road with its bend; the town follows.",
+ "size": [
+  320,
+  320
+ ],
+ "chunkSize": 32,
+ "levels": [
+  0
+ ],
+ "defaultTerrain": "grass",
+ "blocks": [
+  {
+   "id": "pryor",
+   "map": "homestead",
+   "at": [
+    0,
+    192
+   ]
+  }
+ ],
+ "terrain": [
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    60,
+    128,
+    8,
+    56
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    60,
+    184,
+    76,
+    8
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    192,
+    8,
+    84
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    268,
+    8,
+    2
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    128,
+    270,
+    8,
+    4
+   ],
+   "roadLine": 272
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    274,
+    8,
+    2
+   ]
+  }
+ ],
+ "buildings": [],
+ "fences": [],
+ "props": [],
+ "scatter": [],
+ "items": [],
+ "start": {
+  "at": [
+   63.5,
+   252.5
+  ],
+  "face": "S"
+ }
+}

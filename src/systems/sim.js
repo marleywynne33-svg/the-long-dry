@@ -81,7 +81,9 @@ export function createSim(data, opts = {}) {
   const seed = seedToU32(seedText);
   const rng = createRng(seedText);
   const bus = createBus();
-  const world = buildWorld(data, opts.mapId || 'homestead', seed, rng);
+  // The map: asked for, else the scenario's, else the old one-house test map (older tests and scenarios use its coordinates).
+  const mapId = opts.mapId || (opts.scenario && data.files.scenarios[opts.scenario] && data.files.scenarios[opts.scenario].map) || 'homestead';
+  const world = buildWorld(data, mapId, seed, rng);
   initBarriers(world, data.files.walls.barriers);
   world.barrierCfg = data.files.walls.barriers;
   world.sightBlockers = buildSightBlockers(world);
@@ -94,7 +96,7 @@ export function createSim(data, opts = {}) {
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0,
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null, infection: opts.infection || null },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
   };
   // Everything lying on the ground, as one list (it lives in the floor containers).
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });

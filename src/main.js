@@ -86,14 +86,16 @@ async function main() {
   // A seed for a fresh run: the ?seed= one if given, otherwise new each time.
   const freshSeed = () => 'run-' + Date.now().toString(36);
   const newSeed = () => params.seed || freshSeed();
-  let run = { scenario: 'start', seed: newSeed() };
+  // A new game is in Carrow Creek; ?map=homestead plays the old one-house test map instead.
+  const NEW_GAME = params.map === 'homestead' ? 'start' : 'new_town';
+  let run = { scenario: NEW_GAME, seed: newSeed() };
   let deathEl = null;
 
   const makeGame = (scenario, paused, seed) => {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null, mapId: params.map || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
@@ -108,11 +110,11 @@ async function main() {
     windows.closeAll();
     if (pauseEl) { pauseEl.remove(); pauseEl = null; }
     if (deathEl) { deathEl.remove(); deathEl = null; }
-    makeGame('start', true, params.seed || 'carrow-creek');
+    makeGame(NEW_GAME, true, params.seed || 'carrow-creek');
     hud.root.hidden = true;
     input.enabled = false;
     menuEl = mainMenu(data.files, {
-      onNew: () => { makeGame('start', true, newSeed()); startPlaying(true); },
+      onNew: () => { makeGame(NEW_GAME, true, newSeed()); startPlaying(true); },
       onSettings: openSettings,
       onControls: openControls,
     });
@@ -140,7 +142,7 @@ async function main() {
     input.enabled = false;
     input.clear();
     // A new game starts paused and is unpaused with its intro line; a test scenario just runs.
-    const fresh = run.scenario === 'start';
+    const fresh = run.scenario === NEW_GAME;
     const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed); startPlaying(fresh); };
     deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
       onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),

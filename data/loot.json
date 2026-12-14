@@ -58,6 +58,7 @@
   "guarantees": [
       {
           "room": "kitchen",
+          "building": "house",
           "in": "fridge",
           "items": [
               {
@@ -68,6 +69,7 @@
       },
       {
           "room": "kitchen",
+          "building": "house",
           "in": "pantry",
           "pick": [
               "tinned_beans",
@@ -79,6 +81,7 @@
       },
       {
           "room": "kitchen",
+          "building": "house",
           "in": "counter",
           "items": [
               {
@@ -89,6 +92,7 @@
       },
       {
           "room": "bedroom2",
+          "building": "house",
           "in": "wardrobe",
           "items": [
               {
@@ -99,6 +103,7 @@
       },
       {
           "room": "laundry",
+          "building": "house",
           "in": "shelf",
           "items": [
               {

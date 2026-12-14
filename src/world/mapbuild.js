@@ -27,27 +27,30 @@ function distToSegment(px, py, ax, ay, bx, by) {
  * @param {import('./world.js').World} w
  * @param {any} op
  * @param {number} z
+ * @param {number} [ox] where the block this op belongs to sits on the map
+ * @param {number} [oy]
  * @returns {void}
  */
-export function applyTerrainOp(w, op, z = 0) {
+export function applyTerrainOp(w, op, z = 0, ox = 0, oy = 0) {
   const L = ensureLevel(w, z);
   const t = w.terrainIndex.get(op.t);
   if (t === undefined) throw new Error('Terrain op uses unknown terrain "' + op.t + '".');
   if (op.op === 'rect') {
-    const [x0, y0, rw, rh] = op.rect;
+    const [rx, ry, rw, rh] = op.rect, x0 = rx + ox, y0 = ry + oy;
     for (let y = y0; y < y0 + rh; y++) for (let x = x0; x < x0 + rw; x++) paint(w, L, x, y, t);
-    if (op.roadLine !== undefined) w.roadLines.push({ y: op.roadLine, x0, x1: x0 + rw });
+    if (op.roadLine !== undefined) w.roadLines.push({ y: op.roadLine + oy, x0, x1: x0 + rw });
   } else if (op.op === 'noise') {
-    const [x0, y0, rw, rh] = op.rect;
+    const [rx, ry, rw, rh] = op.rect, x0 = rx + ox, y0 = ry + oy;
     for (let y = y0; y < y0 + rh; y++) {
       for (let x = x0; x < x0 + rw; x++) {
-        if (valueNoise(x * op.scale, y * op.scale, w.seed ^ 0x51ed) > op.threshold) paint(w, L, x, y, t);
+        // Noise is sampled in block-local tiles, so a block looks the same wherever it sits.
+        if (valueNoise((x - ox) * op.scale, (y - oy) * op.scale, w.seed ^ 0x51ed) > op.threshold) paint(w, L, x, y, t);
       }
     }
   } else if (op.op === 'line') {
     const half = op.width / 2;
     for (let i = 1; i < op.points.length; i++) {
-      const [ax, ay] = op.points[i - 1], [bx, by] = op.points[i];
+      const ax = op.points[i - 1][0] + ox, ay = op.points[i - 1][1] + oy, bx = op.points[i][0] + ox, by = op.points[i][1] + oy;
       for (let y = Math.floor(Math.min(ay, by) - half - 1); y <= Math.ceil(Math.max(ay, by) + half + 1); y++) {
         for (let x = Math.floor(Math.min(ax, bx) - half - 1); x <= Math.ceil(Math.max(ax, bx) + half + 1); x++) {
           if (distToSegment(x + 0.5, y + 0.5, ax, ay, bx, by) <= half) paint(w, L, x, y, t);
@@ -55,7 +58,7 @@ export function applyTerrainOp(w, op, z = 0) {
       }
     }
   } else if (op.op === 'ellipse') {
-    const [cx, cy] = op.at, [rx, ry] = op.r;
+    const cx = op.at[0] + ox, cy = op.at[1] + oy, [rx, ry] = op.r;
     for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
       for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
         const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
@@ -114,7 +117,39 @@ export function scatterProps(w, s, propDefs, rng) {
 }
 
 /**
- * Build the world for a map.
+ * Put everything a map file describes into the world, shifted by (ox, oy): terrain, buildings, fences,
+ * props and scatter. Used for a map's blocks (another map stamped in whole) and for the map itself.
+ * @param {import('./world.js').World} w
+ * @param {any} data game data
+ * @param {any} map the map file
+ * @param {number} ox
+ * @param {number} oy
+ * @param {{furniture: Object<string, any>, props: Object<string, any>}} defs
+ * @param {import('../core/random.js').Rng} rng
+ * @returns {void}
+ */
+function stampMap(w, data, map, ox, oy, defs, rng) {
+  for (const op of map.terrain || []) applyTerrainOp(w, op, 0, ox, oy);
+  for (const b of map.buildings || []) {
+    const t = data.buildings[b.template];
+    if (!t) throw new Error('Map "' + map.id + '" uses unknown building "' + b.template + '".');
+    stampBuilding(w, t, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
+  }
+  for (const fence of map.fences || []) {
+    layFence(w, fence.type, fence.path.map(([x, y]) => [x + ox, y + oy]), 0);
+    for (const g of fence.gates || []) placeOpening(w, { side: g.edge, x: g.at[0] + ox, y: g.at[1] + oy, kind: 'gate', hinge: g.hinge, name: g.name }, 0);
+  }
+  for (const p of map.props || []) placeProp(w, defs.props, p.type, p.at[0] + ox, p.at[1] + oy, p.rot || 0);
+  for (const s of map.scatter || []) {
+    const [x0, y0, rw, rh] = s.rect;
+    scatterProps(w, { ...s, rect: [x0 + ox, y0 + oy, rw, rh] }, defs.props, rng);
+  }
+}
+
+/**
+ * Build the world for a map. A map may list `blocks`: other maps stamped in whole at an offset, before
+ * anything else, so a block's buildings, furniture, doors and containers keep the numbers they have
+ * when that map is built alone (the Pryor place is the homestead map, stamped at 0,192).
  * @param {import('../core/data.js').GameData} data
  * @param {string} mapId
  * @param {number} seed
@@ -134,22 +169,41 @@ export function buildWorld(data, mapId, seed, rng) {
   const def = w.terrainIndex.get(map.defaultTerrain);
   if (def === undefined) throw new Error('Unknown default terrain "' + map.defaultTerrain + '".');
   L.terrain.fill(def);
-  for (const op of map.terrain) applyTerrainOp(w, op, 0);
-
   const defs = { furniture: f.furniture.types, props: f.props.types };
-  for (const b of map.buildings) {
-    const t = data.buildings[b.template];
-    if (!t) throw new Error('Map "' + mapId + '" uses unknown building "' + b.template + '".');
-    stampBuilding(w, t, b.at[0], b.at[1], b.id || b.template, defs, 0);
+  /** Where each stamped block sits (the map screen and the loot guarantees use these). */
+  w.blocks = [];
+  for (const blk of map.blocks || []) {
+    const sub = data.maps[blk.map];
+    if (!sub) throw new Error('Map "' + mapId + '" stamps unknown block map "' + blk.map + '".');
+    const [ox, oy] = blk.at, [bw, bh] = sub.size;
+    if (ox < 0 || oy < 0 || ox + bw > w.width || oy + bh > w.height) throw new Error('Block "' + blk.map + '" does not fit on map "' + mapId + '".');
+    // The block's own ground first (its default terrain over its whole rectangle), then its content.
+    const gd = w.terrainIndex.get(sub.defaultTerrain);
+    for (let y = oy; y < oy + bh; y++) for (let x = ox; x < ox + bw; x++) L.terrain[y * w.width + x] = gd;
+    w.origin = [ox, oy];
+    stampMap(w, data, sub, ox, oy, defs, rng);
+    w.origin = [0, 0];
+    w.blocks.push({ id: blk.id || blk.map, map: blk.map, name: sub.name, x: ox, y: oy, w: bw, h: bh });
   }
-  for (const fence of map.fences) {
-    layFence(w, fence.type, fence.path, 0);
-    for (const g of fence.gates || []) placeOpening(w, { side: g.edge, x: g.at[0], y: g.at[1], kind: 'gate', hinge: g.hinge, name: g.name }, 0);
-  }
-  for (const p of map.props) placeProp(w, defs.props, p.type, p.at[0], p.at[1], p.rot || 0);
-  for (const s of map.scatter || []) scatterProps(w, s, defs.props, rng);
+  stampMap(w, data, map, 0, 0, defs, rng);
   for (const d of w.doors) setDoorOpen(w, d, false, d.swing);
   w.colliders = buildColliders(w);
   w.start = { x: map.start.at[0], y: map.start.at[1], face: compassToAngle(map.start.face || 'S') };
   return w;
+}
+
+/**
+ * The things lying on the ground when a map starts: its own `items` and those of its blocks (shifted).
+ * @param {import('../core/data.js').GameData} data
+ * @param {string} mapId
+ * @returns {{type:string, at:number[], rot?:number, qty?:number}[]}
+ */
+export function mapItems(data, mapId) {
+  const map = data.maps[mapId] || {};
+  const out = [];
+  for (const blk of map.blocks || []) {
+    for (const it of (data.maps[blk.map] || {}).items || []) out.push({ ...it, at: [it.at[0] + blk.at[0], it.at[1] + blk.at[1]] });
+  }
+  for (const it of map.items || []) out.push(it);
+  return out;
 }

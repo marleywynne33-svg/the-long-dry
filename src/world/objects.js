@@ -82,7 +82,9 @@ export function placeProp(w, defs, type, x, y, rot = 0, extra = {}) {
   const def = defs[type];
   if (!def) throw new Error('Unknown prop "' + type + '".');
   const variants = def.variants || 1;
-  const variant = extra.variant ?? (hash2(Math.round(x * 16), Math.round(y * 16), w.seed) % variants);
+  // A stamped block hashes from block-local positions (w.origin), so it looks the same wherever it sits.
+  const [ox, oy] = w.origin || [0, 0];
+  const variant = extra.variant ?? (hash2(Math.round((x - ox) * 16), Math.round((y - oy) * 16), w.seed) % variants);
   /** @type {any} */
   let collide = null;
   if (def.collide && def.collide.circle) collide = { circle: def.collide.circle };

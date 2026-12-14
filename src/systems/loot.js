@@ -61,7 +61,8 @@ function found(sim, rng, id, extra) {
 
 /**
  * The guaranteed items for this container (MILESTONE3.md: kitchen water, tins and opener; backpack in
- * the small bedroom; torch and batteries in the laundry). The container that gets each is chosen
+ * the small bedroom; torch and batteries in the laundry, all in the Pryor house, the building the
+ * guarantee names). The container that gets each is chosen
  * from the seed among those that match, so it is not always the same cupboard.
  * @param {any} sim
  * @param {any} c
@@ -71,6 +72,7 @@ export function guaranteesFor(sim, c) {
   const out = [];
   if (!c.roomId) return out;
   for (const [gi, g] of sim.data.files.loot.guarantees.entries()) {
+    if (g.building && g.building !== c.buildingId) continue;
     if (g.room !== c.roomLocal && g.room !== c.roomType) continue;
     const matches = [...sim.containers.values()].filter((o) => o.roomId === c.roomId && (o.furnType === g.in || o.kind === g.in)).sort((a, b) => (a.id < b.id ? -1 : 1));
     if (!matches.length) continue;

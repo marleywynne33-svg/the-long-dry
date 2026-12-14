@@ -80,7 +80,9 @@ test('every scenario loads and leaves the player standing somewhere free', () =>
     const sim = createSim(data, { seed: 's', scenario: id });
     assert.ok(isFree(sim.world, sim.player.x, sim.player.y, sim.player.r), id);
     const sc = data.files.scenarios[id];
-    assert.ok(Math.hypot(sim.player.x - sc.at[0], sim.player.y - sc.at[1]) < 0.05, id + ' moved the player by more than 5 cm');
+    // A scenario with no `at` (Milestone 5) starts where its map says.
+    const at = sc.at || [sim.world.start.x, sim.world.start.y];
+    assert.ok(Math.hypot(sim.player.x - at[0], sim.player.y - at[1]) < 0.05, id + ' moved the player by more than 5 cm');
     if (sc.time) assert.equal(formatClock(sim.clock), sc.time.padStart(5, '0'));
   }
   assert.throws(() => createSim(data, { scenario: 'nope' }), /no scenario called "nope"/);

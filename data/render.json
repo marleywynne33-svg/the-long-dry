@@ -16,6 +16,8 @@
   "chunkTiles": 8,
   "floorMaxScale": 4,
   "floorBakesPerFrame": 4,
+  "floorMissingBakesPerFrame": 1,
+  "floorPrefetchPx": [384, 192],
   "floorBakePixelsPerFrame": 6000000,
   "floorBudgetMegapixels": 48,
   "spriteMaxScale": 4,

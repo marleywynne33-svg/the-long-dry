@@ -291,3 +291,15 @@ which a graphics card does far faster.
   - Newspapers and cards are not used up; they help once an hour.
 - Milestone 5 brief (MILESTONE5.md) wins over SPEC.md. SPEC.md sections 16, 18 and 24 updated to match:
   seven farms (not eight), the zombie counts by district, the full-simulation window, and the saving rules.
+- Milestone 5, Phase A decisions: the old one-house map stays as `homestead` (the test map every earlier
+  scenario, test and play-through uses, with its old coordinates); the town is a new map, `carrow`, that stamps
+  the homestead map in whole at (0,192) before anything else (`blocks` in the map file). A test compares the two
+  tile for tile (terrain, rooms, edges, doors, furniture, props and their looks, loot, starting items). To make
+  that hold, block terrain noise, prop looks and scatter use block-local positions, and the M3 loot guarantees
+  name the Pryor house. A scenario may name its map (`new_town` does); New game uses it. `?map=<id>` picks a map.
+  The Pryor link road (dirt, x 60 to 68, y 128 to 184) bends east along y 184 to 191, outside the block, then south
+  down x 128 to 135 to meet Carrow Creek Road, which is sealed on 8 m past the block's east edge.
+- Speed on a full-size map (40 farmhouses, 250 zombies, headless Chromium with no graphics card): `createSim`
+  114 ms, a step 0.44 ms, ready in 0.35 s. The hitch was ground chunks: three or four baked in one frame took
+  70 to 97 ms. Now one new chunk is baked a frame and the one just beyond the view is baked ahead; worst frame
+  41 to 52 ms while running into new ground (97 before).

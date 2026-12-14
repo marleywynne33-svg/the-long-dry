@@ -93,6 +93,8 @@ export class Renderer {
 
   /** Snap the camera onto the player (after a teleport). */
   snapToPlayer() {
+    // A jump to somewhere new: paint the whole of the first view at once.
+    if (this.floor) this.floor.warm = false;
     snapCamera(this.camera, this.sim.player.x, this.sim.player.y);
   }
 
@@ -145,7 +147,7 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     viewRect(cam, 8, this.view);
     const view = this.view;
-    this.stats.chunks = this.floor.draw(ctx, cam, view, Math.abs(cam.zoom - cam.targetZoom) < 1e-4);
+    this.stats.chunks = this.floor.draw(ctx, cam, view, Math.abs(cam.zoom - cam.targetZoom) < 1e-4, dt < 0.03);
 
     for (const f of this.flats) {
       if (f.u + 300 < view[0] || f.u - 300 > view[2] || f.v + 200 < view[1] || f.v - 200 > view[3]) continue;
