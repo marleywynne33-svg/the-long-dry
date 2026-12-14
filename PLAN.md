@@ -225,8 +225,8 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 - [x] Seven farms, silos, rail siding, caravan park, footy oval, cemetery, tip, dry creek with waterholes, yards, trees, bushland
 
 ### F. Loot and zombies across the map
-- [ ] Sixteen loot tables; guarantees over 200 seeds; food ages from the start of the game
-- [ ] About 250 zombies by district; full simulation in 5 x 5 chunks, cheap drift outside; none lost, copied or in a wall
+- [x] Sixteen loot tables; guarantees over 200 seeds; food ages from the start of the game
+- [x] About 250 zombies by district; full simulation in 5 x 5 chunks, cheap drift outside; none lost, copied or in a wall
 
 ### G. Map screen and menus
 - [ ] Map (M): turned to the view, compass, fog, names when near, no zombies, drag and zoom, markers
