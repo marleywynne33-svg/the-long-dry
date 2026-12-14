@@ -27,15 +27,17 @@ import { applyScenario } from './scenario.js';
 import { placeWorldItems, floorItems } from './items.js';
 import { initContainers } from './containers.js';
 import { initInventory, loadInfo } from './inventory.js';
-import { initCondition } from './condition.js';
+import { initCondition, stepRecovery } from './condition.js';
 import { initNeeds, stepNeeds } from './needs.js';
-import { initIllness, stepIllness } from './illness.js';
+import { initIllness, stepIllness, isIll } from './illness.js';
+import { initWounds, stepWounds, isBleeding } from './wounds.js';
 import { stepSpoil } from './spoil.js';
 import { initWater } from './water.js';
 import { bodyModifiers } from './modifiers.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
 import { attachInventoryLog } from './invlog.js';
+import { attachBodyLog } from './bodylog.js';
 import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
 
@@ -69,7 +71,7 @@ export function emptyInput() {
 /**
  * Create a simulation.
  * @param {import('../core/data.js').GameData} data
- * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null}} [opts]
+ * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null, infection?: string|null}} [opts]
  * @returns {any}
  */
 export function createSim(data, opts = {}) {
@@ -90,7 +92,7 @@ export function createSim(data, opts = {}) {
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0,
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null, infection: opts.infection || null },
   };
   // Everything lying on the ground, as one list (it lives in the floor containers).
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
@@ -99,11 +101,13 @@ export function createSim(data, opts = {}) {
   initCondition(sim);
   initNeeds(sim);
   initIllness(sim);
+  initWounds(sim);
   initWater(sim);
   attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
   attachInventoryLog(sim);
+  attachBodyLog(sim);
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
   else placeWorldItems(sim, null);
   const sc = sim.scenario;
@@ -186,7 +190,9 @@ export function stepSim(sim, input, dt) {
   stepBody(sim, dt);
   updateVision(sim);
   stepNeeds(sim, dt);
+  stepWounds(sim, dt);
   stepIllness(sim, dt);
+  stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
   stepSpoil(sim, dt);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();

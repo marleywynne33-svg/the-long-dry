@@ -5,6 +5,7 @@
  *   search {id} · open {id} · move {from, to, uid, qty?} · moveKind {from, to, id} · takeAll {from}
  *   equip {uid, slot?, from?} · unequip {uid} · eat {uid, from?} · drink {uid, from?} · openTin {uid}
  *   drop {uid, qty?} · refill {uid} · cancel · lure {id} · inspect {where, uid}
+ *   water {id, kind} · treat {how, wound?} · tear {uid} · health (open the health window)
  */
 import { getContainer, inReach } from './containers.js';
 import { moveBlocked, floorHere } from './inventory.js';
@@ -16,6 +17,7 @@ import { listWords } from './invlog.js';
 import { useDoor, doorInReach } from './interact.js';
 import { toggleTorch } from './torch.js';
 import { waterBlocked, waterSource } from './water.js';
+import { treatBlocked, tearBlocked } from './firstaid.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -81,6 +83,20 @@ export function applyCommands(sim, cmds) {
         if (why2) say(sim, why(sim, why2), 'warn'); else queueAction(sim, { kind: c.kind, id: c.id });
         break;
       }
+      case 'treat': {
+        const w2 = treatBlocked(sim, c.how, c.wound);
+        if (w2) { say(sim, why(sim, w2), 'warn'); break; }
+        // The same treatment already waiting: asking again changes nothing.
+        if ((p.queue || []).some((a) => a.kind === 'treat' && a.how === c.how && a.wound === c.wound)) break;
+        queueAction(sim, { kind: 'treat', how: c.how, wound: c.wound });
+        break;
+      }
+      case 'tear': {
+        const w2 = tearBlocked(sim, c.uid);
+        if (w2) say(sim, why(sim, w2), 'warn'); else queueAction(sim, { kind: 'tear', uid: c.uid });
+        break;
+      }
+      case 'health': sim.bus.emit('openHealth', {}); break;
       case 'door': {
         const d = sim.world.doors[c.index];
         if (d && doorInReach(sim, d)) useDoor(sim, d); else say(sim, why(sim, 'outOfReach'), 'warn');

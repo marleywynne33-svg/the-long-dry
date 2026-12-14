@@ -1,12 +1,12 @@
 {
-  "_about": "Zombie numbers for Milestone 2 (MILESTONE2.md). Seconds are simulation seconds at 1x (one game minute each). Ranges [a, b] are picked per zombie from the world seed.",
+  "_about": "Zombie numbers for Milestone 2 (MILESTONE2.md). Seconds are simulation seconds at 1x (one game minute each). Ranges [a, b] are picked per zombie from the world seed. A strike that lands makes a wound (data/body.json, since Milestone 4) instead of a fixed amount of damage.",
   "spawn": { "count": 12, "minDistance": 20, "maxDistance": 35, "outdoorsOnly": true, "attempts": 4000, "edgeMargin": 3 },
   "health": [60, 80],
   "radius": 0.3,
   "speeds": { "walk": 1.1, "chase": 2.0, "vary": 0.1, "wander": 0.7, "search": 0.9 },
   "turnRateRadPerSec": 7,
   "accel": 6,
-  "attack": { "range": 0.9, "windup": 0.6, "strike": 0.15, "cooldown": 1.0, "damage": [8, 14], "maxAttackers": 4, "hitArcDeg": 120, "reachGrace": 0.15, "windupTurnRate": 2.5, "pressGap": 0.04, "pressSpeed": 0.6 },
+  "attack": { "range": 0.9, "windup": 0.6, "strike": 0.15, "cooldown": 1.0, "maxAttackers": 4, "hitArcDeg": 120, "reachGrace": 0.15, "windupTurnRate": 2.5, "pressGap": 0.04, "pressSpeed": 0.6 },
   "sight": { "fovDeg": 110, "dayRange": 14, "nightRange": 8 },
   "detection": {
     "base": 0.2, "slope": 2.3, "minDistance": 2,

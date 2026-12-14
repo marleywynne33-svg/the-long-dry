@@ -1,5 +1,5 @@
 {
-  "_about": "Condition, blood, body parts and wounds (MILESTONE4.md). Hours are game hours. condition.from: lower bound of each word, for the lower of condition and blood. heal: per hour, only when hunger and thirst are under healNeedsBelow and you are not bleeding or sick (blood only needs no bleeding). lowBlood: below this blood your view dims and you move at lowBloodSpeed. hit: odds of each wound from a zombie hit, and where it lands (percent; left and right share each paired value). wounds: condition lost at once, blood lost per hour while it bleeds, hours until it stops bleeding by itself (null never), pain while it lasts, hours to heal (and when stitched or splinted). neckBleed multiplies bleeding from the neck. limbs: penalties while an arm, hand, leg or foot is hurt. dragDownFracture: chance of a fracture to an arm or leg when pulled down.",
+  "_about": "Condition, blood, body parts and wounds (MILESTONE4.md). Hours are game hours. condition.from: lower bound of each word, for the lower of condition and blood. heal: per hour, only when hunger and thirst are under healNeedsBelow and you are not bleeding or sick (blood only needs no bleeding). lowBlood: below this blood your view dims and you move at lowBloodSpeed. hit: odds of each wound from a zombie hit, and where it lands (percent; left and right share each paired value). wounds: condition lost at once, blood lost per hour while it bleeds, hours until it stops bleeding by itself (null never), pain while it lasts, hours to heal (and when stitched or splinted). neckBleed multiplies bleeding from the neck. limbs: penalties while an arm, hand, leg or foot is hurt. dragDownFracture: chance of a fracture to an arm or leg when pulled down. clothingWear: condition a garment loses each time it blocks; biteBlockFactor: bites are blocked at this share of the garment's chance. upperLegShare: share of leg hits that land above the knee (where work shorts cover).",
   "condition": { "words": ["Healthy", "Hurt", "Badly hurt", "Critical"], "from": [80, 50, 25, 0] },
   "heal": { "conditionAwake": 1, "conditionAsleep": 3, "blood": 2, "healNeedsBelow": 50 },
   "lowBlood": 50, "lowBloodSpeed": 0.85, "lowBloodDim": 0.45,
@@ -28,5 +28,5 @@
   "neckBleed": 2,
   "limbs": { "armDamage": 0.8, "armActions": 1.2, "legSpeed": 0.85, "fracturedLegSpeed": 0.5, "splintedFactor": 0.5 },
   "clothingWear": 10, "biteBlockFactor": 0.5,
-  "areaCoverage": { "upperLegs": ["legs"], "arms": ["arms"] }
+  "upperLegShare": 0.5
 }

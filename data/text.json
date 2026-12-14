@@ -161,7 +161,6 @@
       "notDrink": "That is not a drink.",
       "cannotWear": "That cannot be worn.",
       "noBatteries": "No batteries.",
-      "treatLater": "Nothing to treat yet.",
       "broken": "It's broken.",
       "holdTorch": "Hold it or clip it to your belt first.",
       "flat": "The batteries are flat.",
@@ -170,7 +169,32 @@
       "queueFull": "That is enough to be getting on with. Let some of it finish first.",
       "notDrinking": "Not fit for drinking.",
       "noBottle": "You have no empty bottle.",
-      "splashedLately": "You splashed yourself not long ago."
+      "splashedLately": "You splashed yourself not long ago.",
+      "woundGone": "That wound has healed.",
+      "notForFracture": "A broken bone needs a splint.",
+      "alreadyTaped": "Already taped up.",
+      "alreadyBandaged": "Already bandaged.",
+      "noBandageOn": "There is no bandage on it.",
+      "noBandage": "You have no bandage.",
+      "noRag": "You have no rag. Tear up some clothing.",
+      "scratchesOnly": "Strips are only for scratches.",
+      "bandageOffFirst": "Take the bandage off first.",
+      "noStrips": "You have no adhesive strips.",
+      "alreadyClean": "Already clean.",
+      "noAntiseptic": "You have no antiseptic.",
+      "lacerationsOnly": "Only a laceration can be stitched.",
+      "alreadyStitched": "Already stitched.",
+      "noSutures": "You have no suture kit.",
+      "fracturesOnly": "Only a broken bone needs a splint.",
+      "alreadySplinted": "Already splinted.",
+      "noSplint": "You need a splint, or a picket or plank and two rags.",
+      "noPainkillers": "You have no painkillers.",
+      "stillWorking": "The last ones are still working.",
+      "noAntibiotics": "You have no antibiotics.",
+      "tooSoon": "Too soon for another dose. Leave eight hours between them.",
+      "notClothing": "That is not clothing.",
+      "nothingToTreat": "Nothing needs treating.",
+      "noDressing": "You have no bandage or rag."
     },
     "you": "You",
     "floor": "Floor",
@@ -227,7 +251,18 @@
       "swap": "Swapping",
       "drinkWater": "Drinking",
       "fillBottle": "Filling the bottle",
-      "splash": "Splashing"
+      "splash": "Splashing",
+      "bandage": "Bandaging",
+      "rag": "Tying on a rag",
+      "change": "Changing the bandage",
+      "strips": "Taping it up",
+      "disinfect": "Cleaning the wound",
+      "stitch": "Stitching",
+      "splint": "Splinting",
+      "remove": "Taking the bandage off",
+      "painkillers": "Taking painkillers",
+      "antibiotics": "Taking antibiotics",
+      "tear": "Tearing into rags"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -267,7 +302,11 @@
       "cancel": "Cancel",
       "drinkWater": "Drink",
       "fillBottle": "Fill an empty bottle",
-      "splash": "Splash water on yourself"
+      "splash": "Splash water on yourself",
+      "firstAid": "First aid (H)",
+      "takePainkillers": "Take painkillers",
+      "takeAntibiotics": "Take a dose",
+      "tearRags": "Tear into rags"
     },
     "log": {
       "more": "{n} more",
@@ -287,7 +326,27 @@
       "filled": "You fill a bottle at the {name}.",
       "splashed": "You splash water over your face and neck. Better.",
       "tasteStale": "It tastes stale.",
-      "tasteRotten": "It tasted off."
+      "tasteRotten": "It tasted off.",
+      "wounded": "{type} on your {part}.",
+      "blocked": "Your {item} took the hit.",
+      "wornThrough": "Your {item} is torn through.",
+      "stoppedBleeding": "Your {part} has stopped bleeding.",
+      "bandageDirty": "The bandage on your {part} is dirty. Change it.",
+      "healed": "The {type} on your {part} has healed.",
+      "treated": {
+        "bandage": "You bandage your {part}.",
+        "rag": "You tie a rag round your {part}.",
+        "change": "You change the dressing on your {part}.",
+        "strips": "You tape up your {part}.",
+        "disinfect": "You clean the wound on your {part}. It stings.",
+        "stitch": "You stitch your {part}. It hurts.",
+        "splint": "You splint your {part}.",
+        "remove": "You take the bandage off your {part}.",
+        "painkillers": "You take two painkillers.",
+        "antibiotics": "You take a dose of antibiotics."
+      },
+      "tore": "You tear the {name} into {n} rags.",
+      "betterNow": "You feel better."
     },
     "searchedCap": "Searched",
     "capacity": "holds {kg} kg",
@@ -311,5 +370,99 @@
     "paused": "The game is paused. Press Space to carry on.",
     "howToStop": "Moving or being hit will stop you.",
     "creekWater": "Muddy water in a waterhole. It could make you sick."
+  },
+  "health": {
+    "title": "Health",
+    "front": "You see yourself from the front.",
+    "overall": "Overall: {word}",
+    "noWounds": "No wounds.",
+    "feel": "How you feel",
+    "fine": "You feel all right.",
+    "medicine": "Medicine",
+    "buttons": {
+      "bandage": "Bandage",
+      "rag": "Use rag",
+      "change": "Change",
+      "remove": "Remove",
+      "strips": "Strips",
+      "disinfect": "Disinfect",
+      "stitch": "Stitch",
+      "splint": "Splint",
+      "painkillers": "Painkillers",
+      "antibiotics": "Antibiotics"
+    },
+    "state": {
+      "bleedingBadly": "Bleeding badly",
+      "bleeding": "Bleeding",
+      "slowBleed": "Seeping",
+      "stopped": "Not bleeding",
+      "bandaged": "Bandaged",
+      "ragged": "Rag on",
+      "dirtyBandage": "Bandage dirty",
+      "taped": "Taped",
+      "clean": "Clean",
+      "dirty": "Dirty",
+      "stitched": "Stitched",
+      "splinted": "Splinted",
+      "painful": "Painful",
+      "healing": "Healing",
+      "nearlyHealed": "Nearly healed"
+    },
+    "sentences": {
+      "bleedingBadly": "Your {part} is bleeding badly.",
+      "bleeding": "Your {part} is bleeding.",
+      "dirtyBandage": "The bandage on your {part} needs changing.",
+      "fracture": "Your {part} is broken.",
+      "lowBlood": "You have lost a lot of blood. Everything looks dim.",
+      "thirst": [
+        "You could use a drink.",
+        "You are very thirsty.",
+        "Your mouth is parched.",
+        "You are badly dehydrated."
+      ],
+      "hunger": [
+        "You could eat.",
+        "You are hungry.",
+        "You are very hungry.",
+        "You are starving."
+      ],
+      "tiredness": [
+        "You are getting drowsy.",
+        "You are tired.",
+        "You are exhausted.",
+        "You can barely keep your eyes open."
+      ],
+      "heat": [
+        "You are warm.",
+        "You are hot.",
+        "The heat is making you sick.",
+        "You are burning up from the heat."
+      ],
+      "stress": [
+        "You are uneasy.",
+        "You are stressed.",
+        "You are panicky.",
+        "You are terrified."
+      ],
+      "boredom": [
+        "You are restless.",
+        "You are bored.",
+        "You are very bored.",
+        "You are going spare."
+      ],
+      "pain": [
+        "You are sore.",
+        "You are hurting.",
+        "You are in bad pain.",
+        "You are in agony."
+      ],
+      "sickness": [
+        "You feel queasy.",
+        "You are feverish.",
+        "You feel very ill.",
+        "You feel yourself failing."
+      ],
+      "painkillers": "The painkillers are taking the edge off."
+    }
   }
 }

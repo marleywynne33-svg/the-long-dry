@@ -1,6 +1,6 @@
 /**
  * Timed actions (MILESTONE3.md): searching, moving items, equipping, wearing, opening tins, eating,
- * drinking. They queue; the first runs while a bar fills over the player's head. Nothing changes
+ * drinking; since Milestone 4 also drinking at taps, first aid and tearing clothes into rags. They queue; the first runs while a bar fills over the player's head. Nothing changes
  * until the bar is full, and then everything changes at once, so cancelling (moving, being hurt,
  * attacking, shoving, Esc) can never lose or copy an item. A zombie coming into view does not
  * cancel: it drops the game to 1x and warns in the log.
@@ -8,6 +8,7 @@
 import { getContainer, markSearched, inReach, itemReachable } from './containers.js';
 import { pickUp } from './items.js';
 import { useWater } from './water.js';
+import { treatSeconds, applyTreatment, tearIntoRags } from './firstaid.js';
 import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
@@ -48,6 +49,8 @@ export function actionSeconds(sim, a) {
     case 'eat': return S.eat;
     case 'drink': return S.drink;
     case 'refill': return S.refill;
+    case 'treat': return treatSeconds(sim, a.how);
+    case 'tear': return sim.data.files.treatment.tearRags.seconds;
     default: return 1;
   }
 }
@@ -146,6 +149,8 @@ function finish(sim, a) {
       return;
     }
     case 'refill': { const r = refillTorch(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
+    case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }
 }
@@ -174,13 +179,14 @@ export function stepActions(sim, dt) {
 /**
  * The action running now and how far along it is, for the bar over the player's head.
  * @param {any} sim
- * @returns {{kind:string, progress:number, left:number}|null}
+ * doing names the words for it (a treatment says which).
+ * @returns {{kind:string, doing:string, progress:number, left:number}|null}
  */
 export function currentAction(sim) {
   const q = sim.player.queue;
   if (!q || !q.length) return null;
   const a = q[0];
-  return { kind: a.kind, progress: a.dur > 0 ? Math.min(1, a.t / a.dur) : 0, left: q.length - 1 };
+  return { kind: a.kind, doing: a.kind === 'treat' ? a.how : a.kind, progress: a.dur > 0 ? Math.min(1, a.t / a.dur) : 0, left: q.length - 1 };
 }
 
 /**

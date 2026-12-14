@@ -152,7 +152,7 @@ export class Hud {
     this.busyLayer.hidden = this.root.hidden;
     if (!a || sim.player.dead) { this.busy.hidden = true; return; }
     const p = sim.player, I = this.text.inventory;
-    setText(this.busyLabel, (I.doing[a.kind] || '') + '\u2026' + (a.left ? '  +' + a.left : ''));
+    setText(this.busyLabel, (I.doing[a.doing || a.kind] || '') + '\u2026' + (a.left ? '  +' + a.left : ''));
     this.busyFill.style.width = Math.round(a.progress * 100) + '%';
     const s = worldToScreen(game.renderer.camera, p.x, p.y, 2.4);
     this.busy.style.transform = 'translate(' + Math.round(s.sx) + 'px,' + Math.round(s.sy) + 'px) translate(-50%, -100%)';

@@ -133,7 +133,8 @@ test('greyed choices say why: raw food, sealed tins without an opener, medical t
   assert.equal(openTin.ok, false); assert.equal(openTin.why, T.noOpener);
   sim.player.inv.push(makeItem(sim, 'can_opener'));
   assert.ok(itemChoices(sim, 'inv', tin).options.find((o) => o.label.startsWith('Open')).ok, 'with an opener it can be opened');
-  assert.equal(itemChoices(sim, 'inv', band).options.find((o) => o.label === 'Use').why, T.treatLater);
+  // Since Milestone 4 a bandage opens first aid, greyed while there is nothing to treat.
+  assert.equal(itemChoices(sim, 'inv', band).options.find((o) => o.label === 'First aid (H)').why, T.nothingToTreat);
   const shirt = sim.player.inv.find((i) => i.id === 'work_shirt');
   const drop = itemChoices(sim, 'inv', shirt).options.find((o) => o.label === 'Drop');
   assert.equal(drop.ok, false); assert.equal(drop.why, T.takeOffFirst);

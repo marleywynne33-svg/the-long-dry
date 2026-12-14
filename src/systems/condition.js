@@ -64,10 +64,13 @@ export function loseBlood(sim, amount) {
   if (p.blood <= 0) die(sim, 'blood', null);
 }
 
-/** Death from any cause: the cause goes on the record for the death screen. */
+/** Death from any cause: the cause (and any illness) goes on the record for the death screen. */
 function die(sim, cause, by) {
   killPlayer(sim, by || null);
-  if (sim.death) sim.death.cause = cause;
+  if (!sim.death) return;
+  sim.death.cause = cause;
+  const I = sim.player.illness || {};
+  sim.death.illness = Object.keys(I).filter((k) => I[k]);
 }
 
 /**
@@ -83,6 +86,25 @@ export function recover(sim, condition, blood) {
   p.condition = Math.min(100, p.condition + Math.max(0, condition));
   p.blood = Math.min(100, p.blood + Math.max(0, blood));
   sync(p);
+}
+
+/**
+ * Heal a step's worth (MILESTONE4.md): blood comes back 2 an hour while nothing bleeds; condition
+ * 1 an hour awake or 3 asleep, but only when hunger and thirst are under 50 and you are neither
+ * bleeding nor sick (and not too hungry to heal at all).
+ * @param {any} sim
+ * @param {number} dt simulation seconds
+ * @param {boolean} bleeding
+ * @param {boolean} ill
+ * @returns {void}
+ */
+export function stepRecovery(sim, dt, bleeding, ill) {
+  const p = sim.player, H = sim.data.files.body.heal, n = p.needs;
+  if (p.dead || !n) return;
+  const h = dt / 60;
+  if (bleeding) return;
+  const fed = n.hunger < H.healNeedsBelow && n.thirst < H.healNeedsBelow && !(p.mods && p.mods.noHealing);
+  recover(sim, fed && !ill ? (p.sleep ? H.conditionAsleep : H.conditionAwake) * h : 0, H.blood * h);
 }
 
 /**

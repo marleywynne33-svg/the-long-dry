@@ -93,7 +93,7 @@ async function main() {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);

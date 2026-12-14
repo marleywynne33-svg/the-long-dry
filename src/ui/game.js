@@ -23,7 +23,7 @@ export class Game {
     this.data = data;
     this.ui = ui;
     this.opts = opts;
-    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null });
+    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null, infection: opts.infection || null });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);
