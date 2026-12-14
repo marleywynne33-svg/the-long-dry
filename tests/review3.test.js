@@ -35,8 +35,9 @@ test('E never takes a weapon through a wall, and swapping one takes time', () =>
   q.facing = 0;
   stepSim(yard, { ...emptyInput(), interactPressed: true }, DT);
   assert.equal(q.queue[0] && q.queue[0].kind, 'swap');
-  const S = data.files.actions.seconds, want = S.moveBase + S.movePerKg * 1.8 + S.equip;
-  assert.ok(Math.abs(q.queue[0].dur - want) < 1e-9, 'move plus equip time');
+  // MILESTONE4.md: picking up a weapon with E takes 0.8 s in total.
+  const want = 0.8;
+  assert.ok(Math.abs(q.queue[0].dur - want) < 1e-9, '0.8 s in all');
   run(yard, want - 0.1);
   assert.equal(q.weapon.type, 'bat', 'not yet');
   run(yard, 0.2);

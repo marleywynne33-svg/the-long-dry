@@ -91,8 +91,9 @@ export function rollLoot(sim, c) {
   const rng = createRng(sim.seedText + ':loot:' + c.id);
   const mult = scarcity(sim);
   const items = [];
-  // Bodies hold 0 to 2 small things; everything else 0 to 5 stacks.
-  const maxRows = c.kind === 'body' ? 2 : 5;
+  // Bodies hold 0 to 2 small things; everything else 0 to 5 stacks (8 when loot is plentiful).
+  const S = L.scarcity;
+  const maxRows = c.kind === 'body' ? 2 : S.maxStacks[sim.opts.loot] ?? S.maxStacks[S.default];
   let kg = 0;
   const add = (inst) => {
     const d = itemDef(sim.data, inst.id), w = d.weight * inst.qty;

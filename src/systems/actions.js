@@ -38,12 +38,8 @@ export function actionSeconds(sim, a) {
       const it = carried(sim, a.uid), d = it && itemDef(sim.data, it.id);
       return d && d.bag ? S.takeOffBag : d && d.category === 'clothing' ? S.takeOff : S.unequip;
     }
-    case 'swap': {
-      // Picking up a weapon from the floor and readying it.
-      const it = sim.items.find((i) => i.uid === a.uid);
-      const kg = it ? itemDef(sim.data, it.id).weight : 0;
-      return Math.min(S.moveMax, S.moveBase + S.movePerKg * kg) + S.equip;
-    }
+    // Picking up a weapon from the floor with E and readying it: 0.8 s in all (MILESTONE4.md).
+    case 'swap': return S.swap;
     case 'openTin': return tinTool(sim) === 'opener' ? S.openTinOpener : S.openTinKnife;
     case 'eat': return S.eat;
     case 'drink': return S.drink;
