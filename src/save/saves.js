@@ -119,6 +119,18 @@ export class SaveManager {
   }
 
   /**
+   * Debug only: damage the newest save in a slot (the undamaged one becomes the backup) so the fall-back can be tried.
+   * @param {number} slot
+   * @returns {Promise<void>}
+   */
+  async damage(slot) {
+    const rec = await this.store.get(key(slot));
+    if (!rec) throw new SaveError('empty', 'nothing in that slot');
+    rec.text = rec.text.slice(0, Math.floor(rec.text.length / 2)) + '#damaged#' + rec.text.slice(Math.floor(rec.text.length / 2) + 9);
+    await this.store.commit(key(slot), backupKey(slot), rec, true);
+  }
+
+  /**
    * Load a slot. If the newest save is damaged the backup is used (and `usedBackup` says so).
    * @param {number} slot
    * @returns {Promise<{sim:any, meta:any, usedBackup:boolean}>}

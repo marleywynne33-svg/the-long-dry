@@ -6,14 +6,18 @@
 import { el } from './dom.js';
 import { MapView, shape } from '../render/mapdraw.js';
 import { addMarker, editMarker, removeMarker } from '../systems/explore.js';
+import { teleportPlayer } from '../systems/sim.js';
+import { findFreeSpot } from '../world/collision.js';
 
 export class MapScreen {
   /**
    * @param {any} windows WindowManager
    * @param {any} files data files
    * @param {() => any} getGame the running game
+   * @param {() => boolean} [canTeleport] true while the debug panel's click-to-teleport is on (a click on the map then moves you there)
    */
-  constructor(windows, files, getGame) {
+  constructor(windows, files, getGame, canTeleport = () => false) {
+    this.canTeleport = canTeleport;
     this.windows = windows;
     this.files = files;
     this.getGame = getGame;
@@ -60,10 +64,19 @@ export class MapScreen {
   wire(canvas, view, game) {
     const pos = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * (canvas.width / r.width), (e.clientY - r.top) * (canvas.height / r.height)]; };
     let drag = null;
-    canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-    canvas.addEventListener('pointermove', (e) => { if (!drag) return; view.pan(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY }; this.dirty = true; });
+    let moved = 0;
+    canvas.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; moved = 0; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => { if (!drag) return; moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); view.pan(e.clientX - drag.x, e.clientY - drag.y); drag = { x: e.clientX, y: e.clientY }; this.dirty = true; });
     const end = () => { drag = null; };
-    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('pointerup', (e) => {
+      // Debug: a click (not a drag) teleports you to that spot while the panel's teleport switch is on.
+      if (drag && moved < 5 && e.button === 0 && this.canTeleport()) {
+        const [x, y] = pos(e), [wx, wy] = view.toWorld(x, y), spot = findFreeSpot(game.sim.world, wx, wy, 0.3, 0, 4);
+        if (spot) { teleportPlayer(game.sim, spot.x, spot.y); game.renderer.snapToPlayer(); view.centreOnPlayer(); this.dirty = true; }
+      }
+      end();
+    });
+    canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = pos(e); view.zoomAt(x, y, e.deltaY < 0 ? this.files.mapscreen.zoom.step : 1 / this.files.mapscreen.zoom.step); this.dirty = true; }, { passive: false });
     canvas.addEventListener('dblclick', () => { view.centreOnPlayer(); this.dirty = true; });
     canvas.addEventListener('contextmenu', (e) => {

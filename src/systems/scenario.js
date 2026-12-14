@@ -4,6 +4,7 @@
  * god mode, and place zombies exactly (position, facing, state, how alert) or set how many to
  * scatter (optionally within an area).
  */
+import { revealAll } from './explore.js';
 import { addWound, updatePain } from './wounds.js';
 import { startInfection } from './illness.js';
 import { startSleep } from './sleep.js';
@@ -93,6 +94,7 @@ export function applyScenario(sim, id) {
   for (const room of sc.searched || []) for (const c of sim.containers.values()) if (c.roomLocal === room) markSearched(sim, c);
   for (const f of sc.floor || []) putOnFloor(sim, makeItem(sim, f.id, { qty: f.qty || 1 }), f.at[0], f.at[1]);
   if (sc.sneak) sim.player.sneakToggled = true;
+  if (sc.revealMap) revealAll(sim);
   if (sc.god) sim.god = true;
   // Wounds (Milestone 4): {part, type, age?, bleedLeft?, bandage?: 'bandage'|'rag', dirty?, clean?, stitched?, splinted?}.
   for (const ws of sc.wounds || []) {

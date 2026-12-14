@@ -88,3 +88,17 @@ test('a format-1 save (from before the map screen) loads with nothing explored a
   addMarker(r.sim, 30, 30, { note: 'ok' });
   assert.equal(r.sim.markers.length, 1);
 });
+
+test('the debug damaged-save tool leaves the newest save unreadable and the backup whole', async () => {
+  const sim = make('damage');
+  const store = createMemoryStore();
+  const mgr = new SaveManager({ store, data });
+  const game = { permadeath: false, id: 'g1' };
+  await mgr.save(1, sim, game);
+  await mgr.damage(1);
+  const slots = await mgr.slots();
+  assert.equal(slots[0].status, 'backup', 'the slot list says the newest is damaged and the backup is in use');
+  const r = await mgr.load(1);
+  assert.equal(r.usedBackup, true);
+  assert.equal(r.sim.tick, sim.tick);
+});

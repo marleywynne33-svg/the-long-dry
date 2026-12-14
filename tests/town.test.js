@@ -211,3 +211,47 @@ test('every mirror of the Pryor farmhouse can be built, and its doors and contai
     assert.deepEqual(problems, [], mode);
   }
 });
+
+// ---- The whole town (Milestone 5, D and E) ----
+import { buildWorld } from '../src/world/mapbuild.js';
+import { createRng, seedToU32 } from '../src/core/random.js';
+import { validateWorld, validateTown } from '../src/world/validate.js';
+import { rollLoot } from '../src/systems/loot.js';
+
+test('no two buildings overlap, all stand on the map, and every door, room and container can be reached from the start (6 seeds)', () => {
+  for (const seed of ['a', 'b', 'lint', 'town', 'x1', 'x2']) {
+    const w = buildWorld(data, 'carrow', seedToU32(seed), createRng(seed));
+    const problems = [...validateWorld(w, 0.25), ...validateTown(w, 0.25, data.files.loot.reach)];
+    assert.deepEqual(problems, [], 'seed ' + seed);
+    assert.ok(w.buildings.length >= 68, w.buildings.length + ' buildings');
+  }
+});
+
+test('the brief\'s buildings are where the brief puts them, with the right sizes', () => {
+  const w = buildWorld(data, 'carrow', 1, createRng('t'));
+  const at = (id) => w.buildings.find((b) => b.id === id);
+  const spec = { pub: [150, 98, 22, 18], servo: [228, 98, 18, 16], foodmart: [150, 132, 28, 22], chemist: [182, 132, 12, 14], clinic: [208, 132, 18, 18], police: [208, 98, 16, 16], hardware: [120, 132, 24, 18], hall: [122, 98, 20, 16], school: [232, 134, 40, 30], rural: [254, 98, 22, 16], siding_shed: [228, 42, 22, 10] };
+  for (const [id, [x, y, bw, bh]] of Object.entries(spec)) assert.deepEqual([at(id).x, at(id).y, at(id).w, at(id).h], [x, y, bw, bh], id);
+  // 30 houses on 11 x 11 lots at the listed corners.
+  const lots = [[92, 62], [106, 62], [120, 62], [134, 62], [148, 62], [162, 62], [176, 62], [92, 83], [106, 83], [120, 83], [134, 83], [148, 83], [162, 83], [176, 83], [92, 158], [106, 158], [120, 158], [134, 158], [148, 158], [162, 158], [176, 158], [92, 177], [106, 177], [120, 177], [134, 177], [148, 177], [162, 177], [176, 177], [74, 96], [74, 135]];
+  const houses = w.buildings.filter((b) => /^house_\d+$/.test(b.id));
+  assert.equal(houses.length, 30);
+  houses.forEach((b, i) => { const [lx, ly] = lots[i]; assert.ok(b.x >= lx && b.y >= ly && b.x + b.w <= lx + 11 && b.y + b.h <= ly + 11, b.id + ' is on its lot'); });
+  // Seven farms, each with a house and a shed.
+  for (const f of ['kerrigan', 'osei', 'delaney', 'vukovic', 'nguyen', 'amaro', 'whitlock']) assert.ok(at(f + '_house') && at(f + '_shed'), f);
+  // At least six house designs between the 30 houses.
+  assert.ok(new Set(houses.map((b) => b.template)).size >= 6);
+});
+
+test('the same seed gives the same town and the same loot; another seed gives a different one', () => {
+  const sig = (seed) => {
+    const sim = createSim(data, { seed, zombies: 0, scenario: 'new_town' });
+    const furn = sim.world.furniture.map((f) => f.type + f.x + ',' + f.y + f.face).join('|');
+    const loot = [...sim.containers.values()].filter((c) => c.kind !== 'body').slice(0, 400).map((c) => c.id + ':' + rollLoot(sim, c).map((i) => i.id + i.qty).join(',')).join('|');
+    return [furn, loot];
+  };
+  const a = sig('same'), b = sig('same'), c = sig('other');
+  assert.equal(a[0], b[0]); assert.equal(a[1], b[1]);
+  assert.notEqual(a[1], c[1], 'the loot differs');
+  assert.notEqual(a[0], c[0], 'the clutter differs');
+});

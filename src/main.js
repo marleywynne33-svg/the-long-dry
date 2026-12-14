@@ -90,8 +90,9 @@ async function main() {
   state.saves = saves; state.autosaver = autosaver;
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game, data.files);
+  debug.saves = saves;
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
-  const mapScreen = new MapScreen(windows, data.files, () => state.game);
+  const mapScreen = new MapScreen(windows, data.files, () => state.game, () => debug.visible && debug.clickTeleport);
   state.mapScreen = mapScreen;
   input.onContext = (x, y) => { if (state.screen === 'game' && !pauseEl) items.rightClick(x, y); };
   let game = null;

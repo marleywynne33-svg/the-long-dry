@@ -2,7 +2,7 @@
   "version": "0.5.0",
   "milestone": 5,
   "milestoneName": "The town",
-  "updated": "2026-12-14T23:27:08Z",
+  "updated": "2026-12-14T23:46:18Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
@@ -88,6 +88,7 @@
     "src/debug/overlay.js",
     "src/debug/panel.js",
     "src/debug/stress.js",
+    "src/debug/worldtools.js",
     "src/debug/zoverlay.js",
     "src/entities/items.js",
     "src/entities/player.js",
