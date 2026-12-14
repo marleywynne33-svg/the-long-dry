@@ -1,6 +1,7 @@
 {
   "_about": "Zombie numbers for Milestone 2 (MILESTONE2.md). Seconds are simulation seconds at 1x (one game minute each). Ranges [a, b] are picked per zombie from the world seed. A strike that lands makes a wound (data/body.json, since Milestone 4) instead of a fixed amount of damage.",
   "spawn": { "count": 12, "minDistance": 20, "maxDistance": 35, "outdoorsOnly": true, "attempts": 4000, "edgeMargin": 3 },
+  "lod": { "chunkRadius": 2, "marginTiles": 8, "driftEverySteps": 30, "driftMetres": 0.35, "leashMetres": 10, "turnSeconds": 20, "_about": "Zombies in the (2r+1) x (2r+1) chunks round the player are simulated in full; beyond marginTiles outside them they are dormant: they keep their place and drift a little (data/lod, src/ai/lod.js). None is added, lost or moved through a wall." },
   "health": [60, 80],
   "radius": 0.3,
   "speeds": { "walk": 1.1, "chase": 2.0, "vary": 0.1, "wander": 0.7, "search": 0.9 },

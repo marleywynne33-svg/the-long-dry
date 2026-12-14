@@ -107,6 +107,16 @@ export function layOutTown(templates) {
   m.terrain = terrain; m.buildings = buildings; m.furniture = furniture; m.props = props; m.scatter = scatter; m.fences = fences;
   // The old map's road barriers (a wall of props at the Pryor road's east end) are hidden so you can leave.
   m.blocks[0].hide = [{ type: 'barrier', rect: [100, 74, 108, 86] }];
+  // Where the zombies start (Milestone 5): about 250 in all. `inside` is the share that wait indoors.
+  // Overlapping rectangles are fine: they only say where to look for a spot.
+  m.districts = [
+    { id: 'centre', name: 'Town centre', zombies: 100, inside: 0.25, rects: [[110, 92, 180, 74]] },
+    { id: 'residential', name: 'Residential streets', zombies: 90, inside: 0.3, rects: [[72, 60, 128, 36], [72, 96, 14, 54], [72, 156, 128, 34]] },
+    { id: 'outskirts', name: 'The outskirts', zombies: 30, inside: 0.15, rects: [[266, 40, 30, 16], [226, 40, 26, 14], [24, 92, 44, 24], [232, 184, 56, 40], [24, 44, 36, 26], [282, 66, 30, 28]] },
+    { id: 'rural', name: 'Farms and bush', zombies: 30, inside: 0.1, rects: [[12, 136, 36, 32], [96, 8, 36, 20], [164, 8, 36, 20], [280, 136, 36, 32], [140, 194, 40, 36], [214, 276, 44, 36], [274, 262, 40, 36], [0, 192, 128, 128]] },
+  ];
+  // Six of the rural ones start 25 to 45 m from the player; none within 20 m of the start or inside the Pryor house.
+  m.spawn = { nearStart: { district: 'rural', count: 6, min: 25, max: 45 }, keepClear: { distance: 20, buildings: ['house'] } };
   m.items = m.items || [];
   writeFileSync(PATH, JSON.stringify(m, null, 1) + '\n');
   console.log('town:', buildings.length, 'buildings,', furniture.length, 'scenery pieces,', props.length, 'props,', terrain.length, 'terrain ops', extra || '');

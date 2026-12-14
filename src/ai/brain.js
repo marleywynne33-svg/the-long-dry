@@ -18,6 +18,7 @@ import { emitNoise } from '../systems/noise.js';
 import { stepZombieAttack, attackersOn } from './attack.js';
 import { findFreeSpot, isFree, moveCircle } from '../world/collision.js';
 import { segmentBlocked } from '../world/lineofsight.js';
+import { updateTiers, driftDormant } from './lod.js';
 
 /**
  * Switch state, resetting the time spent in it.
@@ -81,8 +82,12 @@ export function startChase(sim, z) {
 export function stepZombies(sim, dt) {
   // Start with a different zombie each step, so the route-search budget is shared fairly.
   const zs = sim.zombies, n = zs.length;
+  updateTiers(sim);
   const first = n ? sim.tick % n : 0;
-  for (let i = 0; i < n; i++) stepZombie(sim, zs[(first + i) % n], dt);
+  for (let i = 0; i < n; i++) {
+    const z = zs[(first + i) % n];
+    if (z.dormant) driftDormant(sim, z); else stepZombie(sim, z, dt);
+  }
 }
 
 /**

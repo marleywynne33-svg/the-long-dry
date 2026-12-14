@@ -10,7 +10,7 @@ const CELL = 1;
 const MOVE = { maxSubstep: 0.1, iterations: 4 };
 
 function solid(z) {
-  return z.state !== 'dead' && z.state !== 'down' && !z.climb;
+  return z.state !== 'dead' && z.state !== 'down' && !z.climb && !z.dormant;
 }
 
 /**

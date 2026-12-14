@@ -386,3 +386,37 @@ test('a real format-1 save file still loads (and will after every later format)'
   run(sim, sim.tick, 300);
   assert.equal(sim.player.dead, false);
 });
+
+// ---- The town: 250 zombies, most of them dormant, with the line crossed before and after the save ----
+import { teleportPlayer } from '../src/systems/sim.js';
+
+test('town: save, load and the next 1,000 steps are identical with zombies crossing the simulation line', () => {
+  const townOpts = { seed: 'town-identity', scenario: 'new_town', zombies: 250 };
+  const a = createSim(data, townOpts);
+  assert.equal(a.zombies.length, 250);
+  const walk = (sim, from, n, hop) => { for (let i = from; i < from + n; i++) { if (hop && i === from + n / 2) teleportPlayer(sim, hop[0], hop[1]); stepSim(sim, input(i, sim), DT); } };
+  a.god = true;
+  walk(a, 0, 400, [100, 140]);
+  walk(a, 400, 400, [200, 124]);
+  a.god = false;
+  a.player.condition = a.player.blood = 100; a.player.health = 100; a.player.dead = false;
+  assert.ok(a.zombies.some((z) => z.dormant) && a.zombies.some((z) => !z.dormant), 'both tiers are in play');
+  cancelActions(a, 'esc'); a.player.action = null; a.player.throwing = null;
+  const st = wire(snapshotSim(a));
+  const b = createSim(data, { seed: townOpts.seed, scenario: 'new_town', zombies: 0 });
+  restoreSim(b, st);
+  assert.equal(b.zombies.length, 250);
+  assert.equal(firstDiff(snapshotSim(a), snapshotSim(b)), null, 'the loaded town starts out the same');
+  assert.equal(firstDiff(dump(a), dump(b)), null, 'and so does everything else in it');
+  const base = a.tick;
+  for (let i = 0; i < 1000; i++) {
+    if (i === 500) { teleportPlayer(a, 150, 100); teleportPlayer(b, 150, 100); }
+    stepSim(a, input(base + i, a), DT);
+    stepSim(b, input(base + i, b), DT);
+    if (i % 125 === 124) {
+      assert.equal(firstDiff(snapshotSim(a), snapshotSim(b)), null, 'after ' + (i + 1) + ' more steps');
+      assert.equal(firstDiff(dump(a), dump(b)), null, 'after ' + (i + 1) + ' more steps (everything)');
+    }
+  }
+  assert.ok(a.zombies.some((z) => z.dormant));
+});

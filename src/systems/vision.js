@@ -46,6 +46,7 @@ export function playerSees(sim, x, y) {
 export function updateVision(sim) {
   let newly = null;
   for (const z of sim.zombies) {
+    if (z.dormant) { z.seenByPlayer = false; continue; }
     const was = z.seenByPlayer;
     z.seenByPlayer = sim.player.dead ? true : playerSees(sim, z.x, z.y);
     if (z.seenByPlayer && !was && z.state !== 'dead') newly = z;

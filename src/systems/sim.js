@@ -20,6 +20,8 @@ import { separate } from '../ai/crowd.js';
 import { emitNoise, pruneNoises } from './noise.js';
 import { updateVision, unseenSound } from './vision.js';
 import { spawnZombies } from './spawn.js';
+import { townCount } from './spawntown.js';
+import { updateTiers } from '../ai/lod.js';
 import { stepCombat } from './combat.js';
 import { stepBody } from './body.js';
 import { attachEventLog } from './eventlog.js';
@@ -117,9 +119,10 @@ export function createSim(data, opts = {}) {
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
   else placeWorldItems(sim, null);
   const sc = sim.scenario;
-  if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : data.files.zombies.spawn.count), sc && sc.spawnArea);
+  if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : world.districts ? townCount(world) : data.files.zombies.spawn.count), sc && sc.spawnArea);
   else if (opts.zombies !== null && opts.zombies !== undefined) spawnZombies(sim, Math.max(0, opts.zombies - sim.zombies.length));
   sim.stats.startMinutes = clock.minutes;
+  updateTiers(sim);
   // Where everyone started, so a restart can be checked against the first run.
   sim.startState = sim.zombies.map((z) => [z.x, z.y, z.health, z.state]);
   updateVision(sim);

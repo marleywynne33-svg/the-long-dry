@@ -185,6 +185,8 @@ export function buildWorld(data, mapId, seed, rng) {
   const defs = { furniture: f.furniture.types, props: f.props.types };
   /** Where each stamped block sits (the map screen and the loot guarantees use these). */
   w.blocks = [];
+  w.districts = map.districts || null;
+  w.spawnRules = map.spawn || null;
   for (const blk of map.blocks || []) {
     const sub = data.maps[blk.map];
     if (!sub) throw new Error('Map "' + mapId + '" stamps unknown block map "' + blk.map + '".');
