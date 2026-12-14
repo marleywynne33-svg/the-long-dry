@@ -16,6 +16,7 @@
   "chunkTiles": 8,
   "floorMaxScale": 4,
   "floorBakesPerFrame": 4,
+  "warmBakesPerFrame": 6, "warmMarginPx": 700, "warmMaxFrameSeconds": 0.02,
   "floorMissingBakesPerFrame": 1,
   "floorPrefetchPx": [384, 192],
   "floorBakePixelsPerFrame": 6000000,

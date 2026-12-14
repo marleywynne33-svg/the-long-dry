@@ -42,6 +42,7 @@ export class Renderer {
     this.camera = createCamera(this.cfg, 0, 0);
     this.view = new Float64Array(4);
     this.visible = [];
+    this.warmCursor = 0;
     this.time = 0;
     this.dpr = 1;
     this.stats = { drawables: 0, sorted: 0, pairs: 0, chunks: 0, ms: 0 };
@@ -203,6 +204,7 @@ export class Renderer {
       drawn++;
     }
     ctx.globalAlpha = 1;
+    if (dt < this.cfg.warmMaxFrameSeconds) this.warmAhead(view, cam.scale);
     this.stats.drawables = this.drawables.length;
     this.stats.sorted = drawn;
     this.stats.pairs = sorter.pairsTested;
@@ -224,6 +226,27 @@ export class Renderer {
     drawBodyDim(ctx, sim, this.canvas.width, this.canvas.height);
     drawScreenOverlays(ctx, this.fx, this.canvas.width, this.canvas.height, this.lowHealth, this.deathFade);
     if (nowMs !== undefined && typeof performance !== 'undefined') this.stats.ms = performance.now() - t0;
+  }
+
+  /**
+   * On a frame with time to spare, paint the pictures of things just outside the view (walls, furniture, props),
+   * a few a frame, so they are ready when you walk to them.
+   * @param {Float64Array|number[]} view [u0,v0,u1,v1] world px
+   * @param {number} scale device px per world px
+   * @returns {void}
+   */
+  warmAhead(view, scale) {
+    const m = this.cfg.warmMarginPx;
+    let left = this.cfg.warmBakesPerFrame;
+    const ds = this.drawables;
+    const n = ds.length, start = this.warmCursor % n;
+    for (let k = 0; k < n && left > 0; k++) {
+      const d = ds[(start + k) % n], q = d.rect;
+      if (!d.rec || q[2] < view[0] - m || q[0] > view[2] + m || q[3] < view[1] - m || q[1] > view[3] + m) continue;
+      if (this.sprites.warm(d.rec, scale)) left--;
+      this.warmCursor = start + k + 1;
+    }
+    if (left === this.cfg.warmBakesPerFrame) this.warmCursor = 0;
   }
 
   /**

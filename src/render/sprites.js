@@ -137,18 +137,41 @@ export class SpriteBank {
       ctx.restore();
       return;
     }
-    let c = rec.baked[bi];
-    if (!c) {
-      c = makeCanvas(w, h);
-      const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
-      g.setTransform(s, 0, 0, s, (1 - b[0] * s), (1 - b[1] * s));
-      rec.draw(g);
-      rec.baked[bi] = c;
-      this.bakes++;
-      this.pixels += w * h;
-      if (this.pixels > this.budgetPixels) this.evict();
-    }
+    const c = rec.baked[bi] || this.bake(rec, bi, b, w, h);
     ctx.drawImage(c, u + b[0] - 1 / s, v + b[1] - 1 / s, w / s, h / s);
+  }
+
+  /** Paint a sprite into its own canvas at a scale bucket. */
+  bake(rec, bi, b, w, h) {
+    const s = BUCKETS[bi];
+    const c = makeCanvas(w, h);
+    const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+    g.setTransform(s, 0, 0, s, (1 - b[0] * s), (1 - b[1] * s));
+    rec.draw(g);
+    rec.baked[bi] = c;
+    this.bakes++;
+    this.pixels += w * h;
+    if (this.pixels > this.budgetPixels) this.evict();
+    return c;
+  }
+
+  /**
+   * Bake a sprite's picture ahead of its first draw (so walking into a new street does not paint a hundred
+   * of them in one frame). Returns true if it painted something.
+   * @param {any} rec from register()
+   * @param {number} scale device pixels per world px
+   * @returns {boolean}
+   */
+  warm(rec, scale) {
+    if (rec.image) return false;
+    const bi = bucketIndex(scale, this.maxScale);
+    if (rec.baked[bi]) return false;
+    const b = this.bounds(rec), s = BUCKETS[bi];
+    const w = Math.ceil((b[2] - b[0]) * s) + 2, h = Math.ceil((b[3] - b[1]) * s) + 2;
+    if (w * h > this.maxPixels || w <= 2 || h <= 2) return false;
+    rec.used = this.frame;
+    this.bake(rec, bi, b, w, h);
+    return true;
   }
 
   /** Free baked canvases that have not been used for a while. */

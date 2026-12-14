@@ -420,3 +420,21 @@ test('town: save, load and the next 1,000 steps are identical with zombies cross
   }
   assert.ok(a.zombies.some((z) => z.dormant));
 });
+
+test('a real format-2 save file (a game in the town, with a map, markers and a crowd) still loads', async () => {
+  const text = readFileSync(new URL('./fixtures/save_v2.json', import.meta.url), 'utf8');
+  assert.equal(JSON.parse(text).format, 2, 'this is format 2: never regenerate it once format 3 exists');
+  const { mgr } = newManager();
+  const meta = await mgr.importText(text, 2);
+  assert.equal(meta.seed, 'fixture'); assert.equal(meta.mapId, 'carrow'); assert.equal(meta.permadeath, true);
+  const { sim, usedBackup } = await mgr.load(2);
+  assert.equal(usedBackup, false);
+  assert.equal(sim.tick, 1200);
+  assert.equal(sim.zombies.length, 60);
+  assert.ok(sim.zombies.some((z) => z.dormant) && sim.zombies.some((z) => !z.dormant), 'both tiers came back');
+  assert.ok(sim.explored.reduce((n, v) => n + v, 0) > 500, 'the explored ground came back');
+  assert.deepEqual(sim.markers.map((m) => [m.note, m.shape]), [['Tools here', 'circle'], ['Foodmart', 'square']]);
+  assert.ok(sim.known.length > 0);
+  run(sim, sim.tick, 300);
+  assert.equal(sim.player.dead, false);
+});
