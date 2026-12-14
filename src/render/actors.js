@@ -93,6 +93,7 @@ export function playerView(v, sim, alphaT, dt) {
   v.weapon = p.weapon ? p.weapon.type : null;
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null; v.weaponHead = w ? w.head || null : null;
   v.actionKind = 'none'; v.k = 0; v.lift = 0;
+  bodyLook(v, sim);
   if (p.sleep && !p.dead) { sleepingView(v, sim); return; }
   if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
   if (p.down) {
@@ -111,6 +112,20 @@ export function playerView(v, sim, alphaT, dt) {
   if (a.t < a.windup) { v.action = 'windup'; v.k = a.t / a.windup; }
   else if (a.t < a.windup + a.active) { v.action = 'strike'; v.k = (a.t - a.windup) / a.active; }
   else { v.action = 'recover'; v.k = Math.min(1, (a.t - a.windup - a.active) / a.recover); }
+}
+
+/** A limp from the worst hurt leg or foot; a hunch when exhausted or very ill (MILESTONE4.md). */
+function bodyLook(v, sim) {
+  const p = sim.player;
+  let limp = 0, side = 0;
+  for (const w of p.wounds || []) {
+    if (!/Leg$|Foot$/.test(w.part)) continue;
+    const k = w.type === 'fracture' ? (w.splinted ? 0.7 : 1) : 0.55;
+    if (k > limp) { limp = k; side = w.part.startsWith('left') ? 0 : 1; }
+  }
+  v.limp = limp; v.limpSide = side;
+  const n = p.needs || {};
+  v.hunch = n.tiredness >= 70 || n.sickness >= 75 ? 1 : n.tiredness >= 50 || n.sickness >= 50 ? 0.45 : 0;
 }
 
 /** Asleep: lying flat along the bed or couch (feet at the foot end), or where you dropped. */

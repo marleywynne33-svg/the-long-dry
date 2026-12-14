@@ -81,6 +81,21 @@
       "again": "Try again",
       "newSeed": "New seed",
       "menu": "Main menu"
+    },
+    "causes": {
+      "thirst": "You died of thirst {place}.",
+      "hunger": "You starved to death {place}.",
+      "heat": "The heat killed you {place}.",
+      "blood": "You bled to death {place}.",
+      "infection": "A wound went bad. The infection killed you {place}.",
+      "turning": "You turned {place}. The bite was always going to do it.",
+      "sickness": "Bad food or water finished you {place}.",
+      "fall": "You died {place}."
+    },
+    "illnessNotes": {
+      "zombie": "You were already infected. You would have turned.",
+      "bacterial": "One of your wounds had gone bad.",
+      "stomach": "You had food poisoning."
     }
   },
   "hud": {
@@ -522,5 +537,15 @@
     "hours": "{n} hours",
     "oneHour": "an hour",
     "minutes": "{n} minutes"
+  },
+  "deathLog": {
+    "ateRotten": "You ate {name} that had gone off.",
+    "drankCreek": "You drank from the creek.",
+    "condition": [
+      "You feel all right again.",
+      "You are hurt.",
+      "You are badly hurt.",
+      "You are in a critical way."
+    ]
   }
 }

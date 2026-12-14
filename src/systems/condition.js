@@ -17,12 +17,19 @@ export function initCondition(sim) {
   p.condition = 100;
   p.blood = 100;
   p.health = 100;
+  p.condIndex = 0;
   /** What has been wearing you down, most recent last: [{cause, at}] (for the death screen). */
   p.harm = [];
 }
 
-/** Keep player.health (the lower of the two) up to date. */
-function sync(p) { p.health = Math.min(p.condition, p.blood); }
+/** Keep player.health (the lower of the two) up to date, and announce a change of word. */
+function sync(sim) {
+  const p = sim.player;
+  p.health = Math.min(p.condition, p.blood);
+  const w = conditionWord(sim);
+  if (p.condIndex !== undefined && w.index !== p.condIndex) sim.bus.emit('conditionChanged', { index: w.index, was: p.condIndex, word: w.word });
+  p.condIndex = w.index;
+}
 
 /** Note what is doing the harm (merged with the last note if it is the same cause). */
 function note(sim, cause) {
@@ -45,7 +52,7 @@ export function loseCondition(sim, amount, cause, by) {
   if (p.dead || amount <= 0) return;
   p.condition = Math.max(0, p.condition - amount);
   note(sim, cause);
-  sync(p);
+  sync(sim);
   if (p.condition <= 0) die(sim, cause, by);
 }
 
@@ -60,7 +67,7 @@ export function loseBlood(sim, amount) {
   if (p.dead || amount <= 0) return;
   p.blood = Math.max(0, p.blood - amount);
   note(sim, 'blood');
-  sync(p);
+  sync(sim);
   if (p.blood <= 0) die(sim, 'blood', null);
 }
 
@@ -85,7 +92,7 @@ export function recover(sim, condition, blood) {
   if (p.dead) return;
   p.condition = Math.min(100, p.condition + Math.max(0, condition));
   p.blood = Math.min(100, p.blood + Math.max(0, blood));
-  sync(p);
+  sync(sim);
 }
 
 /**
@@ -118,7 +125,7 @@ export function setCondition(sim, condition, blood) {
   const p = sim.player;
   p.condition = Math.max(0, Math.min(100, condition));
   if (blood !== undefined) p.blood = Math.max(0, Math.min(100, blood));
-  sync(p);
+  sync(sim);
 }
 
 /**

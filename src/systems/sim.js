@@ -39,6 +39,7 @@ import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
 import { attachInventoryLog } from './invlog.js';
 import { attachBodyLog } from './bodylog.js';
+import { attachDeathLog } from './deathlog.js';
 import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
 
@@ -110,6 +111,7 @@ export function createSim(data, opts = {}) {
   attachEventLog(sim);
   attachInventoryLog(sim);
   attachBodyLog(sim);
+  attachDeathLog(sim);
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
   else placeWorldItems(sim, null);
   const sc = sim.scenario;

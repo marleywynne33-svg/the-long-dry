@@ -277,3 +277,4 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .sleep-bar { width: 400px; height: 14px; margin: 20px 0 30px; background: #0e0c0a; }
 .sleep-fill { height: 100%; width: 0; background: #82aa5c; }
 .btn.sleep-wake { padding: 13px 28px; }
+.death-note { margin: -6px 0 14px; color: var(--ink-dim); font-size: 15px; }
