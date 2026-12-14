@@ -25,7 +25,10 @@
     "grabbed": "{count} of them have hold of you.",
     "pulledDown": "You're pulled to the ground.",
     "shovedOff": "You shove them off and get up.",
-    "zombieHit": "One gets a hand on you."
+    "zombieHit": "One gets a hand on you.",
+    "locked": "Locked.",
+    "lockedCrowbar": "Locked. A crowbar would do it.",
+    "forced": "You force the door. It gives with a crack."
   },
   "hints": {
     "open": "Open",
@@ -211,7 +214,9 @@
       "nothingToTreat": "Nothing needs treating.",
       "noDressing": "You have no bandage or rag.",
       "doneLately": "You did that not long ago. Give it an hour.",
-      "asleep": "You are asleep. Press Esc to wake."
+      "asleep": "You are asleep. Press Esc to wake.",
+      "isLocked": "It is locked.",
+      "needCrowbar": "You need a crowbar."
     },
     "you": "You",
     "floor": "Floor",
@@ -280,7 +285,8 @@
       "painkillers": "Taking painkillers",
       "antibiotics": "Taking antibiotics",
       "tear": "Tearing into rags",
-      "pastime": "Passing the time"
+      "pastime": "Passing the time",
+      "force": "Forcing the door"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -326,7 +332,9 @@
       "takeAntibiotics": "Take a dose",
       "tearRags": "Tear into rags",
       "readPaper": "Read it",
-      "playCards": "Play patience"
+      "playCards": "Play patience",
+      "force": "Force with crowbar (8 s, loud)",
+      "locked": "Locked"
     },
     "log": {
       "more": "{n} more",
@@ -400,7 +408,8 @@
     "leftBehind": "Too heavy to take it all. Left behind: {list}.",
     "paused": "The game is paused. Press Space to carry on.",
     "howToStop": "Moving or being hit will stop you.",
-    "creekWater": "Muddy water in a waterhole. It could make you sick."
+    "creekWater": "Muddy water in a waterhole. It could make you sick.",
+    "doorLocked": "The door is locked. A crowbar would force it, noisily."
   },
   "health": {
     "title": "Health",

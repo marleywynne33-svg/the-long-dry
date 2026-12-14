@@ -1,10 +1,10 @@
 {
-  "_about": "Timed actions (MILESTONE3.md). Seconds are simulation seconds at 1x. Moving an item takes moveBase + movePerKg per kg moved, at most moveMax. Taking clothes or a bag off takes as long as putting them on (not in the brief). swap: picking up a weapon with E and readying it, in total (MILESTONE4.md). noise: metres of noise when the action starts. Moving, damage, attacking, shoving or Esc cancels the whole queue; a cancelled action changes nothing.",
+  "_about": "Timed actions (MILESTONE3.md). Seconds are simulation seconds at 1x. Moving an item takes moveBase + movePerKg per kg moved, at most moveMax. Taking clothes or a bag off takes as long as putting them on (not in the brief). swap: picking up a weapon with E and readying it, in total (MILESTONE4.md). noise: metres of noise when the action starts. force: forcing a locked door with a crowbar (Milestone 5), loud at the start and when it gives. Moving, damage, attacking, shoving or Esc cancels the whole queue; a cancelled action changes nothing.",
   "seconds": {
     "search": 1.5, "moveBase": 0.5, "movePerKg": 0.5, "moveMax": 4,
     "equip": 0.8, "unequip": 0.5, "swap": 0.8, "wear": 2, "wearBag": 1.5, "takeOff": 2, "takeOffBag": 1.5,
-    "openTinOpener": 4, "openTinKnife": 8, "eat": 4, "drink": 2, "refill": 2
+    "force": 8, "openTinOpener": 4, "openTinKnife": 8, "eat": 4, "drink": 2, "refill": 2
   },
-  "noise": { "search": 3, "openTinKnife": 6 },
+  "noise": { "search": 3, "openTinKnife": 6, "forceDoor": 12 },
   "maxQueue": 40
 }

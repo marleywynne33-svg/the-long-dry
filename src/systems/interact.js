@@ -5,8 +5,9 @@
  * or opened in the inventory window once searched. Keeps sim.focus on what E would act on, so the
  * interface can show a hint.
  */
-import { findReachableDoor, toggleDoor } from '../world/doors.js';
-import { doorCentre } from '../world/doorgeom.js';
+import { findReachableDoor, toggleDoor, setDoorOpen } from '../world/doors.js';
+import { doorCentre, sideOfDoor } from '../world/doorgeom.js';
+import { emitNoise } from './noise.js';
 import { itemInReach } from './items.js';
 import { containersInReach, nearestPoint, getContainer, inReach, itemReachable } from './containers.js';
 import { searchOrOpen, queueMove, applyCommands } from './commands.js';
@@ -33,8 +34,26 @@ export function useDoor(sim, door) {
   }
   sim.bus.emit('door', { door, action: 'blocked', reason: res.reason, x: c.x, y: c.y });
   const msgs = sim.data.files.text.messages;
-  sim.bus.emit('message', { text: res.reason === 'inDoorway' ? msgs.inDoorway : res.reason === 'broken' ? msgs.broken : msgs.blocked, tone: 'info' });
+  const hasBar = sim.player.inv.some((i) => i.id === 'crowbar');
+  sim.bus.emit('message', { text: res.reason === 'inDoorway' ? msgs.inDoorway : res.reason === 'broken' ? msgs.broken : res.reason === 'locked' ? (hasBar ? msgs.lockedCrowbar : msgs.locked) : msgs.blocked, tone: 'info' });
   return false;
+}
+
+/**
+ * Break a locked door's lock with a crowbar (the 8 s bar has filled): it is unlocked and swings open
+ * away from you, with a crack that carries 12 m.
+ * @param {any} sim
+ * @param {any} door
+ * @returns {void}
+ */
+export function forceDoor(sim, door) {
+  const p = sim.player, c = doorCentre(door);
+  door.locked = false;
+  const swing = -sideOfDoor(door, p.x, p.y);
+  setDoorOpen(sim.world, door, true, swing);
+  emitNoise(sim, c.x, c.y, sim.data.files.actions.noise.forceDoor, 'forceDoor');
+  sim.bus.emit('door', { door, action: 'open', x: c.x, y: c.y });
+  sim.bus.emit('message', { text: sim.data.files.text.messages.forced, tone: 'info' });
 }
 
 /**

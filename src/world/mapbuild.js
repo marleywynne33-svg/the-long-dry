@@ -5,7 +5,7 @@
 import { createWorld, ensureLevel, tileIndex, inBounds, edgeIndexN, edgeIndexW } from './world.js';
 import { layFence, placeOpening } from './fences.js';
 import { stampBuilding } from './templates.js';
-import { placeProp } from './objects.js';
+import { placeProp, placeFurniture } from './objects.js';
 import { buildColliders } from './colliders.js';
 import { compassToAngle } from './orient.js';
 import { valueNoise, nextFloat } from '../core/random.js';
@@ -39,6 +39,8 @@ export function applyTerrainOp(w, op, z = 0, ox = 0, oy = 0) {
     const [rx, ry, rw, rh] = op.rect, x0 = rx + ox, y0 = ry + oy;
     for (let y = y0; y < y0 + rh; y++) for (let x = x0; x < x0 + rw; x++) paint(w, L, x, y, t);
     if (op.roadLine !== undefined) w.roadLines.push({ y: op.roadLine + oy, x0, x1: x0 + rw });
+    // A dashed line down a road that runs north to south: roadLineX is its x.
+    if (op.roadLineX !== undefined) w.roadLines.push({ x: op.roadLineX + ox, y0, y1: y0 + rh });
   } else if (op.op === 'noise') {
     const [rx, ry, rw, rh] = op.rect, x0 = rx + ox, y0 = ry + oy;
     for (let y = y0; y < y0 + rh; y++) {
@@ -133,13 +135,20 @@ function stampMap(w, data, map, ox, oy, defs, rng) {
   for (const b of map.buildings || []) {
     const t = data.buildings[b.template];
     if (!t) throw new Error('Map "' + map.id + '" uses unknown building "' + b.template + '".');
-    stampBuilding(w, t, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
+    // A map entry may recolour a template: wall (an exterior wall type) and roof (a colour), and `sign` (text).
+    const tt = b.wall || b.roof ? { ...t, exteriorWall: b.wall || t.exteriorWall, roofs: (t.roofs || []).map((r) => (b.roof && r.recolour !== false ? { ...r, color: b.roof } : r)) } : t;
+    stampBuilding(w, tt, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
   }
   for (const fence of map.fences || []) {
     layFence(w, fence.type, fence.path.map(([x, y]) => [x + ox, y + oy]), 0);
     for (const g of fence.gates || []) placeOpening(w, { side: g.edge, x: g.at[0] + ox, y: g.at[1] + oy, kind: 'gate', hinge: g.hinge, name: g.name }, 0);
   }
   for (const p of map.props || []) placeProp(w, defs.props, p.type, p.at[0] + ox, p.at[1] + oy, p.rot || 0);
+  // Scenery furniture standing outdoors (cars, headstones, rail, silos): {type, at, face, repeat: {n, dx, dy}}.
+  for (const f of map.furniture || []) {
+    const rep = f.repeat || { n: 1, dx: 0, dy: 0 };
+    for (let i = 0; i < rep.n; i++) placeFurniture(w, defs.furniture, f.type, f.at[0] + ox + rep.dx * i, f.at[1] + oy + rep.dy * i, f.face || 'S', {});
+  }
   for (const s of map.scatter || []) {
     const [x0, y0, rw, rh] = s.rect;
     scatterProps(w, { ...s, rect: [x0 + ox, y0 + oy, rw, rh] }, defs.props, rng);

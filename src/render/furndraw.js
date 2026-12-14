@@ -92,6 +92,24 @@ function drawDecal(ctx, def, face, box, dc, rc) {
   }
   const seen = orientFace(dc.face, face);
   if (seen !== 'px' && seen !== 'py') return;
+  if (dc.type === 'faceText') {
+    // Lettering on a face: {at: [along, z] of the text's middle, text, size (letter height, m), c, spacing (px at 100x)}.
+    // The face's own axes (along it, and up) are mapped onto the screen, so the letters follow the wall.
+    const A = facePoint(def, face, box, dc.face, dc.at[0], dc.at[1]);
+    const B = facePoint(def, face, box, dc.face, dc.at[0] + 1, dc.at[1]);
+    const C = facePoint(def, face, box, dc.face, dc.at[0], dc.at[1] + 1);
+    ctx.save();
+    ctx.transform(B[0] - A[0], B[1] - A[1], C[0] - A[0], C[1] - A[1], A[0], A[1]);
+    ctx.scale(0.01, -0.01);
+    ctx.font = '700 ' + Math.round(dc.size * 100) + 'px "Segoe UI", "Noto Sans", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = (dc.spacing ?? 6) + 'px';
+    ctx.fillStyle = dc.c;
+    ctx.fillText(dc.text, 0, 0);
+    ctx.restore();
+    return;
+  }
   ctx.beginPath();
   if (dc.type === 'faceRect') {
     const [a0, z0, a1, z1] = dc.rect;

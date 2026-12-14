@@ -263,8 +263,26 @@ export class FloorCache {
     if (!r) return;
     g.fillStyle = r.color;
     for (const line of this.w.roadLines) {
-      if (line.y < y0 - 1 || line.y > y1 + 1) continue;
       const period = r.dash + r.gap;
+      if (line.x !== undefined) {
+        // North to south: dashes run along y at a fixed x.
+        if (line.x < x0 - 1 || line.x > x1 + 1) continue;
+        const hx = r.width / 2;
+        g.fillStyle = r.color;
+        for (let y = line.y0 + r.gap / 2; y < line.y1; y += period) {
+          if (y + r.dash < y0 - 1 || y > y1 + 1) continue;
+          const a = y, b = Math.min(line.y1, y + r.dash);
+          g.beginPath();
+          g.moveTo(((line.x - hx) - a) * HW, ((line.x - hx) + a) * HH);
+          g.lineTo(((line.x - hx) - b) * HW, ((line.x - hx) + b) * HH);
+          g.lineTo(((line.x + hx) - b) * HW, ((line.x + hx) + b) * HH);
+          g.lineTo(((line.x + hx) - a) * HW, ((line.x + hx) + a) * HH);
+          g.closePath();
+          g.fill();
+        }
+        continue;
+      }
+      if (line.y < y0 - 1 || line.y > y1 + 1) continue;
       for (let x = line.x0 + r.gap / 2; x < line.x1; x += period) {
         if (x + r.dash < x0 - 1 || x > x1 + 1) continue;
         const a = x, b = Math.min(line.x1, x + r.dash), hy = r.width / 2;

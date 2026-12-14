@@ -94,3 +94,47 @@ export function validateWorld(w, r) {
   }
   return problems;
 }
+
+/**
+ * Town-wide checks (Milestone 5): no two buildings overlap and all lie on the map, and every container
+ * (furniture or prop that holds things) has somewhere to stand within reach, reachable from the start.
+ * Doors are treated as open (a locked one can be forced), as in validateWorld.
+ * @param {import('./world.js').World} w
+ * @param {number} r body radius
+ * @param {number} reach how far you can reach a container from (data/loot.json reach)
+ * @returns {string[]} problems in plain language
+ */
+export function validateTown(w, r, reach) {
+  const problems = [];
+  const bs = w.buildings;
+  for (const b of bs) {
+    if (b.x < 0 || b.y < 0 || b.x + b.w > w.width || b.y + b.h > w.height) problems.push('Building ' + b.id + ' is not wholly on the map.');
+  }
+  for (let i = 0; i < bs.length; i++) {
+    for (let j = i + 1; j < bs.length; j++) {
+      const a = bs[i], c = bs[j];
+      if (a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h) problems.push('Buildings overlap: ' + a.id + ' and ' + c.id + '.');
+    }
+  }
+  const grid = reachableGrid(w, w.start.x, w.start.y, r);
+  const at = (x, y) => x >= 0 && y >= 0 && grid.reached[Math.round(y / grid.step) * grid.cols + Math.round(x / grid.step)] === 1;
+  const standable = (box) => {
+    // Any reached half-metre point within reach of the box.
+    const x0 = box[0] - reach, x1 = box[2] + reach, y0 = box[1] - reach, y1 = box[3] + reach;
+    for (let y = Math.ceil(y0 / grid.step) * grid.step; y <= y1; y += grid.step) {
+      for (let x = Math.ceil(x0 / grid.step) * grid.step; x <= x1; x += grid.step) {
+        const px = Math.max(box[0], Math.min(box[2], x)), py = Math.max(box[1], Math.min(box[3], y));
+        if (Math.hypot(px - x, py - y) <= reach && at(x, y)) return true;
+      }
+    }
+    return false;
+  };
+  for (const f of w.furniture) if (f.def.container && !standable(f.collide)) problems.push('Container ' + f.type + ' #' + f.id + ' at ' + f.x + ',' + f.y + ' has nowhere to stand.');
+  for (const p of w.props) {
+    if (!p.def.container) continue;
+    const box = p.collide && p.collide.rect ? p.collide.rect : [p.x - 0.3, p.y - 0.3, p.x + 0.3, p.y + 0.3];
+    if (!standable(box)) problems.push('Container ' + p.type + ' #' + p.id + ' at ' + p.x + ',' + p.y + ' has nowhere to stand.');
+  }
+  return problems;
+}
+

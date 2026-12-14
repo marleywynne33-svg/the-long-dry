@@ -114,3 +114,51 @@ test('a new game is in Carrow Creek; scenarios without a map stay on the old tes
   assert.equal(createSim(data, { seed: 'x', zombies: 0, scenario: 'yard' }).world.mapId, 'homestead');
   assert.equal(createSim(data, { seed: 'x', zombies: 0 }).world.mapId, 'homestead');
 });
+
+test('a locked door says Locked, and a crowbar forces it in 8 s with 12 m of noise at the start and when it gives', async () => {
+  const { stepSim, emptyInput } = await import('../src/systems/sim.js');
+  const { doorChoices } = await import('../src/systems/choices.js');
+  const { makeItem } = await import('../src/entities/items.js');
+  const sim = createSim(data, { seed: 'locks', zombies: 0, scenario: 'inside' });
+  const door = sim.world.doors.find((d) => d.name === 'Back door');
+  door.locked = true;
+  const c = { x: door.x + (door.side === 'N' ? 0.5 : 0), y: door.y + (door.side === 'N' ? 0 : 0.5) };
+  sim.player.x = c.x + (door.side === 'N' ? 0 : 0.7); sim.player.y = c.y + (door.side === 'N' ? 0.7 : 0);
+  const noises = [], msgs = [];
+  sim.bus.on('noise', (e) => noises.push([e.kind, e.radius]));
+  sim.bus.on('message', (e) => msgs.push(e.text));
+  const ch = doorChoices(sim, door, true);
+  assert.equal(ch.options[0].label, 'Locked'); assert.equal(ch.options[0].ok, false);
+  const force = () => ch.options.find((o) => o.label.startsWith('Force'));
+  assert.equal(force().ok, false); assert.equal(force().why, 'You need a crowbar.');
+  sim.player.inv.push(makeItem(sim, 'crowbar'));
+  const ch2 = doorChoices(sim, door, true);
+  assert.equal(ch2.options.find((o) => o.label.startsWith('Force')).ok, true);
+  // E on a locked door says so (and hints at the crowbar once you carry one).
+  stepSim(sim, { ...emptyInput(), commands: [{ do: 'door', index: sim.world.doors.indexOf(door) }] }, 1 / 30);
+  assert.equal(door.open, false);
+  stepSim(sim, { ...emptyInput(), commands: [{ do: 'force', index: sim.world.doors.indexOf(door) }] }, 1 / 30);
+  assert.deepEqual(noises.at(-1), ['forceDoor', 12], 'noise as it starts');
+  for (let i = 0; i < 30 * 7.8; i++) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(door.locked, true, 'not yet at 7.8 s');
+  for (let i = 0; i < 30 * 0.5; i++) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(door.locked, false); assert.equal(door.open, true);
+  assert.equal(noises.filter(([k]) => k === 'forceDoor').length, 2, 'and again when it gives');
+  assert.ok(msgs.includes('You force the door. It gives with a crack.'));
+});
+
+test('walking away cancels forcing a door: the door stays locked', async () => {
+  const { stepSim, emptyInput } = await import('../src/systems/sim.js');
+  const { makeItem } = await import('../src/entities/items.js');
+  const sim = createSim(data, { seed: 'locks2', zombies: 0, scenario: 'inside' });
+  const door = sim.world.doors.find((d) => d.name === 'Back door');
+  door.locked = true;
+  sim.player.x = door.x + (door.side === 'N' ? 0.5 : 0.7); sim.player.y = door.y + (door.side === 'N' ? 0.7 : 0.5);
+  sim.player.inv.push(makeItem(sim, 'crowbar'));
+  stepSim(sim, { ...emptyInput(), commands: [{ do: 'force', index: sim.world.doors.indexOf(door) }] }, 1 / 30);
+  for (let i = 0; i < 60; i++) stepSim(sim, emptyInput(), 1 / 30);
+  const inp = emptyInput(); inp.moveX = 1;
+  stepSim(sim, inp, 1 / 30);
+  for (let i = 0; i < 30 * 10; i++) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(door.locked, true);
+});

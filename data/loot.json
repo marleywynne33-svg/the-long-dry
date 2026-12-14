@@ -2,6 +2,38 @@
   "_about": "Containers and loot (MILESTONE3.md). kinds: what each furniture or prop container is called and how many kg it holds. Each room type has one table; an entry has a chance (its weight when picking), a quantity range and, optionally, the container kinds or furniture types it can be found in. A container gets 0 to 5 items (count weights below; up to maxStacks stacks, 8 when plentiful); about 1 in 5 is empty. scarcity multiplies quantities (stochastic rounding). Guarantees are added at every scarcity. Contents are decided on first search from the game seed plus the container id.",
   "reach": 1.6,
   "kinds": {
+      "aisle": {
+          "name": "Shop shelves",
+          "capacity": 25
+      },
+      "display_fridge": {
+          "name": "Drinks fridge",
+          "capacity": 30
+      },
+      "till": {
+          "name": "Till",
+          "capacity": 5
+      },
+      "crate": {
+          "name": "Crates",
+          "capacity": 40
+      },
+      "rack": {
+          "name": "Rack",
+          "capacity": 30
+      },
+      "cabinet": {
+          "name": "Cabinet",
+          "capacity": 15
+      },
+      "locker": {
+          "name": "Locker",
+          "capacity": 20
+      },
+      "tip": {
+          "name": "Rubbish heap",
+          "capacity": 40
+      },
       "drawer": {
           "name": "Drawers",
           "capacity": 8
