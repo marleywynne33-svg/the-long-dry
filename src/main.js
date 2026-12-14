@@ -14,6 +14,7 @@ import { Game } from './ui/game.js';
 import { Hud } from './ui/hud.js';
 import { WindowManager } from './ui/windows.js';
 import { mainMenu, pauseMenu, controlsBody, settingsBody, deathScreen } from './ui/menus.js';
+import { buildMainMenu } from './ui/mainmenu.js';
 import { deathSummary } from './systems/eventlog.js';
 import { installErrorPanel, showError } from './ui/errors.js';
 import { loadSettings, saveSettings } from './save/settings.js';
@@ -26,6 +27,7 @@ import { addPlaceholders } from './debug/stress.js';
 import { ensureFresh } from './ui/fresh.js';
 import { BUILD } from './core/build.js';
 import { ItemUI } from './ui/itemui.js';
+import { MapScreen } from './ui/mapscreen.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -49,7 +51,6 @@ installErrorPanel(() => versionText, (err) => { state.errors.push(String((err &&
 const LATER = {
   crafting: 'Crafting arrives in Milestone 6.',
   skills: 'Skills arrive in Milestone 6.',
-  map: 'The map arrives in Milestone 5.',
 };
 
 async function main() {
@@ -90,6 +91,8 @@ async function main() {
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
+  const mapScreen = new MapScreen(windows, data.files, () => state.game);
+  state.mapScreen = mapScreen;
   input.onContext = (x, y) => { if (state.screen === 'game' && !pauseEl) items.rightClick(x, y); };
   let game = null;
   let menuEl = null, pauseEl = null;
@@ -111,13 +114,18 @@ async function main() {
   const NEW_GAME = params.map === 'homestead' ? 'start' : 'new_town';
   let run = { scenario: NEW_GAME, seed: newSeed() };
   let deathEl = null;
+  /** What the New game screen chose, so Try again after dying plays the same sort of game. */
+  let lastChoice = {};
 
   /** @param {{sim?:any, slot?:number|null, permadeath?:boolean, id?:string, owns?:boolean}} [extra] a loaded game, or the slot a new game saves into */
   const makeGame = (scenario, paused, seed, extra = {}) => {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null, mapId: params.map || null, ...extra }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    // The URL (?zombies=, ?loot=, ?infection=) wins over the New game screen: it is for testing.
+    const choice = { zombies: params.zombies ?? extra.zombies, loot: params.loot || extra.loot || null, infection: params.infection || extra.infection || null };
+    game = new Game(data, { seed, scenario, mapId: params.map || null, ...extra, ...choice }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    lastChoice = { zombies: extra.zombies, loot: extra.loot || null, infection: extra.infection || null };
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
@@ -138,7 +146,7 @@ async function main() {
     if (!idb.available() || !(navigator.storage && navigator.storage.estimate)) return;
     navigator.storage.estimate().then((e) => { if (e && e.quota && e.quota < 500 * 1024 * 1024) hud.log(T.incognito, 'warn'); }).catch(() => {});
   };
-  const newGame = (seed) => { makeGame(NEW_GAME, true, seed, { slot: 1, permadeath: true }); warnIfPrivate(); };
+  const newGame = (seed, o = {}) => { makeGame(NEW_GAME, true, seed, { slot: o.slot || 1, permadeath: o.permadeath !== false, zombies: o.zombies, loot: o.loot, infection: o.infection }); warnIfPrivate(); };
 
   /** Load a slot and carry on from it (paused, so you can look round first). */
   const loadSlot = async (slot) => {
@@ -169,7 +177,7 @@ async function main() {
     await loadSlot(game.slot);
   };
 
-  const showMenu = () => {
+  const showMenu = async () => {
     state.screen = 'menu';
     windows.closeAll();
     if (pauseEl) { pauseEl.remove(); pauseEl = null; }
@@ -177,12 +185,14 @@ async function main() {
     makeGame(NEW_GAME, true, params.seed || 'carrow-creek');
     hud.root.hidden = true;
     input.enabled = false;
-    menuEl = mainMenu(data.files, {
-      onNew: () => { newGame(newSeed()); startPlaying(true); autosaver.save('start', true); },
-      onSettings: openSettings,
-      onControls: openControls,
+    if (menuEl) { menuEl.remove(); menuEl = null; }
+    const el = await buildMainMenu(data.files, {
+      saves, say, T, loadSlot, openSettings, newSeed,
+      start: (o) => { newGame(o.seed || newSeed(), o); startPlaying(true); autosaver.save('start', true); },
     });
-    uiRoot.appendChild(menuEl);
+    if (state.screen !== 'menu') return;
+    menuEl = el;
+    uiRoot.appendChild(el);
     audio.menuDrone(true);
   };
 
@@ -208,7 +218,7 @@ async function main() {
     // A new game starts paused and is unpaused with its intro line; a test scenario just runs.
     const fresh = run.scenario === NEW_GAME;
     // A new game keeps its slot and its permadeath choice when you try again.
-    const keep = fresh && game.slot != null ? { slot: game.slot, permadeath: game.permadeath } : {};
+    const keep = fresh && game.slot != null ? { slot: game.slot, permadeath: game.permadeath, ...lastChoice } : {};
     const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed, keep); startPlaying(fresh); if (fresh && keep.slot != null) autosaver.save('start', true); };
     deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
       onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),
@@ -236,12 +246,17 @@ async function main() {
     state.wasPaused = game.paused;
     game.setPaused(true);
     input.enabled = false;
+    const keptInSlot = game.slot != null;
     pauseEl = pauseMenu({
       onResume: () => closePause(true),
+      onSave: keptInSlot ? async () => { await quickSave(); } : null,
+      onSaveQuit: keptInSlot ? async () => {
+        if (await autosaver.save('manual', true)) { closePause(); showMenu(); } else hud.log(data.files.text.menus.saveQuitFailed, 'warn');
+      } : null,
       onSettings: openSettings,
       onControls: openControls,
       onQuit: () => { closePause(); showMenu(); },
-    });
+    }, data.files.text.menus);
     uiRoot.appendChild(pauseEl);
   };
 
@@ -279,6 +294,7 @@ async function main() {
     if (action === 'attack' && items.takeSwallow()) return true;
     if (action === 'inventory') { items.inv.toggle(); return true; }
     if (action === 'health') { items.health.toggle(); return true; }
+    if (action === 'map') { mapScreen.toggle(); return true; }
     if (action === 'quicksave') { quickSave(); return true; }
     if (action === 'quickload') { quickLoad(); return true; }
     if (LATER[action]) { hud.log(LATER[action]); return true; }
@@ -318,13 +334,13 @@ async function main() {
 
   if (boot) boot.style.display = 'none';
   if (params.load) {
-    showMenu();
+    await showMenu();
     if (!(await loadSlot(params.load))) hud.root.hidden = true;
   } else if (params.scenario) {
     makeGame(params.scenario, false, newSeed());
     startPlaying(false);
   } else {
-    showMenu();
+    await showMenu();
   }
   if (params.debug) { debug.toggle(true); applySettings(); }
   state.ready = true;

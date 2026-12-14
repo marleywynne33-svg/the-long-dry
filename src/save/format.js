@@ -6,18 +6,21 @@
  */
 import { checksum } from './encode.js';
 
-/** The format this game writes. 1: the first (Milestone 5). */
-export const FORMAT = 1;
+/** The format this game writes. 1: the first (Milestone 5). 2: the map screen's explored ground, known buildings and markers. */
+export const FORMAT = 2;
 
 /** The marker every save file carries. */
 export const GAME_ID = 'the-long-dry';
 
 /**
  * Migrations from one format to the next: MIGRATIONS[n] turns a format n payload into format n + 1.
- * Each changes the payload in place. (None yet; Milestone 5's map screen adds the first.)
+ * Each changes the payload in place.
  * @type {Object<number, (payload: any) => void>}
  */
-export const MIGRATIONS = {};
+export const MIGRATIONS = {
+  // 1 -> 2: the map screen. An older game has explored nothing, known no names and made no markers.
+  1: (payload) => { Object.assign(payload.state, { explored: null, known: [], markers: [], nextMarker: 1 }); },
+};
 
 /** Something wrong with a save, with a kind for the interface to act on. */
 export class SaveError extends Error {

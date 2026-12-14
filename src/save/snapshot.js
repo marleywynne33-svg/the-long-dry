@@ -17,13 +17,13 @@ import { getContainer } from '../systems/containers.js';
 import { setDoorOpen } from '../world/doors.js';
 
 /** The top-level state of sim that a save holds. */
-export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death'];
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker'];
 
 /** Saved keys that only exist once the game has first used them (a load must not invent them). */
 export const LAZY_KEYS = ['nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
 
 /** The top-level state of sim that a load rebuilds or recomputes instead (a test makes sure nothing is in neither list). */
-export const REBUILT_KEYS = ['data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid'];
+export const REBUILT_KEYS = ['exploredCols', 'exploredRows', 'data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid'];
 
 /** A door or window as an index, so it can be found again in the rebuilt world. */
 function refOf(w, b) {
@@ -87,6 +87,7 @@ export function snapshotSim(sim) {
     stats: encode({ ...sim.stats }, 'stats'),
     flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
     death: sim.death ? encode(sim.death, 'death') : null,
+    explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked })),
     windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake })),
@@ -146,5 +147,10 @@ export function restoreSim(sim, st) {
     getContainer(sim, c.id).items = decode(c.items);
     void tx; void ty;
   }
+  // What you have seen and marked (a save from before the map screen has none: you start with nothing).
+  if (st.explored && decode(st.explored).length === sim.explored.length) sim.explored.set(decode(st.explored));
+  sim.known = Array.isArray(st.known) ? [...st.known] : [];
+  sim.markers = st.markers ? decode(st.markers) : [];
+  sim.nextMarker = st.nextMarker || 1 + sim.markers.reduce((n, m) => Math.max(n, m.id), 0);
   sim.focus = null;
 }

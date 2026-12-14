@@ -107,6 +107,12 @@ export function layOutTown(templates) {
   m.terrain = terrain; m.buildings = buildings; m.furniture = furniture; m.props = props; m.scatter = scatter; m.fences = fences;
   // The old map's road barriers (a wall of props at the Pryor road's east end) are hidden so you can leave.
   m.blocks[0].hide = [{ type: 'barrier', rect: [100, 74, 108, 86] }];
+  // Street names, for the save slots and the log ("on Main Street").
+  m.streets = [
+    { name: 'Main Street', rect: [20, 120, 300, 8] }, { name: 'Station Road', rect: [196, 28, 8, 222] }, { name: 'Wattle Street', rect: [92, 75, 104, 6] },
+    { name: 'Kurrajong Street', rect: [92, 170, 104, 6] }, { name: 'Silo Road', rect: [204, 56, 100, 6] }, { name: 'Pryor link road', rect: [60, 128, 8, 64] },
+    { name: 'Carrow Creek Road', rect: [128, 184, 8, 92] },
+  ];
   // Where the zombies start (Milestone 5): about 250 in all. `inside` is the share that wait indoors.
   // Overlapping rectangles are fine: they only say where to look for a spot.
   m.districts = [

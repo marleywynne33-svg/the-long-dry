@@ -186,6 +186,7 @@ export function buildWorld(data, mapId, seed, rng) {
   /** Where each stamped block sits (the map screen and the loot guarantees use these). */
   w.blocks = [];
   w.districts = map.districts || null;
+  w.streets = map.streets || null;
   w.spawnRules = map.spawn || null;
   for (const blk of map.blocks || []) {
     const sub = data.maps[blk.map];

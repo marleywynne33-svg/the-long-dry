@@ -20,39 +20,47 @@ export function versionLine(v) {
 }
 
 /**
- * Build the main menu overlay.
+ * Build the main menu overlay (reference 20): the title, five buttons on the left and a panel on the right
+ * for Load game, New game or Import. Continue is left out when there is no save.
  * @param {any} files data files (text, version)
- * @param {{onNew: () => void, onSettings: () => void, onControls: () => void}} cb
+ * @param {{hasSave: boolean, onContinue: () => void, onNew: () => void, onLoad: () => void, onImport: () => void, onSettings: () => void}} cb
  * @returns {HTMLElement}
  */
 export function mainMenu(files, cb) {
-  const t = files.text;
-  return el('div', { class: 'menu-screen' },
-    el('div', { class: 'menu-card' },
-      el('h1', { class: 'title' }, t.title),
-      el('p', { class: 'tagline' }, t.tagline),
-      el('div', { class: 'menu-buttons' },
-        el('button', { class: 'btn btn-big', onclick: cb.onNew, autofocus: true }, 'New game'),
-        el('button', { class: 'btn btn-big', disabled: true, title: 'Saving and loading arrive in Milestone 5' }, 'Continue'),
-        el('button', { class: 'btn btn-big', onclick: cb.onSettings }, 'Settings'),
-        el('button', { class: 'btn btn-big', onclick: cb.onControls }, 'Controls')),
-      el('p', { class: 'menu-note' }, t.milestoneNote),
-      el('p', { class: 'version' }, versionLine(files.version))));
+  const t = files.text, T = t.menus;
+  const btn = (label, fn, o = {}) => el('button', { class: 'btn btn-big', onclick: fn, ...o }, label);
+  return el('div', { class: 'menu-screen menu-main' },
+    el('h1', { class: 'title menu-title' }, t.title),
+    el('div', { class: 'menu-columns' },
+      el('div', { class: 'menu-left' },
+        el('div', { class: 'menu-buttons' },
+          cb.hasSave ? btn(T.continue, cb.onContinue, { 'data-menu': 'continue' }) : null,
+          btn(T.newGame, cb.onNew, { 'data-menu': 'new', autofocus: true }),
+          btn(T.loadGame, cb.onLoad, { 'data-menu': 'load' }),
+          btn(T.importSave, cb.onImport, { 'data-menu': 'import' }),
+          btn(T.settings, cb.onSettings, { 'data-menu': 'settings' })),
+        el('p', { class: 'menu-note' }, t.milestoneNote)),
+      el('div', { class: 'menu-right' })),
+    el('p', { class: 'version menu-version' }, versionLine(files.version)));
 }
 
 /**
  * Build the pause menu overlay.
- * @param {{onResume: () => void, onSettings: () => void, onControls: () => void, onQuit: () => void}} cb
+ * @param {{onResume: () => void, onSave: (() => void)|null, onSaveQuit: (() => void)|null, onSettings: () => void, onControls: () => void, onQuit: () => void}} cb
+ *   onSave and onSaveQuit are null for a game that is not kept in a slot (a test scenario)
+ * @param {any} [T] data/text.json menus
  * @returns {HTMLElement}
  */
-export function pauseMenu(cb) {
+export function pauseMenu(cb, T = { pauseSave: 'Save', pauseSaveQuit: 'Save and quit to menu' }) {
   return el('div', { class: 'menu-screen dim' },
     el('div', { class: 'menu-card small' },
       el('h2', {}, 'Paused'),
       el('div', { class: 'menu-buttons' },
         el('button', { class: 'btn btn-big', onclick: cb.onResume }, 'Resume'),
+        cb.onSave ? el('button', { class: 'btn btn-big', 'data-menu': 'save', onclick: cb.onSave }, T.pauseSave) : null,
         el('button', { class: 'btn btn-big', onclick: cb.onSettings }, 'Settings'),
         el('button', { class: 'btn btn-big', onclick: cb.onControls }, 'Controls'),
+        cb.onSaveQuit ? el('button', { class: 'btn btn-big', 'data-menu': 'savequit', onclick: cb.onSaveQuit }, T.pauseSaveQuit) : null,
         el('button', { class: 'btn btn-big', onclick: cb.onQuit }, 'Quit to main menu')),
       el('p', { class: 'menu-note' }, 'Esc closes this menu.')));
 }

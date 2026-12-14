@@ -51,7 +51,7 @@ let s = await S();
 check('main menu shows first, game paused behind it', s.screen === 'menu' && s.speed === 0 && s.hudHidden);
 const version = await page.textContent('.version');
 check('version and date on the main menu', /Version 0\.\d+\.\d+ [\s\S]*Updated \d/.test(version || ''), version);
-await page.click('.menu-card button:has-text("New game")');
+await page.click('[data-menu="new"]'); await page.click('.ng-go .btn');
 await page.waitForTimeout(300);
 s = await S();
 check('New game starts play at 1x with the HUD', s.screen === 'game' && s.speed === 1 && !s.hudHidden);

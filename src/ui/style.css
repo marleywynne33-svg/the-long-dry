@@ -282,3 +282,67 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 /* The small Saved note. */
 .hud-saved { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
   background: var(--panel); border: 1px solid var(--edge-dim); padding: 4px 14px; font-size: 14px; color: var(--ink-dim); pointer-events: none; }
+
+/* Map screen (reference 19) */
+.map-body { display: flex; gap: 14px; align-items: stretch; padding: 0; }
+.win-body:has(.map-body) { padding: 10px; }
+.map-canvas { display: block; background: #12110e; border: 1px solid var(--edge-dim); cursor: grab; image-rendering: auto; }
+.map-canvas:active { cursor: grabbing; }
+.map-legend { width: 230px; flex: none; border: 1px solid var(--edge-dim); padding: 4px 14px 12px; background: #181612; }
+.map-legend h3 { margin: 6px 0 12px; font-size: 16px; letter-spacing: 0.04em; }
+.map-legend-row { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 15px; }
+.map-swatch { width: 22px; height: 20px; border: 1px solid #14110c; flex: none; }
+.map-help { margin: 8px 0 0; color: var(--ink-dim); font-size: 14px; }
+.map-legend .map-help:first-of-type { margin-top: 26px; }
+.marker-editor { display: flex; flex-direction: column; gap: 10px; }
+.marker-editor input[type="text"] { font: inherit; color: var(--ink); background: #14110e; border: 1px solid var(--edge-dim); padding: 6px 8px; }
+.marker-row { display: flex; gap: 6px; }
+.marker-pick { width: 30px; height: 30px; padding: 1px; border: 2px solid var(--edge-dim); background: #2c2722; cursor: pointer; }
+.marker-pick.on { border-color: var(--accent); }
+.marker-row canvas { display: block; margin: auto; }
+.marker-buttons { display: flex; gap: 8px; }
+
+/* Main menu with a panel beside it (reference 20) */
+.menu-main { flex-direction: column; justify-content: flex-start; gap: 0; }
+.menu-title { margin-top: 8vh; text-align: center; font-size: 58px; letter-spacing: 0.1em; text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
+.menu-columns { display: flex; gap: 70px; align-items: flex-start; margin-top: 9vh; transform: scale(var(--ui-scale)); transform-origin: top center; }
+.menu-left { width: 282px; }
+.menu-left .menu-buttons .btn { background: rgba(23, 21, 18, 0.92); border: 2px solid var(--edge); }
+.menu-left .menu-buttons .btn:hover { background: rgba(48, 41, 33, 0.95); }
+.menu-left .menu-note { text-align: left; font-size: 13px; }
+.menu-right { width: 840px; min-height: 100px; }
+.menu-version { position: absolute; left: 40px; bottom: 26px; font-size: 14px; }
+.menu-panel { background: rgba(23, 21, 18, 0.96); border: 2px solid var(--edge); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); text-align: left; }
+.menu-panel-bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px 7px 14px; background: #3a2f22; font-weight: 700; font-size: 17px; letter-spacing: 0.03em; }
+.menu-panel-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; max-height: 68vh; overflow: auto; }
+.slot { position: relative; border: 2px solid var(--edge); padding: 14px 18px 14px; min-height: 118px; }
+.slot.empty { opacity: 0.8; min-height: 100px; }
+.slot-head { margin: 0 0 6px; font-size: 22px; color: var(--ink); font-weight: 700; }
+.slot-meta { margin: 4px 0; font-size: 15px; color: var(--ink-dim); }
+.slot-meta.warn { color: var(--accent); }
+.slot-perma { margin: 8px 0 0; font-size: 14px; }
+.slot-perma.on { color: #d9b341; }
+.slot-perma.off { color: var(--safe); }
+.slot-buttons { display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
+.slot .slot-buttons { position: absolute; right: 14px; bottom: 14px; }
+.slot-buttons .btn { min-width: 96px; border: 2px solid var(--edge); background: transparent; font-weight: 700; padding: 10px 12px; }
+.slot-delete { display: inline-flex; gap: 8px; align-items: center; }
+.slot-sure { font-size: 14px; color: var(--accent); }
+.menu-fine { margin: 0; font-size: 14px; color: var(--ink-dim); line-height: 1.45; }
+.ng-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; font-size: 16px; }
+.ng-row.stack { align-items: start; }
+.ng-row input[type="text"], .ng-row select { font: inherit; color: var(--ink); background: #14110e; border: 1px solid var(--edge-dim); padding: 7px 9px; width: 100%; }
+.ng-perma { display: flex; align-items: center; gap: 12px; }
+.ng-perma input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.ng-perma small { color: var(--ink-dim); font-size: 13px; line-height: 1.35; }
+.ng-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ng-slot { font: inherit; color: var(--ink); background: #1c1915; border: 2px solid var(--edge-dim); padding: 9px 10px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+.ng-slot span { font-size: 13px; color: var(--ink-dim); }
+.ng-slot.on { border-color: var(--accent); }
+.ng-confirm { border: 2px solid var(--accent); padding: 10px 14px; font-size: 15px; }
+.ng-confirm p { margin: 0 0 10px; }
+.ng-go { justify-content: stretch; }
+.ng-go .btn { width: 100%; }
+.file-input { display: none; }
+.menu-flash { margin: 0 0 10px; padding: 9px 14px; background: rgba(23, 21, 18, 0.96); border: 2px solid var(--accent); font-size: 15px; }
+.menu-fine.warn { color: var(--accent); min-height: 1em; }

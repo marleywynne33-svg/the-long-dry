@@ -229,8 +229,8 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 - [x] About 250 zombies by district; full simulation in 5 x 5 chunks, cheap drift outside; none lost, copied or in a wall
 
 ### G. Map screen and menus
-- [ ] Map (M): turned to the view, compass, fog, names when near, no zombies, drag and zoom, markers
-- [ ] Main menu (Continue, New game, Load, Import, Settings), new game options, pause Save and Save and quit
+- [x] Map (M): turned to the view, compass, fog, names when near, no zombies, drag and zoom, markers
+- [x] Main menu (Continue, New game, Load, Import, Settings), new game options, pause Save and Save and quit
 
 ### H. Proof
 - [ ] Debug tools and m5 scenarios; tests; eight play-throughs; visual check against 18, 19, 20; speed and memory; review; report

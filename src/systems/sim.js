@@ -35,6 +35,7 @@ import { initIllness, stepIllness, isIll } from './illness.js';
 import { initWounds, stepWounds, isBleeding } from './wounds.js';
 import { initSleep, stepSleep } from './sleep.js';
 import { stepSpoil } from './spoil.js';
+import { initExplore, stepExplore } from './explore.js';
 import { initWater } from './water.js';
 import { bodyModifiers } from './modifiers.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
@@ -110,6 +111,7 @@ export function createSim(data, opts = {}) {
   initWounds(sim);
   initSleep(sim);
   initWater(sim);
+  initExplore(sim);
   attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
@@ -123,6 +125,7 @@ export function createSim(data, opts = {}) {
   else if (opts.zombies !== null && opts.zombies !== undefined) spawnZombies(sim, Math.max(0, opts.zombies - sim.zombies.length));
   sim.stats.startMinutes = clock.minutes;
   updateTiers(sim);
+  stepExplore(sim);
   // Where everyone started, so a restart can be checked against the first run.
   sim.startState = sim.zombies.map((z) => [z.x, z.y, z.health, z.state]);
   updateVision(sim);
@@ -206,6 +209,7 @@ export function stepSim(sim, input, dt) {
   stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
   stepSleep(sim);
   stepSpoil(sim, dt);
+  stepExplore(sim);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();
 }

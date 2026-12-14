@@ -4797,5 +4797,70 @@
     "house"
    ]
   }
- }
+ },
+ "streets": [
+  {
+   "name": "Main Street",
+   "rect": [
+    20,
+    120,
+    300,
+    8
+   ]
+  },
+  {
+   "name": "Station Road",
+   "rect": [
+    196,
+    28,
+    8,
+    222
+   ]
+  },
+  {
+   "name": "Wattle Street",
+   "rect": [
+    92,
+    75,
+    104,
+    6
+   ]
+  },
+  {
+   "name": "Kurrajong Street",
+   "rect": [
+    92,
+    170,
+    104,
+    6
+   ]
+  },
+  {
+   "name": "Silo Road",
+   "rect": [
+    204,
+    56,
+    100,
+    6
+   ]
+  },
+  {
+   "name": "Pryor link road",
+   "rect": [
+    60,
+    128,
+    8,
+    64
+   ]
+  },
+  {
+   "name": "Carrow Creek Road",
+   "rect": [
+    128,
+    184,
+    8,
+    92
+   ]
+  }
+ ]
 }

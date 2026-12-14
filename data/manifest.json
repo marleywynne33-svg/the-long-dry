@@ -15,6 +15,7 @@
     "audio": "data/audio.json",
     "scenarios": "data/scenarios.json",
     "saves": "data/saves.json",
+    "mapscreen": "data/mapscreen.json",
     "text": "data/text.json",
     "items": "data/items.json",
     "loot": "data/loot.json",

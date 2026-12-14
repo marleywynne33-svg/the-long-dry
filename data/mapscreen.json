@@ -1,0 +1,167 @@
+{
+ "_about": "The map screen and what it remembers (Milestone 5). cell: metres per explored cell. A cell is explored once you have been within revealRadius of it (revealRadiusIndoors inside a building); a building's name shows once you have been within nameRadius of it. Colours are the legend of reference 19.",
+ "cell": 2,
+ "revealRadius": 14,
+ "revealRadiusIndoors": 6,
+ "nameRadius": 14,
+ "stepEvery": 5,
+ "markers": {
+  "max": 60,
+  "noteMax": 32,
+  "colours": [
+   "#e2b93b",
+   "#c0392b",
+   "#6f9a4a",
+   "#3f7fbf",
+   "#9a6fbf",
+   "#f0ece0"
+  ],
+  "colourNames": [
+   "Yellow",
+   "Red",
+   "Green",
+   "Blue",
+   "Purple",
+   "White"
+  ],
+  "shapes": [
+   "circle",
+   "square",
+   "diamond",
+   "triangle"
+  ]
+ },
+ "zoom": {
+  "min": 0.6,
+  "max": 6,
+  "default": 2.4,
+  "step": 1.18
+ },
+ "colours": {
+  "fog": "#12110e",
+  "ground": "#b8a566",
+  "grass": "#a9ae6a",
+  "scrub": "#a59f5e",
+  "dirt": "#a8512c",
+  "bitumen": "#3c3c3e",
+  "gravel": "#8d8a82",
+  "concrete": "#b4b0a4",
+  "creekbed": "#dccb92",
+  "water": "#5f8fa6",
+  "ballast": "#6f6a64",
+  "oval": "#8a9e50",
+  "outline": "#14110c",
+  "you": "#f4efe0",
+  "label": "#1d1a14",
+  "labelText": "#f0ecd8"
+ },
+ "kinds": {
+  "shop": {
+   "label": "Shop or service",
+   "colour": "#c99a4e",
+   "templates": [
+    "foodmart",
+    "pub",
+    "servo",
+    "chemist",
+    "clinic",
+    "police",
+    "hardware",
+    "rural",
+    "school",
+    "hall",
+    "park_office",
+    "clubrooms"
+   ]
+  },
+  "house": {
+   "label": "House",
+   "colour": "#d9ccaa",
+   "templates": [
+    "house_a",
+    "house_b",
+    "house_c",
+    "house_d",
+    "house_e",
+    "house_f"
+   ]
+  },
+  "farm": {
+   "label": "Farm",
+   "colour": "#ad7a56",
+   "templates": [
+    "farmhouse_weatherboard",
+    "farmhouse_b",
+    "farm_shed",
+    "shed_iron"
+   ]
+  },
+  "other": {
+   "label": "Other",
+   "colour": "#98a3a8",
+   "templates": []
+  }
+ },
+ "legend": [
+  [
+   "shop",
+   "Shop or service"
+  ],
+  [
+   "house",
+   "House"
+  ],
+  [
+   "farm",
+   "Farm"
+  ],
+  [
+   "other",
+   "Other"
+  ],
+  [
+   "bitumen",
+   "Sealed road"
+  ],
+  [
+   "dirt",
+   "Dirt road"
+  ],
+  [
+   "creekbed",
+   "Dry creek"
+  ],
+  [
+   "fog",
+   "Not yet explored"
+  ]
+ ],
+ "hideNames": [
+  "house"
+ ],
+ "labels": {
+  "hide": [
+   "house_a",
+   "house_b",
+   "house_c",
+   "house_d",
+   "house_e",
+   "house_f",
+   "caravan_a",
+   "caravan_b",
+   "caravan_c",
+   "farm_shed",
+   "shed_iron",
+   "amenities",
+   "tip_shed",
+   "grain_office"
+  ],
+  "farmHouses": [
+   "farmhouse_weatherboard",
+   "farmhouse_b"
+  ],
+  "special": {
+   "house": "Pryor place"
+  }
+ }
+}
