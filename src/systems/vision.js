@@ -50,6 +50,8 @@ export function updateVision(sim) {
     z.seenByPlayer = sim.player.dead ? true : playerSees(sim, z.x, z.y);
     if (z.seenByPlayer && !was && z.state !== 'dead') newly = z;
   }
+  // Asleep, your eyes are shut: nothing is noticed (the zombies are still drawn).
+  if (sim.player.sleep) return;
   if (newly && !sim.player.dead) sim.bus.emit('zombieSeen', { id: newly.id });
   if (newly && sim.clock.speedIndex > 1 && !sim.player.dead) {
     dropToNormalSpeed(sim.clock);
@@ -70,6 +72,7 @@ export function unseenSound(sim, z, what) {
   const dx = z.x - p.x, dy = z.y - p.y;
   if (dx * dx + dy * dy > nd.maxDistance * nd.maxDistance) return;
   sim.ripples.push({ x: z.x, y: z.y, t: sim.time, kind: what });
+  if (sim.player.sleep) return;
   if (sim.time - (sim.lastRippleMsg || -1e9) < nd.messageEverySeconds) return;
   sim.lastRippleMsg = sim.time;
   const t = sim.data.files.text.hear;

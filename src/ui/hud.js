@@ -13,6 +13,7 @@ import { worldToScreen } from '../render/camera.js';
 import { doorCentre } from '../world/doorgeom.js';
 import { loadInfo } from '../systems/inventory.js';
 import { NeedCards } from './needsui.js';
+import { SleepPanel } from './sleepui.js';
 import { conditionWord } from '../systems/condition.js';
 import { currentAction } from '../systems/actions.js';
 import { lureItem } from '../systems/throw.js';
@@ -64,6 +65,9 @@ export class Hud {
     this.root = el('div', { class: 'hud' }, this.clock, this.pauseNote, this.downNote, this.hands, this.vitals, this.logBox, this.hint, this.fps);
     root.appendChild(this.root);
     this.needs = new NeedCards(this.root, files);
+    /** Set by main.js: what Wake up does. */
+    this.onWake = () => {};
+    this.sleep = new SleepPanel(this.root, files, () => this.onWake());
     // The action bar sits above the inventory windows, so it shows while you move things.
     this.busyLayer = el('div', { class: 'hud-top' }, this.busy);
     root.appendChild(this.busyLayer);
@@ -118,6 +122,7 @@ export class Hud {
     if (paused) setText(this.pauseNote, this.autoPaused ? this.text.messages.autoPaused + ' Press Space to carry on.' : 'Paused. Press Space to carry on.');
     else this.autoPaused = false;
     this.updateBody(sim);
+    this.sleep.update(sim);
     const now = performance.now();
     for (const l of this.lines) l.node.classList.toggle('old', now - l.t > 15000);
     // Door hint: placed above the door on screen.

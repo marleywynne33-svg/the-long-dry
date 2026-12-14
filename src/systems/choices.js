@@ -10,6 +10,8 @@ import { carryRoomFor, loadInfo } from './inventory.js';
 import { tinTool } from './useitems.js';
 import { waterSource, waterBlocked } from './water.js';
 import { treatBlocked } from './firstaid.js';
+import { bedById, sleepBlocked } from './sleep.js';
+import { pastimeBlocked } from './pastime.js';
 
 /**
  * @typedef {Object} Choice
@@ -77,6 +79,10 @@ export function itemChoices(sim, where, it) {
   }
   if (d.category === 'medical' && mine) out.push(medicalChoice(sim, d));
   if (d.category === 'clothing' && mine) out.push(opt(V.tearRags, !it.slot, W.takeOffFirst, [{ do: 'tear', uid: it.uid }]));
+  if (mine && sim.data.files.treatment.boredomActivity.items.includes(d.id)) {
+    const why = pastimeBlocked(sim, it.uid);
+    out.push(opt(d.id === 'newspaper' ? V.readPaper : V.playCards, !why, W[why], [{ do: 'pastime', uid: it.uid }], { primary: true }));
+  }
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {
     // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
@@ -143,6 +149,19 @@ export function waterChoices(sim, id) {
   }
   if (src.kind === 'creek') out.push(opt(V.inspect, true, '', undefined, { say: T.creekWater }));
   return { title: src.name, options: out };
+}
+
+/**
+ * Choices at a bed or couch: sleep (greyed with the reason), or look.
+ * @param {any} sim
+ * @param {string} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function bedChoices(sim, id) {
+  const S = sim.data.files.text.sleep, b = bedById(sim, id);
+  if (!b) return { title: '', options: [] };
+  const why = sleepBlocked(sim, id);
+  return { title: b.name, options: [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })] };
 }
 
 /**

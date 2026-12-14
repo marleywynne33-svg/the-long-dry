@@ -1,6 +1,7 @@
 /**
- * Log lines about the body (data/text.json inventory.log): wounds, clothing that took a hit,
- * bleeding that stops, bandages that need changing, first aid and healing. Illness is never named:
+ * Log lines about the body (data/text.json inventory.log and sleep): wounds, clothing that took a
+ * hit, bleeding that stops, bandages that need changing, first aid, healing, falling asleep and
+ * why you woke. Illness is never named:
  * getting better is only "You feel better."
  */
 
@@ -33,6 +34,29 @@ export function attachBodyLog(sim) {
   });
   sim.bus.on('tore', (e) => say(L.tore.replace('{name}', low(e.name)).replace('{n}', String(e.rags))));
   sim.bus.on('illnessCured', () => say(L.betterNow));
+  sim.bus.on('pastime', (e) => say(L.pastime[e.id] || ''));
+  const S = sim.data.files.text.sleep;
+  sim.bus.on('fellAsleep', (e) => {
+    say(S.lie[e.where], e.where === 'floor' ? 'warn' : 'info');
+    if (e.quiet) say(sim.data.files.text.sleep[isNight(sim) ? 'quietNight' : 'quietDay']);
+  });
+  sim.bus.on('woke', (e) => {
+    const line = e.reason === 'need' ? S.woke.need[e.detail] || S.woke.noise : S.woke[e.reason] || '';
+    say(line.replace('{hours}', duration(S, e.hours)), e.reason === 'rested' || e.reason === 'esc' ? 'info' : 'warn');
+  });
+}
+
+/** "7 hours", "an hour", "40 minutes". */
+function duration(S, hours) {
+  if (hours < 0.95) return S.minutes.replace('{n}', String(Math.max(1, Math.round(hours * 60 / 5) * 5)));
+  const n = Math.round(hours);
+  return n === 1 ? S.oneHour : S.hours.replace('{n}', String(n));
+}
+
+/** Between 8 at night and 6 in the morning. */
+function isNight(sim) {
+  const h = (sim.clock.minutes / 60) % 24;
+  return h >= 20 || h < 6;
 }
 
 /** A body part's name. */

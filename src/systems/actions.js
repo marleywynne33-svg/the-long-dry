@@ -9,6 +9,7 @@ import { getContainer, markSearched, inReach, itemReachable } from './containers
 import { pickUp } from './items.js';
 import { useWater } from './water.js';
 import { treatSeconds, applyTreatment, tearIntoRags } from './firstaid.js';
+import { passTime } from './pastime.js';
 import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
@@ -51,6 +52,7 @@ export function actionSeconds(sim, a) {
     case 'refill': return S.refill;
     case 'treat': return treatSeconds(sim, a.how);
     case 'tear': return sim.data.files.treatment.tearRags.seconds;
+    case 'pastime': return sim.data.files.needs.boredom.seconds;
     default: return 1;
   }
 }
@@ -151,6 +153,7 @@ function finish(sim, a) {
     case 'refill': { const r = refillTorch(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
     case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }
 }

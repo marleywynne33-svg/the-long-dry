@@ -121,7 +121,7 @@ const NOT_SWINGS = new Set(['punch', 'shove', 'stomp', 'zombie', 'none']);
 function actionArms(c, P, leanF, chestZ, hipZ) {
   const k = ease(c.k), K = c.actionKind, len = c.weaponLength || 0.85;
   if (c.action === 'none' || c.action === 'feed' && c.kind === 'player') return;
-  if (c.action === 'dead' || c.action === 'down' || c.action === 'fall') {
+  if (c.action === 'dead' || c.action === 'down' || c.action === 'fall' || c.action === 'sleep') {
     // Arms fall to the sides; one stays a little raised while it is only down.
     for (let sg = -1; sg <= 1; sg += 2) {
       const up = c.action === 'down' && sg > 0 ? 0.25 : 0;
@@ -231,6 +231,7 @@ export function tiltFor(c) {
   switch (c.action) {
     case 'fall': return lie * ease(c.k);
     case 'down': case 'dead': return lie * ease(Math.min(1, c.k));
+    case 'sleep': return lie;
     case 'getup': return lie * (1 - ease(c.k));
     default: return 0;
   }

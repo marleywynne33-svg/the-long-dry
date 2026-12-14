@@ -31,6 +31,7 @@ import { initCondition, stepRecovery } from './condition.js';
 import { initNeeds, stepNeeds } from './needs.js';
 import { initIllness, stepIllness, isIll } from './illness.js';
 import { initWounds, stepWounds, isBleeding } from './wounds.js';
+import { initSleep, stepSleep } from './sleep.js';
 import { stepSpoil } from './spoil.js';
 import { initWater } from './water.js';
 import { bodyModifiers } from './modifiers.js';
@@ -102,6 +103,7 @@ export function createSim(data, opts = {}) {
   initNeeds(sim);
   initIllness(sim);
   initWounds(sim);
+  initSleep(sim);
   initWater(sim);
   attachActions(sim);
   attachNoiseSources(sim);
@@ -157,6 +159,8 @@ export function shout(sim) {
  * @returns {void}
  */
 export function stepSim(sim, input, dt) {
+  // Asleep, nothing you press does anything but the commands (Wake up).
+  if (sim.player.sleep) input = { ...emptyInput(), commands: input.commands };
   sim.tick++;
   sim.time += dt;
   advanceClock(sim.clock, dt, sim.data.files.time);
@@ -193,6 +197,7 @@ export function stepSim(sim, input, dt) {
   stepWounds(sim, dt);
   stepIllness(sim, dt);
   stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
+  stepSleep(sim);
   stepSpoil(sim, dt);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();

@@ -98,6 +98,7 @@ export function stepNeeds(sim, dt) {
   addNeed(sim, 'thirst', N.needs.thirst.rise * thirstRate(sim) * slow * h);
   addNeed(sim, 'hunger', N.needs.hunger.rise * slow * h);
   if (!asleep) addNeed(sim, 'tiredness', N.needs.tiredness.rise * h);
+  else addNeed(sim, 'tiredness', -sim.data.files.sleep.fall[p.sleep.where] * h);
   addNeed(sim, 'heat', heatParts(sim).total * h);
   // Stress: being chased by something you can see, and calm once nothing is in view.
   let seen = false, chased = false;
@@ -106,7 +107,8 @@ export function stepNeeds(sim, dt) {
     seen = true;
     if (z.state === 'chase') chased = true;
   }
-  if (chased) addNeed(sim, 'stress', N.stress.chasedPerSecond * dt);
+  // Asleep you see nothing coming.
+  if (chased && !asleep) addNeed(sim, 'stress', N.stress.chasedPerSecond * dt);
   p.calmT = seen ? 0 : p.calmT + dt;
   // Boredom: indoors with nothing to do. Bored (50+), stress builds 1 an hour, and that part stays
   // while you are bored: calm takes away the stress of being chased or hurt, not of boredom.

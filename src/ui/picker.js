@@ -100,6 +100,12 @@ export function pickAt(game, mx, my) {
     if (!near(cx, cy)) continue;
     hit({ kind: 'water', id: src.id, x: cx, y: cy }, rayBoxFront(u, v, src.box, 0, src.kind === 'tank' ? 2.1 : 0.6));
   }
+  // Beds and couches (to sleep on).
+  for (const b of (sim.beds || new Map()).values()) {
+    const cx = (b.box[0] + b.box[2]) / 2, cy = (b.box[1] + b.box[3]) / 2;
+    if (!near(cx, cy) || !visible(cx, cy)) continue;
+    hit({ kind: 'bed', id: b.id, x: cx, y: cy }, rayBoxFront(u, v, b.box, 0, b.where === 'couch' ? 0.9 : 0.5));
+  }
   w.doors.forEach((d, i) => {
     if (!near(d.x, d.y)) return;
     const b = d.side === 'N' ? [d.x, d.y - 0.12, d.x + (d.width || 1), d.y + 0.12] : [d.x - 0.12, d.y, d.x + 0.12, d.y + (d.width || 1)];

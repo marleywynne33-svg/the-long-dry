@@ -7,7 +7,7 @@ import { ContextMenu } from './contextmenu.js';
 import { InventoryWindows } from './invwindow.js';
 import { HealthWindow } from './healthwin.js';
 import { pickAt } from './picker.js';
-import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices } from '../systems/choices.js';
+import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
@@ -84,6 +84,7 @@ export class ItemUI {
     } else if (t.kind === 'door') { const d = sim.world.doors[t.index]; ch = doorChoices(sim, d, doorInReach(sim, d)); }
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
     else if (t.kind === 'water') ch = waterChoices(sim, t.id);
+    else if (t.kind === 'bed') ch = bedChoices(sim, t.id);
     else if (t.kind === 'floor') {
       const c = getContainer(sim, t.id);
       ch = c && c.items.length ? containerChoices(sim, t.id) : { title: this.files.text.inventory.floor, options: [{ label: this.files.text.inventory.verbs.inspect, ok: true, say: this.files.text.inventory.emptyFloor }] };
@@ -121,7 +122,7 @@ export class ItemUI {
     if (++this.hoverFrame % 4 !== 0) return;
     if (!mouse) { game.useTarget = null; return; }
     const t = pickAt(game, mouse.x, mouse.y);
-    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' ? t : null;
+    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' ? t : null;
   }
 
   /** Close everything (menus, death screen, new game). */

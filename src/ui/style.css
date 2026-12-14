@@ -265,3 +265,15 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .health-feel { border: 2px solid var(--edge); padding: 14px 18px 8px; }
 .feel-title { font-weight: 700; font-size: 17px; margin-bottom: 10px; }
 .health-feel p { margin: 0 0 10px; }
+
+/* Asleep (reference 16): the HUD stands back; a small panel in the middle. */
+.hud.asleep .hud-clock, .hud.asleep .hud-needs, .hud.asleep .hud-hands, .hud.asleep .hud-vitals, .hud.asleep .hud-hint, .hud.asleep .need-tip { display: none; }
+.sleep-panel { position: absolute; left: 50%; top: 50%; width: 520px; transform: translate(-50%, -50%) scale(var(--ui-scale));
+  background: var(--panel-solid); border: 2px solid var(--edge); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); pointer-events: auto; }
+.sleep-panel .win-bar { cursor: default; }
+.sleep-body { display: flex; flex-direction: column; align-items: center; padding: 22px 40px 26px; }
+.sleep-time { font-size: 34px; font-weight: 700; letter-spacing: 0.03em; white-space: pre; }
+.sleep-sub { margin-top: 6px; font-size: 16px; white-space: pre; }
+.sleep-bar { width: 400px; height: 14px; margin: 20px 0 30px; background: #0e0c0a; }
+.sleep-fill { height: 100%; width: 0; background: #82aa5c; }
+.btn.sleep-wake { padding: 13px 28px; }

@@ -15,7 +15,7 @@ import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
 import { playerView, syncZombies, placeBody } from './actors.js';
 import { addBloodMark, addImpact, drawStrikes, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
-import { dripBlood, drawDrips, drawBloodDim } from './bodyfx.js';
+import { dripBlood, drawDrips, drawBodyDim } from './bodyfx.js';
 import { drawThrowAim, drawProjectiles, torchShape } from './throwdraw.js';
 import { torchBrightness } from '../systems/torch.js';
 import { IconBank } from './icons.js';
@@ -156,7 +156,7 @@ export class Renderer {
     drawDrips(ctx, this.fx);
     dimOutsideView(ctx, sim, px, py, pv.facing, view);
     syncZombies(this, sim, alphaT, dt);
-    this.shadow(ctx, cam, px, py, 1);
+    if (!p.sleep) this.shadow(ctx, cam, px, py, 1);
     for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawWarnings(ctx, sim, this.zombieDrawables);
@@ -217,7 +217,7 @@ export class Renderer {
       this.overlay(ctx, this, { px, py, vis, order });
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    drawBloodDim(ctx, sim, this.canvas.width, this.canvas.height);
+    drawBodyDim(ctx, sim, this.canvas.width, this.canvas.height);
     drawScreenOverlays(ctx, this.fx, this.canvas.width, this.canvas.height, this.lowHealth, this.deathFade);
     if (nowMs !== undefined && typeof performance !== 'undefined') this.stats.ms = performance.now() - t0;
   }

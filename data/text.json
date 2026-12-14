@@ -194,7 +194,8 @@
       "tooSoon": "Too soon for another dose. Leave eight hours between them.",
       "notClothing": "That is not clothing.",
       "nothingToTreat": "Nothing needs treating.",
-      "noDressing": "You have no bandage or rag."
+      "noDressing": "You have no bandage or rag.",
+      "doneLately": "You did that not long ago. Give it an hour."
     },
     "you": "You",
     "floor": "Floor",
@@ -262,7 +263,8 @@
       "remove": "Taking the bandage off",
       "painkillers": "Taking painkillers",
       "antibiotics": "Taking antibiotics",
-      "tear": "Tearing into rags"
+      "tear": "Tearing into rags",
+      "pastime": "Passing the time"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -306,7 +308,9 @@
       "firstAid": "First aid (H)",
       "takePainkillers": "Take painkillers",
       "takeAntibiotics": "Take a dose",
-      "tearRags": "Tear into rags"
+      "tearRags": "Tear into rags",
+      "readPaper": "Read it",
+      "playCards": "Play patience"
     },
     "log": {
       "more": "{n} more",
@@ -353,7 +357,11 @@
       },
       "tore": "You tear the {name} into {n} rags.",
       "betterNow": "You feel better.",
-      "bleeding": "You are bleeding."
+      "bleeding": "You are bleeding.",
+      "pastime": {
+        "newspaper": "You read the paper again. Nothing new, but it passes the time.",
+        "deck_of_cards": "You play a few hands of patience."
+      }
     },
     "searchedCap": "Searched",
     "capacity": "holds {kg} kg",
@@ -472,5 +480,47 @@
       "painkillers": "The painkillers are taking the edge off."
     },
     "hint": "Greyed buttons say why when you point at them."
+  },
+  "sleep": {
+    "title": "Sleeping",
+    "verb": "Sleep",
+    "wakeUp": "Wake up  (Esc)",
+    "falling": "Tiredness falling",
+    "speed": "{x}",
+    "why": {
+      "cannot": "You cannot sleep now.",
+      "asleep": "You are already asleep.",
+      "gone": "That is not there any more.",
+      "outOfReach": "Out of reach.",
+      "notTired": "You are not tired enough to sleep.",
+      "zombieInView": "Not with one of them in sight.",
+      "pain": "You are in too much pain to sleep.",
+      "stress": "You are too frightened to sleep."
+    },
+    "lie": {
+      "bed": "You lie down on the bed.",
+      "couch": "You stretch out on the couch.",
+      "floor": "You cannot keep your eyes open any longer. You drop where you stand."
+    },
+    "quietNight": "The night is quiet.",
+    "quietDay": "It is quiet.",
+    "woke": {
+      "rested": "You wake rested after {hours}.",
+      "hurt": "You wake with a start. Something has hold of you.",
+      "noise": "A noise wakes you.",
+      "esc": "You get up after {hours}.",
+      "need": {
+        "thirst": "You wake with a raging thirst.",
+        "hunger": "Hunger wakes you.",
+        "heat": "You wake drenched in sweat, burning up.",
+        "stress": "You wake in a panic.",
+        "boredom": "You wake restless.",
+        "pain": "Pain wakes you.",
+        "sickness": "You wake shaking and ill."
+      }
+    },
+    "hours": "{n} hours",
+    "oneHour": "an hour",
+    "minutes": "{n} minutes"
   }
 }

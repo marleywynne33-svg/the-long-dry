@@ -6,6 +6,7 @@
  */
 import { addWound, updatePain } from './wounds.js';
 import { startInfection } from './illness.js';
+import { startSleep } from './sleep.js';
 import { makeItem, itemDef } from '../entities/items.js';
 import { setCondition } from './condition.js';
 import { updateStages } from './needs.js';
@@ -109,6 +110,15 @@ export function applyScenario(sim, id) {
   for (const [id, v] of Object.entries(sc.needs || {})) sim.player.needs[id] = v;
   if (sc.needs) updateStages(sim);
   if (sc.stamina !== undefined) sim.player.stamina = sc.stamina;
+  // Start asleep on the nearest bed or couch (Milestone 4).
+  if (sc.asleep && sim.beds) {
+    let best = null, bd = Infinity;
+    for (const b of sim.beds.values()) {
+      const d = Math.hypot((b.box[0] + b.box[2]) / 2 - sim.player.x, (b.box[1] + b.box[3]) / 2 - sim.player.y);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (best) { sim.player.needs.tiredness = Math.max(sim.player.needs.tiredness, sim.data.files.sleep.minTiredness); startSleep(sim, best.id); }
+  }
   if (sc.zombies) {
     for (const zs of sc.zombies) {
       const spot = findFreeSpot(sim.world, zs.at[0], zs.at[1], sim.data.files.zombies.radius + 0.02, 0, 3);

@@ -6,6 +6,7 @@
  *   equip {uid, slot?, from?} · unequip {uid} · eat {uid, from?} · drink {uid, from?} · openTin {uid}
  *   drop {uid, qty?} · refill {uid} · cancel · lure {id} · inspect {where, uid}
  *   water {id, kind} · treat {how, wound?} · tear {uid} · health (open the health window)
+ *   sleep {id} · wake (asleep, only wake is taken) · pastime {uid} (newspaper, cards)
  */
 import { getContainer, inReach } from './containers.js';
 import { moveBlocked, floorHere } from './inventory.js';
@@ -18,6 +19,8 @@ import { useDoor, doorInReach } from './interact.js';
 import { toggleTorch } from './torch.js';
 import { waterBlocked, waterSource } from './water.js';
 import { treatBlocked, tearBlocked } from './firstaid.js';
+import { startSleep, wake } from './sleep.js';
+import { pastimeBlocked } from './pastime.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -75,6 +78,7 @@ export function applyCommands(sim, cmds) {
   const p = sim.player;
   for (const c of cmds) {
     if (p.dead) return;
+    if (p.sleep) { if (c.do === 'wake') wake(sim, 'esc'); continue; }
     switch (c.do) {
       case 'cancel': cancelActions(sim, 'esc'); break;
       case 'torch': toggleTorch(sim); break;
@@ -97,6 +101,12 @@ export function applyCommands(sim, cmds) {
         break;
       }
       case 'health': sim.bus.emit('openHealth', {}); break;
+      case 'pastime': {
+        const w2 = pastimeBlocked(sim, c.uid);
+        if (w2) say(sim, why(sim, w2), 'warn'); else queueAction(sim, { kind: 'pastime', uid: c.uid });
+        break;
+      }
+      case 'sleep': { const r = startSleep(sim, c.id); if (!r.ok) say(sim, sim.data.files.text.sleep.why[r.why] || r.why, 'warn'); break; }
       case 'door': {
         const d = sim.world.doors[c.index];
         if (d && doorInReach(sim, d)) useDoor(sim, d); else say(sim, why(sim, 'outOfReach'), 'warn');

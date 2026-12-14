@@ -1,7 +1,7 @@
 /**
  * What the body shows on screen (MILESTONE4.md, reference 15): drops of blood left on the ground
  * behind you while a wound bleeds (more often the harder it bleeds), and the view dimming as you
- * lose blood. Reads the simulation only; the drops are placed with a stateless hash, not the RNG.
+ * lose blood (and the dark wash while you sleep). Reads the simulation only; the drops are placed with a stateless hash, not the RNG.
  */
 import { bleedRate } from '../systems/wounds.js';
 import { hashFloat } from '../core/random.js';
@@ -49,16 +49,22 @@ export function drawDrips(ctx, fx) {
 }
 
 /**
- * Dim the whole view as blood runs low (player.mods.dim, 0 above half blood).
+ * Dim the whole view: a dark blue wash while you sleep (reference 16), and darker as blood runs
+ * low (player.mods.dim, 0 above half blood).
  * @param {CanvasRenderingContext2D} ctx screen space
  * @param {any} sim
  * @param {number} W
  * @param {number} H
  * @returns {void}
  */
-export function drawBloodDim(ctx, sim, W, H) {
-  const m = sim.player.mods;
-  if (!m || !(m.dim > 0.005) || sim.player.dead) return;
+export function drawBodyDim(ctx, sim, W, H) {
+  const p = sim.player, m = p.mods;
+  if (p.dead) return;
+  if (p.sleep) {
+    ctx.fillStyle = 'rgba(12, 18, 38, 0.45)';
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (!m || !(m.dim > 0.005)) return;
   ctx.fillStyle = 'rgba(8, 6, 6, ' + Math.min(0.6, m.dim).toFixed(3) + ')';
   ctx.fillRect(0, 0, W, H);
 }
