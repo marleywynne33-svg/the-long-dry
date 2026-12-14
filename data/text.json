@@ -555,5 +555,22 @@
       "You are badly hurt.",
       "You are in a critical way."
     ]
+  },
+  "saves": {
+    "saved": "Saved",
+    "quickSaved": "Game saved.",
+    "loaded": "Game loaded.",
+    "notSaveable": "This is a test situation, so it is not saved.",
+    "permadeathNoLoad": "Permadeath is on. There is no going back.",
+    "noSaveToLoad": "There is no save to load for this game.",
+    "usedBackup": "Your newest save was damaged, so this is the one before it.",
+    "bothDamaged": "Both saves in that slot are damaged and cannot be loaded.",
+    "loadMapMissing": "That save is for a map this version of the game does not have ({map}).",
+    "unavailable": "Your browser will not let the game keep saves here, so nothing is being saved.",
+    "denied": "Your browser has blocked the game from keeping saves. Nothing is being saved.",
+    "full": "Your browser has no room left for saves. Free up some space, or export this game to a file, then save again.",
+    "write": "That save did not work ({why}). Your earlier save is untouched.",
+    "incognito": "Games played in a Private or Incognito window are not kept when it closes.",
+    "loadLast": "Load last save"
   }
 }

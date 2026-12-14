@@ -303,3 +303,26 @@ which a graphics card does far faster.
   114 ms, a step 0.44 ms, ready in 0.35 s. The hitch was ground chunks: three or four baked in one frame took
   70 to 97 ms. Now one new chunk is baked a frame and the one just beyond the view is baked ahead; worst frame
   41 to 52 ms while running into new ground (97 before).
+- Milestone 5, Phase B decisions (saving):
+  - A load rebuilds the world from the seed, map and options (`createSim`), then overwrites the changing state
+    in place (`src/save/snapshot.js`). It is in place because several systems keep a handle on `sim.player` in
+    event handlers. What a load cancels: queued timed actions, a swing, a throw winding up. Live references are
+    saved as indexes and joined up again: a bashing zombie's door or window, a dead zombie's body container, and
+    the weapon in your hand (it is the item in the main-hand slot). One closure variable (`wasBleeding`) moved
+    onto `sim.flags` so it is saved.
+  - A save is one JSON text plus its checksum (a 53-bit hash). A newer save is refused; an older one is brought
+    up with migrations in order (none needed yet). `tests/fixtures/save_v1.json` is a real format-1 file kept
+    for the migration test. Fields JSON would lose (NaN, Infinity, undefined, Maps, typed arrays) are encoded and
+    decoded; the encoder refuses functions and class instances rather than lose them.
+  - Storage is one small interface: IndexedDB for real, an in-memory store for tests and for a browser with none.
+    Each save replaces the slot and makes the old one the backup in a single transaction, but only within the
+    same game (every game has an id): a different game taking a slot drops the old backup, so a backup is never
+    another game. Death with permadeath on deletes a slot only if this game has written to it. A delete waits for
+    any save on its way. Saves queue so two never race.
+  - A game that has no slot (a `?scenario=` test situation) is never saved, and F6 says so. A new game from the
+    menu saves into slot 1 with permadeath on until Phase G's New game screen lets you choose.
+  - The "identical next 1,000 steps" test compares the save's own view and an independent dump of every key of
+    the simulation, and a test makes any new top-level key of `sim` an explicit decision (saved or rebuilt).
+  - One save costs about 8 ms on the main thread (a 0.55 MB state, 250 zombies, everything searched); the
+    database write is asynchronous.
+

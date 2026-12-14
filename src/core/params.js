@@ -7,6 +7,7 @@
  * ?zombies=<n>      overrides how many zombies a new game starts with (0-400)
  * ?placeholders=<n> render stress test: n walking figures that are only drawn (0-400)
  * ?loot=<level>     plentiful, normal or scarce loot until the settings screen exists (only present when given)
+ * ?load=<1-3>       load that save slot instead of showing the menu (for tests; Continue and Load game do the same)
  * ?map=<id>        which map to play on (data/maps): `homestead` is the old one-house test map (only present when given)
  * ?infection=<on|low|off> how likely the two infections are: low is a quarter, off none (only present when given)
  */
@@ -22,6 +23,7 @@
  * @property {string} [loot]
  * @property {string} [infection]
  * @property {string} [map]
+ * @property {number} [load]
  */
 
 /**
@@ -46,10 +48,12 @@ export function parseParams(search) {
   const loot = clean(p.get('loot'));
   const inf = clean(p.get('infection'));
   const map = clean(p.get('map'));
+  const load = Number(p.get('load'));
   return {
     ...(loot && ['plentiful', 'normal', 'scarce'].includes(loot.toLowerCase()) ? { loot: loot.toLowerCase() } : {}),
     ...(inf && ['on', 'low', 'off'].includes(inf.toLowerCase()) ? { infection: inf.toLowerCase() } : {}),
     ...(map && /^[A-Za-z0-9_-]+$/.test(map) ? { map } : {}),
+    ...(Number.isInteger(load) && load >= 1 && load <= 3 ? { load } : {}),
     seed: clean(p.get('seed')),
     debug: p.get('debug') === '1' || p.get('debug') === 'true',
     scenario: clean(p.get('scenario')),

@@ -183,7 +183,7 @@ export function buildWorld(data, mapId, seed, rng) {
     w.origin = [ox, oy];
     stampMap(w, data, sub, ox, oy, defs, rng);
     w.origin = [0, 0];
-    w.blocks.push({ id: blk.id || blk.map, map: blk.map, name: sub.name, x: ox, y: oy, w: bw, h: bh });
+    w.blocks.push({ id: blk.id || blk.map, map: blk.map, name: sub.name, title: blk.title || sub.name, x: ox, y: oy, w: bw, h: bh });
   }
   stampMap(w, data, map, 0, 0, defs, rng);
   for (const d of w.doors) setDoorOpen(w, d, false, d.swing);

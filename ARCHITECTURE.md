@@ -145,3 +145,26 @@ Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player
 - The death screen's events are `sim.log` lines tagged with the causes they bear on
   (`systems/deathlog.js`); untagged lines are about zombies.
 
+## Saving (Milestone 5)
+
+```
+ Game (ui/game.js: slot, permadeath, id)  ◄── main.js: F6, F9, Continue, ?load=
+        │                                        │
+ Autosaver (save/autosave.js) ── every 3 game hours, sleep, wake, tab hidden ── died(): permadeath delete
+        │ save(slot, sim, game)
+        ▼
+ SaveManager (save/saves.js) ── slots(), save(), load(), remove(), exportSlot(), importText()
+        │  snapshotSim / restoreSim (save/snapshot.js)      openRecord / migrate / validate (save/format.js)
+        ▼
+ store: commit(key, backupKey, record, rotate)  ── idbstore.js (IndexedDB) or store.js (memory)
+```
+
+- A record is `{game, format, savedAt, checksum, bytes, meta, text}`; `text` is the JSON of
+  `{format, meta, state}` and `checksum` is over `text`. `meta` has the game id, seed, map, permadeath,
+  options and the slot summary.
+- `snapshotSim` lists what a save holds (`SAVED_KEYS`) and what a load rebuilds (`REBUILT_KEYS`); a test
+  fails if `sim` gains a key in neither list. Zombies, the player, containers and floor items are saved whole;
+  doors and windows by their changing fields; the world itself is never saved.
+- Add a format: bump `FORMAT`, add `MIGRATIONS[old]`, generate a new fixture with `tools/make-save-fixture.mjs`
+  and keep every old one.
+

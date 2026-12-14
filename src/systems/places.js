@@ -50,3 +50,20 @@ export function placeName(sim, x, y) {
   if (best) return 'near ' + best;
   return 'in the paddock';
 }
+
+/**
+ * A short name for where you are, for the save slots: the building you are in, else the block of
+ * the map (the Pryor place), else the map's name.
+ * @param {any} sim
+ * @returns {string}
+ */
+export function summaryPlace(sim) {
+  const w = sim.world, p = sim.player, tx = Math.floor(p.x), ty = Math.floor(p.y);
+  const r = tx >= 0 && ty >= 0 && tx < w.width && ty < w.height ? roomAt(w, tx, ty, 0) : -1;
+  const inBlock = (w.blocks || []).find((b) => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h);
+  if (r >= 0 && w.rooms[r].building >= 0) {
+    const b = w.buildings[w.rooms[r].building];
+    if (!inBlock) return b.name;
+  }
+  return inBlock ? inBlock.title : w.mapName;
+}

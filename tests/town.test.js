@@ -15,7 +15,7 @@ test('the town is 320 x 320 m in 32 x 32 chunks, with the Pryor place stamped at
   const w = town.world;
   assert.deepEqual([w.width, w.height, w.chunkSize], [320, 320, 32]);
   assert.equal(Math.ceil(w.width / w.chunkSize) * Math.ceil(w.height / w.chunkSize), 100);
-  assert.deepEqual(w.blocks, [{ id: 'pryor', map: 'homestead', name: old.world.mapName, x: 0, y: 192, w: 128, h: 128 }]);
+  assert.deepEqual(w.blocks, [{ id: 'pryor', map: 'homestead', name: old.world.mapName, title: 'Pryor place', x: 0, y: 192, w: 128, h: 128 }]);
   assert.deepEqual([town.player.x, town.player.y], [63.5, 252.5]);
 });
 

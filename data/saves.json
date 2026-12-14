@@ -1,0 +1,6 @@
+{
+  "_about": "Saving (Milestone 5). autosaveEveryGameMinutes: a game in a slot saves itself this often (180 = every 3 game hours, and also on going to sleep and waking, and when the tab is hidden or closed). noteSeconds: how long the small Saved note shows. slots: how many.",
+  "autosaveEveryGameMinutes": 180,
+  "noteSeconds": 1.8,
+  "slots": 3
+}

@@ -3,6 +3,10 @@
  * farm) or jump straight into a scenario (?scenario=id). Wires menus, windows, HUD, audio, the
  * debug panel and the Chrome traps (auto-pause, focus loss, closing warning, high-DPI).
  */
+import { SaveManager } from './save/saves.js';
+import { openIdbStore } from './save/idbstore.js';
+import { createMemoryStore } from './save/store.js';
+import { Autosaver } from './save/autosave.js';
 import { parseParams } from './core/params.js';
 import { loadGameData, fetchJson } from './core/data.js';
 import { Input } from './ui/input.js';
@@ -46,8 +50,6 @@ const LATER = {
   crafting: 'Crafting arrives in Milestone 6.',
   skills: 'Skills arrive in Milestone 6.',
   map: 'The map arrives in Milestone 5.',
-  quicksave: 'Saving arrives in Milestone 5.',
-  quickload: 'Loading arrives in Milestone 5.',
 };
 
 async function main() {
@@ -66,6 +68,25 @@ async function main() {
   const input = new Input(canvas, data.files.controls.bindings);
   const hud = new Hud(uiRoot, data.files);
   hud.onWake = () => { if (state.game) state.game.command({ do: 'wake' }); };
+  // Saving: IndexedDB if the browser gives us one (else nothing is kept, and we say so once).
+  const T = data.files.text.saves;
+  const idb = await openIdbStore();
+  const saves = new SaveManager({ store: idb.available() ? idb : createMemoryStore({ unavailable: true }), data });
+  let saveWarned = false;
+  const say = (kind, e) => {
+    let line = T[kind] || T.write;
+    if (e && e.kind === 'map') line = T.loadMapMissing.replace('{map}', e.message);
+    if (e && e.kind === 'write') line = T.write.replace('{why}', e.message);
+    return line;
+  };
+  const autosaver = new Autosaver(saves, data.files.saves, (e) => {
+    if (e.kind === 'saved') { if (!e.quiet) hud.note(T.saved, data.files.saves.noteSeconds); saveWarned = false; return; }
+    // The same trouble is said once, not at every autosave.
+    if (saveWarned && e.error.kind !== 'write') return;
+    saveWarned = true;
+    hud.log(say(e.error.kind, e.error), 'warn');
+  });
+  state.saves = saves; state.autosaver = autosaver;
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
@@ -91,18 +112,61 @@ async function main() {
   let run = { scenario: NEW_GAME, seed: newSeed() };
   let deathEl = null;
 
-  const makeGame = (scenario, paused, seed) => {
+  /** @param {{sim?:any, slot?:number|null, permadeath?:boolean, id?:string, owns?:boolean}} [extra] a loaded game, or the slot a new game saves into */
+  const makeGame = (scenario, paused, seed, extra = {}) => {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null, mapId: params.map || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null, mapId: params.map || null, ...extra }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
     debug.attach(game);
     items.attach(game);
+    autosaver.attach(game);
     if (paused) game.setPaused(true);
     game.start();
+  };
+
+  /** A new game from the menu: it saves into slot 1 with permadeath on until the New game screen chooses (Phase G). */
+  /**
+   * Private and Incognito windows give a page a tiny storage quota and wipe it when they close. A
+   * browser will not say so outright, so a quota under 500 MB is taken as the sign (a normal window
+   * has gigabytes) and the player is warned that this game will not be kept.
+   */
+  const warnIfPrivate = () => {
+    if (!idb.available() || !(navigator.storage && navigator.storage.estimate)) return;
+    navigator.storage.estimate().then((e) => { if (e && e.quota && e.quota < 500 * 1024 * 1024) hud.log(T.incognito, 'warn'); }).catch(() => {});
+  };
+  const newGame = (seed) => { makeGame(NEW_GAME, true, seed, { slot: 1, permadeath: true }); warnIfPrivate(); };
+
+  /** Load a slot and carry on from it (paused, so you can look round first). */
+  const loadSlot = async (slot) => {
+    autosaver.loading = true;
+    try {
+      const r = await saves.load(slot);
+      makeGame(NEW_GAME, true, r.meta.seed, { sim: r.sim, slot, permadeath: r.meta.permadeath, id: r.meta.gameId, owns: true });
+      if (menuEl) { menuEl.remove(); menuEl = null; }
+      startPlaying(false);
+      hud.log(T.loaded);
+      if (r.usedBackup) hud.log(T.usedBackup, 'warn');
+      return true;
+    } catch (e) {
+      hud.log(e && e.kind === 'empty' ? T.noSaveToLoad : e && e.kind === 'damaged' ? T.bothDamaged : say(e && e.kind, e), 'warn');
+      return false;
+    } finally {
+      autosaver.loading = false;
+    }
+  };
+
+  const quickSave = async () => {
+    if (!game || game.slot == null) { hud.log(T.notSaveable); return; }
+    if (await autosaver.save('manual', true)) { hud.note(T.saved, data.files.saves.noteSeconds); hud.log(T.quickSaved); }
+  };
+  const quickLoad = async () => {
+    if (!game || game.slot == null) { hud.log(T.noSaveToLoad); return; }
+    if (game.permadeath) { hud.log(T.permadeathNoLoad, 'warn'); return; }
+    await loadSlot(game.slot);
   };
 
   const showMenu = () => {
@@ -114,7 +178,7 @@ async function main() {
     hud.root.hidden = true;
     input.enabled = false;
     menuEl = mainMenu(data.files, {
-      onNew: () => { makeGame(NEW_GAME, true, newSeed()); startPlaying(true); },
+      onNew: () => { newGame(newSeed()); startPlaying(true); autosaver.save('start', true); },
       onSettings: openSettings,
       onControls: openControls,
     });
@@ -143,11 +207,26 @@ async function main() {
     input.clear();
     // A new game starts paused and is unpaused with its intro line; a test scenario just runs.
     const fresh = run.scenario === NEW_GAME;
-    const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed); startPlaying(fresh); };
+    // A new game keeps its slot and its permadeath choice when you try again.
+    const keep = fresh && game.slot != null ? { slot: game.slot, permadeath: game.permadeath } : {};
+    const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed, keep); startPlaying(fresh); if (fresh && keep.slot != null) autosaver.save('start', true); };
     deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
       onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),
     });
     uiRoot.appendChild(deathEl);
+    // With permadeath off, a game in a slot can go back to its last save.
+    const dead = game;
+    if (!dead.permadeath && dead.slot != null) {
+      saves.slots().then((list) => {
+        const s = list.find((x) => x.slot === dead.slot);
+        const row = deathEl && deathEl.querySelector('.death-buttons');
+        if (!row || !s || (s.status !== 'ok' && s.status !== 'backup')) return;
+        const b = document.createElement('button');
+        b.className = 'btn btn-big'; b.textContent = T.loadLast;
+        b.addEventListener('click', () => { if (deathEl) { deathEl.remove(); deathEl = null; } loadSlot(dead.slot); });
+        row.insertBefore(b, row.firstChild);
+      });
+    }
     const first = deathEl.querySelector('button');
     if (first) /** @type {HTMLElement} */ (first).focus({ preventScroll: true });
   }
@@ -200,12 +279,15 @@ async function main() {
     if (action === 'attack' && items.takeSwallow()) return true;
     if (action === 'inventory') { items.inv.toggle(); return true; }
     if (action === 'health') { items.health.toggle(); return true; }
+    if (action === 'quicksave') { quickSave(); return true; }
+    if (action === 'quickload') { quickLoad(); return true; }
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };
 
   function onFrame() {
     for (const c of input.clicks.splice(0)) debug.handleClick(c);
+    autosaver.frame();
     debug.update();
     if (state.screen === 'game') items.update(input.mouse); else items.closeAll();
     if (game) {
@@ -223,8 +305,9 @@ async function main() {
   window.addEventListener('blur', autoPause);
   document.addEventListener('visibilitychange', () => {
     audio.setHiddenMute(document.hidden || !!params.mute);
-    if (document.hidden) autoPause();
+    if (document.hidden) { autosaver.hidden(); autoPause(); }
   });
+  window.addEventListener('pagehide', () => autosaver.hidden());
   window.addEventListener('beforeunload', (e) => {
     if (state.screen === 'game') { e.preventDefault(); e.returnValue = ''; }
   });
@@ -234,7 +317,10 @@ async function main() {
   document.addEventListener('click', (e) => { if (e.target instanceof HTMLButtonElement) audio.click(); });
 
   if (boot) boot.style.display = 'none';
-  if (params.scenario) {
+  if (params.load) {
+    showMenu();
+    if (!(await loadSlot(params.load))) hud.root.hidden = true;
+  } else if (params.scenario) {
     makeGame(params.scenario, false, newSeed());
     startPlaying(false);
   } else {

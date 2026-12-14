@@ -203,15 +203,15 @@ Details and numbers: MILESTONE4.md (wins over SPEC.md). "Per hour" is per game h
 Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 24 (25 did not arrive).
 
 ### A. World in chunks
-- [ ] Map composed of blocks: the town map stamps the Pryor place at (0,192) unchanged (tile-for-tile test against the homestead map)
-- [ ] Chunk buckets (drawables, containers, lights, zombie tiers); speed and memory measured on a full-size dummy map before any art
-- [ ] Pryor link road meets Carrow Creek Road with a bend outside the block
+- [x] Map composed of blocks: the town map stamps the Pryor place at (0,192) unchanged (tile-for-tile test against the homestead map)
+- [x] Chunk buckets (drawables, containers, lights, zombie tiers); speed and memory measured on a full-size dummy map before any art
+- [x] Pryor link road meets Carrow Creek Road with a bend outside the block
 
 ### B. Saving and loading
-- [ ] Everything saved; load = rebuild from seed, then overlay; identical next 1,000 steps (test written first)
-- [ ] IndexedDB, 3 slots, versioned with migration, checksum, full write before replace, backup used if damaged
-- [ ] Autosave (3 game hours, sleep and wake, tab hidden or closed), "Saved" note, export and import, storage messages
-- [ ] Permadeath per game (F6, F9, death)
+- [x] Everything saved; load = rebuild from seed, then overlay; identical next 1,000 steps (test written first)
+- [x] IndexedDB, 3 slots, versioned with migration, checksum, full write before replace, backup used if damaged
+- [x] Autosave (3 game hours, sleep and wake, tab hidden or closed), "Saved" note, export and import, storage messages
+- [x] Permadeath per game (F6, F9, death)
 
 ### C. Building templates and roads
 - [ ] Templates for every building kind, six or more house designs (mirrored, recoloured), signs, roofs, new furniture

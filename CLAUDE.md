@@ -10,7 +10,8 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - URL parameters: `?seed=abc` fixes randomness, `?debug=1` opens the debug panel,
   `?scenario=<id>` skips the menu and loads a situation from `data/scenarios.json`,
   `?mute=1` silences audio (used by automated screenshots), `?infection=off|low` turns the two
-  infections off or makes them a quarter as likely.
+  infections off or makes them a quarter as likely, `?map=homestead` plays the old one-house test map,
+  `?load=1` loads that save slot.
 
 ## Test
 - `npm test` runs `node --test "tests/*.test.js"` with no packages.
@@ -36,7 +37,9 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Milestone 4 body systems are in `src/systems` (needs, heat, condition, wounds, protection, firstaid,
   illness, sleep, spoil, water, pastime); the health window is `src/ui/healthwin.js`, the sleep panel
   `src/ui/sleepui.js`; body sounds `src/audio/body.js` (see ARCHITECTURE.md, The body).
-- `src/save`: settings in localStorage (game saves arrive in Milestone 5). `src/debug`: overlay and panel.
+- `src/save`: settings in localStorage (`settings.js`); game saves (Milestone 5: `snapshot.js`, `format.js`,
+  `saves.js`, `autosave.js`, `store.js`, `idbstore.js`, see ARCHITECTURE.md, Saving). `src/debug`: overlay and panel.
+- `src/world/chunks.js`: the 32 x 32 chunk grid, the 5 x 5 simulation window and per-chunk buckets.
 - `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
 - `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.
 - `reference/`: concept images. Direction only, never loaded by the game.

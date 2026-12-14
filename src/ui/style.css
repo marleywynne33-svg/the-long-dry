@@ -278,3 +278,7 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .sleep-fill { height: 100%; width: 0; background: #82aa5c; }
 .btn.sleep-wake { padding: 13px 28px; }
 .death-note { margin: -6px 0 14px; color: var(--ink-dim); font-size: 15px; }
+
+/* The small Saved note. */
+.hud-saved { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
+  background: var(--panel); border: 1px solid var(--edge-dim); padding: 4px 14px; font-size: 14px; color: var(--ink-dim); pointer-events: none; }

@@ -59,10 +59,12 @@ export class Hud {
     this.logBox = el('div', { class: 'panel hud-log', 'aria-live': 'polite' });
     this.hint = el('div', { class: 'hud-hint', hidden: true }, el('span', { class: 'key' }, 'E'), el('span', { class: 'hint-text' }));
     this.fps = el('div', { class: 'hud-fps', hidden: true });
+    this.saved = el('div', { class: 'hud-saved', hidden: true, 'aria-live': 'polite' });
+    this.savedUntil = 0;
     this.busyLabel = el('div', { class: 'busy-label' });
     this.busyFill = el('div', { class: 'busy-fill' });
     this.busy = el('div', { class: 'panel hud-busy', hidden: true }, this.busyLabel, el('div', { class: 'busy-bar' }, this.busyFill));
-    this.root = el('div', { class: 'hud' }, this.clock, this.pauseNote, this.downNote, this.hands, this.vitals, this.logBox, this.hint, this.fps);
+    this.root = el('div', { class: 'hud' }, this.clock, this.pauseNote, this.downNote, this.hands, this.vitals, this.logBox, this.hint, this.fps, this.saved);
     root.appendChild(this.root);
     this.needs = new NeedCards(this.root, files);
     /** Set by main.js: what Wake up does. */
@@ -95,6 +97,18 @@ export class Hud {
     while (this.lines.length > 4) this.lines.shift().node.remove();
   }
 
+  /**
+   * A small note that fades by itself ("Saved"), apart from the message log.
+   * @param {string} text
+   * @param {number} seconds
+   * @returns {void}
+   */
+  note(text, seconds) {
+    setText(this.saved, text);
+    this.saved.hidden = false;
+    this.savedUntil = performance.now() + seconds * 1000;
+  }
+
   /** Empty the message log (a new game or Try again). */
   clearLog() {
     for (const l of this.lines) l.node.remove();
@@ -123,6 +137,7 @@ export class Hud {
     else this.autoPaused = false;
     this.updateBody(sim);
     this.sleep.update(sim);
+    if (!this.saved.hidden && performance.now() > this.savedUntil) this.saved.hidden = true;
     const now = performance.now();
     for (const l of this.lines) l.node.classList.toggle('old', now - l.t > 15000);
     // Door hint: placed above the door on screen.

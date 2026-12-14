@@ -14,6 +14,7 @@
     "controls": "data/controls.json",
     "audio": "data/audio.json",
     "scenarios": "data/scenarios.json",
+    "saves": "data/saves.json",
     "text": "data/text.json",
     "items": "data/items.json",
     "loot": "data/loot.json",

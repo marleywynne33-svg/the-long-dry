@@ -1,0 +1,150 @@
+/**
+ * A running simulation as plain data, and back (Milestone 5, saving). The world itself (terrain,
+ * walls, furniture, props) is never saved: it is rebuilt from the seed and the map, so a save holds
+ * only what changes while you play: the clock, the random generator, you, every zombie, what is in
+ * the containers and on the floor, and the state of every door and window.
+ *
+ * Loading creates a fresh simulation (so every system is wired up as normal) and then overwrites
+ * its state in place; several systems keep a handle on sim.player in their event handlers, so
+ * objects are emptied and refilled, never swapped. What you were in the middle of (queued actions,
+ * a swing, a throw winding up) is cancelled. Live references are saved as indexes and joined up
+ * again: a bashing zombie's door or window, a dead zombie's body container, the weapon in your hand.
+ */
+import { getState, setState } from '../core/random.js';
+import { encode, decode } from './encode.js';
+import { syncHands } from '../systems/inventory.js';
+import { getContainer } from '../systems/containers.js';
+import { setDoorOpen } from '../world/doors.js';
+
+/** The top-level state of sim that a save holds. */
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death'];
+
+/** Saved keys that only exist once the game has first used them (a load must not invent them). */
+export const LAZY_KEYS = ['nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
+
+/** The top-level state of sim that a load rebuilds or recomputes instead (a test makes sure nothing is in neither list). */
+export const REBUILT_KEYS = ['data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid'];
+
+/** A door or window as an index, so it can be found again in the rebuilt world. */
+function refOf(w, b) {
+  const di = w.doors.indexOf(b);
+  if (di >= 0) return { t: 'door', i: di };
+  const wi = w.windows.indexOf(b);
+  return wi >= 0 ? { t: 'window', i: wi } : null;
+}
+
+/** The door or window an index names. */
+function derefOf(w, r) {
+  if (!r) return null;
+  return r.t === 'door' ? w.doors[r.i] : w.windows[r.i];
+}
+
+/** Empty an object (or array) and fill it with another's contents, keeping the same object. */
+function refill(target, source) {
+  if (Array.isArray(target)) { target.length = 0; for (const x of source) target.push(x); return; }
+  for (const k of Object.keys(target)) delete target[k];
+  Object.assign(target, source);
+}
+
+/**
+ * Capture everything that changes. Does not change the simulation.
+ * @param {any} sim
+ * @returns {any} plain, JSON-safe data
+ */
+export function snapshotSim(sim) {
+  const w = sim.world, p = sim.player;
+  const zombies = sim.zombies.map((z) => {
+    const c = { ...z };
+    if (c.bash && c.bash.ref) c.bash = { ...c.bash, ref: refOf(w, c.bash.ref) };
+    return encode(c, 'zombie ' + z.id);
+  });
+  // You: everything except what is in progress, and the weapon (it is the item in your main hand).
+  const you = encode({ ...p, weapon: null, queue: [], action: null, throwing: null }, 'player');
+  const containers = [...sim.containers.values()]
+    .filter((c) => c.kind === 'body' || c.rolled || c.searched)
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .map((c) => ({ id: c.id, rolled: c.rolled, searched: c.searched, items: encode(c.items, 'container ' + c.id) }));
+  const floor = [...sim.floor.values()]
+    .filter((c) => c.items.length)
+    .sort((a, b) => (a.id < b.id ? -1 : 1))
+    .map((c) => ({ id: c.id, items: encode(c.items, 'floor ' + c.id) }));
+  return {
+    rng: getState(sim.rng),
+    clock: encode({ ...sim.clock }, 'clock'),
+    player: you,
+    tick: sim.tick, time: sim.time,
+    zombies,
+    nextZombieId: sim.nextZombieId, nextUid: sim.nextUid, nextWound: sim.nextWound,
+    projectiles: sim.projectiles ? encode(sim.projectiles, 'projectiles') : undefined,
+    noises: encode(sim.noises || [], 'noises'),
+    ripples: encode(sim.ripples || [], 'ripples'),
+    log: encode(sim.log || [], 'log'),
+    logGate: sim.logGate ? encode(sim.logGate, 'logGate') : undefined,
+    lastRippleMsg: sim.lastRippleMsg,
+    toldHowToStop: sim.toldHowToStop,
+    spoilT: sim.spoilT,
+    god: !!sim.god, hitPause: sim.hitPause || 0,
+    stats: encode({ ...sim.stats }, 'stats'),
+    flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
+    death: sim.death ? encode(sim.death, 'death') : null,
+    containers, floor,
+    doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked })),
+    windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake })),
+  };
+}
+
+/**
+ * Lay a snapshot over a freshly created simulation (made with the same seed, map and options).
+ * @param {any} sim
+ * @param {any} st a snapshot (as made by snapshotSim, after a round trip through JSON)
+ * @returns {void}
+ */
+export function restoreSim(sim, st) {
+  const w = sim.world;
+  if (st.doors.length !== w.doors.length || st.windows.length !== w.windows.length) throw new Error('This save does not fit the map (' + st.doors.length + ' doors, the map has ' + w.doors.length + ').');
+  setState(sim.rng, st.rng);
+  refill(sim.clock, decode(st.clock));
+  sim.tick = st.tick; sim.time = st.time;
+  sim.nextZombieId = st.nextZombieId; sim.nextUid = st.nextUid;
+  // Fields a game only creates once it first needs them: copied if the saved game had them, else removed.
+  for (const k of LAZY_KEYS) {
+    if (st[k] === undefined) delete sim[k];
+    else sim[k] = typeof st[k] === 'object' && st[k] !== null ? decode(st[k]) : st[k];
+  }
+  sim.god = st.god; sim.hitPause = st.hitPause;
+  refill(sim.stats, decode(st.stats));
+  refill(sim.log, decode(st.log));
+  sim.noises = decode(st.noises);
+  sim.ripples = decode(st.ripples);
+  sim.death = st.death ? decode(st.death) : null;
+  // The world's moving parts. A door's collision leaf comes from setDoorOpen; a broken one has none.
+  st.doors.forEach((s, i) => {
+    const d = w.doors[i];
+    Object.assign(d, { anim: s.anim, animPrev: s.animPrev, hp: s.hp, broken: s.broken, shake: s.shake, locked: s.locked });
+    setDoorOpen(w, d, s.open, s.swing);
+    if (d.broken) d.leafRect = null;
+  });
+  st.windows.forEach((s, i) => Object.assign(w.windows[i], s));
+  // You.
+  refill(sim.player, decode(st.player));
+  syncHands(sim);
+  // Zombies, then the bodies that hold things.
+  const zs = st.zombies.map((z) => {
+    const d = decode(z);
+    if (d.bash && d.bash.ref) d.bash.ref = derefOf(w, d.bash.ref);
+    return d;
+  });
+  refill(sim.zombies, zs);
+  for (const c of st.containers) {
+    const box = sim.containers.get(c.id) || getContainer(sim, c.id);
+    if (!box) throw new Error('This save holds a container (' + c.id + ') that the map does not have.');
+    box.rolled = c.rolled; box.searched = c.searched; box.items = decode(c.items);
+  }
+  sim.floor.clear();
+  for (const c of st.floor) {
+    const [tx, ty] = c.id.slice(6).split(',').map(Number);
+    getContainer(sim, c.id).items = decode(c.items);
+    void tx; void ty;
+  }
+  sim.focus = null;
+}
