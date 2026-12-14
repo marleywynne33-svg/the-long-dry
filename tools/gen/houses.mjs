@@ -5,7 +5,7 @@
  */
 import { Tpl } from './kit.mjs';
 
-const SPEC = {
+export const SPEC = {
   kitchen: [{ type: 'counter', wall: 'N', n: 2 }, { type: 'counter_sink', wall: 'N' }, { type: 'stove', wall: 'N' }, { type: 'fridge', wall: 'N' }, { type: 'pantry', wall: 'E' }, { type: 'dining_table', wall: 'C' }, { type: 'chair', wall: 'C', n: 3, face: ['S', 'E', 'W'] }],
   lounge: [{ type: 'tv_unit', wall: 'N' }, { type: 'couch_3', wall: 'S' }, { type: 'coffee_table', wall: 'C' }, { type: 'armchair', wall: 'W' }, { type: 'bookshelf', wall: 'E' }],
   bed_main: [{ type: 'bed_double', wall: 'N' }, { type: 'wardrobe', wall: 'W' }, { type: 'bedside', wall: 'N' }, { type: 'dresser', wall: 'S' }],
@@ -14,7 +14,7 @@ const SPEC = {
   hall: [{ type: 'hall_table', wall: 'W' }],
 };
 // id, name, type, floor, preset
-const ROOM = {
+export const ROOM = {
   kitchen: ['Kitchen', 'kitchen', 'lino', 'kitchen'], lounge: ['Lounge room', 'lounge', 'carpet', 'lounge'], hall: ['Hall', 'hall', 'floorboards', 'hall'],
   bed1: ['Main bedroom', 'bedroom', 'carpet', 'bed_main'], bed2: ['Bedroom', 'bedroom', 'floorboards', 'bed_small'], bath: ['Bathroom', 'bathroom', 'tiles', 'bath'],
 };

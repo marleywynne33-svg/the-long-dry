@@ -6,6 +6,7 @@ import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { Tpl, sign, flushRecipes } from './kit.mjs';
 import { houses } from './houses.mjs';
 import { shops } from './shops.mjs';
+import { farms } from './farms.mjs';
 
 const DIR = new URL('../../data/buildings/', import.meta.url);
 const out = {};
@@ -44,7 +45,7 @@ function awning(t, w) {
   add(t);
 }
 
-const houseWarnings = [...houses(add), ...shops(add)];
+const houseWarnings = [...houses(add), ...shops(add), ...farms(add)];
 
 export function build() {
   for (const w of houseWarnings) console.log('  warning:', w);

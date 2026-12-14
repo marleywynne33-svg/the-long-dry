@@ -46,7 +46,18 @@
     "data/buildings/hardware.json",
     "data/buildings/hall.json",
     "data/buildings/school.json",
-    "data/buildings/rural.json"
+    "data/buildings/rural.json",
+    "data/buildings/farmhouse_b.json",
+    "data/buildings/farm_shed.json",
+    "data/buildings/siding_shed.json",
+    "data/buildings/grain_office.json",
+    "data/buildings/caravan_a.json",
+    "data/buildings/caravan_b.json",
+    "data/buildings/caravan_c.json",
+    "data/buildings/park_office.json",
+    "data/buildings/amenities.json",
+    "data/buildings/clubrooms.json",
+    "data/buildings/tip_shed.json"
   ],
   "maps": [
     "data/maps/homestead.json",

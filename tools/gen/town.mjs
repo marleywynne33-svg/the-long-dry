@@ -3,7 +3,7 @@
  * footpaths, the creek, the town centre, houses and scenery. The Pryor place is stamped in as a block (never edited).
  * Farms and the outskirts are in outskirts.mjs.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { lcg } from './kit.mjs';
 import { outskirts } from './outskirts.mjs';
 
@@ -13,7 +13,8 @@ export function layOutTown(templates) {
   const m = JSON.parse(readFileSync(PATH, 'utf8'));
   const terrain = [], buildings = [], furniture = [], props = [], scatter = [], fences = [];
   const rect = (t, x, y, w, h, extra = {}) => terrain.push({ op: 'rect', t, rect: [x, y, w, h], ...extra });
-  const has = (id) => templates.includes(id);
+  // A template exists if this run wrote it or the file is already in data/buildings (the Pryor farmhouse is).
+  const has = (id) => templates.includes(id) || existsSync(new URL('../../data/buildings/' + id + '.json', import.meta.url));
   const R = lcg('carrow-town');
 
   // Ground: dry grass everywhere, with patches of scrub and bare red dirt.

@@ -214,15 +214,15 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 - [x] Permadeath per game (F6, F9, death)
 
 ### C. Building templates and roads
-- [ ] Templates for every building kind, six or more house designs (mirrored, recoloured), signs, roofs, new furniture
-- [ ] Locked exterior doors, "Locked" in the menu, crowbar 8 s with 12 m noise
-- [ ] Roads (sealed and dirt), footpaths, railway
+- [x] Templates for every building kind, six or more house designs (mirrored, recoloured), signs, roofs, new furniture
+- [x] Locked exterior doors, "Locked" in the menu, crowbar 8 s with 12 m noise
+- [x] Roads (sealed and dirt), footpaths, railway
 
 ### D. The town
-- [ ] Ten town-centre buildings and 30 houses on the brief's coordinates, no overlaps, every door reachable
+- [x] Ten town-centre buildings and 30 houses on the brief's coordinates, no overlaps, every door reachable
 
 ### E. Farms, outskirts and bush
-- [ ] Seven farms, silos, rail siding, caravan park, footy oval, cemetery, tip, dry creek with waterholes, yards, trees, bushland
+- [x] Seven farms, silos, rail siding, caravan park, footy oval, cemetery, tip, dry creek with waterholes, yards, trees, bushland
 
 ### F. Loot and zombies across the map
 - [ ] Sixteen loot tables; guarantees over 200 seeds; food ages from the start of the game
