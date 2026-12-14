@@ -153,8 +153,7 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 4 "Staying alive" is done and waiting for the owner's play-test. Milestone 5 "The town" next,
-  only when asked.
+- Milestone 5 "The town" in progress (MILESTONE5.md, PLAN.md). Image 25_more_interiors.png did not arrive.
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -290,3 +289,5 @@ which a graphics card does far faster.
     Treatments and other commands wait until you are awake.
     Asleep your eyes are shut: no zombie is "seen", so nothing adds stress or drops the speed.
   - Newspapers and cards are not used up; they help once an hour.
+- Milestone 5 brief (MILESTONE5.md) wins over SPEC.md. SPEC.md sections 16, 18 and 24 updated to match:
+  seven farms (not eight), the zombie counts by district, the full-simulation window, and the saving rules.

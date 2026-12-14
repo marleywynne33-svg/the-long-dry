@@ -209,7 +209,7 @@ Player sight: 120 degree cone, 20 tiles by day, 6 at night without light, plus 2
 - Doors, windows and barricades have hit points; several zombies break them faster.
 - Attack has a visible wind-up you can dodge. Knocked-down zombies can be stomped. Three or more in contact for 1.5 s drag you down (you take 1.5x damage while down; F shoves them off and you take 1.5 s to stand).
 - Groups form loosely and drift. Migration moves groups between areas every few game days.
-- Population: about 250 at start, denser in town. On the homestead map (Milestone 2): 12 at the start, all outdoors and at least 20 m from you, no respawning; `?zombies=N` overrides. Settings: population, speed, strength, toughness, senses, respawn.
+- Population: about 250 at start (town centre 100, residential streets 90, outskirts 30, rural 30); six rural ones start 25 to 45 m from you and none within 20 m or inside the Pryor house. Some wait inside shops and houses. Full simulation in the 5 x 5 chunks round the player; further out they keep their place and drift cheaply (none lost, copied or put inside a wall). No respawning; `?zombies=N` overrides. On the homestead test map (Milestone 2): 12 at the start, all outdoors and at least 20 m from you. Settings: population, speed, strength, toughness, senses, respawn.
 
 ## 17. Combat
 
@@ -217,7 +217,17 @@ Swing has wind-up, arc and recovery. Facing matters. Weapons differ in damage, r
 
 ## 18. The town
 
-Hand-laid main street with pub, servo, supermarket, clinic and chemist, police station, hardware store, primary school, hall and about 30 houses. Outskirts: grain silos, rail siding, caravan park, footy oval, cemetery, rubbish tip. Rural: 8 farm properties with windmills and tanks, a dry creek with a few waterholes, bushland. Invented signage and business names. Buildings are data templates with rooms, so they can be edited. Every building can be entered. The map screen fills in as you explore and allows personal markers.
+(Milestone 5, MILESTONE5.md wins where it differs: seven farms, not eight.) A 320 x 320 m map in 32 x 32 chunks.
+The Pryor place is the block at x 0, y 192 (128 x 128) and is kept exactly as it was. Main Street with the pub
+(The Dry Paddock Hotel), servo (Brigalow Fuel), supermarket (Harkin's Foodmart), chemist, clinic, police station,
+hardware (Mulga Hardware), Soldiers' Memorial Hall, Carrow Creek State School and Tindall Rural Supplies, and 30
+houses on 11 x 11 lots. Outskirts: grain silos, rail siding shed, Brolga Caravan Park, footy oval and clubrooms,
+cemetery, rubbish tip. Rural: seven farms (Kerrigan, Osei, Delaney, Vukovic, Nguyen, Amaro, Whitlock) each with a
+house, a shed, a windmill or tank and fences; a railway along y 34 to 39; a dry creek with a few waterholes;
+bushland. Invented signage and business names only. Buildings are data templates with rooms (at least six house
+designs, mirrored and recoloured), so they can be edited. Every building can be entered; some exterior doors are
+locked (a crowbar forces one in 8 s with 12 m of noise). The map screen (M) fills in as you explore, is turned to
+match the game view, shows building names once you have been close, never shows zombies, and allows markers.
 
 ## 19. The world running down
 
@@ -245,7 +255,15 @@ Ute, sedan, old tractor. Fuel, battery, tyres, engine condition, boot storage, k
 
 ## 24. Saving
 
-IndexedDB, 3 slots, versioned format with migration. Autosave on sleeping and every 3 game hours. Keep the previous save as backup and fall back to it if the newest is corrupt. Export and import save as a file. Permadeath on by default, with a clearly labelled option to turn it off. Loading must restore zombies, containers, doors, wounds, time and random state exactly.
+(Milestone 5, MILESTONE5.md wins.) IndexedDB, 3 slots, a versioned format with a migration step. The save holds everything
+that exists: seed, time, random state, you, every zombie, bodies, floor items, containers, doors, windows, locks, damage,
+the explored map, markers, the log and run statistics. A loaded game behaves exactly as if you had never left; actions in
+progress are cancelled. Autosave every 3 game hours, on going to sleep or waking, and when the tab is hidden or closed,
+with a small "Saved" note. A save is written in full before the old one is replaced; the old one is kept as a backup and
+used (with a message) if the newest is damaged. Export a slot to a file and import it; bad files are refused with a clear
+message and nothing changes. If the browser refuses storage, say so plainly, and warn that Incognito games are not kept.
+Permadeath is chosen per game, on by default: F6 saves; with it on F9 does nothing and says why and death deletes the save
+and backup; with it off F9 loads the last save and the death screen offers "Load last save".
 
 ## 25. Debug menu (`?debug=1`)
 
