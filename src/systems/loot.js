@@ -52,6 +52,8 @@ function found(sim, rng, id, extra) {
   if (wear && opts.cond === undefined) opts.cond = int(rng, wear[0], wear[1]);
   const part = L.partUsed[id];
   if (part && opts.uses === undefined) opts.uses = int(rng, part[0], part[1]);
+  // Found food has been sitting a while already (up to foundAge of its keeping time).
+  if (d.spoil && opts.age === undefined) opts.age = d.spoil * sim.data.files.illness.foundAge * nextFloat(rng);
   if (d.charge && opts.charge === undefined) opts.charge = Math.round(d.charge * (L.torchCharge[0] + (L.torchCharge[1] - L.torchCharge[0]) * nextFloat(rng)));
   else if (d.charge && extra && extra.charge !== undefined) opts.charge = Math.round(d.charge * extra.charge);
   return makeItem(sim, id, opts);

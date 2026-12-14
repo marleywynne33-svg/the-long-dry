@@ -8,6 +8,7 @@ import { getContainer, inReach } from './containers.js';
 import { itemDef } from '../entities/items.js';
 import { carryRoomFor, loadInfo } from './inventory.js';
 import { tinTool } from './useitems.js';
+import { waterSource, waterBlocked } from './water.js';
 
 /**
  * @typedef {Object} Choice
@@ -106,7 +107,28 @@ export function containerChoices(sim, id) {
   }
   const n = c.items.length;
   out.push(opt(V.inspect, true, '', undefined, { say: c.searched ? (n ? T.holds.replace('{n}', String(n)) : W.empty) : T.notSearchedYet }));
+  // A sink has a tap: water too.
+  if (waterSource(sim, id)) out.push(...waterChoices(sim, id).options.map((o) => ({ ...o, primary: false })));
   return { title: title + (c.searched ? ' · ' + T.searchedWord : ''), options: out };
+}
+
+/**
+ * Choices at water: drink, fill an empty bottle, splash yourself (MILESTONE4.md).
+ * @param {any} sim
+ * @param {string} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function waterChoices(sim, id) {
+  const T = texts(sim), V = T.verbs, W = T.why, src = waterSource(sim, id);
+  if (!src) return { title: '', options: [] };
+  const out = [];
+  for (const [kind, label] of [['drinkWater', V.drinkWater], ['fillBottle', V.fillBottle], ['splash', V.splash]]) {
+    if (!src.drink && kind !== 'splash') continue;
+    const why = waterBlocked(sim, src, kind);
+    out.push(opt(label, !why, W[why], [{ do: 'water', id, kind }], { primary: kind === 'drinkWater' }));
+  }
+  if (src.kind === 'creek') out.push(opt(V.inspect, true, '', undefined, { say: T.creekWater }));
+  return { title: src.name, options: out };
 }
 
 /**

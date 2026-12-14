@@ -1,0 +1,7 @@
+{
+  "_about": "Illness (MILESTONE4.md). Hours are game hours. stomach: food sickness from rotten food (rottenChance per meal) or bad water: over its hours, hunger rises by hunger and condition falls by condition in all. sickness: the Sickness need it shows as. Bacterial and zombie infection are added in Phase E.",
+  "stomach": { "hours": 6, "hunger": 20, "condition": 15, "rottenChance": 0.6, "sickness": 40 },
+  "staleHungerFactor": 0.5,
+  "foundAge": 0.6,
+  "fridgeSlow": 5
+}

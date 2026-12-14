@@ -7,6 +7,7 @@
  */
 import { getContainer, markSearched, inReach, itemReachable } from './containers.js';
 import { pickUp } from './items.js';
+import { useWater } from './water.js';
 import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
@@ -41,6 +42,9 @@ export function actionSeconds(sim, a) {
     // Picking up a weapon from the floor with E and readying it: 0.8 s in all (MILESTONE4.md).
     case 'swap': return S.swap;
     case 'openTin': return tinTool(sim) === 'opener' ? S.openTinOpener : S.openTinKnife;
+    case 'drinkWater': return sim.data.files.water.drinkSeconds;
+    case 'fillBottle': return sim.data.files.water.fillSeconds;
+    case 'splash': return sim.data.files.needs.heat.splashSeconds;
     case 'eat': return S.eat;
     case 'drink': return S.drink;
     case 'refill': return S.refill;
@@ -118,6 +122,7 @@ function finish(sim, a) {
       if (r.left > 0) sim.bus.emit('message', { text: sim.data.files.text.inventory.why[r.reason] || '', tone: 'warn' });
       return;
     }
+    case 'drinkWater': case 'fillBottle': case 'splash': { const r = useWater(sim, a.id, a.kind); if (!r.ok) refuse(sim, r.why); return; }
     case 'swap': {
       const it = sim.items.find((i) => i.uid === a.uid);
       if (!it) return refuse(sim, 'gone');

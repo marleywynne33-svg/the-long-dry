@@ -9,7 +9,8 @@ import { findReachableDoor, toggleDoor } from '../world/doors.js';
 import { doorCentre } from '../world/doorgeom.js';
 import { itemInReach } from './items.js';
 import { containersInReach, nearestPoint, getContainer, inReach, itemReachable } from './containers.js';
-import { searchOrOpen, queueMove } from './commands.js';
+import { searchOrOpen, queueMove, applyCommands } from './commands.js';
+import { waterNearby, waterSource, waterInReach } from './water.js';
 import { queueAction } from './actions.js';
 import { itemDef } from '../entities/items.js';
 
@@ -66,6 +67,9 @@ export function findFocus(sim, target) {
     if ((target.kind === 'container' || target.kind === 'body') && target.id) {
       const c = getContainer(sim, target.id);
       if (c && inReach(sim, c)) return { kind: c.kind === 'body' ? 'body' : 'container', id: c.id, c };
+    } else if (target.kind === 'water' && target.id) {
+      const wsrc = waterSource(sim, target.id);
+      if (wsrc && wsrc.drink && waterInReach(sim, wsrc)) return { kind: 'water', id: wsrc.id, src: wsrc };
     } else if (target.kind === 'door' && target.index !== undefined) {
       const d = sim.world.doors[target.index];
       if (d && doorInReach(sim, d)) return { kind: d.kind, door: d };
@@ -83,6 +87,12 @@ export function findFocus(sim, target) {
     const c = doorCentre(door), s = score(p, c.x, c.y, Math.hypot(c.x - p.x, c.y - p.y));
     // A weapon at your feet wins over a door a little further off.
     if (s < bs) { best = { kind: door.kind, door }; bs = s; }
+  }
+  // The tank or a waterhole within reach: E drinks.
+  const wat = waterNearby(sim);
+  if (wat && wat.drink && !sim.containers.has(wat.id)) {
+    const n = nearestPoint(wat, p.x, p.y), s = score(p, n.x, n.y, n.d) + 0.3;
+    if (s < bs) { best = { kind: 'water', id: wat.id, src: wat }; bs = s; }
   }
   for (const c of containersInReach(sim)) {
     if (c.kind === 'floor') continue;
@@ -109,6 +119,7 @@ export function useFocus(sim, f) {
     return;
   }
   if (f.kind === 'container' || f.kind === 'body') { searchOrOpen(sim, f.id); return; }
+  if (f.kind === 'water') { applyCommands(sim, [{ do: 'water', id: f.id, kind: 'drinkWater' }]); return; }
   if (f.door) useDoor(sim, f.door);
 }
 

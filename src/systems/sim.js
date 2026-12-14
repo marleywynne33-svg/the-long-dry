@@ -29,6 +29,9 @@ import { initContainers } from './containers.js';
 import { initInventory, loadInfo } from './inventory.js';
 import { initCondition } from './condition.js';
 import { initNeeds, stepNeeds } from './needs.js';
+import { initIllness, stepIllness } from './illness.js';
+import { stepSpoil } from './spoil.js';
+import { initWater } from './water.js';
 import { bodyModifiers } from './modifiers.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
@@ -95,6 +98,8 @@ export function createSim(data, opts = {}) {
   initInventory(sim);
   initCondition(sim);
   initNeeds(sim);
+  initIllness(sim);
+  initWater(sim);
   attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
@@ -181,6 +186,8 @@ export function stepSim(sim, input, dt) {
   stepBody(sim, dt);
   updateVision(sim);
   stepNeeds(sim, dt);
+  stepIllness(sim, dt);
+  stepSpoil(sim, dt);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();
 }

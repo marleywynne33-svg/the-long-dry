@@ -15,6 +15,7 @@ import { carryLimit, carriedWeight } from './inventory.js';
 import { listWords } from './invlog.js';
 import { useDoor, doorInReach } from './interact.js';
 import { toggleTorch } from './torch.js';
+import { waterBlocked, waterSource } from './water.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -75,6 +76,11 @@ export function applyCommands(sim, cmds) {
     switch (c.do) {
       case 'cancel': cancelActions(sim, 'esc'); break;
       case 'torch': toggleTorch(sim); break;
+      case 'water': {
+        const why2 = waterBlocked(sim, waterSource(sim, c.id), c.kind);
+        if (why2) say(sim, why(sim, why2), 'warn'); else queueAction(sim, { kind: c.kind, id: c.id });
+        break;
+      }
       case 'door': {
         const d = sim.world.doors[c.index];
         if (d && doorInReach(sim, d)) useDoor(sim, d); else say(sim, why(sim, 'outOfReach'), 'warn');

@@ -6,7 +6,7 @@
 import { ContextMenu } from './contextmenu.js';
 import { InventoryWindows } from './invwindow.js';
 import { pickAt } from './picker.js';
-import { itemChoices, containerChoices, doorChoices, windowChoices } from '../systems/choices.js';
+import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
@@ -80,6 +80,7 @@ export class ItemUI {
       if (it) ch = itemChoices(sim, 'floor:' + Math.floor(it.x) + ',' + Math.floor(it.y), it);
     } else if (t.kind === 'door') { const d = sim.world.doors[t.index]; ch = doorChoices(sim, d, doorInReach(sim, d)); }
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
+    else if (t.kind === 'water') ch = waterChoices(sim, t.id);
     else if (t.kind === 'floor') {
       const c = getContainer(sim, t.id);
       ch = c && c.items.length ? containerChoices(sim, t.id) : { title: this.files.text.inventory.floor, options: [{ label: this.files.text.inventory.verbs.inspect, ok: true, say: this.files.text.inventory.emptyFloor }] };

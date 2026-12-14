@@ -2,12 +2,16 @@
  * Using what you carry (MILESTONE3.md, Eating and drinking, Carrying): open a tin, eat, drink, equip
  * a weapon, wear or take off clothes and bags, hold a torch, put batteries in. Each function checks
  * and then changes the inventory in one go (the timed-action queue calls it when the bar fills), so
- * nothing half happens. Food and drink have no effect on health yet: the events carry their values
- * for Milestone 4.
+ * nothing half happens. Food and drink change hunger and thirst (MILESTONE4.md); stale food is
+ * worth half, and rotten food and creek water can make you sick.
  */
 import { itemDef, takeFromList, addToList, makeItem } from '../entities/items.js';
 import { syncHands, carryRoomFor } from './inventory.js';
 import { putOnFloor, besideYou } from './containers.js';
+import { addNeed } from './needs.js';
+import { freshness } from './spoil.js';
+import { catchStomachBug } from './illness.js';
+import { chance } from '../core/random.js';
 
 /**
  * The instance with this uid in the player's inventory, or null.
@@ -80,14 +84,24 @@ function consume(sim, uid, verb) {
   if (d.tags.includes('raw')) return { ok: false, why: 'raw' };
   if (d.tags.includes('hot')) return { ok: false, why: 'hot' };
   if (it.uses <= 0) return { ok: false, why: 'empty' };
-  const one = changeOne(sim, it, (x) => { x.uses -= 1; });
+  // What it does: hunger and thirst (half the hunger if stale), stress, and the risk of a bad
+  // stomach from rotten food or creek water (MILESTONE4.md).
+  const fresh = freshness(sim, it), I = sim.data.files.illness;
+  let hunger = d.hunger || 0;
+  if ((fresh === 'stale' || fresh === 'rotten') && hunger < 0) hunger *= I.staleHungerFactor;
+  addNeed(sim, 'hunger', hunger);
+  addNeed(sim, 'thirst', d.thirst || 0);
+  if (d.stress) addNeed(sim, 'stress', d.stress);
+  if (fresh === 'rotten' && chance(sim.rng, I.stomach.rottenChance)) catchStomachBug(sim, 'food');
+  if (it.unsafe && chance(sim.rng, sim.data.files.water.unsafeChance)) catchStomachBug(sim, 'water');
+  const one = changeOne(sim, it, (x) => { x.uses -= 1; if (d.spoilOpened && x.openAge === undefined) x.openAge = 0; });
   let left = null;
   if (one.uses <= 0 && !d.tags.includes('keep_empty')) {
     takeFromList(sim, sim.player.inv, one.uid);
     if (d.empty) left = leaveEmpty(sim, d.empty);
   }
   syncHands(sim);
-  sim.bus.emit(verb === 'eat' ? 'ate' : 'drank', { id: d.id, name: d.name, nutrition: d.nutrition || 0, water: d.water || 0, left: left ? left.id : null, finished: one.uses <= 0 });
+  sim.bus.emit(verb === 'eat' ? 'ate' : 'drank', { id: d.id, name: d.name, hunger, thirst: d.thirst || 0, fresh, left: left ? left.id : null, finished: one.uses <= 0 });
   return { ok: true, item: one, left };
 }
 

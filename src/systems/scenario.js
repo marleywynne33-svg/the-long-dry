@@ -80,7 +80,7 @@ export function applyScenario(sim, id) {
   if (sc.weapon) giveWeapon(sim, sc.weapon);
   for (const s of sc.inventory || []) {
     const d = itemDef(sim.data, s.id);
-    const it = makeItem(sim, s.id, { qty: s.qty || 1, uses: s.uses, charge: s.charge !== undefined && d.charge ? Math.round(d.charge * s.charge) : undefined });
+    const it = makeItem(sim, s.id, { qty: s.qty || 1, uses: s.uses, age: s.age, charge: s.charge !== undefined && d.charge ? Math.round(d.charge * s.charge) : undefined });
     if (s.slot) for (const o of sim.player.inv) if (o.slot === s.slot) delete o.slot;
     if (s.slot) it.slot = s.slot;
     if (s.lit) it.lit = true;

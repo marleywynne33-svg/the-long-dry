@@ -22,6 +22,8 @@
     "needs": "data/needs.json",
     "body": "data/body.json",
     "sleep": "data/sleep.json",
+    "water": "data/water.json",
+    "illness": "data/illness.json",
     "version": "data/version.json"
   },
   "buildings": [

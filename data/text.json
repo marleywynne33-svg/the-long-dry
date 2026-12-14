@@ -137,7 +137,10 @@
         "hands": "Worn: hands",
         "back": "Worn: back",
         "belt": "Worn: belt"
-      }
+      },
+      "fresh": "Fresh",
+      "stale": "Stale",
+      "rotten": "Rotten"
     },
     "why": {
       "same": "It is already there.",
@@ -164,7 +167,10 @@
       "flat": "The batteries are flat.",
       "noTorch": "You have no torch.",
       "nothingToThrow": "Nothing to throw. An empty bottle or can makes a good lure.",
-      "queueFull": "That is enough to be getting on with. Let some of it finish first."
+      "queueFull": "That is enough to be getting on with. Let some of it finish first.",
+      "notDrinking": "Not fit for drinking.",
+      "noBottle": "You have no empty bottle.",
+      "splashedLately": "You splashed yourself not long ago."
     },
     "you": "You",
     "floor": "Floor",
@@ -218,7 +224,10 @@
       "eat": "Eating",
       "drink": "Drinking",
       "refill": "Changing batteries",
-      "swap": "Swapping"
+      "swap": "Swapping",
+      "drinkWater": "Drinking",
+      "fillBottle": "Filling the bottle",
+      "splash": "Splashing"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -255,7 +264,10 @@
       "openDoor": "Open",
       "close": "Close",
       "use": "Use",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "drinkWater": "Drink",
+      "fillBottle": "Fill an empty bottle",
+      "splash": "Splash water on yourself"
     },
     "log": {
       "more": "{n} more",
@@ -270,7 +282,12 @@
       "belted": "You clip the {name} to your belt.",
       "wore": "You put on the {name}.",
       "tookOff": "You take off the {name}.",
-      "refilled": "Fresh batteries in the torch."
+      "refilled": "Fresh batteries in the torch.",
+      "drankFrom": "You drink from the {name}.",
+      "filled": "You fill a bottle at the {name}.",
+      "splashed": "You splash water over your face and neck. Better.",
+      "tasteStale": "It tastes stale.",
+      "tasteRotten": "It tasted off."
     },
     "searchedCap": "Searched",
     "capacity": "holds {kg} kg",
@@ -281,12 +298,18 @@
       "uses": "{n} of {of} left",
       "bag": "Carry {kg} kg more while worn",
       "weapon": "Damage {lo} to {hi}, reach {reach} m",
-      "later": "Hunger and thirst are not counted yet."
+      "hunger": "hunger {n}",
+      "thirst": "thirst {n}",
+      "stress": "stress {n}",
+      "each": "Each:",
+      "eachServe": "Each serve:",
+      "keeps": "Keeps about {n} days before it goes stale (longer in a fridge with power)."
     },
     "wornFree": "Worn clothing does not count toward your load.",
     "torchDied": "The torch fades out. The batteries are flat.",
     "leftBehind": "Too heavy to take it all. Left behind: {list}.",
     "paused": "The game is paused. Press Space to carry on.",
-    "howToStop": "Moving or being hit will stop you."
+    "howToStop": "Moving or being hit will stop you.",
+    "creekWater": "Muddy water in a waterhole. It could make you sick."
   }
 }

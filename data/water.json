@@ -1,0 +1,8 @@
+{
+  "_about": "Water (MILESTONE4.md). Taps are on furniture (by type), the tank and trough are props, and the creek's waterholes are its water tiles. Mains water stays on until Milestone 6. drink: thirst per drink (drinkSeconds each); fill an Empty bottle into a full Water bottle (fillSeconds); splash cools you (see needs.json heat.splash). Taps and the tank are safe; creek water (and a bottle filled there) makes you sick at unsafeChance per drink.",
+  "taps": { "counter_sink": "Kitchen tap", "vanity": "Bathroom tap", "laundry_trough": "Laundry tap" },
+  "props": { "water_tank": { "name": "Rainwater tank", "drink": true }, "trough": { "name": "Stock trough", "drink": false } },
+  "creekName": "Waterhole",
+  "drink": -25, "drinkSeconds": 2, "fillSeconds": 3,
+  "unsafeChance": 0.3
+}

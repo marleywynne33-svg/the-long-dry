@@ -36,8 +36,9 @@ test('a tin needs an opener or a knife; with an opener it opens in 4 s and eatin
   assert.equal(has(sim, 'tinned_beans'), 0, 'eaten');
   assert.equal(has(sim, 'empty_can'), 1, 'leaves an empty can');
   assert.equal(ate.length, 1);
-  assert.equal(ate[0].nutrition, 330, 'the event carries its food value for later');
-  assert.equal(sim.player.health, hp, 'no effect on health yet');
+  // MILESTONE4.md: a tin of beans is -30 hunger and -5 thirst (it did nothing to needs in 0.3.0).
+  assert.equal(ate[0].hunger, -30);
+  assert.equal(sim.player.health, hp, 'eating does not touch condition');
   assert.ok(sim.player.stamina >= st, 'nor on stamina');
 });
 
@@ -91,7 +92,8 @@ test('raw food, and coffee and tea, wait for later', () => {
   const rice = give(sim, 'rice'), tea = give(sim, 'tea_bags');
   send(sim, { do: 'eat', uid: rice.uid }); run(sim, 4.2);
   send(sim, { do: 'drink', uid: tea.uid }); run(sim, 2.2);
-  assert.equal(rice.uses, 5); assert.equal(tea.uses, 20);
+  // Food is now eaten whole (MILESTONE4.md values are per item): rice is still there, uneaten.
+  assert.ok(sim.player.inv.includes(rice)); assert.equal(rice.uses, 1); assert.equal(tea.uses, 20);
 });
 
 test('bags: putting one on takes 1.5 s and raises the limit; one per slot; taking it off keeps what you hold', () => {
