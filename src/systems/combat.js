@@ -5,6 +5,7 @@
  * If it costs more stamina than you have it still happens, 1.5 times slower. Hits stagger (0.5 s)
  * or knock down (2.5-4 s), push back (never through walls), and 10% are head hits for double.
  */
+import { wearWeapon as wearHeld } from './items.js';
 import { range, chance } from '../core/random.js';
 import { angleDelta } from './control.js';
 import { segmentBlocked } from '../world/lineofsight.js';
@@ -22,10 +23,12 @@ import { stopNavigating } from '../ai/navigate.js';
 export function startAttack(sim, kind, facing) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks[kind];
   if (!a || p.dead || p.action) return false;
-  const short = p.stamina < a.stamina;
+  // A heavy load makes every swing cost more (MILESTONE3.md load stages).
+  const cost = a.stamina * (p.load ? p.load.stamina : 1);
+  const short = p.stamina < cost;
   const weak = p.stamina < c.stamina.weakBelow;
   const k = short ? c.stamina.overdraftTime : 1;
-  p.stamina = Math.max(0, p.stamina - a.stamina);
+  p.stamina = Math.max(0, p.stamina - cost);
   p.facing = p.prevFacing = facing;
   p.action = { kind, t: 0, windup: a.windup * k, active: c.activeSeconds * k, recover: a.recover * k, hit: [], landed: 0, slow: short, weak };
   sim.bus.emit('attackStart', { kind, x: p.x, y: p.y, slow: short });
@@ -155,13 +158,7 @@ export function hitZombie(sim, z, kind, a) {
 function wearWeapon(sim, kind) {
   const p = sim.player, c = sim.data.files.combat;
   if (!p.weapon || c.weapons[p.weapon.type].attack !== kind) return;
-  p.weapon.hits++;
-  const a = c.attacks[kind];
-  if (a.breaksAfter && p.weapon.hits >= a.breaksAfter) {
-    const name = c.weapons[p.weapon.type].name;
-    sim.bus.emit('weaponBroke', { type: p.weapon.type, name, x: p.x, y: p.y });
-    p.weapon = null;
-  }
+  wearHeld(sim);
 }
 
 /**
@@ -191,7 +188,7 @@ export function killZombie(sim, z, quiet = false) {
 export function shoveOff(sim) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks.shove;
   if (!p.down || p.standT > 0) return;
-  p.stamina = Math.max(0, p.stamina - a.stamina);
+  p.stamina = Math.max(0, p.stamina - a.stamina * (p.load ? p.load.stamina : 1));
   for (const z of sim.zombies) {
     if (z.state === 'dead' || z.state === 'down') continue;
     if (Math.hypot(z.x - p.x, z.y - p.y) - z.r > a.reach + 0.3) continue;

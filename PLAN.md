@@ -112,6 +112,51 @@ Details and numbers: MILESTONE2.md (wins over SPEC.md). Seconds are simulation s
 - [x] 150 zombies performance numbers; fresh subagent review; IDEAS.md; report
 
 ## Milestone 3: Scavenger
+
+Details and numbers: MILESTONE3.md (wins over SPEC.md). Seconds are simulation seconds at 1x.
+
+### A. Tidy up
+- [x] Fallen bodies never lie across furniture
+
+### B. Items
+- [x] 93 items in data (id, name, category, weight, condition, stack limit, uses, spoil time, tags, sprite ID, nutrition and water for food and drink)
+- [x] A distinct drawn icon for every item; look-alikes (boxes, packets, cans) easy to tell apart
+- [x] Item instances with condition and uses; stacking (nails 100, small food and medical 10)
+
+### C. Containers and loot
+- [x] Containers: every cupboard, drawer unit, fridge, wardrobe, shelf, workbench, drum, bin, letterbox; zombie bodies (0-2 small items); the floor of each tile
+- [x] Capacities (drawer 8, cupboard 20, fridge 30, wardrobe 30, shelf 15, workbench 25, drum 30, bin 40, letterbox 2)
+- [x] Loot tables per room type; 0-5 items; about 1 in 5 empty; seed + container id; any search order gives the same result
+- [x] Scarcity (plentiful 1.5, normal 1, scarce 0.5; `?loot=`), guarantees, persistence, "searched" marker
+- [x] Reach 1.6 m with no wall or glass between
+
+### D. Inventory windows
+- [x] I or Tab: yours left, container and floor right; drag and drop, double-click, Shift-click, Take all
+- [x] Sort (name, weight, category), filter by category, tooltips; clear messages (empty, full, too heavy, out of reach)
+- [x] Game keeps running; clicks on windows never swing; WASD works; walking off closes the container panel; Esc order
+
+### E. Right-click menu and timed actions
+- [x] Right-click containers, items, floor, doors, windows, bodies; greyed actions with reasons; E does the most obvious action
+- [x] Timed actions with a progress bar over your head; queue; cancel on move, damage, attack, shove or Esc; nothing lost or copied
+- [x] A zombie coming into view drops speed to 1x and warns, without cancelling; searching 3 m noise, knife on a tin 6 m
+
+### F. Eating, drinking, weight, bags, weapons
+- [x] Tins need an opener (4 s) or knife (8 s); serves (bottles 3); empty cans and bottles; nutrition and water stored
+- [x] Slots and bags (fanny 1, shopping 3, backpack 6, duffel 8); start in work shirt, jeans and boots
+- [x] Load stages with HUD words; over 150% cannot pick up
+- [x] Hammer, crowbar, axe, shovel, steel pipe, kitchen knife, machete per the table
+
+### G. Throwing and the torch
+- [x] G: hold to aim (arc and landing ring), release; bottle smashes (14 m), can clatters (10 m); walls stop it
+- [x] T: torch in off hand or on belt; night view 14 m; detected from 14 m; 360 s battery; flicker under 10%; batteries refill
+
+### H. Proof
+- [x] Debug: spawn any item, show a container's contents, refill containers, loot report over 1000 seeds
+- [x] Scenarios m3_loot, m3_overloaded, m3_interrupt, m3_lure_throw, m3_night_torch, m3_kitchen
+- [x] Tests for everything listed under "Proof required"
+- [x] Eight browser play-throughs with screenshots; compare with references 09, 10 and 12
+- [x] Frame time with inventory open and 150 zombies; fresh subagent review; IDEAS.md; report
+
 ## Milestone 4: Staying alive
 ## Milestone 5: The town
 ## Milestone 6: Holding out

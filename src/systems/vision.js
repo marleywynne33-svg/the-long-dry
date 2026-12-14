@@ -4,7 +4,8 @@
  * view at 5x or 20x, time drops back to 1x. Unseen zombies making a sound nearby leave a ripple
  * and a log line naming the direction.
  */
-import { inCone, lineOfSight, rangeNow } from '../ai/senses.js';
+import { playerSightRange } from './torch.js';
+import { inCone, lineOfSight } from '../ai/senses.js';
 import { dropToNormalSpeed } from '../core/time.js';
 
 const COMPASS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
@@ -32,7 +33,7 @@ export function playerSees(sim, x, y) {
   const p = sim.player, s = sim.data.files.player.sight;
   const d = Math.hypot(x - p.x, y - p.y);
   if (d <= s.aroundRange) return lineOfSight(sim.world, p.x, p.y, x, y, p.z) || d <= p.r + 0.6;
-  const range = rangeNow(sim, s.dayRange, s.nightRange);
+  const range = playerSightRange(sim);
   if (!inCone(p.x, p.y, p.facing, (s.fovDeg * Math.PI) / 360, range, x, y)) return false;
   return lineOfSight(sim.world, p.x, p.y, x, y, p.z);
 }
@@ -49,6 +50,7 @@ export function updateVision(sim) {
     z.seenByPlayer = sim.player.dead ? true : playerSees(sim, z.x, z.y);
     if (z.seenByPlayer && !was && z.state !== 'dead') newly = z;
   }
+  if (newly && !sim.player.dead) sim.bus.emit('zombieSeen', { id: newly.id });
   if (newly && sim.clock.speedIndex > 1 && !sim.player.dead) {
     dropToNormalSpeed(sim.clock);
     sim.bus.emit('speedDropped', { reason: 'zombie', id: newly.id });

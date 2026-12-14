@@ -77,6 +77,16 @@ function impact(audio, kind, head, pl, o) {
       audio.burst('bandpass', 1500 * jitter(0.2), 5, 0.05, 0.5 * g, o, pl.pan);
       audio.tone('triangle', 420, 260, 0.08, 0.22 * g, o, 0, pl.pan);
       break;
+    case 'metal':
+      // Steel on bone: a dull clang with a short ring.
+      audio.burst('bandpass', 950 * jitter(0.15), 4, 0.06, 0.5 * g, o, pl.pan);
+      audio.tone('triangle', 330 * jitter(0.1), 210, 0.22, 0.22 * g, o, 0, pl.pan);
+      break;
+    case 'blade':
+      // A wet chop: a hiss with a thud under it.
+      audio.burst('highpass', 2600 * jitter(0.2), 0.8, 0.07, 0.4 * g, o, pl.pan);
+      audio.burst('lowpass', 220, 1, 0.09, 0.45 * g, o, pl.pan, 0.01);
+      break;
     case 'fist': audio.burst('lowpass', 260, 1, 0.08, 0.55 * g, o, pl.pan); break;
     case 'stomp': audio.burst('lowpass', 120, 1, 0.16, 0.8 * g, o, pl.pan); audio.burst('bandpass', 600, 2, 0.05, 0.2 * g, o, pl.pan); break;
     case 'shove': audio.burst('bandpass', 500, 0.8, 0.1, 0.28 * g, o, pl.pan); break;

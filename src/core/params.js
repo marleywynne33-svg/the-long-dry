@@ -6,6 +6,7 @@
  * ?mute=1           starts with sound muted (automated screenshots)
  * ?zombies=<n>      overrides how many zombies a new game starts with (0-400)
  * ?placeholders=<n> render stress test: n walking figures that are only drawn (0-400)
+ * ?loot=<level>     plentiful, normal or scarce loot until the settings screen exists (only present when given)
  */
 
 /**
@@ -16,6 +17,7 @@
  * @property {boolean} mute
  * @property {number|null} zombies
  * @property {number} placeholders
+ * @property {string} [loot]
  */
 
 /**
@@ -37,7 +39,9 @@ function count(v) {
 export function parseParams(search) {
   const p = new URLSearchParams(search || '');
   const clean = (v) => (v === null ? null : v.trim().slice(0, 64) || null);
+  const loot = clean(p.get('loot'));
   return {
+    ...(loot && ['plentiful', 'normal', 'scarce'].includes(loot.toLowerCase()) ? { loot: loot.toLowerCase() } : {}),
     seed: clean(p.get('seed')),
     debug: p.get('debug') === '1' || p.get('debug') === 'true',
     scenario: clean(p.get('scenario')),

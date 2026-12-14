@@ -16,6 +16,8 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Visual check: `node tools/shots.mjs [scenario ...]` drives the real game in headless Chromium
   (pre-installed Playwright) at 1600x900, saves PNGs to `shots/` and fails on console errors.
 - Side by side with a reference: `node tools/compare.mjs shots/<file>.png reference/<file>.png out.png`.
+- Play-throughs: `node tools/playthrough.mjs` (Milestone 2) and `node tools/playthrough3.mjs` (Milestone 3,
+  about 15 minutes); `node tools/m3shots.mjs` (references 09, 10, 12); `node tools/lootreport.mjs`.
 - A task is done only when tests pass, the game loads with a clean console, and you have looked at a screenshot.
 
 ## Folder map
@@ -27,6 +29,8 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - `src/render`: iso projection, camera, depth sort, sprite bank, drawing of terrain, walls, furniture,
   props, characters, roofs, lighting, fading; `renderer.js` orchestrates a frame.
 - `src/ui`: input, HUD, menus, windows, error panel, styles. `src/audio`: Web Audio synthesis.
+- `src/entities/items.js`: item instances. Containers, loot, carrying, timed actions, commands, throwing and
+  the torch are in `src/systems` (see ARCHITECTURE.md); icons in `src/render/icon*.js`.
 - `src/save`: settings in localStorage (game saves arrive in Milestone 5). `src/debug`: overlay and panel.
 - `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
 - `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.

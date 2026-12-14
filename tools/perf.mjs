@@ -1,6 +1,7 @@
 /**
  * Frame-time measurement in headless Chromium.
- * Usage: node tools/perf.mjs "<query string>" [--seconds=4] [--shot=out.png] [--dpr=1]
+ * Usage: node tools/perf.mjs "<query string>" [--seconds=4] [--shot=out.png] [--dpr=1] [--keys=KeyI]
+ * --keys presses keys (comma separated codes) after loading, e.g. KeyI to open the inventory.
  * Example: node tools/perf.mjs "scenario=yard&placeholders=150" --seconds=5
  * Prints frames per second and the time the renderer spent per frame (mean, median, 95th
  * percentile, worst), plus simulation step time when the game reports it. Headless Chromium draws
@@ -19,6 +20,7 @@ const opt = (name, d) => { const a = args.find((x) => x.startsWith('--' + name +
 const seconds = Number(opt('seconds', '4'));
 const shot = opt('shot', '');
 const dpr = Number(opt('dpr', '1'));
+const pressKeys = opt('keys', '').split(',').filter(Boolean);
 
 const port = 6000 + (process.pid % 900);
 const server = await startServer(port);
@@ -30,6 +32,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.goto(`http://127.0.0.1:${port}/index.html?mute=1&${query}`);
 await page.waitForFunction(() => window.__longdry && window.__longdry.ready, null, { timeout: 30000 });
 await page.waitForTimeout(1500);
+for (const k of pressKeys) { await page.keyboard.press(k); await page.waitForTimeout(200); }
 const result = await page.evaluate((ms) => new Promise((resolve) => {
   const g = window.__longdry.game;
   const render = [], gaps = [], steps = [];
@@ -61,6 +64,7 @@ const out = {
   query,
   frames: result.gaps.length,
   fps: +(result.gaps.length / (totalMs / 1000)).toFixed(1),
+  frameMs: stat(result.gaps),
   renderMs: stat(result.render),
   stepMs: stat(result.steps),
   drawables: result.drawables,

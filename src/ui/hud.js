@@ -6,10 +6,15 @@
  */
 import { el } from './dom.js';
 import { weaponCondition } from '../systems/items.js';
+import { itemDef } from '../entities/items.js';
 import { fKind } from '../systems/combat.js';
 import { dayNumber, formatClock, airTemperature } from '../core/time.js';
 import { worldToScreen } from '../render/camera.js';
 import { doorCentre } from '../world/doorgeom.js';
+import { loadInfo } from '../systems/inventory.js';
+import { currentAction } from '../systems/actions.js';
+import { lureItem } from '../systems/throw.js';
+import { readyTorch } from '../systems/torch.js';
 
 const SPEED_TEXT = ['Paused', '1×', '5×', '20×'];
 const SPEED_ICON = ['❚❚', '▶', '▶▶', '▶▶▶'];
@@ -37,7 +42,8 @@ export class Hud {
     this.cond = el('div', { class: 'bar-row' }, el('span', { class: 'bar-label' }, H.condition), el('div', { class: 'bar' }, this.condFill));
     this.handsMode = el('div', { class: 'hands-mode' });
     this.handsKeys = el('div', { class: 'hands-keys' });
-    this.hands = el('div', { class: 'panel hud-hands' }, this.handsName, this.cond, this.handsMode, this.handsKeys);
+    this.carry = el('div', { class: 'hands-carry' });
+    this.hands = el('div', { class: 'panel hud-hands' }, this.handsName, this.cond, this.carry, this.handsMode, this.handsKeys);
     this.healthFill = el('div', { class: 'bar-fill health' });
     this.healthWord = el('span', { class: 'bar-word' });
     this.staminaFill = el('div', { class: 'bar-fill stamina' });
@@ -49,8 +55,14 @@ export class Hud {
     this.logBox = el('div', { class: 'panel hud-log', 'aria-live': 'polite' });
     this.hint = el('div', { class: 'hud-hint', hidden: true }, el('span', { class: 'key' }, 'E'), el('span', { class: 'hint-text' }));
     this.fps = el('div', { class: 'hud-fps', hidden: true });
+    this.busyLabel = el('div', { class: 'busy-label' });
+    this.busyFill = el('div', { class: 'busy-fill' });
+    this.busy = el('div', { class: 'panel hud-busy', hidden: true }, this.busyLabel, el('div', { class: 'busy-bar' }, this.busyFill));
     this.root = el('div', { class: 'hud' }, this.clock, this.pauseNote, this.downNote, this.hands, this.vitals, this.logBox, this.hint, this.fps);
     root.appendChild(this.root);
+    // The action bar sits above the inventory windows, so it shows while you move things.
+    this.busyLayer = el('div', { class: 'hud-top' }, this.busy);
+    root.appendChild(this.busyLayer);
     this.lines = [];
     this.flashUntil = 0;
     this.autoPaused = false;
@@ -58,7 +70,7 @@ export class Hud {
   }
 
   /** Remove from the page. */
-  destroy() { this.root.remove(); }
+  destroy() { this.root.remove(); this.busyLayer.remove(); }
 
   /**
    * Add a line to the message log (newest at the bottom, last four kept).
@@ -112,14 +124,35 @@ export class Hud {
       const verb = d.open ? this.text.hints.close : this.text.hints.open;
       this.placeHint(s, verb + ' ' + d.name.toLowerCase());
     } else if (f && f.item && !paused) {
-      const W = this.files.combat.weapons[f.item.type];
       const s = worldToScreen(game.renderer.camera, f.item.x, f.item.y, 0.5);
-      this.placeHint(s, this.files.text.hud.pickUp + ' ' + (W ? W.name.toLowerCase() : f.item.type));
+      this.placeHint(s, this.files.text.hud.pickUp + ' ' + itemDef(sim.data, f.item.id).name.toLowerCase());
+    } else if (f && f.c && !paused) {
+      const I = this.text.inventory, s = worldToScreen(game.renderer.camera, f.c.x, f.c.y, f.kind === 'body' ? 0.6 : 1.3);
+      const what = (f.kind === 'body' ? I.body : f.c.name).toLowerCase();
+      this.placeHint(s, (f.c.searched ? I.verbs.open : I.verbs.search) + ' ' + what);
     } else {
       this.hint.hidden = true;
     }
+    this.updateBusy(game);
     this.fps.hidden = !this.showFps;
     if (this.showFps) setText(this.fps, Math.round(game.fps) + ' fps');
+  }
+
+  /**
+   * The bar over the player's head while a timed action runs (reference 10), with how many more wait.
+   * @param {any} game
+   * @returns {void}
+   */
+  updateBusy(game) {
+    const sim = game.sim, a = currentAction(sim);
+    this.busyLayer.hidden = this.root.hidden;
+    if (!a || sim.player.dead) { this.busy.hidden = true; return; }
+    const p = sim.player, I = this.text.inventory;
+    setText(this.busyLabel, (I.doing[a.kind] || '') + '\u2026' + (a.left ? '  +' + a.left : ''));
+    this.busyFill.style.width = Math.round(a.progress * 100) + '%';
+    const s = worldToScreen(game.renderer.camera, p.x, p.y, 2.4);
+    this.busy.style.transform = 'translate(' + Math.round(s.sx) + 'px,' + Math.round(s.sy) + 'px) translate(-50%, -100%)';
+    this.busy.hidden = false;
   }
 
   /**
@@ -146,9 +179,15 @@ export class Hud {
     this.cond.hidden = !w;
     if (w) this.condFill.style.width = Math.round(weaponCondition(sim) * 100) + '%';
     setText(this.handsMode, p.down ? '' : this.text.modes[p.mode] || '');
+    const L = loadInfo(sim);
+    setText(this.carry, H.carried.replace('{kg}', L.kg.toFixed(1)).replace('{limit}', String(L.limit)) + '  \u00b7  ' + L.word);
+    this.carry.className = 'hands-carry stage-' + L.index;
     const f = p.dead ? '' : fKind(sim);
     const keys = [f === 'stomp' ? H.hints.stomp : f === 'shoveOff' ? H.hints.shoveOff : H.hints.shove];
     if (sim.focus && sim.focus.item) keys.push(H.hints.pickUp);
+    if (!p.dead && lureItem(sim)) keys.push(H.hints.throw);
+    const torch = p.dead ? null : readyTorch(sim);
+    if (torch) keys.push(torch.lit ? H.hints.torchOff : H.hints.torchOn);
     setText(this.handsKeys, p.dead ? '' : keys.join('  ·  '));
     const hp = p.health / p.maxHealth, st = p.stamina / p.maxStamina;
     this.healthFill.style.width = Math.round(hp * 100) + '%';

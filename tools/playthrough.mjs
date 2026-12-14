@@ -52,7 +52,7 @@ async function keys(want) {
   for (const k of [...held]) if (!want.has(k)) { await page.keyboard.up(k); held.delete(k); }
   for (const k of want) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); }
 }
-async function aim(x, y) { const s = await screenOf(x, y); await page.mouse.move(s.x, s.y); }
+async function aim(x, y, z = 0) { const s = await screenOf(x, y, z); await page.mouse.move(s.x, s.y); }
 
 /** Steer the player toward (x, y) with screen-relative WASD until within `near` metres. */
 async function walkTo(x, y, { run = false, near = 0.35, timeout = 15000, lookAt = null } = {}) {
@@ -175,16 +175,17 @@ if (want(4)) {
 if (want(5)) {
   await open('scenario=m2_escape8');
   // The front door is the north edge of tile (63, 63); the back door the north edge of (62, 52).
+  // Since Milestone 3, E acts on what the mouse points at, so point at each door when using it.
   await walkTo(63.5, 63.72, { run: true, near: 0.25 });                // onto the verandah, right at the door
-  await aim(63.5, 62.6); await sleep(150); await page.keyboard.press('KeyE'); await sleep(250);
+  await aim(63.5, 63, 1); await sleep(150); await page.keyboard.press('KeyE'); await sleep(250);
   // Past the swing of the leaf but still within reach (about 1.1 to 1.35 m from the door).
   await walkTo(63.5, 61.8, { run: true, near: 0.12 });                 // through, clear of the swing
-  await aim(63.5, 63.2); await sleep(380); await page.keyboard.press('KeyE'); await sleep(150); // turn round first
+  await aim(63.5, 63, 1); await sleep(380); await page.keyboard.press('KeyE'); await sleep(150); // turn round first
   const shut1 = (await S()).doors['Front door'];
   await walkTo(62.5, 52.75, { run: true, near: 0.3 });                 // down the hall to the back door
-  await aim(62.5, 51.6); await sleep(150); await page.keyboard.press('KeyE'); await sleep(250);
+  await aim(62.5, 52, 1); await sleep(150); await page.keyboard.press('KeyE'); await sleep(250);
   await walkTo(62.5, 50.8, { run: true, near: 0.12 });
-  await aim(62.5, 52.3); await sleep(380); await page.keyboard.press('KeyE'); await sleep(150);
+  await aim(62.5, 52, 1); await sleep(380); await page.keyboard.press('KeyE'); await sleep(150);
   await walkTo(57.5, 42.5, { run: true, near: 0.6 });                  // across the back yard
   await walkTo(56.5, 41.0, { near: 0.5 });
   await sleep(4000);

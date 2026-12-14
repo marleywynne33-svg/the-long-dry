@@ -20,3 +20,10 @@ test('zombie and placeholder counts are whole numbers from 0 to 400', () => {
   assert.equal(parseParams('?placeholders=150').placeholders, 150);
   assert.equal(parseParams('?placeholders=abc').placeholders, 0);
 });
+
+test('?loot= picks plentiful, normal or scarce loot, and ignores anything else', () => {
+  assert.equal(parseParams('?loot=scarce').loot, 'scarce');
+  assert.equal(parseParams('?loot=Plentiful').loot, 'plentiful');
+  assert.equal(parseParams('?loot=lots').loot, undefined);
+  assert.equal(parseParams('').loot, undefined);
+});

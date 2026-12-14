@@ -34,5 +34,61 @@
     "rays": 120
   },
   "shoutCooldown": 2.5,
-  "doorReach": 1.6
+  "doorReach": 1.6,
+  "carry": {
+    "_about": "MILESTONE3.md carrying. comfortable kg before bags; each stage applies while load / limit is above the previous stage's upTo (stage 0 up to 100% inclusive). pickUpLimit: no picking up past this fraction. start: worn at the start. Worn clothing never counts; bags and what you carry do.",
+    "comfortable": 12,
+    "stages": [
+      {
+        "upTo": 1.0,
+        "speed": 1,
+        "stamina": 1,
+        "run": true,
+        "word": "Comfortable",
+        "note": ""
+      },
+      {
+        "upTo": 1.25,
+        "speed": 0.9,
+        "stamina": 1.25,
+        "run": true,
+        "word": "Heavy",
+        "note": "You move a little slower and tire faster."
+      },
+      {
+        "upTo": 1.5,
+        "speed": 0.75,
+        "stamina": 1.5,
+        "run": false,
+        "word": "Very heavy",
+        "note": "You move slower, tire faster and cannot run."
+      },
+      {
+        "upTo": null,
+        "speed": 0.75,
+        "stamina": 1.5,
+        "run": false,
+        "word": "Overloaded",
+        "note": "Too much to carry: you cannot pick anything else up."
+      }
+    ],
+    "pickUpLimit": 1.5,
+    "start": [
+      "work_shirt",
+      "jeans",
+      "boots"
+    ],
+    "clothingSlots": [
+      "head",
+      "torso",
+      "legs",
+      "feet",
+      "hands"
+    ],
+    "bagSlots": [
+      "back",
+      "belt",
+      "off"
+    ]
+  }
 }

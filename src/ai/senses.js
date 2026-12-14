@@ -4,6 +4,7 @@
  * rainwater tank, tree trunks) block it with their collision circle; windows, open doors and fences
  * do not. All numbers come from data/zombies.json and data/player.json.
  */
+import { zombieSightRange } from '../systems/torch.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 import { daylight, hourOfDay } from '../core/time.js';
 
@@ -83,7 +84,8 @@ export function inCone(ox, oy, facing, halfFov, range, tx, ty) {
 export function zombieSeesPlayer(sim, z) {
   const p = sim.player, s = sim.data.files.zombies.sight;
   if (p.dead) return false;
-  const range = rangeNow(sim, s.dayRange, s.nightRange);
+  // A lit torch at night gives the player away from further (systems/torch.js).
+  const range = zombieSightRange(sim);
   if (!inCone(z.x, z.y, z.facing, (s.fovDeg * Math.PI) / 360, range, p.x, p.y)) return false;
   return lineOfSight(sim.world, z.x, z.y, p.x, p.y, z.z);
 }
@@ -155,7 +157,7 @@ export function updateDetection(sim, z, dt) {
   }
   z.seesPlayer = zombieSeesPlayer(sim, z);
   if (z.seesPlayer) {
-    const range = rangeNow(sim, s.dayRange, s.nightRange);
+    const range = zombieSightRange(sim);
     z.detection = Math.min(1, z.detection + detectionRate(d, range, playerMultiplier(sim, z), det) * dt);
   } else {
     z.detection = Math.max(0, z.detection - det.decayPerSecond * dt);

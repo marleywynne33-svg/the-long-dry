@@ -121,6 +121,8 @@ Footsteps by surface, door open and close, locked rattle, window smash, melee wh
 | Context menu | Right click |
 | Shove or stomp | F |
 | Shout | Q |
+| Throw a lure (hold to aim) | G |
+| Torch on or off | T |
 | Interact | E |
 | Inventory | I or Tab |
 | Health | H |
@@ -174,17 +176,17 @@ Opposite traits are mutually exclusive. Unspent points may not be negative.
 
 ## 13. Inventory and items
 
-- Carry by weight: 12 kg comfortable, plus Strength and bags. Overload slows you and drains stamina.
+- Carry by weight: 12 kg comfortable, plus Strength and bags (fanny pack 1, shopping bag 3, backpack 6, duffel 8; one bag per slot). Bags and their contents count; worn clothing does not. Over 100% to 125%: speed x0.9, stamina costs x1.25. Over 125% to 150%: speed x0.75, stamina x1.5, no running. Over 150%: cannot pick anything more up. The stage shows on the HUD in words.
 - Slots: head, torso, legs, feet, hands, back, belt, main hand, off hand. Containers nest once.
 - Two panels side by side (yours, and nearby containers and floor). Drag and drop, double-click to move, take all, sort, filter, tooltips with weight, condition and effect.
-- Transfers, eating, bandaging and crafting take time, show a progress bar and cancel on movement or damage.
+- Transfers, eating, bandaging and crafting take time, show a progress bar and cancel on movement, damage, attacking, shoving or Esc (a zombie coming into view does not cancel: it drops speed to 1x and warns). A cancelled action changes nothing.
 - Each item: id, name, category, weight, condition, stack limit, uses, spoil time, tags, sprite ID.
 
 **At least 90 items, including:** tinned beans, tinned fruit, bread, snags, meat pie, biscuits, instant noodles, rice, apples, potatoes; water bottle, jerry can, soft drink, cordial; bandage, rag, antiseptic, painkillers, antibiotics, suture kit, splint; cricket bat, hammer, crowbar, axe, shovel, fence picket, pipe, kitchen knife, machete; a rare single-barrel shotgun and bolt-action rifle with ammunition; planks, nails, sheet metal, tarp, rope, duct tape, wire, glue; torch, batteries, radio, lighter, matches, can opener; backpack, duffel, fanny pack; wide-brim hat, singlet, work shirt, jeans, boots, leather jacket, gloves; skill books, newspapers, deck of cards; seeds, fishing line, hooks, generator, fuel.
 
 ## 14. Loot
 
-Tables per room type: kitchen, bedroom, bathroom, laundry, lounge, shed, pub, servo, supermarket, pharmacy, clinic, police station, school, hardware, farm store. Contents are decided on first opening, from the seed, and then persist. Scarcity setting: plentiful, normal, scarce. Police stations are not guaranteed to hold a gun. The starting house always has water, one day of food and one poor weapon.
+Tables per room type: kitchen, bedroom, bathroom, laundry, lounge, hallway, outdoors, shed, pub, servo, supermarket, pharmacy, clinic, police station, school, hardware, farm store. Contents are decided on first opening, from the seed, and then persist. Scarcity setting: plentiful, normal, scarce. Police stations are not guaranteed to hold a gun. The starting house always has water, one day of food and one poor weapon (on the homestead: 3 water bottles, 2 tins and a can opener in the kitchen, a backpack in the small bedroom, a torch with batteries in the laundry, the bat on the verandah and the picket by the woodpile).
 
 ## 15. Noise, sight and stealth
 
@@ -273,3 +275,5 @@ Decide, note it in `PROGRESS.md` and keep going. Stop and ask only before deleti
 ---
 
 Milestone 2 details (zombie numbers, detection formula, weapons table, barrier health, death screen) are in `MILESTONE2.md`, which wins where the two differ.
+
+Milestone 3 details (the 93 items, container capacities, loot rules, timed actions, new weapons, throwing, the torch) are in `MILESTONE3.md`, which wins where the two differ.

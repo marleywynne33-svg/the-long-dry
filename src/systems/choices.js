@@ -1,0 +1,136 @@
+/**
+ * What can be done with something (right-click menus and the E key): only actions that make sense,
+ * each either ready (with the commands it sends) or greyed with the reason. Pure: reads the
+ * simulation, changes nothing. Targets: an item (in your hands or a container), a container or body,
+ * a floor tile, a door or a window.
+ */
+import { getContainer, inReach } from './containers.js';
+import { itemDef } from '../entities/items.js';
+import { carryRoomFor, loadInfo } from './inventory.js';
+import { tinTool } from './useitems.js';
+
+/**
+ * @typedef {Object} Choice
+ * @property {string} label
+ * @property {boolean} ok
+ * @property {string} [why]  shown greyed when not ok
+ * @property {any[]} [cmds]  commands to send when picked
+ * @property {string} [say]  text for the log instead (inspect)
+ * @property {boolean} [primary] what E does
+ */
+
+function texts(sim) { return sim.data.files.text.inventory; }
+function opt(label, ok, why, cmds, extra) { return { label, ok, why: ok ? undefined : why, cmds: ok ? cmds : undefined, ...(extra || {}) }; }
+
+/**
+ * Choices for an item. where is 'inv' or a container id.
+ * @param {any} sim
+ * @param {string} where
+ * @param {any} it instance
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function itemChoices(sim, where, it) {
+  const T = texts(sim), V = T.verbs, W = T.why, d = itemDef(sim.data, it.id);
+  const mine = where === 'inv', from = mine ? undefined : where;
+  const box = mine ? null : getContainer(sim, where);
+  const reach = mine || (box && inReach(sim, box));
+  const out = [];
+  const ok = (cond, reason) => (!reach ? [false, W.outOfReach] : cond ? [true] : [false, reason]);
+  if (!mine) {
+    const [k, r] = ok(carryRoomFor(sim, it) > 0, loadInfo(sim).canPickUp ? W.tooHeavy : W.overloaded);
+    out.push(opt(V.take, k, r, [{ do: 'move', from: where, to: 'inv', uid: it.uid }], { primary: true }));
+  }
+  if (d.category === 'food') {
+    const sealed = d.tags.includes('tin') && !it.open;
+    if (sealed) {
+      const tool = tinTool(sim);
+      out.push(opt(tool === 'knife' ? V.openTinKnife : V.openTin, reach && !!tool, reach ? W.noOpener : W.outOfReach, [{ do: 'openTin', uid: it.uid, from }]));
+    }
+    const [k, r] = ok(!d.tags.includes('raw') && (!sealed || !!tinTool(sim)), d.tags.includes('raw') ? W.raw : W.noOpener);
+    out.push(opt(sealed ? V.openAndEat : V.eat, k, r, [{ do: 'eat', uid: it.uid, from }], { primary: mine }));
+  }
+  if (d.category === 'drink') {
+    const [k, r] = ok(!d.tags.includes('hot') && it.uses > 0, d.tags.includes('hot') ? W.hot : W.empty);
+    out.push(opt(V.drink, k, r, [{ do: 'drink', uid: it.uid, from }], { primary: mine }));
+  }
+  if (d.weapon) {
+    if (mine && it.slot === 'main') out.push(opt(V.putAway, true, '', [{ do: 'unequip', uid: it.uid }]));
+    else out.push(opt(V.equip, reach, W.outOfReach, [{ do: 'equip', uid: it.uid, slot: 'main', from }], { primary: mine }));
+  }
+  if (d.charge) {
+    for (const s of d.slot) {
+      if (mine && it.slot === s) continue;
+      out.push(opt(s === 'off' ? V.hold : V.belt, reach, W.outOfReach, [{ do: 'equip', uid: it.uid, slot: s, from }]));
+    }
+    if (mine && it.slot) out.push(opt(V.putAway, true, '', [{ do: 'unequip', uid: it.uid }]));
+    if (mine) {
+      const has = sim.player.inv.some((i) => i.id === 'batteries');
+      out.push(opt(V.refill, has, W.noBatteries, [{ do: 'refill', uid: it.uid }]));
+      const held = it.slot === 'off' || it.slot === 'belt';
+      out.push(opt(it.lit ? V.torchOff : V.torchOn, held && (it.charge || 0) > 0, held ? W.flat : W.holdTorch, [{ do: 'torch' }]));
+    }
+  } else if (d.bag || d.category === 'clothing') {
+    if (mine && it.slot) out.push(opt(V.takeOff, true, '', [{ do: 'unequip', uid: it.uid }], { primary: true }));
+    else out.push(opt(d.bag ? (d.slot[0] === 'off' ? V.carryBag : V.putOn) : V.wear, reach, W.outOfReach, [{ do: 'equip', uid: it.uid, from }], { primary: mine }));
+  }
+  if (d.category === 'medical') out.push(opt(V.use, false, W.treatLater));
+  if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
+  if (mine) {
+    // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
+    const held = it.slot === 'main' || it.slot === 'off' || it.slot === 'belt';
+    const worn = !!it.slot && (!held || !!d.bag);
+    out.push(opt(V.drop, !worn, W.takeOffFirst, [{ do: 'drop', uid: it.uid }]));
+  }
+  out.push(opt(V.inspect, true, '', [{ do: 'inspect', where, uid: it.uid }]));
+  return { title: d.name + (it.qty > 1 ? ' ×' + it.qty : ''), options: out };
+}
+
+/**
+ * Choices for a container or a body: search, open, take all.
+ * @param {any} sim
+ * @param {string} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function containerChoices(sim, id) {
+  const T = texts(sim), V = T.verbs, W = T.why;
+  const c = getContainer(sim, id);
+  if (!c) return { title: '', options: [] };
+  const reach = inReach(sim, c), out = [];
+  const title = c.kind === 'body' ? T.body : c.kind === 'floor' ? T.floor : c.name;
+  if (!c.searched) {
+    out.push(opt(V.search, reach, W.outOfReach, [{ do: 'search', id }], { primary: true }));
+    out.push(opt(V.takeAll, false, reach ? W.notSearched : W.outOfReach));
+  } else {
+    out.push(opt(V.open, reach, W.outOfReach, [{ do: 'open', id }], { primary: true }));
+    out.push(opt(V.takeAll, reach && c.items.length > 0, reach ? W.empty : W.outOfReach, [{ do: 'takeAll', from: id }]));
+  }
+  const n = c.items.length;
+  out.push(opt(V.inspect, true, '', undefined, { say: c.searched ? (n ? T.holds.replace('{n}', String(n)) : W.empty) : T.notSearchedYet }));
+  return { title: title + (c.searched ? ' · ' + T.searchedWord : ''), options: out };
+}
+
+/**
+ * Choices for a door or gate.
+ * @param {any} sim
+ * @param {any} door
+ * @param {boolean} reach
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function doorChoices(sim, door, reach) {
+  const T = texts(sim), V = T.verbs, W = T.why;
+  const out = [opt(door.open ? V.close : V.openDoor, reach && !door.broken, door.broken ? W.broken : W.outOfReach, [{ do: 'door', index: sim.world.doors.indexOf(door) }], { primary: true })];
+  out.push(opt(V.inspect, true, '', undefined, { say: door.broken ? T.doorBroken : door.open ? T.doorOpen : T.doorShut }));
+  return { title: door.name, options: out };
+}
+
+/**
+ * Choices for a window: there is nothing to do with one yet but look.
+ * @param {any} sim
+ * @param {any} win
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function windowChoices(sim, win) {
+  const T = texts(sim);
+  const say = win.broken ? T.windowBroken : win.hp < win.maxHp ? T.windowCracked : T.windowIntact;
+  return { title: T.window, options: [opt(T.verbs.inspect, true, '', undefined, { say, primary: true })] };
+}

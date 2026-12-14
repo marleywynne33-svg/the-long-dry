@@ -1,0 +1,314 @@
+{
+  "_about": "Containers and loot (MILESTONE3.md). kinds: what each furniture or prop container is called and how many kg it holds. Each room type has one table; an entry has a chance (its weight when picking), a quantity range and, optionally, the container kinds or furniture types it can be found in. A container gets 0 to 5 items (count weights below); about 1 in 5 is empty. scarcity multiplies quantities (stochastic rounding). Guarantees are added at every scarcity. Contents are decided on first search from the game seed plus the container id.",
+  "reach": 1.6,
+  "kinds": {
+      "drawer": {
+          "name": "Drawers",
+          "capacity": 8
+      },
+      "cupboard": {
+          "name": "Cupboard",
+          "capacity": 20
+      },
+      "fridge": {
+          "name": "Fridge",
+          "capacity": 30
+      },
+      "wardrobe": {
+          "name": "Wardrobe",
+          "capacity": 30
+      },
+      "shelf": {
+          "name": "Shelves",
+          "capacity": 15
+      },
+      "workbench": {
+          "name": "Workbench",
+          "capacity": 25
+      },
+      "drum": {
+          "name": "Drum",
+          "capacity": 30
+      },
+      "bin": {
+          "name": "Wheelie bin",
+          "capacity": 40
+      },
+      "letterbox": {
+          "name": "Letterbox",
+          "capacity": 2
+      },
+      "body": {
+          "name": "Body",
+          "capacity": 5
+      },
+      "floor": {
+          "name": "Floor",
+          "capacity": 1000
+      }
+  },
+  "roomTables": {"kitchen": "kitchen", "lounge": "lounge", "hall": "hallway", "bathroom": "bathroom", "laundry": "laundry", "bedroom": "bedroom", "shed": "shed", "verandah": "outdoors", "outdoors": "outdoors"},
+  "emptyChance": 0.2,
+  "countWeights": [0.3, 0.3, 0.2, 0.12, 0.08],
+  "body": {"counts": [0.45, 0.35, 0.2], "table": "body"},
+  "scarcity": {"default": "normal", "levels": {"plentiful": 1.5, "normal": 1, "scarce": 0.5}},
+  "wear": {"weapon": [35, 100], "tool": [40, 100], "clothing": [40, 100], "container": [50, 100]},
+  "partUsed": {"matches": [6, 20], "lighter": [20, 100], "cigarettes": [3, 20], "duct_tape": [3, 10], "glue": [1, 5], "painkillers": [2, 10], "adhesive_strips": [3, 10], "sewing_kit": [3, 10], "yeast_spread": [3, 10], "instant_coffee": [5, 20], "tea_bags": [5, 20]},
+  "torchCharge": [0.2, 1],
+  "guarantees": [
+      {
+          "room": "kitchen",
+          "in": "fridge",
+          "items": [
+              {
+                  "item": "water_bottle",
+                  "qty": 3
+              }
+          ]
+      },
+      {
+          "room": "kitchen",
+          "in": "pantry",
+          "pick": [
+              "tinned_beans",
+              "tinned_fruit",
+              "tinned_soup",
+              "corned_beef"
+          ],
+          "qty": 2
+      },
+      {
+          "room": "kitchen",
+          "in": "counter",
+          "items": [
+              {
+                  "item": "can_opener",
+                  "qty": 1
+              }
+          ]
+      },
+      {
+          "room": "bedroom2",
+          "in": "wardrobe",
+          "items": [
+              {
+                  "item": "backpack",
+                  "qty": 1
+              }
+          ]
+      },
+      {
+          "room": "laundry",
+          "in": "shelf",
+          "items": [
+              {
+                  "item": "torch",
+                  "qty": 1,
+                  "charge": 1
+              },
+              {
+                  "item": "batteries",
+                  "qty": 1
+              }
+          ]
+      }
+  ],
+  "tables": {
+    "kitchen": [
+      {"item": "cheese", "chance": 0.35, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "eggs", "chance": 0.3, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "long_life_milk", "chance": 0.25, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "frozen_snags", "chance": 0.3, "qty": [1, 2], "in": ["fridge"]},
+      {"item": "meat_pie", "chance": 0.2, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "apple", "chance": 0.3, "qty": [1, 3], "in": ["fridge"]},
+      {"item": "soft_drink", "chance": 0.3, "qty": [1, 2], "in": ["fridge"]},
+      {"item": "beer", "chance": 0.35, "qty": [1, 4], "in": ["fridge"]},
+      {"item": "water_bottle", "chance": 0.2, "qty": [1, 2], "in": ["fridge"]},
+      {"item": "jam", "chance": 0.15, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "cordial", "chance": 0.15, "qty": [1, 1], "in": ["fridge"]},
+      {"item": "tinned_beans", "chance": 0.3, "qty": [1, 3], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "tinned_fruit", "chance": 0.25, "qty": [1, 2], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "tinned_soup", "chance": 0.25, "qty": [1, 2], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "corned_beef", "chance": 0.2, "qty": [1, 2], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "rice", "chance": 0.2, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "pasta", "chance": 0.25, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "flour", "chance": 0.2, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "biscuits", "chance": 0.3, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "instant_noodles", "chance": 0.3, "qty": [1, 4], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "potatoes", "chance": 0.15, "qty": [1, 1], "in": ["pantry"]},
+      {"item": "onion", "chance": 0.2, "qty": [1, 3], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "tea_bags", "chance": 0.25, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "instant_coffee", "chance": 0.2, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "yeast_spread", "chance": 0.15, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "muesli_bar", "chance": 0.2, "qty": [1, 3], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "chocolate", "chance": 0.12, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "long_life_milk", "chance": 0.12, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "kitchen_knife", "chance": 0.15, "qty": [1, 1], "in": ["counter"]},
+      {"item": "can_opener", "chance": 0.08, "qty": [1, 1], "in": ["counter"]},
+      {"item": "matches", "chance": 0.2, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "lighter", "chance": 0.08, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "rag", "chance": 0.35, "qty": [1, 2], "in": ["counter_sink"]},
+      {"item": "empty_bottle", "chance": 0.2, "qty": [1, 2], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "empty_can", "chance": 0.1, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "shopping_bag", "chance": 0.25, "qty": [1, 2], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "scissors", "chance": 0.1, "qty": [1, 1], "in": ["counter"]},
+      {"item": "duct_tape", "chance": 0.05, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]},
+      {"item": "batteries", "chance": 0.08, "qty": [1, 1], "in": ["counter", "pantry", "counter_sink"]}
+    ],
+    "lounge": [
+      {"item": "deck_of_cards", "chance": 0.25, "qty": [1, 1]},
+      {"item": "newspaper", "chance": 0.35, "qty": [1, 2]},
+      {"item": "skill_book", "chance": 0.25, "qty": [1, 1], "in": ["bookshelf"]},
+      {"item": "photo", "chance": 0.2, "qty": [1, 1]},
+      {"item": "batteries", "chance": 0.2, "qty": [1, 1]},
+      {"item": "radio", "chance": 0.15, "qty": [1, 1]},
+      {"item": "cigarettes", "chance": 0.15, "qty": [1, 1]},
+      {"item": "lighter", "chance": 0.15, "qty": [1, 1]},
+      {"item": "matches", "chance": 0.15, "qty": [1, 1]},
+      {"item": "chocolate", "chance": 0.15, "qty": [1, 1]},
+      {"item": "beer", "chance": 0.1, "qty": [1, 1]},
+      {"item": "keys", "chance": 0.1, "qty": [1, 1]},
+      {"item": "painkillers", "chance": 0.1, "qty": [1, 1]},
+      {"item": "torch", "chance": 0.05, "qty": [1, 1]},
+      {"item": "seeds", "chance": 0.05, "qty": [1, 1], "in": ["bookshelf"]},
+      {"item": "fishing_line", "chance": 0.05, "qty": [1, 1]}
+    ],
+    "hallway": [
+      {"item": "keys", "chance": 0.45, "qty": [1, 1]},
+      {"item": "torch", "chance": 0.1, "qty": [1, 1]},
+      {"item": "batteries", "chance": 0.2, "qty": [1, 1]},
+      {"item": "photo", "chance": 0.2, "qty": [1, 1]},
+      {"item": "newspaper", "chance": 0.2, "qty": [1, 1]},
+      {"item": "painkillers", "chance": 0.1, "qty": [1, 1]},
+      {"item": "adhesive_strips", "chance": 0.1, "qty": [1, 1]},
+      {"item": "wide_brim_hat", "chance": 0.15, "qty": [1, 1]},
+      {"item": "work_gloves", "chance": 0.1, "qty": [1, 1]},
+      {"item": "shopping_bag", "chance": 0.2, "qty": [1, 1]},
+      {"item": "fanny_pack", "chance": 0.08, "qty": [1, 1]},
+      {"item": "muesli_bar", "chance": 0.08, "qty": [1, 1]}
+    ],
+    "bathroom": [
+      {"item": "bandage", "chance": 0.4, "qty": [1, 3]},
+      {"item": "adhesive_strips", "chance": 0.4, "qty": [1, 2]},
+      {"item": "painkillers", "chance": 0.4, "qty": [1, 2]},
+      {"item": "antiseptic", "chance": 0.35, "qty": [1, 1]},
+      {"item": "antibiotics", "chance": 0.12, "qty": [1, 1]},
+      {"item": "suture_kit", "chance": 0.08, "qty": [1, 1]},
+      {"item": "rag", "chance": 0.3, "qty": [1, 1]},
+      {"item": "scissors", "chance": 0.15, "qty": [1, 1]},
+      {"item": "sewing_kit", "chance": 0.05, "qty": [1, 1]},
+      {"item": "splint", "chance": 0.04, "qty": [1, 1]}
+    ],
+    "laundry": [
+      {"item": "rag", "chance": 0.4, "qty": [1, 3]},
+      {"item": "batteries", "chance": 0.25, "qty": [1, 1]},
+      {"item": "duct_tape", "chance": 0.25, "qty": [1, 1]},
+      {"item": "glue", "chance": 0.15, "qty": [1, 1]},
+      {"item": "rope", "chance": 0.15, "qty": [1, 1]},
+      {"item": "tarp", "chance": 0.1, "qty": [1, 1]},
+      {"item": "work_gloves", "chance": 0.25, "qty": [1, 1]},
+      {"item": "empty_bottle", "chance": 0.2, "qty": [1, 3]},
+      {"item": "wire", "chance": 0.1, "qty": [1, 1]},
+      {"item": "pliers", "chance": 0.1, "qty": [1, 1]},
+      {"item": "screwdriver", "chance": 0.1, "qty": [1, 1]},
+      {"item": "sewing_kit", "chance": 0.15, "qty": [1, 1]},
+      {"item": "scissors", "chance": 0.15, "qty": [1, 1]},
+      {"item": "shopping_bag", "chance": 0.2, "qty": [1, 1]},
+      {"item": "singlet", "chance": 0.15, "qty": [1, 1]},
+      {"item": "work_shirt", "chance": 0.1, "qty": [1, 1]},
+      {"item": "jeans", "chance": 0.08, "qty": [1, 1]},
+      {"item": "fanny_pack", "chance": 0.05, "qty": [1, 1]}
+    ],
+    "bedroom": [
+      {"item": "singlet", "chance": 0.3, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "work_shirt", "chance": 0.25, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "jumper", "chance": 0.3, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "jeans", "chance": 0.25, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "work_shorts", "chance": 0.25, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "wide_brim_hat", "chance": 0.15, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "boots", "chance": 0.1, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "thongs", "chance": 0.2, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "leather_jacket", "chance": 0.06, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "work_gloves", "chance": 0.08, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "backpack", "chance": 0.08, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "duffel_bag", "chance": 0.1, "qty": [1, 1], "in": ["wardrobe"]},
+      {"item": "fanny_pack", "chance": 0.08, "qty": [1, 1], "in": ["wardrobe", "dresser"]},
+      {"item": "photo", "chance": 0.3, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "painkillers", "chance": 0.2, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "cigarettes", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "lighter", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "deck_of_cards", "chance": 0.15, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "skill_book", "chance": 0.2, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "keys", "chance": 0.15, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "torch", "chance": 0.08, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "batteries", "chance": 0.15, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "chocolate", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "adhesive_strips", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "sewing_kit", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "newspaper", "chance": 0.1, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "seeds", "chance": 0.05, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]},
+      {"item": "fishing_line", "chance": 0.05, "qty": [1, 1], "in": ["bedside", "desk", "dresser"]}
+    ],
+    "shed": [
+      {"item": "hammer", "chance": 0.4, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "screwdriver", "chance": 0.4, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "pliers", "chance": 0.35, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "wrench", "chance": 0.35, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "saw", "chance": 0.3, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "nails", "chance": 0.5, "qty": [10, 60], "in": ["workbench", "shelf"]},
+      {"item": "duct_tape", "chance": 0.3, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "glue", "chance": 0.2, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "wire", "chance": 0.3, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "rope", "chance": 0.2, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "work_gloves", "chance": 0.3, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "torch", "chance": 0.1, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "batteries", "chance": 0.2, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "crowbar", "chance": 0.2, "qty": [1, 1], "in": ["workbench", "shelf"]},
+      {"item": "axe", "chance": 0.12, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "shovel", "chance": 0.15, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "steel_pipe", "chance": 0.15, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "machete", "chance": 0.06, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "plank", "chance": 0.3, "qty": [1, 3], "in": ["shelf"]},
+      {"item": "sheet_metal", "chance": 0.15, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "tarp", "chance": 0.25, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "fishing_line", "chance": 0.15, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "fishing_hooks", "chance": 0.15, "qty": [1, 1], "in": ["shelf", "workbench"]},
+      {"item": "seeds", "chance": 0.15, "qty": [1, 1], "in": ["shelf"]},
+      {"item": "newspaper", "chance": 0.1, "qty": [1, 1], "in": ["workbench"]},
+      {"item": "fuel_can", "chance": 0.45, "qty": [1, 1], "in": ["drum"]},
+      {"item": "empty_can", "chance": 0.25, "qty": [1, 2], "in": ["drum"]},
+      {"item": "rag", "chance": 0.35, "qty": [1, 2], "in": ["drum"]},
+      {"item": "empty_bottle", "chance": 0.2, "qty": [1, 1], "in": ["drum"]},
+      {"item": "rope", "chance": 0.1, "qty": [1, 1], "in": ["drum"]}
+    ],
+    "outdoors": [
+      {"item": "empty_bottle", "chance": 0.6, "qty": [1, 3], "in": ["bin"]},
+      {"item": "empty_can", "chance": 0.6, "qty": [1, 4], "in": ["bin"]},
+      {"item": "newspaper", "chance": 0.35, "qty": [1, 1], "in": ["bin"]},
+      {"item": "rag", "chance": 0.2, "qty": [1, 1], "in": ["bin"]},
+      {"item": "shopping_bag", "chance": 0.3, "qty": [1, 1], "in": ["bin"]},
+      {"item": "plank", "chance": 0.05, "qty": [1, 1], "in": ["bin"]},
+      {"item": "wire", "chance": 0.1, "qty": [1, 1], "in": ["bin"]},
+      {"item": "steel_pipe", "chance": 0.04, "qty": [1, 1], "in": ["bin"]},
+      {"item": "cigarettes", "chance": 0.05, "qty": [1, 1], "in": ["bin"]},
+      {"item": "newspaper", "chance": 0.7, "qty": [1, 1], "in": ["letterbox"]},
+      {"item": "keys", "chance": 0.05, "qty": [1, 1], "in": ["letterbox"]},
+      {"item": "photo", "chance": 0.05, "qty": [1, 1], "in": ["letterbox"]},
+      {"item": "seeds", "chance": 0.12, "qty": [1, 1], "in": ["letterbox"]}
+    ],
+    "body": [
+      {"item": "keys", "chance": 0.2, "qty": [1, 1]},
+      {"item": "cigarettes", "chance": 0.15, "qty": [1, 1]},
+      {"item": "lighter", "chance": 0.12, "qty": [1, 1]},
+      {"item": "muesli_bar", "chance": 0.12, "qty": [1, 1]},
+      {"item": "chocolate", "chance": 0.08, "qty": [1, 1]},
+      {"item": "painkillers", "chance": 0.08, "qty": [1, 1]},
+      {"item": "photo", "chance": 0.1, "qty": [1, 1]},
+      {"item": "adhesive_strips", "chance": 0.06, "qty": [1, 1]},
+      {"item": "matches", "chance": 0.06, "qty": [1, 1]},
+      {"item": "jerky", "chance": 0.06, "qty": [1, 1]},
+      {"item": "deck_of_cards", "chance": 0.03, "qty": [1, 1]},
+      {"item": "bandage", "chance": 0.05, "qty": [1, 1]}
+    ]
+  }
+}

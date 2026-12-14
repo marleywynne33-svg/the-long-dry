@@ -28,6 +28,19 @@ function cell(col, row, label, c, lk) {
   ctx.textAlign = 'center';
   ctx.fillText(label, x, y + 40);
 }
+if (new URLSearchParams(location.search).has('weapons')) {
+  // ?weapons=1: every weapon in hand, idle, winding up and striking (Milestone 3).
+  ctx.font = '22px system-ui'; ctx.fillStyle = '#e8e1cf'; ctx.fillText('Weapons in hand (development only)', 40, 40);
+  ctx.font = '14px system-ui';
+  Object.entries(combat.weapons).forEach(([k, w], i) => {
+    const held = { weapon: k, weaponLength: w.length, weaponColour: w.colour, weaponGrip: w.grip, weaponHead: w.head || null };
+    cell(i, 0, w.name, held, look);
+    cell(i, 1, 'wind-up', { ...held, action: 'windup', actionKind: w.attack, k: 1 }, look);
+    cell(i, 2, 'strike', { ...held, action: 'strike', actionKind: w.attack, k: 0.5 }, look);
+  });
+  window.__done = true;
+  throw new Error('done');
+}
 ctx.font = '22px system-ui'; ctx.fillStyle = '#e8e1cf'; ctx.fillText('Pose sheet (development only)', 40, 40);
 ctx.font = '14px system-ui';
 const bat = { weapon: 'bat', weaponLength: combat.weapons.bat.length, weaponColour: combat.weapons.bat.colour, weaponGrip: combat.weapons.bat.grip };

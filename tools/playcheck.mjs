@@ -36,7 +36,7 @@ const S = () => page.evaluate(() => {
   const p = g.sim.player;
   return {
     screen: s.screen, x: p.x, y: p.y, mode: p.mode, speed: g.sim.clock.speedIndex, minutes: g.sim.clock.minutes,
-    zoom: g.renderer.camera.targetZoom, focus: g.sim.focus ? g.sim.focus.door.name : null,
+    zoom: g.renderer.camera.targetZoom, focus: g.sim.focus ? (g.sim.focus.door ? g.sim.focus.door.name : g.sim.focus.kind) : null,
     doors: g.sim.world.doors.map((d) => d.open), log: [...document.querySelectorAll('.log-line')].map((e) => e.textContent),
     hudHidden: document.querySelector('.hud').hidden, pauseMenu: !!document.querySelector('.menu-screen.dim'),
     debug: !document.querySelector('.debug-panel').hidden, errors: s.errors.length,
@@ -155,10 +155,13 @@ await page.mouse.move(1500, 450);
 await page.waitForTimeout(400);
 const facing = await page.evaluate(() => window.__longdry.game.sim.player.facing);
 check('the player turns to face the mouse', Math.abs(facing - -Math.PI / 4) < 0.35, facing.toFixed(2) + ' rad');
+// Since Milestone 3, I opens the inventory (and I again closes it).
 await page.keyboard.press('KeyI');
 await page.waitForTimeout(100);
-s = await S();
-check('I explains the inventory comes later', s.log.some((l) => l.includes('Milestone 3')));
+const invOpen = await page.locator('.window[data-id="inv-you"]').count();
+await page.keyboard.press('KeyI');
+await page.waitForTimeout(100);
+check('I opens the inventory and closes it again', invOpen === 1 && (await page.locator('.window[data-id="inv-you"]').count()) === 0);
 const scrolled = await page.evaluate(() => window.scrollY + document.documentElement.scrollTop);
 check('page never scrolls', scrolled === 0);
 

@@ -9,19 +9,21 @@ import { speedMultiplier, setSpeed, togglePause, dropToNormalSpeed } from '../co
 import { Renderer } from '../render/renderer.js';
 import { zoomBy, screenToGround } from '../render/camera.js';
 import { attachFightSounds, bodySounds } from '../audio/fight.js';
+import { attachItemSounds } from '../audio/items.js';
 import { countCrossings } from '../world/lineofsight.js';
+import { IconBank } from '../render/icons.js';
 
 export class Game {
   /**
    * @param {any} data game data
-   * @param {{seed:string|null, scenario:string|null, zombies?:number|null}} opts
+   * @param {{seed:string|null, scenario:string|null, zombies?:number|null, loot?:string|null}} opts
    * @param {{canvas: HTMLCanvasElement, input: import('./input.js').Input, hud?: any, audio?: any, settings?: any, overrides?: any[], onError: (e: unknown) => void, onFrame?: () => void}} ui
    */
   constructor(data, opts, ui) {
     this.data = data;
     this.ui = ui;
     this.opts = opts;
-    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null });
+    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);
@@ -31,6 +33,15 @@ export class Game {
     this.pendingAttack = false;
     this.pendingShove = false;
     this.pendingShout = false;
+    /** Commands from the inventory windows and menus, sent with the next step. */
+    this.commands = [];
+    /** G held: aiming a throw; let go to throw at the ground under the mouse. T: the torch. */
+    this.aimingThrow = false;
+    this.pendingThrow = null;
+    this.pendingTorch = false;
+    /** What the mouse points at (ui/picker.js), so E acts on it when it is in reach. */
+    this.useTarget = null;
+    this.icons = new IconBank(data.files.render.spriteOverrides);
     this.hitPause = 0;
     this.deathShown = false;
     /** Time the last simulation step took (debug panel and tools/perf.mjs). */
@@ -49,6 +60,7 @@ export class Game {
     this.unsubs.push(bus.on('playerHit', (e) => { if (!e.god) shake(feel.shake * 0.8); }));
     if (ui.audio) {
       this.unsubs.push(...attachFightSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
+      this.unsubs.push(...attachItemSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
       this.unsubs.push(bus.on('footstep', (e) => ui.audio.footstep(e.surface, e.mode)));
       this.unsubs.push(bus.on('door', (e) => ui.audio.door(e.action, e.door.kind)));
     }
@@ -76,6 +88,17 @@ export class Game {
     this.unsubs = [];
   }
 
+  /**
+   * Queue a command for the simulation (systems/commands.js). Ignored while paused, like keys.
+   * @param {any} cmd
+   * @returns {void}
+   */
+  command(cmd) {
+    if (!this.paused) { this.commands.push(cmd); return; }
+    // Say so, rather than doing nothing without a word.
+    if (this.ui.hud) this.ui.hud.log(this.data.files.text.inventory.paused);
+  }
+
   /** Paused by the player or a menu (speed 0)? */
   get paused() { return this.sim.clock.speedIndex === 0; }
 
@@ -86,7 +109,7 @@ export class Game {
    */
   setPaused(want) {
     if (want === undefined || want !== this.paused) togglePause(this.sim.clock);
-    if (this.paused) { this.input.clear(); this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
+    if (this.paused) { this.input.clear(); this.commands.length = 0; this.aimingThrow = false; this.pendingThrow = null; this.pendingTorch = false; this.pendingInteract = false; this.pendingSneak = false; this.pendingAttack = false; this.pendingShove = false; this.pendingShout = false; }
     return this.paused;
   }
 
@@ -104,6 +127,8 @@ export class Game {
       case 'attack': if (!this.paused) this.pendingAttack = true; return true;
       case 'shove': if (!this.paused) this.pendingShove = true; return true;
       case 'shout': if (!this.paused) this.pendingShout = true; return true;
+      case 'throw': if (!this.paused) this.aimingThrow = true; return true;
+      case 'torch': if (!this.paused) this.pendingTorch = true; return true;
       case 'pause': {
         const p = this.setPaused();
         if (this.ui.hud) this.ui.hud.flashSpeed();
@@ -130,7 +155,11 @@ export class Game {
       moveX: axes.x, moveY: axes.y, run: this.input.isHeld('run'), aim,
       interactPressed: this.pendingInteract, sneakPressed: this.pendingSneak,
       attackPressed: this.pendingAttack, shovePressed: this.pendingShove, shoutPressed: this.pendingShout,
+      commands: this.commands.length ? this.commands.splice(0) : undefined, useTarget: this.useTarget,
+      throwAt: this.pendingThrow, torchPressed: this.pendingTorch,
     }, dt);
+    this.pendingThrow = null;
+    this.pendingTorch = false;
     this.pendingInteract = false;
     this.pendingSneak = false;
     this.pendingAttack = false;
@@ -142,6 +171,7 @@ export class Game {
   /** Draw a frame and refresh the HUD. */
   render(alpha, dt) {
     for (const a of this.input.takePressed()) this.action(a);
+    this.updateThrowAim();
     const wheel = this.input.takeWheel();
     if (wheel) zoomBy(this.renderer.camera, Math.pow(1 / this.data.files.render.zoom.wheelStep, wheel));
     const c = this.ui.canvas;
@@ -156,6 +186,17 @@ export class Game {
     if (this.ui.hud) this.ui.hud.update(this);
     if (this.ui.audio) bodySounds(this.ui.audio, this.sim.player, this.data.files.combat, dt, !this.paused && this.input.enabled);
     if (this.ui.onFrame) this.ui.onFrame();
+  }
+
+  /** While G is held, show where a throw would land; when it is let go, throw there. */
+  updateThrowAim() {
+    const m = this.input.mouse;
+    const aim = m ? screenToGround(this.renderer.camera, m.x, m.y) : null;
+    if (this.aimingThrow && !this.input.isHeld('throw')) {
+      this.aimingThrow = false;
+      if (aim && !this.paused) this.pendingThrow = aim;
+    }
+    this.renderer.throwAim = this.aimingThrow && aim ? aim : null;
   }
 
   /** Darkened edges at low health; after death, the fade to black and then the death screen. */

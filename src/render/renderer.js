@@ -15,6 +15,9 @@ import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
 import { playerView, syncZombies, placeBody } from './actors.js';
 import { addBloodMark, addImpact, drawStrikes, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
+import { drawThrowAim, drawProjectiles, torchShape } from './throwdraw.js';
+import { torchBrightness } from '../systems/torch.js';
+import { IconBank } from './icons.js';
 import { rgba } from './color.js';
 
 const HW = 32, HH = 16;
@@ -30,6 +33,10 @@ export class Renderer {
     this.files = files;
     this.cfg = files.render;
     this.sprites = new SpriteBank(this.cfg);
+    /** Item icons for lures in flight. */
+    this.icons = new IconBank(this.cfg.spriteOverrides);
+    /** Ground point the player is aiming a throw at while G is held, or null (set by the game). */
+    this.throwAim = null;
     this.sorter = new DepthSorter(1024);
     this.camera = createCamera(this.cfg, 0, 0);
     this.view = new Float64Array(4);
@@ -70,6 +77,7 @@ export class Renderer {
     this.flats = scene.flats;
     this.floor = new FloorCache(sim.world, this.cfg, this.files.terrain);
     this.lighting = new Lighting(sim.world, this.cfg.lighting);
+    this.lighting.torchCfg = this.files.gear.torch;
     this.player = makeDrawable('player', [0, 0, 0, 1, 1, this.cfg.sortBox.playerHeight], (ctx, d, rc) => drawCharacter(ctx, this.pv, this.look, rc), { pad: 0 });
     this.drawables.push(this.player);
     this.pv.mem = null;
@@ -192,7 +200,15 @@ export class Renderer {
     this.stats.sorted = drawn;
     this.stats.pairs = sorter.pairsTested;
 
-    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py }, place.inside);
+    ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+    drawProjectiles(ctx, sim, this.icons, cam.scale);
+    const lit = darkness > 0.01 ? torchBrightness(sim, this.time) : 0;
+    const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing), strength: lit } : null;
+    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside);
+    if (this.throwAim) {
+      ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
+      drawThrowAim(ctx, sim, this.throwAim, px, py, cam.scale);
+    }
     if (this.overlay) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       this.overlay(ctx, this, { px, py, vis, order });

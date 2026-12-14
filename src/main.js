@@ -21,6 +21,7 @@ import { loadSpriteOverrides, loadImageElement } from './render/overrides.js';
 import { addPlaceholders } from './debug/stress.js';
 import { ensureFresh } from './ui/fresh.js';
 import { BUILD } from './core/build.js';
+import { ItemUI } from './ui/itemui.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -42,7 +43,6 @@ const fail = (err) => {
 installErrorPanel(() => versionText, (err) => { state.errors.push(String((err && err.stack) || err)); if (state.game) state.game.loop.stop(); });
 
 const LATER = {
-  inventory: 'The inventory arrives in Milestone 3.',
   health: 'The health screen arrives in Milestone 4.',
   crafting: 'Crafting arrives in Milestone 6.',
   skills: 'Skills arrive in Milestone 6.',
@@ -68,6 +68,8 @@ async function main() {
   const hud = new Hud(uiRoot, data.files);
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game);
+  const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
+  input.onContext = (x, y) => { if (state.screen === 'game' && !pauseEl) items.rightClick(x, y); };
   let game = null;
   let menuEl = null, pauseEl = null;
 
@@ -91,11 +93,12 @@ async function main() {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
     debug.attach(game);
+    items.attach(game);
     if (paused) game.setPaused(true);
     game.start();
   };
@@ -175,6 +178,8 @@ async function main() {
   input.focusNav = () => !!(menuEl || pauseEl || deathEl || windows.any());
   input.onAction = (action) => {
     if (action === 'menu') {
+      // Esc: stop what you are doing first, then close the menu or the top window, then pause.
+      if (state.screen === 'game' && !pauseEl && items.escape()) return true;
       if (windows.closeTop()) return true;
       if (pauseEl) { closePause(); return true; }
       if (state.screen === 'game') { openPause(); return true; }
@@ -185,8 +190,11 @@ async function main() {
       return true;
     }
     if (state.screen !== 'game' || pauseEl) return true;
-    // The debug panel's click modes (teleport, spawn) take the click instead of an attack.
+    // The debug panel's click modes (teleport, spawn) take the click instead of an attack, and a
+    // click that only closes a menu does not swing either.
     if (action === 'attack' && debug.visible && debug.clickMode()) return true;
+    if (action === 'attack' && items.takeSwallow()) return true;
+    if (action === 'inventory') { items.inv.toggle(); return true; }
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };
@@ -194,6 +202,7 @@ async function main() {
   function onFrame() {
     for (const c of input.clicks.splice(0)) debug.handleClick(c);
     debug.update();
+    if (state.screen === 'game') items.update(input.mouse); else items.closeAll();
     if (game) {
       const sim = game.sim, p = sim.player;
       const dark = 1 - daylight(hourOfDay(sim.clock), data.files.time);

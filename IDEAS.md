@@ -6,11 +6,12 @@ each notes where it would fit.
 ## From Milestone 2
 
 - **Throw something to make a noise** (a bottle, a can): a lure that does not give away where you
-  are, unlike the shout. Fits Milestone 3 (items).
+  are, unlike the shout. Fits Milestone 3 (items). *Built in Milestone 3.*
 - **Climb through a broken window yourself**, slower than a door and noisy on the glass. Zombies
   already do it. Fits Milestone 6 (building and barricades) or earlier.
 - **Torch at night**: a cone of light that lets you see further but makes you easy to spot. The
   night reference image shows one. Fits Milestone 3 (items) with Milestone 7 (weather and light).
+  *Built in Milestone 3.*
 - **Your own noise ring**: a faint circle under the player showing how far your footsteps carry
   (2, 5 or 10 m). Could be an accessibility option. Small; any milestone.
 - **Footprints in the dust and blood trails** from hurt zombies, so you can read where they went.
@@ -24,3 +25,23 @@ each notes where it would fit.
 - **A dashed attack ring as well as a red one**, so the wind-up warning does not rely on colour.
   Accessibility; Milestone 8.
 - **Wind direction** carrying sound further one way than the other. Fits Milestone 7 (weather).
+
+## From Milestone 3
+
+- **Cupboard doors left open** after a search, drawn ajar, so you can see from across a room what
+  you have already been through. Small; Milestone 10 (polish) or sooner.
+- **Two-handed weapons**: an axe, shovel or crowbar could take both hands, so no torch or shopping
+  bag at the same time. A real choice at night. Fits Milestone 4 or 6.
+- **Throw anything**: a hammer or a tin as a last resort, and a bottle that breaks a window it
+  hits (loudly). Fits Milestone 6 (barricades).
+- **Hotbar**: keys 1 to 4 for a weapon, the torch, a lure and a bandage, so you need not open the
+  inventory in a fight. Fits Milestone 4 or 8 (settings).
+- **Zombies drawn to light**: a torch seen through a window, or a lit room at night, pulls them in
+  from further off. Fits Milestone 7 (the long haul).
+- **What a body carried matches who they were**: a farmer's body with a pocketknife and keys, a
+  truckie's with cigarettes and a lighter. Fits Milestone 5 or later.
+- **A noise ring for your own actions** (searching, a knife on a tin), like the one for a throw,
+  so you know what you are risking. Small; any milestone (accessibility).
+- **Bottles of the same fullness stacking**, and bags you can name. Small; polish.
+- **Raw food, coffee and tea** already carry their values and wait for the stove and a fire.
+  Milestone 4 (needs) with cooking.

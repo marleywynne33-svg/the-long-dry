@@ -83,6 +83,12 @@
     ],
     "debugPanel": [
       "Backquote"
+    ],
+    "throw": [
+      "KeyG"
+    ],
+    "torch": [
+      "KeyT"
     ]
   },
   "help": [
@@ -115,8 +121,24 @@
       "Q"
     ],
     [
-      "Open or close a door or gate, pick up a weapon",
+      "Use what the mouse points at (or the nearest thing): search, open, pick up",
       "E"
+    ],
+    [
+      "Inventory",
+      "I or Tab"
+    ],
+    [
+      "Actions for anything",
+      "Right click"
+    ],
+    [
+      "Throw a lure (empty bottle or can)",
+      "Hold G to aim, let go to throw"
+    ],
+    [
+      "Torch on or off (held, or on your belt)",
+      "T"
     ],
     [
       "Zoom",

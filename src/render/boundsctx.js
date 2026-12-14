@@ -55,8 +55,13 @@ export class BoundsContext {
   lineTo(x, y) { this._pt(x, y); }
   quadraticCurveTo(cx, cy, x, y) { this._pt(cx, cy); this._pt(x, y); }
   bezierCurveTo(a, b, c, d, x, y) { this._pt(a, b); this._pt(c, d); this._pt(x, y); }
+  arcTo(x1, y1, x2, y2) { this._pt(x1, y1); this._pt(x2, y2); }
   arc(x, y, r) { this._pt(x - r, y - r); this._pt(x + r, y + r); }
-  ellipse(x, y, rx, ry) { const r = Math.max(rx, ry); this._pt(x - r, y - r); this._pt(x + r, y + r); }
+  ellipse(x, y, rx, ry, rot = 0) {
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const hx = Math.hypot(rx * c, ry * s), hy = Math.hypot(rx * s, ry * c);
+    this._pt(x - hx, y - hy); this._pt(x + hx, y + hy);
+  }
   rect(x, y, w, h) { this._pt(x, y); this._pt(x + w, y + h); }
   fillRect(x, y, w, h) { this.rect(x, y, w, h); }
   strokeRect(x, y, w, h) { this._lw(); this.rect(x, y, w, h); }

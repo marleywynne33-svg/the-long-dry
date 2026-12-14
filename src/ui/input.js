@@ -59,6 +59,8 @@ export class Input {
     this.onAction = () => false;
     /** @type {() => boolean} true while a menu or window is open, so Tab and Enter work its buttons */
     this.focusNav = () => false;
+    /** @type {(x: number, y: number) => void} right-click on the game (CSS px) */
+    this.onContext = () => {};
     this._listen();
   }
 
@@ -100,6 +102,7 @@ export class Input {
       this.mouse = { x: e.offsetX, y: e.offsetY };
       // Left click attacks toward the mouse (the UI can claim the click first, e.g. debug teleport).
       if (e.button === 0 && this.enabled && !this.onAction('attack')) this.pressed.push('attack');
+      if (e.button === 2 && this.enabled) this.onContext(e.offsetX, e.offsetY);
     });
     t.addEventListener('wheel', (e) => {
       if (e.ctrlKey) return; // Ctrl+wheel and trackpad pinch stay with Chrome's page zoom.
