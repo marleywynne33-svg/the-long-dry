@@ -46,9 +46,12 @@ export function attachBodyLog(sim) {
   });
 }
 
-/** "7 hours", "an hour", "40 minutes". */
+/** "7 hours", "an hour", "40 minutes", "a minute". */
 function duration(S, hours) {
-  if (hours < 0.95) return S.minutes.replace('{n}', String(Math.max(1, Math.round(hours * 60 / 5) * 5)));
+  if (hours < 0.95) {
+    const m = Math.round((hours * 60) / 5) * 5;
+    return m < 5 ? S.oneMinute : S.minutes.replace('{n}', String(m));
+  }
   const n = Math.round(hours);
   return n === 1 ? S.oneHour : S.hours.replace('{n}', String(n));
 }

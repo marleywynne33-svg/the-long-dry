@@ -20,12 +20,12 @@ export function dripBlood(fx, sim) {
   let rate = 0;
   for (const w of p.wounds) rate += bleedRate(sim, w);
   if (rate <= 0) return;
-  // About one drop every 6/rate simulation seconds: a torn arm (10 an hour) drips twice in a second or so.
-  const every = Math.max(0.35, 6 / rate);
+  // About one drop every 4/rate simulation seconds: a torn arm (10 an hour) drips twice a second or so.
+  const every = Math.max(0.25, 4 / rate);
   if (sim.time - (fx.lastDrip ?? -1e9) < every) return;
   fx.lastDrip = sim.time;
   const j = fx.dripCount = (fx.dripCount || 0) + 1;
-  const d = { x: p.x + (hashFloat(j, 1, 29) - 0.5) * 0.35, y: p.y + (hashFloat(j, 2, 29) - 0.5) * 0.35, r: 0.025 + hashFloat(j, 3, 29) * 0.03 };
+  const d = { x: p.x + (hashFloat(j, 1, 29) - 0.5) * 0.35, y: p.y + (hashFloat(j, 2, 29) - 0.5) * 0.35, r: 0.045 + hashFloat(j, 3, 29) * 0.045 };
   if (!fx.drips) fx.drips = [];
   if (fx.drips.length < LIMIT) fx.drips.push(d); else fx.drips[j % LIMIT] = d;
 }

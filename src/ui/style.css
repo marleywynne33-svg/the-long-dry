@@ -242,7 +242,7 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .health-front { margin-top: 26px; }
 .health-overall { margin-top: 6px; font-size: 20px; font-weight: 700; }
 .health-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-top: 12px; }
-.wound-list { display: flex; flex-direction: column; gap: 18px; max-height: 360px; overflow-y: auto; }
+.wound-list { display: flex; flex-direction: column; gap: 18px; max-height: 48vh; overflow-y: auto; }
 .wound-card { border: 2px solid var(--edge); padding: 14px 18px 18px; }
 .wound-card.none { color: var(--ink-dim); padding: 14px 18px; }
 .wound-title { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }

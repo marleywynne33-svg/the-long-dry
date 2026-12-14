@@ -536,7 +536,8 @@
     },
     "hours": "{n} hours",
     "oneHour": "an hour",
-    "minutes": "{n} minutes"
+    "minutes": "{n} minutes",
+    "oneMinute": "a minute"
   },
   "deathLog": {
     "ateRotten": "You ate {name} that had gone off.",

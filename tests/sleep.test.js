@@ -163,3 +163,22 @@ test('a newspaper or cards: 20 s, boredom -30, then not again for an hour; nothi
   run(sim, 1);
   assert.ok(read().ok, 'an hour later');
 });
+
+test('how long you slept reads naturally', () => {
+  const sim = bedside(60), p = sim.player;
+  const msgs = [];
+  sim.bus.on('message', (e) => msgs.push(e.text));
+  startSleep(sim, bed(sim).id);
+  run(sim, 1 / 60);
+  wake(sim, 'esc');
+  assert.equal(msgs[msgs.length - 1], 'You get up after a minute.');
+  startSleep(sim, bed(sim).id);
+  run(sim, 0.5);
+  wake(sim, 'esc');
+  assert.equal(msgs[msgs.length - 1], 'You get up after 30 minutes.');
+  startSleep(sim, bed(sim).id);
+  run(sim, 1);
+  wake(sim, 'esc');
+  assert.equal(msgs[msgs.length - 1], 'You get up after an hour.');
+  assert.ok(p.needs.tiredness < 60);
+});
