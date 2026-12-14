@@ -9,15 +9,17 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Local server: `npm run serve` (serves the repo root on http://localhost:8080).
 - URL parameters: `?seed=abc` fixes randomness, `?debug=1` opens the debug panel,
   `?scenario=<id>` skips the menu and loads a situation from `data/scenarios.json`,
-  `?mute=1` silences audio (used by automated screenshots).
+  `?mute=1` silences audio (used by automated screenshots), `?infection=off|low` turns the two
+  infections off or makes them a quarter as likely.
 
 ## Test
 - `npm test` runs `node --test "tests/*.test.js"` with no packages.
 - Visual check: `node tools/shots.mjs [scenario ...]` drives the real game in headless Chromium
   (pre-installed Playwright) at 1600x900, saves PNGs to `shots/` and fails on console errors.
 - Side by side with a reference: `node tools/compare.mjs shots/<file>.png reference/<file>.png out.png`.
-- Play-throughs: `node tools/playthrough.mjs` (Milestone 2) and `node tools/playthrough3.mjs` (Milestone 3,
-  about 15 minutes); `node tools/m3shots.mjs` (references 09, 10, 12); `node tools/lootreport.mjs`.
+- Play-throughs: `node tools/playthrough.mjs` (Milestone 2), `node tools/playthrough3.mjs` (Milestone 3,
+  about 15 minutes) and `node tools/playthrough4.mjs` (Milestone 4, about 4 minutes);
+  `node tools/m3shots.mjs` (references 09, 10, 12), `node tools/m4shots.mjs` (14, 15, 16); `node tools/lootreport.mjs`.
 - A task is done only when tests pass, the game loads with a clean console, and you have looked at a screenshot.
 
 ## Folder map
@@ -31,6 +33,9 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - `src/ui`: input, HUD, menus, windows, error panel, styles. `src/audio`: Web Audio synthesis.
 - `src/entities/items.js`: item instances. Containers, loot, carrying, timed actions, commands, throwing and
   the torch are in `src/systems` (see ARCHITECTURE.md); icons in `src/render/icon*.js`.
+- Milestone 4 body systems are in `src/systems` (needs, heat, condition, wounds, protection, firstaid,
+  illness, sleep, spoil, water, pastime); the health window is `src/ui/healthwin.js`, the sleep panel
+  `src/ui/sleepui.js`; body sounds `src/audio/body.js` (see ARCHITECTURE.md, The body).
 - `src/save`: settings in localStorage (game saves arrive in Milestone 5). `src/debug`: overlay and panel.
 - `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
 - `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.

@@ -2,7 +2,7 @@
   "title": "THE LONG DRY",
   "tagline": "Carrow Creek. The fourth year of the drought.",
   "intro": "14 January. The power is still on. Nobody is coming.",
-  "milestoneNote": "This build is Milestone 3: search the house, carry what you can and use what you find. Twelve of them are still out there.",
+  "milestoneNote": "This build is Milestone 4: keep yourself alive. Drink, eat, sleep, stay out of the sun, and treat your wounds before they turn. Press H for your health.",
   "messages": {
     "blocked": "Something is in the way.",
     "inDoorway": "You're standing in the doorway.",

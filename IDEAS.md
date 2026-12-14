@@ -45,3 +45,19 @@ each notes where it would fit.
 - **Bottles of the same fullness stacking**, and bags you can name. Small; polish.
 - **Raw food, coffee and tea** already carry their values and wait for the stove and a fire.
   Milestone 4 (needs) with cooking.
+
+## From Milestone 4
+
+- **Rising after the turning**: when the zombie infection takes you, your body gets up as one of
+  them, wearing your clothes. Fits Milestone 5 (saves and a new character) or later.
+- **Bandages you can see**: a white wrap on the arm or leg that is bandaged, going brown when dirty.
+  Small; Milestone 10 (polish).
+- **Boiling creek water** on the stove or a fire to make it safe, and water purifying tablets in the
+  bathroom cabinet. Fits Milestone 6 or 7 (cooking and the long haul).
+- **A wet towel or hat** dunked at the trough to keep cool longer outside. Fits Milestone 7 (weather).
+- **Snoring that zombies can hear**, softer on a bed than on the floor. Small; any milestone.
+- **An alarm clock** to wake at a set time, and a sleeping bag to sleep anywhere. Fits Milestone 6
+  or 7.
+- **A first-aid skill** that makes treatments quicker and stitches neater. Fits Milestone 6 (skills).
+- **Painkillers that dull you a little** (actions slower), so they are a choice. Balance; any time.
+

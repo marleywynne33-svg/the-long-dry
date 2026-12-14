@@ -58,11 +58,43 @@
 - Found while testing Milestone 3 and fixed: pressing Tab or Enter during play in 0.2.0 raised an
   error (a window check written as a property but called as a function).
 
+- Milestone 4 "Staying alive" (version 0.4.0): seven needs (thirst, hunger, tiredness, heat,
+  stress, boredom, pain) plus Sickness, with stages, effects and need cards; heat from sun,
+  clothing, exertion and shade; food values, fresh, stale and rotten, the fridge; drinking at the
+  taps, the tank and the creek, filling bottles, splashing; condition and blood in words instead of
+  the health bar; wounds on eleven body parts with clothing that blocks and wears; bleeding,
+  healing and pain; first aid (bandage, rag, strips, antiseptic, stitches, splint, painkillers,
+  antibiotics) and tearing clothes into rags; the health window (H); bacterial and zombie
+  infection, never named; sleep on a bed, couch or the floor at 20x and every reason to wake;
+  newspapers and cards for boredom; death causes with their own last five events; body sounds;
+  a limp, a hunch and lying asleep; body debug tools; scenarios m4_hurt, m4_bitten, m4_heat,
+  m4_dehydrated, m4_spoiled, m4_sleep and m4_stress150.
+  Checks: `npm test` (240 tests), `node tools/playthrough4.mjs` (the eight Milestone 4
+  situations, all pass), `node tools/m4shots.mjs` (references 14, 15 and 16 side by side), and the
+  earlier tools: playcheck 30/30, Milestone 2 play-throughs 7/7, Milestone 3 play-throughs 8/8,
+  every scenario screenshot (38) with a clean console.
+
 ## Broken / known rough edges
+- Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
+  12 hours (168 blood), so an unbandaged bite, or any neck wound, kills in hours. Bandage first.
+- The zombie infection ends in death but you do not rise again yet (see IDEAS.md).
 - Headless Chromium (software drawing) runs 20-35 fps; real Chrome with a graphics card should
   hold 60. Frames that bake new ground chunks take 20-30 ms in headless runs.
 - The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
   `npm run hooks` once after cloning (noted in CLAUDE.md).
+
+## Performance log (Milestone 4, 150 zombies with every body system running)
+`node tools/perf.mjs "<query>" --seconds=6 [--keys=KeyH]` in headless Chromium (no graphics card):
+
+| Situation | fps | frame ms (mean / p95) | renderer ms | simulation step ms |
+|---|---|---|---|---|
+| m4_stress150 (150 zombies, wounds, an infection, needs part-way) | 59.6 | 16.8 / 18.9 | 1.4 | 0.90 |
+| m4_stress150 again | 58.2 | 17.2 / 19.2 | 1.4 | 0.79 |
+| m4_stress150 with the health window open | 55.4 | 18.1 / 21.5 | 1.5 | 1.10 |
+| m4_sleep with 150 zombies, asleep at 20x (about ten steps a frame) | 52.2 | 19.2 / 21.9 | 2.0 | 0.43 |
+| m2_stress150 (for comparison with Milestone 3) | 55.4 | 18.1 / 23.5 | 1.5 | 0.89 |
+
+The needs, wounds and illness add nothing measurable to a step.
 
 ## Performance log (Milestone 3, inventory open with 150 zombies)
 `node tools/perf.mjs "<query>" --seconds=6 [--keys=KeyI]` in headless Chromium (no graphics card):
@@ -110,7 +142,8 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 4 "Staying alive" in progress (MILESTONE4.md, PLAN.md).
+- Milestone 4 "Staying alive" is done and waiting for the owner's play-test. Milestone 5 "The town" next,
+  only when asked.
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -211,3 +244,36 @@ which a graphics card does far faster.
 - Milestone 4 brief (MILESTONE4.md) wins over SPEC.md. SPEC.md sections 10 and 11 updated to match:
   thirst x1.5 / x2 with heat, the heat need's parts, stress and boredom effects, sleep rates by bed,
   couch and floor, condition and blood replacing the health bar, clothing wear, `?infection=`.
+- Milestone 4 decisions (where the brief left room, or two of its rules met):
+  - Boredom's "stress +1 an hour" would never add up, because calm takes stress away at 0.5 to 1 a
+    second. So the stress that boredom adds is kept apart and stays while you are bored; calm takes
+    away only the stress of being chased or hurt.
+  - The old Milestone 2 rule (slower at low health) is gone; below half blood you are slower and
+    the view dims instead. player.health is the lower of condition and blood, for older code.
+  - A zombie's hit no longer does a fixed 8 to 14 damage: it makes a wound, which costs 4 to 12
+    condition at once (x1.5 when you are down) and then bleeds. A hit your clothes block still
+    counts as a hit (stress, stagger, it stops what you were doing) but leaves no wound. Clothing
+    worn to 0 condition blocks nothing but stays on.
+  - Work shorts cover the upper legs only: half of all leg hits land there.
+  - Food in the table is eaten whole; drinks go by the serve. Noodles and onion need cooking.
+    Found food is already part way to stale (up to 0.6 of its keeping time).
+  - The sun has no daylight factor: nights are 21 to 26 degrees, so the sun adds nothing then.
+    The verandah, a roof overhead and the shade of a gum tree (2.4 m) count as shade.
+  - Taps are on the kitchen sink, the bathroom vanity and the laundry trough, so their right-click
+    menu has both search and water lines; E on a sink still searches it. The stock trough is for
+    splashing only.
+  - "Stops 80% of the bleeding" means the wound bleeds at a fifth of its rate, not an 80% chance.
+    Strips are for scratches, stop the bleeding and never get dirty.
+  - As in reference 14, a wound has to be unbandaged to be cleaned or stitched. A dirty bandage
+    brings back the risk of infection even on a cleaned wound. Stitching hurts (+10) for 12 hours.
+  - A splint halves a fracture's penalties and its pain; a splinted broken leg still cannot run.
+    A hurt arm, hand, leg or foot counts until it heals; the worst one decides.
+  - Antibiotics: a dose less than 8 hours after the last is refused (nothing wasted); a course left
+    a day starts again; three doses cure a bacterial infection and nothing else. Painkillers are
+    refused while the last ones work.
+  - The bacterial infection shows as Feverish at once and Very ill once it starts costing
+    condition after a day. The zombie infection shows nothing until Queasy, Feverish at 24 hours,
+    Very ill 12 hours before the end and Failing 4 hours before; it does not drain condition first.
+  - Asleep you also wake when a need reaches its worst (the brief already drops to 1x then).
+    Asleep your eyes are shut: no zombie is "seen", so nothing adds stress or drops the speed.
+  - Newspapers and cards are not used up; they help once an hour.

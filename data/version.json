@@ -1,8 +1,8 @@
 {
-  "version": "0.3.0",
-  "milestone": 3,
-  "milestoneName": "Scavenger",
-  "updated": "2026-12-14T06:46:19Z",
+  "version": "0.4.0",
+  "milestone": 4,
+  "milestoneName": "Staying alive",
+  "updated": "2026-12-14T09:10:29Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
