@@ -2,7 +2,7 @@
   "version": "0.3.0",
   "milestone": 3,
   "milestoneName": "Scavenger",
-  "updated": "2026-12-14T06:35:57Z",
+  "updated": "2026-12-14T06:37:26Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
@@ -51,6 +51,7 @@
     "src/core/params.js",
     "src/core/random.js",
     "src/core/time.js",
+    "src/debug/bodytools.js",
     "src/debug/itemtools.js",
     "src/debug/lootreport.js",
     "src/debug/overlay.js",

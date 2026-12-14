@@ -67,7 +67,7 @@ async function main() {
   const hud = new Hud(uiRoot, data.files);
   hud.onWake = () => { if (state.game) state.game.command({ do: 'wake' }); };
   const windows = new WindowManager(uiRoot, settings, save);
-  const debug = new DebugPanel(uiRoot, () => state.game);
+  const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
   input.onContext = (x, y) => { if (state.screen === 'game' && !pauseEl) items.rightClick(x, y); };
   let game = null;

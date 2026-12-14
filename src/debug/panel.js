@@ -14,13 +14,15 @@ import { killZombie } from '../systems/combat.js';
 import { findFreeSpot } from '../world/collision.js';
 import { screenToGround } from '../render/camera.js';
 import { itemTools } from './itemtools.js';
+import { bodyTools } from './bodytools.js';
 
 export class DebugPanel {
   /**
    * @param {HTMLElement} root
    * @param {() => any} getGame current Game or null
+   * @param {any} files data files (the body tools list needs, parts and wounds)
    */
-  constructor(root, getGame) {
+  constructor(root, getGame, files) {
     this.getGame = getGame;
     this.flags = { grid: false, chunks: false, rooms: false, collision: false, boxes: false, order: false, doors: true, sight: true, detection: true, states: true, paths: false, noise: true };
     this.overlay = makeOverlay(this.flags);
@@ -76,6 +78,7 @@ export class DebugPanel {
       check('grid', 'Tile grid'), check('chunks', 'Chunk borders'), check('rooms', 'Rooms'), check('doors', 'Door states and health'),
       check('sight', 'Sight cones'), check('detection', 'Detection meters'), check('states', 'Zombie states'), check('paths', 'Zombie routes'), check('noise', 'Noise circles'),
       itemTools(g, this.flags, (title, text) => this.showText(title, text)),
+      bodyTools(g, files),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
       el('div', { class: 'dbg-row' }, ...['Weather', 'Reveal map'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
     root.appendChild(this.root);
