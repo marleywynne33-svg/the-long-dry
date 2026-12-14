@@ -239,3 +239,31 @@ test('treating through the game: commands queue the work and the log says so', (
   stepSim(sim, { ...emptyInput(), commands: [{ do: 'treat', how: 'stitch', wound: w.id }] }, 1 / 30);
   assert.ok(msgs.includes('Take the bandage off first.'));
 });
+
+test('the health window report: cards, greyed buttons with reasons, figure colours, plain sentences', async () => {
+  const { healthReport } = await import('../src/systems/healthview.js');
+  const { itemChoices } = await import('../src/systems/choices.js');
+  const sim = fresh(), p = sim.player;
+  const l = addWound(sim, 'leftArm', 'laceration');
+  const s = addWound(sim, 'rightLeg', 'scratch');
+  s.bandage = { kind: 'bandage', age: 0, dirty: false }; s.clean = true;
+  give(sim, 'bandage');
+  const r = healthReport(sim);
+  const card = (w) => r.wounds.find((x) => x.id === w.id);
+  assert.equal(r.wounds[0].id, l.id, 'the bleeding wound first');
+  assert.deepEqual(card(l).buttons.map((b) => b.label), ['Disinfect', 'Bandage', 'Stitch', 'Use rag']);
+  assert.deepEqual(card(s).buttons.map((b) => b.label), ['Change', 'Remove', 'Disinfect', 'Strips']);
+  const dis = card(s).buttons.find((b) => b.how === 'disinfect');
+  assert.equal(dis.ok, false); assert.equal(dis.why, 'Take the bandage off first.');
+  assert.ok(card(l).states.includes('Bleeding badly') && card(l).states.includes('Dirty'));
+  assert.ok(card(s).states.includes('Bandaged') && card(s).states.includes('Clean'));
+  assert.equal(r.parts.leftArm.tone, 'bleeding'); assert.equal(r.parts.rightLeg.tone, 'hurt'); assert.equal(r.parts.head.tone, null);
+  assert.equal(r.feel[0], 'Your left arm is bleeding badly.');
+  assert.equal(Object.keys(r.parts).length, 11);
+  // Right-click: a jumper you carry can be torn up; the shirt you wear has to come off first.
+  const j = give(sim, 'jumper');
+  assert.ok(itemChoices(sim, 'inv', j).options.find((o) => o.label === 'Tear into rags').ok);
+  const shirt = p.inv.find((i) => i.id === 'work_shirt');
+  assert.equal(itemChoices(sim, 'inv', shirt).options.find((o) => o.label === 'Tear into rags').why, 'Take it off first.');
+  assert.ok(itemChoices(sim, 'inv', p.inv.find((i) => i.id === 'bandage')).options.find((o) => o.label === 'First aid (H)').ok);
+});

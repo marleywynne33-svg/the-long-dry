@@ -4,6 +4,8 @@
  * god mode, and place zombies exactly (position, facing, state, how alert) or set how many to
  * scatter (optionally within an area).
  */
+import { addWound, updatePain } from './wounds.js';
+import { startInfection } from './illness.js';
 import { makeItem, itemDef } from '../entities/items.js';
 import { setCondition } from './condition.js';
 import { updateStages } from './needs.js';
@@ -91,6 +93,17 @@ export function applyScenario(sim, id) {
   for (const f of sc.floor || []) putOnFloor(sim, makeItem(sim, f.id, { qty: f.qty || 1 }), f.at[0], f.at[1]);
   if (sc.sneak) sim.player.sneakToggled = true;
   if (sc.god) sim.god = true;
+  // Wounds (Milestone 4): {part, type, age?, bleedLeft?, bandage?: 'bandage'|'rag', dirty?, clean?, stitched?, splinted?}.
+  for (const ws of sc.wounds || []) {
+    const w = addWound(sim, ws.part, ws.type, { cause: 'zombies' });
+    for (const k of ['age', 'bleedLeft', 'clean', 'stitched', 'splinted', 'strips']) if (ws[k] !== undefined) w[k] = ws[k];
+    if (ws.bandage) w.bandage = { kind: ws.bandage, age: ws.dirty ? 13 : 0, dirty: !!ws.dirty };
+  }
+  for (const [kind, hours] of Object.entries(sc.infections || {})) {
+    startInfection(sim, kind);
+    sim.player.illness[kind].t = hours;
+  }
+  if (sc.wounds) updatePain(sim);
   if (sc.health !== undefined) setCondition(sim, sc.health);
   if (sc.blood !== undefined) setCondition(sim, sim.player.condition, sc.blood);
   for (const [id, v] of Object.entries(sc.needs || {})) sim.player.needs[id] = v;

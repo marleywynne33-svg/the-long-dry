@@ -327,7 +327,13 @@
       "splashed": "You splash water over your face and neck. Better.",
       "tasteStale": "It tastes stale.",
       "tasteRotten": "It tasted off.",
-      "wounded": "{type} on your {part}.",
+      "wounded": {
+        "scratch": "Something has scratched your {part}.",
+        "laceration": "Something has torn your {part}.",
+        "bite": "Something has bitten your {part}.",
+        "fracture": "Your {part} is broken.",
+        "burn": "You have burnt your {part}."
+      },
       "blocked": "Your {item} took the hit.",
       "wornThrough": "Your {item} is torn through.",
       "stoppedBleeding": "Your {part} has stopped bleeding.",
@@ -346,7 +352,8 @@
         "antibiotics": "You take a dose of antibiotics."
       },
       "tore": "You tear the {name} into {n} rags.",
-      "betterNow": "You feel better."
+      "betterNow": "You feel better.",
+      "bleeding": "You are bleeding."
     },
     "searchedCap": "Searched",
     "capacity": "holds {kg} kg",
@@ -463,6 +470,7 @@
         "You feel yourself failing."
       ],
       "painkillers": "The painkillers are taking the edge off."
-    }
+    },
+    "hint": "Greyed buttons say why when you point at them."
   }
 }

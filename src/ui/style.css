@@ -226,7 +226,42 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .need-stage { font-size: 14px; }
 .need-tip { position: fixed; z-index: 900; max-width: 300px; padding: 10px 14px; pointer-events: none; font-size: 14px; }
 .cond-word { font-weight: 700; min-width: 90px; }
-.cond-word.cond-0 { color: var(--ink); }
-.cond-word.cond-1 { color: #e2b93b; }
-.cond-word.cond-2 { color: #e0892e; }
-.cond-word.cond-3 { color: var(--danger); }
+.cond-word.cond-0, .health-overall.cond-0 { color: var(--ink); }
+.cond-word.cond-1, .health-overall.cond-1 { color: #e2b93b; }
+.cond-word.cond-2, .health-overall.cond-2 { color: #e0892e; }
+.cond-word.cond-3, .health-overall.cond-3 { color: var(--danger); }
+
+/* Health window (reference 14). */
+.health { display: grid; grid-template-columns: 340px 1fr; gap: 28px; padding: 8px 12px 4px; }
+.health-left { display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
+.health-figure { width: 230px; height: auto; }
+.body-part { cursor: pointer; outline: none; }
+.body-part > :not(title):not(path) { stroke: transparent; stroke-width: 3; transition: stroke 0.15s; }
+.body-part:hover > :not(title):not(path), .body-part:focus-visible > :not(title):not(path) { stroke: var(--ink-dim); }
+.body-part.sel > :not(title):not(path) { stroke: var(--ink); }
+.health-front { margin-top: 26px; }
+.health-overall { margin-top: 6px; font-size: 20px; font-weight: 700; }
+.health-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-top: 12px; }
+.wound-list { display: flex; flex-direction: column; gap: 18px; max-height: 360px; overflow-y: auto; }
+.wound-card { border: 2px solid var(--edge); padding: 14px 18px 18px; }
+.wound-card.none { color: var(--ink-dim); padding: 14px 18px; }
+.wound-title { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+.wound-card.tone-bleeding .wound-title { color: #e0452f; }
+.wound-card.tone-broken .wound-title { color: #e0892e; }
+.wound-card.tone-hurt .wound-title { color: #e2b93b; }
+.wound-dot { margin: 0 4px; }
+.wound-states { margin-top: 6px; font-size: 15px; }
+.wound-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+.btn.treat { font-weight: 700; background: transparent; border: 2px solid var(--edge); padding: 12px 8px; }
+.btn.treat.greyed { color: #6d6352; border-color: #6d6352; cursor: default; }
+.btn.treat.greyed:hover { background: transparent; }
+.health-hint { min-height: 20px; }
+.health-hint.why { color: var(--accent); }
+.health-needs { display: flex; flex-wrap: wrap; gap: 22px; }
+.need-card.mini { width: 200px; border: 2px solid var(--edge); background: transparent; }
+.health-medicine { display: flex; align-items: center; gap: 10px; }
+.health-medicine .small { margin-right: 6px; }
+.health-medicine .btn.treat { padding: 8px 14px; }
+.health-feel { border: 2px solid var(--edge); padding: 14px 18px 8px; }
+.feel-title { font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+.health-feel p { margin: 0 0 10px; }

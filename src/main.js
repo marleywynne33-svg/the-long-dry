@@ -43,7 +43,6 @@ const fail = (err) => {
 installErrorPanel(() => versionText, (err) => { state.errors.push(String((err && err.stack) || err)); if (state.game) state.game.loop.stop(); });
 
 const LATER = {
-  health: 'The health screen arrives in Milestone 4.',
   crafting: 'Crafting arrives in Milestone 6.',
   skills: 'Skills arrive in Milestone 6.',
   map: 'The map arrives in Milestone 5.',
@@ -195,6 +194,7 @@ async function main() {
     if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (action === 'attack' && items.takeSwallow()) return true;
     if (action === 'inventory') { items.inv.toggle(); return true; }
+    if (action === 'health') { items.health.toggle(); return true; }
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };
