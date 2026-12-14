@@ -61,6 +61,8 @@ export class Renderer {
     this.rc = {
       outline: this.cfg.outline, lw: 1.1, scale: 1, night: 0, alphaT: 0, time: 0,
       sprites: this.sprites, roomLit: (r) => (this.lighting ? this.lighting.roomLit(r) : false), focusDoor: null,
+      // A shelf or fridge that has been searched and emptied is drawn bare (its emptyVariant recipe).
+      bare: (f) => { const c = this.sim && this.sim.containers.get('f:' + f.id); return !!c && c.searched && c.items.length === 0; },
     };
   }
 

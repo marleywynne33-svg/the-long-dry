@@ -24,6 +24,11 @@ export function drawSprite(ctx, d, rc) {
   rc.sprites.drawRec(ctx, d.rec, d.u, d.v, rc.scale);
 }
 
+/** Draw a piece of furniture; shelving and fridges that have been searched empty use their bare picture. */
+function drawFurnitureSprite(ctx, d, rc) {
+  rc.sprites.drawRec(ctx, d.alt && rc.bare && rc.bare(d.ref) ? d.alt : d.rec, d.u, d.v, rc.scale);
+}
+
 function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
   const rec = sprites.register(id, fn);
   const u = isoU(ax, ay), v = isoV(ax, ay, 0);
@@ -108,9 +113,12 @@ export function buildScene(world, files, sprites, rc) {
       flats.push({ rec, u: isoU(f.x, f.y), v: isoV(f.x, f.y, 0), x: f.x, y: f.y });
       continue;
     }
-    drawables.push(spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
+    const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
       occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f,
-    }));
+    });
+    const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
+    if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }
+    drawables.push(d);
   }
   for (const p of world.props) {
     if (p.hidden) continue;

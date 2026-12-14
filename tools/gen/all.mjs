@@ -8,3 +8,4 @@ const { build } = await import('./buildings.mjs');
 const ids = build();
 const { layOutTown } = await import('./town.mjs');
 layOutTown(ids);
+await import('./loot.mjs');

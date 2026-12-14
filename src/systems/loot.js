@@ -44,8 +44,21 @@ function fairRound(rng, x) {
   return f + (nextFloat(rng) < x - f ? 1 : 0);
 }
 
+/**
+ * How many game hours food in this container has been ageing since the game began (a powered fridge
+ * keeps it five times longer). Food ages from the start, not from the first time it is opened.
+ * @param {any} sim
+ * @param {any} c container
+ * @returns {number}
+ */
+export function hoursSinceStart(sim, c) {
+  if (c.kind === 'body') return 0;
+  const hours = Math.max(0, (sim.clock.minutes - sim.stats.startMinutes) / 60);
+  return c.cold ? hours / sim.data.files.illness.fridgeSlow : hours;
+}
+
 /** Make one instance of a found item: tools and weapons worn, some things part used. */
-function found(sim, rng, id, extra) {
+function found(sim, rng, id, extra, since = 0) {
   const L = sim.data.files.loot, d = itemDef(sim.data, id);
   const opts = { ...extra };
   const wear = L.wear[d.category] || (d.tags.includes('tool') ? L.wear.tool : null);
@@ -53,10 +66,36 @@ function found(sim, rng, id, extra) {
   const part = L.partUsed[id];
   if (part && opts.uses === undefined) opts.uses = int(rng, part[0], part[1]);
   // Found food has been sitting a while already (up to foundAge of its keeping time).
-  if (d.spoil && opts.age === undefined) opts.age = d.spoil * sim.data.files.illness.foundAge * nextFloat(rng);
+  if (d.spoil && opts.age === undefined) opts.age = d.spoil * sim.data.files.illness.foundAge * nextFloat(rng) + since;
   if (d.charge && opts.charge === undefined) opts.charge = Math.round(d.charge * (L.torchCharge[0] + (L.torchCharge[1] - L.torchCharge[0]) * nextFloat(rng)));
   else if (d.charge && extra && extra.charge !== undefined) opts.charge = Math.round(d.charge * extra.charge);
   return makeItem(sim, id, opts);
+}
+
+const shareCache = new WeakMap();
+
+/**
+ * The buildings a "share" guarantee applies to: those whose id matches, and of those, the first
+ * `fraction` (rounded up) of a shuffle made from the seed. So "a can opener in at least half the houses"
+ * is true in every game, and which houses it is differs from game to game.
+ * @param {any} sim
+ * @param {number} gi guarantee index
+ * @param {{id:string, fraction:number}} share
+ * @returns {Set<string>}
+ */
+function sharedBuildings(sim, gi, share) {
+  let byGuarantee = shareCache.get(sim);
+  if (!byGuarantee) shareCache.set(sim, byGuarantee = new Map());
+  const key = sim.seedText + ':' + gi;
+  let set = byGuarantee.get(key);
+  if (set) return set;
+  const re = new RegExp(share.id);
+  const ids = sim.world.buildings.map((b) => b.id).filter((id) => re.test(id)).sort();
+  const rng = createRng(sim.seedText + ':share:' + gi);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(nextFloat(rng) * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  set = new Set(ids.slice(0, Math.ceil(ids.length * share.fraction)));
+  byGuarantee.set(key, set);
+  return set;
 }
 
 /**
@@ -73,6 +112,7 @@ export function guaranteesFor(sim, c) {
   if (!c.roomId) return out;
   for (const [gi, g] of sim.data.files.loot.guarantees.entries()) {
     if (g.building && g.building !== c.buildingId) continue;
+    if (g.share && !sharedBuildings(sim, gi, g.share).has(c.buildingId)) continue;
     if (g.room !== c.roomLocal && g.room !== c.roomType) continue;
     const matches = [...sim.containers.values()].filter((o) => o.roomId === c.roomId && (o.furnType === g.in || o.kind === g.in)).sort((a, b) => (a.id < b.id ? -1 : 1));
     if (!matches.length) continue;
@@ -109,8 +149,9 @@ export function rollLoot(sim, c) {
     items.push(inst); kg += w;
     return true;
   };
+  const since = hoursSinceStart(sim, c);
   const sure = guaranteesFor(sim, c);
-  for (const g of sure) for (let i = 0; i < g.qty; i++) add(found(sim, rng, g.item, g.charge !== undefined ? { charge: g.charge } : { cond: 100 }));
+  for (const g of sure) for (let i = 0; i < g.qty; i++) add(found(sim, rng, g.item, g.charge !== undefined ? { charge: g.charge } : { cond: 100 }, since));
   let n;
   if (c.kind === 'body') n = weighted(rng, L.body.counts);
   else if (!sure.length && nextFloat(rng) < L.emptyChance) n = 0;
@@ -128,7 +169,7 @@ export function rollLoot(sim, c) {
     if (c.kind === 'body') qty = Math.min(qty, maxRows - items.length);
     for (let left = qty; left > 0;) {
       const take = Math.min(left, d.stack);
-      if (!add(found(sim, rng, e.item, { qty: take }))) break;
+      if (!add(found(sim, rng, e.item, { qty: take }, since))) break;
       left -= take;
     }
   }
