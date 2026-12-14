@@ -78,7 +78,12 @@ export function applyCommands(sim, cmds) {
   const p = sim.player;
   for (const c of cmds) {
     if (p.dead) return;
-    if (p.sleep) { if (c.do === 'wake') wake(sim, 'esc'); continue; }
+    // Asleep, only Wake up is taken; anything else says why it did nothing.
+    if (p.sleep) {
+      if (c.do === 'wake') wake(sim, 'esc');
+      else if (c.do !== 'cancel' && c.do !== 'inspect') say(sim, why(sim, 'asleep'), 'warn');
+      continue;
+    }
     switch (c.do) {
       case 'cancel': cancelActions(sim, 'esc'); break;
       case 'torch': toggleTorch(sim); break;

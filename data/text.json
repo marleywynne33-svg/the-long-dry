@@ -88,7 +88,7 @@
       "heat": "The heat killed you {place}.",
       "blood": "You bled to death {place}.",
       "infection": "A wound went bad. The infection killed you {place}.",
-      "turning": "You turned {place}. The bite was always going to do it.",
+      "turning": "You turned {place}. One of their wounds carried it.",
       "sickness": "Bad food or water finished you {place}.",
       "fall": "You died {place}."
     },
@@ -210,7 +210,8 @@
       "notClothing": "That is not clothing.",
       "nothingToTreat": "Nothing needs treating.",
       "noDressing": "You have no bandage or rag.",
-      "doneLately": "You did that not long ago. Give it an hour."
+      "doneLately": "You did that not long ago. Give it an hour.",
+      "asleep": "You are asleep. Press Esc to wake."
     },
     "you": "You",
     "floor": "Floor",
@@ -510,7 +511,12 @@
       "notTired": "You are not tired enough to sleep.",
       "zombieInView": "Not with one of them in sight.",
       "pain": "You are in too much pain to sleep.",
-      "stress": "You are too frightened to sleep."
+      "stress": "You are too frightened to sleep.",
+      "need_thirst": "You are too thirsty to sleep. Drink first.",
+      "need_hunger": "You are too hungry to sleep. Eat first.",
+      "need_heat": "You are too hot to sleep. Cool down first.",
+      "need_boredom": "You are too restless to sleep.",
+      "need_sickness": "You are too ill to settle."
     },
     "lie": {
       "bed": "You lie down on the bed.",
@@ -532,7 +538,8 @@
         "boredom": "You wake restless.",
         "pain": "Pain wakes you.",
         "sickness": "You wake shaking and ill."
-      }
+      },
+      "weak": "You wake cold and weak. Something is wrong."
     },
     "hours": "{n} hours",
     "oneHour": "an hour",

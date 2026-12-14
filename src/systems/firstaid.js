@@ -81,6 +81,7 @@ export function woundById(sim, id) {
 export function treatBlocked(sim, how, woundId) {
   const p = sim.player, T = sim.data.files.treatment;
   if (p.dead) return 'gone';
+  if (p.sleep) return 'asleep';
   if (how === 'painkillers') return !supply(sim, T.painkillers.item) ? 'noPainkillers' : p.painkiller > 0 ? 'stillWorking' : null;
   if (how === 'antibiotics') return !supply(sim, T.antibiotics.item) ? 'noAntibiotics' : tooSoonForDose(sim) ? 'tooSoon' : null;
   if (!ON_WOUND.includes(how)) return 'gone';

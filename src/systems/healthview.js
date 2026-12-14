@@ -8,9 +8,6 @@ import { bleedRate, woundPain, healHours, partDef } from './wounds.js';
 import { treatBlocked } from './firstaid.js';
 import { conditionWord } from './condition.js';
 
-/** Bleeding this fast or faster (blood an hour) is "bleeding badly". */
-const BADLY = 8;
-
 /** Which buttons a wound card offers, in order (reference 14). */
 function buttonsFor(w) {
   if (w.type === 'fracture') return ['splint'];
@@ -28,7 +25,7 @@ function buttonsFor(w) {
 export function woundStates(sim, w) {
   const S = sim.data.files.text.health.state, out = [];
   const rate = bleedRate(sim, w);
-  if (rate >= BADLY) out.push(S.bleedingBadly);
+  if (rate >= sim.data.files.body.bleedingBadly) out.push(S.bleedingBadly);
   else if (rate > 0) out.push(w.bandage ? S.slowBleed : S.bleeding);
   if (w.bandage) out.push(w.bandage.dirty ? S.dirtyBandage : w.bandage.kind === 'rag' ? S.ragged : S.bandaged);
   if (w.strips) out.push(S.taped);
@@ -57,7 +54,7 @@ const TONE_RANK = { hurt: 1, broken: 2, bleeding: 3 };
 function feelings(sim, wounds) {
   const p = sim.player, H = sim.data.files.text.health, F = H.sentences, N = sim.data.files.needs, out = [];
   const lower = (s) => s.toLowerCase();
-  for (const w of wounds.filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 2)) out.push((w.rate >= BADLY ? F.bleedingBadly : F.bleeding).replace('{part}', lower(w.partName)));
+  for (const w of wounds.filter((x) => x.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 2)) out.push((w.rate >= sim.data.files.body.bleedingBadly ? F.bleedingBadly : F.bleeding).replace('{part}', lower(w.partName)));
   for (const w of wounds.filter((x) => x.dirty).slice(0, 1)) out.push(F.dirtyBandage.replace('{part}', lower(w.partName)));
   for (const w of wounds.filter((x) => x.type === 'fracture').slice(0, 1)) out.push(F.fracture.replace('{part}', lower(w.partName)));
   if (p.blood < sim.data.files.body.lowBlood) out.push(F.lowBlood);

@@ -78,8 +78,9 @@ export function addWound(sim, part, type, opts = {}) {
   const w = { id: ++sim.nextWound, part, type, age: 0, bleedLeft: W.stopsAfter || 0, clean: false, bandage: null, strips: false, stitched: false, splinted: false, extraPain: 0, painFade: 0 };
   p.wounds.push(w);
   sim.bus.emit('wounded', { id: w.id, part, type, name: W.name, partName: partDef(sim, part).name });
-  loseCondition(sim, W.condition * (opts.conditionScale || 1), opts.cause || 'zombies', opts.by);
+  // The infection is rolled first, so a blow that kills still puts it on the death record.
   if (opts.zombie) catchFromWound(sim, w);
+  loseCondition(sim, W.condition * (opts.conditionScale || 1), opts.cause || 'zombies', opts.by);
   updatePain(sim);
   return w;
 }
@@ -165,8 +166,10 @@ export function updatePain(sim) {
   if (!p.needs) return;
   let pain = illnessPain(sim);
   for (const w of p.wounds) pain += woundPain(sim, w);
+  // At most 100 first, then the painkillers take their share off that.
+  pain = Math.min(100, pain);
   if (p.painkiller > 0) pain -= sim.data.files.treatment.painkillers.pain;
-  p.needs.pain = Math.max(0, Math.min(100, pain));
+  p.needs.pain = Math.max(0, pain);
 }
 
 /**
@@ -194,7 +197,7 @@ export function stepWounds(sim, dt) {
         sim.bus.emit('bandageDirty', { id: w.id, part: w.part, partName: partDef(sim, w.part).name });
       }
     }
-    if (w.extraPain > 0) w.extraPain = Math.max(0, w.extraPain - (w.painFade || 1) * h);
+    if (w.extraPain > 0) w.extraPain = Math.max(0, w.extraPain - w.painFade * h);
     w.age += h;
     if (w.age >= healHours(sim, w)) {
       p.wounds.splice(i, 1);

@@ -94,7 +94,8 @@ export function playerView(v, sim, alphaT, dt) {
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null; v.weaponHead = w ? w.head || null : null;
   v.actionKind = 'none'; v.k = 0; v.lift = 0;
   bodyLook(v, sim);
-  if (p.sleep && !p.dead) { sleepingView(v, sim); return; }
+  // Asleep (or died asleep): lying on the bed.
+  if (p.sleep) { sleepingView(v, sim); return; }
   if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
   if (p.down) {
     if (p.standT > 0) { v.action = 'getup'; v.k = 1 - p.standT / c.dragDown.standSeconds; }

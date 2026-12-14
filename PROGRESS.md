@@ -69,10 +69,21 @@
   newspapers and cards for boredom; death causes with their own last five events; body sounds;
   a limp, a hunch and lying asleep; body debug tools; scenarios m4_hurt, m4_bitten, m4_heat,
   m4_dehydrated, m4_spoiled, m4_sleep and m4_stress150.
-  Checks: `npm test` (240 tests), `node tools/playthrough4.mjs` (the eight Milestone 4
+  Checks: `npm test` (243 tests), `node tools/playthrough4.mjs` (the eight Milestone 4
   situations, all pass), `node tools/m4shots.mjs` (references 14, 15 and 16 side by side), and the
   earlier tools: playcheck 30/30, Milestone 2 play-throughs 7/7, Milestone 3 play-throughs 8/8,
   every scenario screenshot (38) with a clean console.
+
+- Independent review of Milestone 4 against MILESTONE4.md done. Fixed from it: getting worse in
+  your sleep (Healthy to Hurt, and so on) now wakes you, so you cannot bleed to death asleep at
+  20x; you cannot lie down while thirst, hunger, heat, sickness or boredom is at its worst (the
+  reason is given); painkillers take 50 off the pain after it is capped at 100, so they still help
+  with many wounds; the stitching pain fades over 12 hours from data/ (it was a hidden fallback);
+  asleep, the treatment buttons are greyed and any other command says "You are asleep"; an
+  infection caught on the blow that kills you is on the death record; the need-card tooltip no
+  longer sticks when a card is rebuilt; "bleeding badly" moved to data/; the turning's death line
+  no longer blames a bite; dying asleep leaves you on the bed; zombies in view when you wake are
+  warned about. Four new tests.
 
 ## Broken / known rough edges
 - Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
@@ -274,6 +285,8 @@ which a graphics card does far faster.
   - The bacterial infection shows as Feverish at once and Very ill once it starts costing
     condition after a day. The zombie infection shows nothing until Queasy, Feverish at 24 hours,
     Very ill 12 hours before the end and Failing 4 hours before; it does not drain condition first.
-  - Asleep you also wake when a need reaches its worst (the brief already drops to 1x then).
+  - Asleep you also wake when a need reaches its worst (the brief already drops to 1x then) or
+    when your condition word gets worse; you cannot lie down with a need already at its worst.
+    Treatments and other commands wait until you are awake.
     Asleep your eyes are shut: no zombie is "seen", so nothing adds stress or drops the speed.
   - Newspapers and cards are not used up; they help once an hour.

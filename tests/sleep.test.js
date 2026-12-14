@@ -182,3 +182,21 @@ test('how long you slept reads naturally', () => {
   assert.equal(msgs[msgs.length - 1], 'You get up after an hour.');
   assert.ok(p.needs.tiredness < 60);
 });
+
+test('review fixes: getting worse wakes you (no bleeding to death asleep); no lying down with a need at its worst', async () => {
+  const { addWound } = await import('../src/systems/wounds.js');
+  const { updateStages } = await import('../src/systems/needs.js');
+  const sim = bedside(80), p = sim.player;
+  addWound(sim, 'neck', 'laceration');
+  assert.ok(startSleep(sim, bed(sim).id).ok);
+  const woke = [];
+  sim.bus.on('woke', (e) => woke.push(e.reason));
+  run(sim, 3, { untilAwake: true });
+  assert.equal(p.dead, false);
+  assert.deepEqual(woke, ['weak'], 'woke as the bleeding took hold');
+  assert.equal(sim.clock.speedIndex, 1);
+  const s2 = bedside(80);
+  s2.player.needs.thirst = 95; updateStages(s2);
+  assert.equal(sleepBlocked(s2, bed(s2).id), 'need_thirst');
+  assert.equal(bedChoices(s2, bed(s2).id).options[0].why, data.files.text.sleep.why.need_thirst);
+});

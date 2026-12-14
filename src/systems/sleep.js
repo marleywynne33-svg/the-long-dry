@@ -3,8 +3,8 @@
  * more, no zombie in view, pain under 70 and stress under 90, and says why if not. Asleep, time
  * runs at 20x and zombies keep acting; tiredness falls 12 an hour in a bed, 9 on a couch and 6 on
  * the floor (where you drop if tiredness reaches 100), and thirst and hunger rise at half rate.
- * You wake rested, when hurt, when a noise louder than a walk reaches you, when a need reaches its
- * worst, or with Esc; waking always drops the game to 1x and the log says why.
+ * You wake rested, when hurt or getting worse (bleeding, illness), when a noise louder than a walk
+ * reaches you, when a need reaches its worst, or with Esc (and you cannot lie down with one there); waking always drops the game to 1x and the log says why.
  */
 import { setSpeed } from '../core/time.js';
 import { waterInReach } from './water.js';
@@ -34,6 +34,8 @@ export function initSleep(sim) {
     // Walls muffle it: it wakes you only if it still carries to where you lie.
     if (d <= muffledRadius(sim.world, e.x, e.y, p.x, p.y, e.radius, sim.data.files.noise.wallFactor, p.z)) wake(sim, 'noise', e.kind);
   });
+  // Getting worse in your sleep (bleeding, illness, a need) wakes you: Healthy to Hurt, and so on.
+  sim.bus.on('conditionChanged', (e) => { if (p.sleep && !p.dead && e.index > e.was) wake(sim, 'weak'); });
   sim.bus.on('needStage', (e) => {
     if (p.sleep && e.stage > e.was && e.stage >= sim.data.files.needs.stages.length && e.need !== 'tiredness') wake(sim, 'need', e.need);
   });
@@ -74,6 +76,9 @@ export function sleepBlocked(sim, id) {
   if (zombieInView(sim)) return 'zombieInView';
   if (p.needs.pain >= S.maxPain) return 'pain';
   if (p.needs.stress >= S.maxStress) return 'stress';
+  // A need already at its worst (the game drops to 1x for it): see to it before sleeping at 20x.
+  const last = sim.data.files.needs.stages.length;
+  for (const id of ['thirst', 'hunger', 'heat', 'sickness', 'boredom']) if (p.needStage[id] >= last) return 'need_' + id;
   return null;
 }
 
@@ -103,7 +108,7 @@ export function startSleep(sim, id) {
 /**
  * Wake up: back to 1x, and the log says why.
  * @param {any} sim
- * @param {'rested'|'hurt'|'noise'|'need'|'esc'} reason
+ * @param {'rested'|'hurt'|'weak'|'noise'|'need'|'esc'} reason
  * @param {string} [detail] the need, or the kind of noise
  * @returns {boolean} true if you were asleep
  */
@@ -113,6 +118,8 @@ export function wake(sim, reason, detail = '') {
   const hours = (sim.time - p.sleep.since) / 60;
   p.sleep = null;
   setSpeed(sim.clock, 1, sim.data.files.time);
+  // Eyes open: whatever is in view now is noticed afresh (and warned about).
+  for (const z of sim.zombies) z.seenByPlayer = false;
   sim.bus.emit('woke', { reason, detail, hours });
   return true;
 }
@@ -124,7 +131,8 @@ export function wake(sim, reason, detail = '') {
  */
 export function stepSleep(sim) {
   const p = sim.player;
-  if (p.dead) { p.sleep = null; return; }
+  // Dying asleep leaves you lying where you slept (player.sleep is kept for the body).
+  if (p.dead) return;
   if (!p.sleep) {
     if (p.mods && p.mods.collapse && !p.down) { startSleep(sim, null); sim.bus.emit('collapsed', {}); }
     return;

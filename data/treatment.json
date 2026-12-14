@@ -1,14 +1,67 @@
 {
-  "_about": "First aid (MILESTONE4.md). Seconds are simulation seconds; hours are game hours. Each treatment names the items it needs and what it does. Bandages and rags slow bleeding by stop (1 = stops it) and turn dirty after dirtyAfter hours (a rag twice as fast). Strips are for scratches only. Disinfecting makes a wound clean. Stitching a laceration stops its bleeding, heals it faster and adds pain. A splint (or a fence picket or plank with 2 rags) helps a fracture. Painkillers take pain off for some hours. Antibiotics: the course is doses taken at least doseGapHours apart.",
-  "bandage": { "seconds": 4, "item": "bandage", "stopScratch": 1, "stopLarger": 0.8, "dirtyAfter": 12 },
-  "rag": { "seconds": 4, "item": "rag", "stopScratch": 1, "stopLarger": 0.6, "dirtyAfter": 6 },
-  "strips": { "seconds": 2, "item": "adhesive_strips" },
-  "disinfect": { "seconds": 2, "item": "antiseptic" },
-  "stitch": { "seconds": 10, "item": "suture_kit", "pain": 10 },
-  "splint": { "seconds": 6, "item": "splint", "improvised": ["fence_picket", "plank"], "rags": 2 },
-  "removeBandage": { "seconds": 1 },
-  "painkillers": { "seconds": 2, "item": "painkillers", "pain": 50, "hours": 6 },
-  "antibiotics": { "seconds": 2, "item": "antibiotics", "course": 3, "doseGapHours": 8 },
-  "tearRags": { "seconds": 3, "min": 2, "max": 4 },
-  "boredomActivity": { "seconds": 20, "items": ["newspaper", "deck_of_cards"] }
+  "_about": "First aid (MILESTONE4.md). Seconds are simulation seconds; hours are game hours. Each treatment names the items it needs and what it does. Bandages and rags slow bleeding by stop (1 = stops it) and turn dirty after dirtyAfter hours (a rag twice as fast). Strips are for scratches only. Disinfecting makes a wound clean. Stitching a laceration stops its bleeding, heals it faster and adds pain that fades over painHours. A splint (or a fence picket or plank with 2 rags) helps a fracture. Painkillers take pain off for some hours. Antibiotics: the course is doses taken at least doseGapHours apart.",
+  "bandage": {
+    "seconds": 4,
+    "item": "bandage",
+    "stopScratch": 1,
+    "stopLarger": 0.8,
+    "dirtyAfter": 12
+  },
+  "rag": {
+    "seconds": 4,
+    "item": "rag",
+    "stopScratch": 1,
+    "stopLarger": 0.6,
+    "dirtyAfter": 6
+  },
+  "strips": {
+    "seconds": 2,
+    "item": "adhesive_strips"
+  },
+  "disinfect": {
+    "seconds": 2,
+    "item": "antiseptic"
+  },
+  "stitch": {
+    "seconds": 10,
+    "item": "suture_kit",
+    "pain": 10,
+    "painHours": 12
+  },
+  "splint": {
+    "seconds": 6,
+    "item": "splint",
+    "improvised": [
+      "fence_picket",
+      "plank"
+    ],
+    "rags": 2
+  },
+  "removeBandage": {
+    "seconds": 1
+  },
+  "painkillers": {
+    "seconds": 2,
+    "item": "painkillers",
+    "pain": 50,
+    "hours": 6
+  },
+  "antibiotics": {
+    "seconds": 2,
+    "item": "antibiotics",
+    "course": 3,
+    "doseGapHours": 8
+  },
+  "tearRags": {
+    "seconds": 3,
+    "min": 2,
+    "max": 4
+  },
+  "boredomActivity": {
+    "seconds": 20,
+    "items": [
+      "newspaper",
+      "deck_of_cards"
+    ]
+  }
 }

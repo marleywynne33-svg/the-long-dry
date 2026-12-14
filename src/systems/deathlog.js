@@ -40,6 +40,7 @@ export function attachDeathLog(sim) {
   sim.bus.on('woke', (e) => {
     if (e.reason === 'need') record(sim, T.sleep.woke.need[e.detail] || '', false, '', 0, NEED_TAGS[e.detail] || ALL);
     else if (e.reason === 'hurt') record(sim, T.sleep.woke.hurt, false, '', 0, ['zombies']);
+    else if (e.reason === 'weak') record(sim, T.sleep.woke.weak, false, '', 0, ALL);
   });
   sim.bus.on('collapsed', () => record(sim, T.sleep.lie.floor, false, '', 0, ALL));
 }

@@ -267,3 +267,47 @@ test('the health window report: cards, greyed buttons with reasons, figure colou
   assert.equal(itemChoices(sim, 'inv', shirt).options.find((o) => o.label === 'Tear into rags').why, 'Take it off first.');
   assert.ok(itemChoices(sim, 'inv', p.inv.find((i) => i.id === 'bandage')).options.find((o) => o.label === 'First aid (H)').ok);
 });
+
+test('review fixes: painkillers count from the capped pain; stitch pain fades over 12 h; asleep, treatments are greyed and commands say why', async () => {
+  const { startSleep } = await import('../src/systems/sleep.js');
+  const { healthReport } = await import('../src/systems/healthview.js');
+  const sim = fresh(), p = sim.player;
+  for (const [part, type] of [['leftLeg', 'fracture'], ['rightArm', 'fracture'], ['torso', 'bite'], ['leftArm', 'laceration']]) addWound(sim, part, type);
+  assert.equal(p.needs.pain, 100);
+  give(sim, 'painkillers');
+  assert.ok(applyTreatment(sim, 'painkillers').ok);
+  assert.equal(p.needs.pain, 50, 'at most 100, then 50 off');
+  const s2 = fresh(), l = addWound(s2, 'leftArm', 'laceration');
+  give(s2, 'suture_kit');
+  applyTreatment(s2, 'stitch', l.id);
+  s2.player.blood = 1e6;
+  woundHours(s2, 6);
+  near(l.extraPain, 5, 0.05, 'half the stitching pain gone after 6 h');
+  assert.equal(data.files.treatment.stitch.painHours, 12);
+  // Asleep.
+  const s3 = createSim(data, { seed: 'firstaid', zombies: 0, scenario: 'm4_sleep' }), q = s3.player;
+  const w = addWound(s3, 'leftArm', 'scratch');
+  give(s3, 'bandage');
+  assert.ok(q.sleep);
+  assert.equal(treatBlocked(s3, 'bandage', w.id), 'asleep');
+  assert.ok(healthReport(s3).wounds[0].buttons.every((b) => !b.ok && b.why === data.files.text.inventory.why.asleep));
+  const msgs = [];
+  s3.bus.on('message', (e) => msgs.push(e.text));
+  stepSim(s3, { ...emptyInput(), commands: [{ do: 'treat', how: 'bandage', wound: w.id }] }, 1 / 30);
+  assert.ok(msgs.includes(data.files.text.inventory.why.asleep));
+  void startSleep;
+});
+
+test('review fix: an infection caught on the blow that kills you is on the death record', () => {
+  let checked = 0;
+  for (let i = 0; i < 20 && checked < 3; i++) {
+    const sim = createSim(data, { seed: 'lastblow' + i, zombies: 0, scenario: 'yard' }), p = sim.player;
+    p.condition = 5;
+    addWound(sim, 'torso', 'bite', { zombie: true });
+    assert.equal(p.dead, true);
+    if (!p.illness.zombie) continue;
+    checked++;
+    assert.ok(sim.death.illness.includes('zombie'));
+  }
+  assert.ok(checked >= 3);
+});

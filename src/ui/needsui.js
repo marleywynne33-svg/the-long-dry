@@ -33,6 +33,8 @@ export class NeedCards {
     if (key === this.key) return;
     this.key = key;
     clear(this.root);
+    // A removed card never gets its mouseleave: hide the tooltip with it.
+    this.tip.hidden = true;
     if (p.dead) return;
     for (const id of list) {
       const n = N.needs[id], s = p.needStage[id];
