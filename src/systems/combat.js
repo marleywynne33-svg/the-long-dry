@@ -129,6 +129,8 @@ export function hitZombie(sim, z, kind, a) {
   // Tired blows are weak: judged on the stamina you had when you swung.
   const weak = p.action ? p.action.weak : p.stamina < c.stamina.weakBelow;
   if (weak) dmg *= c.stamina.weakDamage;
+  // Hunger, stress and hurt arms weaken your blows (player.mods).
+  if (sim.player.mods) dmg *= sim.player.mods.damage;
   dmg = Math.round(dmg);
   const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 1;
   z.health -= dmg;

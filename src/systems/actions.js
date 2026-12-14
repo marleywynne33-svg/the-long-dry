@@ -73,8 +73,9 @@ function start(sim) {
   if (!a) return;
   a.started = true;
   a.t = 0;
-  a.dur = actionSeconds(sim, a);
+  // Tiredness, pain and hurt arms make everything take longer (player.mods).
   const N = sim.data.files.actions.noise, p = sim.player;
+  a.dur = actionSeconds(sim, a) * (p.mods ? p.mods.actions : 1);
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });

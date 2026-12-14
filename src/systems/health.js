@@ -1,8 +1,10 @@
 /**
- * The player's health (0 to 100; no wounds or healing until Milestone 4). Damage is taken here
- * so every hit is counted, logged and announced in one place.
+ * Being hurt and dying. Since Milestone 4 damage comes off condition (systems/condition.js);
+ * player.health is the lower of condition and blood. Damage is taken here so every hit is
+ * counted, logged and announced in one place.
  */
 import { dropToNormalSpeed } from '../core/time.js';
+import { loseCondition } from './condition.js';
 
 /**
  * Hurt the player. Being dragged down multiplies the damage. Returns the damage taken.
@@ -16,14 +18,13 @@ export function hurtPlayer(sim, amount, by) {
   if (p.dead || amount <= 0) return 0;
   if (sim.god) { sim.bus.emit('playerHit', { damage: 0, by: by ? by.id : -1, x: p.x, y: p.y, god: true }); return 0; }
   const dmg = Math.round(amount * (p.down ? c.dragDown.damageMultiplier : 1));
-  p.health = Math.max(0, p.health - dmg);
   p.hitsTaken++;
   p.lastHurtBy = by ? by.id : -1;
   p.flash = sim.data.files.combat.health.flashSeconds;
   p.stagger = sim.data.files.combat.health.staggerSeconds;
   sim.stats.hitsTaken++;
-  sim.bus.emit('playerHit', { damage: dmg, by: by ? by.id : -1, x: p.x, y: p.y, health: p.health });
-  if (p.health <= 0) killPlayer(sim, by);
+  sim.bus.emit('playerHit', { damage: dmg, by: by ? by.id : -1, x: p.x, y: p.y, health: Math.max(0, Math.min(p.condition - dmg, p.blood)) });
+  loseCondition(sim, dmg, 'zombies', by);
   return dmg;
 }
 

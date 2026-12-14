@@ -61,11 +61,12 @@ export function stepPlayerControl(sim, input, dt) {
   const dir = screenToWorldDir(input.moveX, input.moveY);
   const wants = Math.hypot(dir.x, dir.y) > 0.01;
   const act = p.action;
-  const canRun = !p.winded && p.stamina > 0 && !act && (!p.load || p.load.run);
+  // Load, needs and wounds (player.mods) can stop you running and slow you, never below x0.35.
+  const canRun = !p.winded && p.stamina > 0 && !act && (p.mods ? p.mods.run : !p.load || p.load.run);
   p.mode = wants && input.run && canRun ? 'run' : p.sneakToggled ? 'sneak' : 'walk';
   let speed = pd.speeds[p.mode];
-  if (p.health < c.health.lowAt) speed *= c.health.lowSpeed;
-  if (p.load) speed *= p.load.speed;
+  if (p.mods) speed *= p.mods.speed;
+  else if (p.load) speed *= p.load.speed;
   if (act) speed *= c.moveWhileAttacking;
 
   // Facing: the mouse while walking or sneaking; the direction of travel while running; held

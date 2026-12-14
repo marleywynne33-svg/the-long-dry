@@ -217,3 +217,16 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 #ui > .hud-top { position: absolute; inset: 0; pointer-events: none; z-index: 800; }
 .dbg-report { position: absolute; left: 20px; top: 20px; z-index: 990; max-height: calc(100vh - 40px); overflow: auto; padding: 10px 14px; font-size: 12px; }
 .dbg-report pre { margin: 8px 0 0; white-space: pre; font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+/* Milestone 4: need cards top right (references 13 and 15) and condition in words */
+.hud-needs { position: absolute; top: 15px; right: 15px; display: flex; flex-direction: column; gap: 6px; transform: scale(var(--ui-scale)); transform-origin: top right; pointer-events: auto; }
+.need-card { display: flex; align-items: center; gap: 10px; width: 200px; padding: 6px 12px 6px 8px; }
+.need-icon { width: 34px; height: 34px; }
+.need-name { font-size: 15px; font-weight: 700; }
+.need-stage { font-size: 14px; }
+.need-tip { position: fixed; z-index: 900; max-width: 300px; padding: 10px 14px; pointer-events: none; font-size: 14px; }
+.cond-word { font-weight: 700; min-width: 90px; }
+.cond-word.cond-0 { color: var(--ink); }
+.cond-word.cond-1 { color: #e2b93b; }
+.cond-word.cond-2 { color: #e0892e; }
+.cond-word.cond-3 { color: var(--danger); }

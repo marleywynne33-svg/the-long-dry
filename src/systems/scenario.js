@@ -5,6 +5,8 @@
  * scatter (optionally within an area).
  */
 import { makeItem, itemDef } from '../entities/items.js';
+import { setCondition } from './condition.js';
+import { updateStages } from './needs.js';
 import { syncHands } from './inventory.js';
 import { markSearched, putOnFloor } from './containers.js';
 import { findFreeSpot } from '../world/collision.js';
@@ -89,7 +91,10 @@ export function applyScenario(sim, id) {
   for (const f of sc.floor || []) putOnFloor(sim, makeItem(sim, f.id, { qty: f.qty || 1 }), f.at[0], f.at[1]);
   if (sc.sneak) sim.player.sneakToggled = true;
   if (sc.god) sim.god = true;
-  if (sc.health !== undefined) sim.player.health = sc.health;
+  if (sc.health !== undefined) setCondition(sim, sc.health);
+  if (sc.blood !== undefined) setCondition(sim, sim.player.condition, sc.blood);
+  for (const [id, v] of Object.entries(sc.needs || {})) sim.player.needs[id] = v;
+  if (sc.needs) updateStages(sim);
   if (sc.stamina !== undefined) sim.player.stamina = sc.stamina;
   if (sc.zombies) {
     for (const zs of sc.zombies) {

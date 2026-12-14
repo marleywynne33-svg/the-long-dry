@@ -27,6 +27,9 @@ import { applyScenario } from './scenario.js';
 import { placeWorldItems, floorItems } from './items.js';
 import { initContainers } from './containers.js';
 import { initInventory, loadInfo } from './inventory.js';
+import { initCondition } from './condition.js';
+import { initNeeds, stepNeeds } from './needs.js';
+import { bodyModifiers } from './modifiers.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
 import { applyCommands } from './commands.js';
 import { attachInventoryLog } from './invlog.js';
@@ -90,6 +93,8 @@ export function createSim(data, opts = {}) {
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
   initContainers(sim);
   initInventory(sim);
+  initCondition(sim);
+  initNeeds(sim);
   attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
@@ -163,6 +168,7 @@ export function stepSim(sim, input, dt) {
   } else if (p.queue.length) cancelActions(sim, 'dead');
   // What you carry slows you, tires you and can stop you running (MILESTONE3.md load stages).
   p.load = loadInfo(sim);
+  p.mods = bodyModifiers(sim);
   stepPlayerControl(sim, input, dt);
   stepDoors(sim.world, dt, sim.data.files.walls.door.swingSeconds);
   stepBarriers(sim.world, dt);
@@ -174,6 +180,7 @@ export function stepSim(sim, input, dt) {
   stepCombat(sim, input, dt);
   stepBody(sim, dt);
   updateVision(sim);
+  stepNeeds(sim, dt);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();
 }

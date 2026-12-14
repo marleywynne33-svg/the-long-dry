@@ -35,7 +35,7 @@ export function stepBody(sim, dt) {
   // Stamina.
   const before = p.stamina;
   if (p.moving && p.mode === 'run') p.stamina -= st.runCostPerSecond * (p.load ? p.load.stamina : 1) * dt;
-  else if (!p.action && !p.down) p.stamina += (p.moving ? st.recoverWalking : st.recoverStill) * dt;
+  else if (!p.action && !p.down) p.stamina += (p.moving ? st.recoverWalking : st.recoverStill) * (p.mods ? p.mods.staminaRecovery : 1) * dt;
   p.stamina = Math.max(0, Math.min(p.maxStamina, p.stamina));
   if (!p.winded && p.stamina < st.lockBelow) {
     p.winded = true;

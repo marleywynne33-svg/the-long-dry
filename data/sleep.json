@@ -1,0 +1,10 @@
+{
+  "_about": "Sleep (MILESTONE4.md). Tiredness falls per game hour by place. needsRate: thirst and hunger rise at this fraction while asleep. minTiredness to lie down; refused with a zombie in view, pain at or over maxPain, stress at or over maxStress. speedIndex: the game speed while asleep (3 = 20x). wakeAt: tiredness at or under this wakes you rested. A noise louder than a walk (wakeNoise metres, after muffling) or being hurt wakes you; Esc wakes you.",
+  "fall": { "bed": 12, "couch": 9, "floor": 6 },
+  "needsRate": 0.5,
+  "minTiredness": 25, "maxPain": 70, "maxStress": 90,
+  "speedIndex": 3,
+  "wakeAt": 0,
+  "wakeNoise": 5,
+  "beds": ["bed_double", "bed_single"], "couches": ["couch_3"]
+}

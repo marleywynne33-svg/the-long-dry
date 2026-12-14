@@ -19,6 +19,9 @@
     "loot": "data/loot.json",
     "actions": "data/actions.json",
     "gear": "data/gear.json",
+    "needs": "data/needs.json",
+    "body": "data/body.json",
+    "sleep": "data/sleep.json",
     "version": "data/version.json"
   },
   "buildings": [

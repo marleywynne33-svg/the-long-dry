@@ -1,7 +1,7 @@
 {
   "_about": "Outdoor and fixed props. blocksSight: the collision circle blocks sight (tank, tree trunks). cover: sneaking just behind it halves detection again (saltbush). collide: circle radius or rect [x0,y0,x1,y1] around the prop centre (rect rotates with rot). height in metres. shadow radii in metres.",
   "types": {
-    "gum_tree": {"name": "Gum tree", "draw": "gum", "blocksSight": true, "variants": 4, "collide": {"circle": 0.2}, "height": 4.4, "occluder": true, "shadow": {"rx": 1.15, "ry": 1.15, "alpha": 0.3, "dx": 0.2, "dy": 0.2}},
+    "gum_tree": {"name": "Gum tree", "shade": 2.4, "draw": "gum", "blocksSight": true, "variants": 4, "collide": {"circle": 0.2}, "height": 4.4, "occluder": true, "shadow": {"rx": 1.15, "ry": 1.15, "alpha": 0.3, "dx": 0.2, "dy": 0.2}},
     "dead_tree": {"name": "Dead tree", "draw": "deadtree", "blocksSight": true, "variants": 3, "collide": {"circle": 0.16}, "height": 3.6, "occluder": true, "shadow": {"rx": 0.6, "ry": 0.6, "alpha": 0.2, "dx": 0.1, "dy": 0.1}},
     "shrub": {"name": "Saltbush", "draw": "saltbush", "cover": true, "variants": 4, "collide": {"circle": 0.34}, "height": 0.75, "shadow": {"rx": 0.55, "ry": 0.55, "alpha": 0.2, "dx": 0.08, "dy": 0.08}},
     "water_tank": {"name": "Rainwater tank", "draw": "tank", "blocksSight": true, "collide": {"circle": 1.15}, "radius": 1.12, "height": 2.15, "occluder": true, "shadow": {"rx": 1.35, "ry": 1.35, "alpha": 0.26, "dx": 0.35, "dy": 0.2}},
