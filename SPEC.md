@@ -140,28 +140,34 @@ Speeds in tiles per second: sneak 1.2, walk 2.2, run 4.2. Zombie walk 1.1, chase
 
 ## 10. Needs (each 0 to 100, with four named stages, an icon and a tooltip saying cause and cure)
 
+MILESTONE4.md holds the exact numbers and wins over this section. Stages start at 25, 50, 70 and 90.
+
 | Need | Rise per game hour | Effect at worst |
 |---|---|---|
-| Thirst | 4, doubled by heat or exertion | health loss, then death |
-| Hunger | 2.5 | slower healing, weak swings, then death |
-| Tiredness | 5 while awake | poor vision, slow actions, collapse into sleep |
-| Stress | from events | wider attack misses, heartbeat, poor sleep |
-| Boredom | 2 indoors and idle | feeds stress |
-| Pain | from injuries | slow actions, no sleep |
+| Thirst | 4; x1.5 when hot (heat 25+), x2 when very hot (50+) or running | condition loss, then death |
+| Hunger | 2.5 | weaker swings, no healing, condition loss |
+| Tiredness | 5 while awake | shorter sight, slower actions, collapse into sleep at 100 |
+| Heat | sun + clothing + exertion - cooling | slower stamina recovery, slower, then heat stroke |
+| Stress | +1/s while chased in view, +15 when hit; falls when safe | weaker swings, heartbeat, no sleep at 90 |
+| Boredom | 2 indoors and idle | feeds stress; reading or cards relieve it |
+| Pain | from wounds | slow actions, slower, no sleep |
 
 - **Stamina** 0 to 100: running costs 6/s, a swing 4 to 14; recovers 8/s still, 4/s walking. Below 20, damage halves. An attack that costs more than you have still happens but takes 1.5 times as long. Under 5 you cannot run again until you reach 20.
-- **Body temperature:** depends on air temperature, sun, shade, clothing, wetness and exertion. Heat exhaustion, then heat stroke. Summer days 38 to 44 degrees C.
-- Sleeping needs a safe spot, restores tiredness at 12 per hour, and can be interrupted by noise.
+- **Heat** (the body-temperature need): sun (air over 30 degrees, less in shade or indoors), the warmth of clothing worn, running, fighting and carrying too much heat you; shade, indoors and night cool you; splashing water at a tap, tank or trough cools you at once. Summer days 38 to 44 degrees C.
+- **Sleep:** on a bed (tiredness -12 per hour), a couch (-9) or the floor after collapsing (-6), at 20x with the screen darkened. Needs no zombie in view, pain under 70 and stress under 90. A noise louder than a walk, being hurt, being rested or Esc wakes you.
+- **Food and water** have hunger and thirst values and spoil (fresh, stale, rotten; a fridge with power slows it five times). Taps, the tank and the creek give water; creek water can make you sick.
 
 ## 11. Health and injuries
 
-- Body parts: head, neck, torso, left and right arm, hand, leg, foot. A body diagram shows each.
-- Hidden overall blood and condition, shown as words and colour, not a number.
-- Wounds: scratch, laceration, bite, fracture, burn. Each has bleeding rate, pain, healing time and dirtiness.
-- A zombie hit lands 70% scratch, 22% laceration, 8% bite. Clothing on that part can block it.
-- Zombie infection chance: scratch 7%, laceration 25%, bite 96%. Adjustable or off in world settings. The player is never told for certain: queasy at 6 to 12 h, fever at 24 h, death at 48 to 72 h. Ordinary fever can look the same.
-- Bacterial infection: dirty untreated wounds, curable with antibiotics.
-- Treatment: clean, disinfect, bandage (becomes dirty, needs changing), stitch, splint, painkillers, rest. Improvise bandages from clothing.
+MILESTONE4.md holds the exact numbers and wins over this section.
+
+- Body parts: head, neck, torso, left and right arm, hand, leg, foot (11). A body diagram shows each.
+- Hidden **condition** and **blood** (0 to 100), shown only as words: Healthy, Hurt, Badly hurt, Critical, from the lower of the two. Either at 0 kills you. They replace the Milestone 2 health bar.
+- Wounds: scratch, laceration, bite, fracture, burn. Each has condition lost at once, bleeding, pain, the time bleeding stops by itself, healing time and cleanliness.
+- A zombie hit lands 70% scratch, 22% laceration, 8% bite. Clothing on that part can block it (bites at half the chance), and wears for it.
+- Zombie infection chance: scratch 7%, laceration 25%, bite 96%. `?infection=off` or `low` until settings exist. The player is never told for certain: queasy at 6 to 12 h, fever at 24 h, death at 48 to 72 h. Bacterial infection looks the same.
+- Bacterial infection: from unclean wounds and dirty bandages, curable with antibiotics.
+- Treatment: disinfect, bandage or rag (becomes dirty, needs changing), adhesive strips, stitch, splint, painkillers, antibiotics, rest. Tear clothing into rags. The health window opens with H.
 
 ## 12. Skills and character
 

@@ -158,6 +158,45 @@ Details and numbers: MILESTONE3.md (wins over SPEC.md). Seconds are simulation s
 - [x] Frame time with inventory open and 150 zombies; fresh subagent review; IDEAS.md; report
 
 ## Milestone 4: Staying alive
+
+Details and numbers: MILESTONE4.md (wins over SPEC.md). "Per hour" is per game hour (60 simulation seconds).
+
+### A. Tidy up
+- [ ] Picking up a weapon with E takes 0.8 s in total
+- [ ] Plentiful: up to 8 stacks per container, so loot is about 1.5 times normal
+
+### B. Needs
+- [ ] Thirst, hunger, tiredness, heat, stress, boredom, pain: rates, stages at 25/50/70/90, effects
+- [ ] Speed penalties multiply (with load), never below x0.35; drop to 1x at a need's last stage
+- [ ] Heat from sun, clothing, exertion and cooling; splashing water; thirst x1.5 / x2
+
+### C. Food, water and spoilage
+- [ ] New hunger and thirst values; fresh, stale, rotten; fridge x5 with power; food sickness
+- [ ] Taps (kitchen, bathroom, laundry), the tank, the creek: drink, fill a bottle, splash; creek can make you sick
+- [ ] Balance check test
+
+### D. Wounds and clothing
+- [ ] Condition and blood replace the health bar; words; death at 0; low blood dims the view
+- [ ] Hit type and location odds; fractures when dragged down; wound table; neck bleeds double
+- [ ] Clothing blocks (bites at half), wears 10 per block, warmth; tear clothing into rags
+
+### E. First aid and illness
+- [ ] Health window (H): body with 11 parts, wounds with state and buttons, how you feel
+- [ ] Bandage, rag, strips, disinfect, stitch, splint (or picket/plank + 2 rags), painkillers, antibiotics
+- [ ] Bacterial infection and zombie infection, the same words; `?infection=off|low`
+
+### F. Sleep
+- [ ] Sleep on a bed or couch (refusals say why), collapse at 100; 20x, darkened; wake reasons
+
+### G. Interface, sound and death
+- [ ] Need icons top right (shape, colour, dots, words, hover cause and cure); condition words and stamina bottom centre
+- [ ] Log warnings when a stage changes; death causes with the last five events
+- [ ] Sounds: drinking, eating, tearing, bandaging, a wince, coughing, snoring; limp, hunch, lying asleep
+
+### H. Proof
+- [ ] Debug: set needs, add wounds, force infections, skip hours, age an item; scenarios m4_*
+- [ ] Tests for everything under "Proof required"; eight play-throughs; compare with 14, 15, 16
+- [ ] Frame time with 150 zombies and all needs running; fresh subagent review; IDEAS.md; report
 ## Milestone 5: The town
 ## Milestone 6: Holding out
 ## Milestone 7: The long haul

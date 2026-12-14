@@ -110,7 +110,7 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 3 "Scavenger" is done and waiting for the owner's play test. Milestone 4 not started.
+- Milestone 4 "Staying alive" in progress (MILESTONE4.md, PLAN.md).
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -208,3 +208,6 @@ which a graphics card does far faster.
 - A thrown lure goes over fences but not through walls, closed doors or windows (it drops 0.3 m on
   your side). Its noise is muffled like any other.
 - Weapons found in containers are worn (35 to 100% condition); the bat and picket start new.
+- Milestone 4 brief (MILESTONE4.md) wins over SPEC.md. SPEC.md sections 10 and 11 updated to match:
+  thirst x1.5 / x2 with heat, the heat need's parts, stress and boredom effects, sleep rates by bed,
+  couch and floor, condition and blood replacing the health bar, clothing wear, `?infection=`.
