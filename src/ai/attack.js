@@ -3,10 +3,9 @@
  * (0.15 s) that lands only if the player is still in reach and in front, then a cooldown (1 s).
  * At most maxAttackers zombies attack at once; the rest wait their turn.
  */
-import { range } from '../core/random.js';
 import { turnToward, standStill } from './move.js';
 import { angleDelta } from '../systems/control.js';
-import { hurtPlayer } from '../systems/health.js';
+import { zombieHit } from '../systems/wounds.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 
 /**
@@ -62,9 +61,8 @@ export function strikeReaches(sim, z) {
 }
 
 function strike(sim, z) {
-  const a = sim.data.files.zombies.attack;
   sim.bus.emit('zombieStrike', { id: z.id, x: z.x, y: z.y });
   if (!strikeReaches(sim, z)) { sim.bus.emit('zombieMiss', { id: z.id, x: z.x, y: z.y }); return; }
   z.attackHit = true;
-  hurtPlayer(sim, Math.round(range(sim.rng, a.damage[0], a.damage[1])), z);
+  zombieHit(sim, z);
 }

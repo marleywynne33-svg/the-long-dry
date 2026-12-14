@@ -1,12 +1,15 @@
 /**
  * Timed actions (MILESTONE3.md): searching, moving items, equipping, wearing, opening tins, eating,
- * drinking. They queue; the first runs while a bar fills over the player's head. Nothing changes
+ * drinking; since Milestone 4 also drinking at taps, first aid and tearing clothes into rags. They queue; the first runs while a bar fills over the player's head. Nothing changes
  * until the bar is full, and then everything changes at once, so cancelling (moving, being hurt,
  * attacking, shoving, Esc) can never lose or copy an item. A zombie coming into view does not
  * cancel: it drops the game to 1x and warns in the log.
  */
 import { getContainer, markSearched, inReach, itemReachable } from './containers.js';
 import { pickUp } from './items.js';
+import { useWater } from './water.js';
+import { treatSeconds, applyTreatment, tearIntoRags } from './firstaid.js';
+import { passTime } from './pastime.js';
 import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
@@ -38,16 +41,18 @@ export function actionSeconds(sim, a) {
       const it = carried(sim, a.uid), d = it && itemDef(sim.data, it.id);
       return d && d.bag ? S.takeOffBag : d && d.category === 'clothing' ? S.takeOff : S.unequip;
     }
-    case 'swap': {
-      // Picking up a weapon from the floor and readying it.
-      const it = sim.items.find((i) => i.uid === a.uid);
-      const kg = it ? itemDef(sim.data, it.id).weight : 0;
-      return Math.min(S.moveMax, S.moveBase + S.movePerKg * kg) + S.equip;
-    }
+    // Picking up a weapon from the floor with E and readying it: 0.8 s in all (MILESTONE4.md).
+    case 'swap': return S.swap;
     case 'openTin': return tinTool(sim) === 'opener' ? S.openTinOpener : S.openTinKnife;
+    case 'drinkWater': return sim.data.files.water.drinkSeconds;
+    case 'fillBottle': return sim.data.files.water.fillSeconds;
+    case 'splash': return sim.data.files.needs.heat.splashSeconds;
     case 'eat': return S.eat;
     case 'drink': return S.drink;
     case 'refill': return S.refill;
+    case 'treat': return treatSeconds(sim, a.how);
+    case 'tear': return sim.data.files.treatment.tearRags.seconds;
+    case 'pastime': return sim.data.files.needs.boredom.seconds;
     default: return 1;
   }
 }
@@ -77,8 +82,9 @@ function start(sim) {
   if (!a) return;
   a.started = true;
   a.t = 0;
-  a.dur = actionSeconds(sim, a);
+  // Tiredness, pain and hurt arms make everything take longer (player.mods).
   const N = sim.data.files.actions.noise, p = sim.player;
+  a.dur = actionSeconds(sim, a) * (p.mods ? p.mods.actions : 1);
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
@@ -121,6 +127,7 @@ function finish(sim, a) {
       if (r.left > 0) sim.bus.emit('message', { text: sim.data.files.text.inventory.why[r.reason] || '', tone: 'warn' });
       return;
     }
+    case 'drinkWater': case 'fillBottle': case 'splash': { const r = useWater(sim, a.id, a.kind); if (!r.ok) refuse(sim, r.why); return; }
     case 'swap': {
       const it = sim.items.find((i) => i.uid === a.uid);
       if (!it) return refuse(sim, 'gone');
@@ -144,6 +151,9 @@ function finish(sim, a) {
       return;
     }
     case 'refill': { const r = refillTorch(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
+    case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }
 }
@@ -172,13 +182,14 @@ export function stepActions(sim, dt) {
 /**
  * The action running now and how far along it is, for the bar over the player's head.
  * @param {any} sim
- * @returns {{kind:string, progress:number, left:number}|null}
+ * doing names the words for it (a treatment says which).
+ * @returns {{kind:string, doing:string, progress:number, left:number}|null}
  */
 export function currentAction(sim) {
   const q = sim.player.queue;
   if (!q || !q.length) return null;
   const a = q[0];
-  return { kind: a.kind, progress: a.dur > 0 ? Math.min(1, a.t / a.dur) : 0, left: q.length - 1 };
+  return { kind: a.kind, doing: a.kind === 'treat' ? a.how : a.kind, progress: a.dur > 0 ? Math.min(1, a.t / a.dur) : 0, left: q.length - 1 };
 }
 
 /**

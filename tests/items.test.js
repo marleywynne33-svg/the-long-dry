@@ -62,7 +62,8 @@ test('every item has valid data: fields, stack limits, uses, spoil, tags, sprite
     const want = it.id === 'nails' ? 100 : (it.category === 'food' && it.weight <= 0.5) || it.category === 'medical' ? 10 : 1;
     assert.equal(it.stack, want, where + 'stack limit');
     if (it.category === 'food' || it.category === 'drink') {
-      assert.ok(Number.isFinite(it.nutrition) && Number.isFinite(it.water), where + 'nutrition and water');
+      // MILESTONE4.md: what one item (food) or one serve (drink) does to hunger and thirst.
+      assert.ok(Number.isFinite(it.hunger) && Number.isFinite(it.thirst), where + 'hunger and thirst values');
     }
     if (it.empty) assert.ok(itemIndex(data).has(it.empty), where + 'empty leaves a real item');
     if (it.shell !== undefined) assert.ok(it.shell >= 0 && it.shell < it.weight, where + 'shell');
@@ -146,7 +147,8 @@ test('weights: a stack weighs its parts, drinks get lighter as they are drunk', 
   assert.equal(unitWeight(w, { uses: 3 }), 0.6);
   assert.ok(Math.abs(unitWeight(w, { uses: 0 }) - 0.3) < 1e-9, 'an empty bottle weighs what an Empty bottle weighs');
   assert.ok(Math.abs(unitWeight(w, { uses: 2 }) - 0.5) < 1e-9);
-  assert.ok(unitWeight(itemDef(data, 'bread'), { uses: 2 }) < 0.4, 'half a loaf weighs less');
+  // Food is eaten whole since Milestone 4; a part-drunk carton of milk weighs less.
+  assert.ok(unitWeight(itemDef(data, 'long_life_milk'), { uses: 2 }) < 1, 'half a carton weighs less');
   assert.equal(unitWeight(itemDef(data, 'matches'), { uses: 3 }), 0.05, 'a box of matches does not');
   const words = data.files.text.inventory.state;
   assert.equal(stateWord(data, makeItem(sim, 'tinned_beans'), words), 'Sealed');

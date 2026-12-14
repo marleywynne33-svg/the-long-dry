@@ -110,7 +110,7 @@ function grunt(audio, pl, o, k) {
 }
 
 /**
- * The player's own body: heavy breathing when short of breath, a heartbeat at low health.
+ * The player's own body: heavy breathing when short of breath, a heartbeat at low health or stressed.
  * Call every frame while playing.
  * @param {any} audio
  * @param {any} p the player
@@ -128,10 +128,11 @@ export function bodySounds(audio, p, c, dt, playing) {
     st.breath = p.winded ? 0.75 : 1.1;
     audio.burst('bandpass', 900, 0.6, 0.38, p.winded ? 0.1 : 0.06, audio.buses.effects);
   }
-  const low = p.health < c.health.lowAt;
+  // A heartbeat at low health, and when stressed (MILESTONE4.md, stress 50+).
+  const low = p.health < c.health.lowAt || !!(p.mods && p.mods.heartbeat);
   st.beat -= dt;
   if (low && st.beat <= 0) {
-    const k = 1 - p.health / c.health.lowAt;
+    const k = Math.max(0, 1 - p.health / c.health.lowAt);
     st.beat = 0.95 - k * 0.35;
     audio.tone('sine', 62, 42, 0.12, 0.35, audio.buses.effects);
     audio.tone('sine', 58, 40, 0.1, 0.25, audio.buses.effects, 0.17);

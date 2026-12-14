@@ -14,7 +14,14 @@ conventions; this file explains how the moving parts fit.
 7. Player attacks land (`systems/combat.js`).
 8. Body: stamina, warnings, dragged down, getting up (`systems/body.js`); damage and death in
    `systems/health.js`.
-9. What the player can see (`systems/vision.js`): hides unseen zombies, drops 5x/20x to 1x.
+9. What the player can see (`systems/vision.js`): hides unseen zombies, drops 5x/20x to 1x
+   (not while asleep: your eyes are shut).
+10. Milestone 4, the body: needs and heat (`systems/needs.js`, `heat.js`), wounds (bleeding,
+    dirty bandages, healing, pain: `wounds.js`), illness (`illness.js`), healing of condition and
+    blood (`condition.js` `stepRecovery`), sleep (collapse, waking rested: `sleep.js`), food
+    getting older (`spoil.js`). Before the step, `player.mods` gathers load, needs, wounds and
+    blood into one set of multipliers (`modifiers.js`) that control, stamina, combat, timed actions
+    and sight read. Asleep, every key but the commands (Wake up) is ignored.
 
 Systems talk through the event bus (`sim.bus`). Noises are made by subscribing to the bus
 (`footstep`, `door`) or by calling `emitNoise` directly (shout, bash, cry, melee hit, window).
@@ -105,3 +112,36 @@ Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player
   a command, checked when it is queued and again when its bar fills.
 - Throws and the torch: `systems/throw.js` (lures in the air in `sim.projectiles`, noise where they
   land) and `systems/torch.js` (sight ranges for the player and for zombies, battery).
+
+## The body (Milestone 4)
+
+```
+ zombie strike (ai/attack) ──► wounds.zombieHit: part, type ──► protection.rollBlock (clothing)
+        │                                   │ not blocked
+        ▼                                   ▼
+ health.strikePlayer (flash, stagger,   wounds.addWound ──► condition.loseCondition (cause)
+ playerHit: stress, wince, cancel)          │           └─► illness.catchFromWound (zombie)
+                                            ▼
+              each step: wounds.stepWounds (bleed -> condition.loseBlood, bandage dirty, heal,
+              pain -> needs.pain), illness.stepIllness (stomach, bacterial risk per hour, turning
+              -> needs.sickness), condition.stepRecovery, sleep.stepSleep
+```
+
+- `player.needs` (0..100 each) and `player.needStage` (with 3 points of hysteresis, so a value
+  hovering on a threshold stays quiet). Pain is the sum of wounds and illness; Sickness is set by
+  illness and never says which one. `player.mods` is recomputed each step.
+- `player.condition` and `player.blood` (hidden); `player.health` is the lower of the two so older
+  code still reads one number. Every loss names a cause; at 0 `sim.death.cause` says which, and
+  `sim.death.illness` lists any illness (the death screen may name it).
+- `player.wounds`: `{id, part, type, age, bleedLeft, clean, bandage {kind, age, dirty}, strips,
+  stitched, splinted, extraPain}`. First aid (`firstaid.js`) checks with `treatBlocked` (the
+  reason a button is greyed) when asked and again when the bar fills, so a cancelled treatment
+  uses nothing. The health window draws `healthview.healthReport(sim)`, which tests can read.
+- Sleep: `player.sleep = {where, id, since, from}`; beds and couches are `sim.beds` (`b:<id>`).
+  Waking listens for `playerHit`, `noise` (louder than a walk and still carrying after walls) and
+  `needStage` (a need at its worst), plus the `wake` command (Esc).
+- Food: perishable items carry `age` (and `openAge`) in hours; `spoil.freshness` says fresh, stale
+  or rotten; a powered fridge ages things at a fifth. Water sources are `sim.water`.
+- The death screen's events are `sim.log` lines tagged with the causes they bear on
+  (`systems/deathlog.js`); untagged lines are about zombies.
+

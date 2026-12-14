@@ -29,6 +29,8 @@ export function initContainers(sim) {
       roomId: room ? room.id : null, roomLocal: room ? room.id.split(':').pop() : null,
       roomType: room ? (room.outdoor ? 'outdoors' : room.type) : 'outdoors', roomName: room ? room.name : null,
       items: [], rolled: false, searched: false,
+      // A fridge in a building with the power on keeps food five times longer.
+      cold: kind === 'fridge' && !!room && room.building >= 0 && !!w.buildings[room.building].power,
     };
     all.set(id, c);
     return c;

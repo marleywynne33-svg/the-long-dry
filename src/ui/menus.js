@@ -146,6 +146,7 @@ export function deathScreen(text, s, cb) {
     el('div', { class: 'menu-card death-card', role: 'dialog', 'aria-label': text.title },
       el('h1', { class: 'death-title' }, text.title),
       el('p', { class: 'death-cause' }, s.cause),
+      s.note ? el('p', { class: 'death-note' }, s.note) : null,
       el('div', { class: 'death-stats' }, row(L.survived, s.survived), row(L.distance, s.distance), row(L.kills, s.kills), row(L.hits, s.hits)),
       el('h2', { class: 'death-happened' }, L.happened),
       el('div', { class: 'death-events' }, ...s.events.map((e) => el('div', { class: 'death-event' }, el('span', { class: 'death-time' }, e.clock), el('span', {}, e.text)))),

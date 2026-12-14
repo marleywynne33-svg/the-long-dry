@@ -19,6 +19,12 @@
     "loot": "data/loot.json",
     "actions": "data/actions.json",
     "gear": "data/gear.json",
+    "needs": "data/needs.json",
+    "body": "data/body.json",
+    "sleep": "data/sleep.json",
+    "water": "data/water.json",
+    "illness": "data/illness.json",
+    "treatment": "data/treatment.json",
     "version": "data/version.json"
   },
   "buildings": [

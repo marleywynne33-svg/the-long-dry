@@ -1,12 +1,13 @@
 /**
- * Items in the interface: the inventory windows, right-click menus on anything in the world or in a
- * list, and what the mouse points at for E. Opens a container's panel when its search finishes.
+ * Items in the interface: the inventory windows, the health window, right-click menus on anything in
+ * the world or in a list, and what the mouse points at for E. Opens a container's panel when its search finishes.
  * Everything it does to the game goes through game.command().
  */
 import { ContextMenu } from './contextmenu.js';
 import { InventoryWindows } from './invwindow.js';
+import { HealthWindow } from './healthwin.js';
 import { pickAt } from './picker.js';
-import { itemChoices, containerChoices, doorChoices, windowChoices } from '../systems/choices.js';
+import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
@@ -26,6 +27,7 @@ export class ItemUI {
     this.inv = new InventoryWindows(windows, root, files, getGame, this.menu);
     this.inv.wire(this.inv.youBody);
     this.inv.wire(this.inv.boxBody);
+    this.health = new HealthWindow(windows, files, getGame);
     this.unsubs = [];
     this.hoverFrame = 0;
   }
@@ -41,6 +43,7 @@ export class ItemUI {
     this.menu.close();
     const bus = game.sim.bus;
     this.unsubs.push(bus.on('openContainer', (e) => this.inv.open(e.id)));
+    this.unsubs.push(bus.on('openHealth', () => this.health.open()));
     this.unsubs.push(bus.on('containerSearched', (e) => {
       const c = getContainer(game.sim, e.id);
       if (e.first && c && inReach(game.sim, c)) this.inv.open(e.id);
@@ -80,6 +83,8 @@ export class ItemUI {
       if (it) ch = itemChoices(sim, 'floor:' + Math.floor(it.x) + ',' + Math.floor(it.y), it);
     } else if (t.kind === 'door') { const d = sim.world.doors[t.index]; ch = doorChoices(sim, d, doorInReach(sim, d)); }
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
+    else if (t.kind === 'water') ch = waterChoices(sim, t.id);
+    else if (t.kind === 'bed') ch = bedChoices(sim, t.id);
     else if (t.kind === 'floor') {
       const c = getContainer(sim, t.id);
       ch = c && c.items.length ? containerChoices(sim, t.id) : { title: this.files.text.inventory.floor, options: [{ label: this.files.text.inventory.verbs.inspect, ok: true, say: this.files.text.inventory.emptyFloor }] };
@@ -113,12 +118,13 @@ export class ItemUI {
     const game = this.getGame();
     if (!game) return;
     this.inv.update();
+    this.health.update();
     if (++this.hoverFrame % 4 !== 0) return;
     if (!mouse) { game.useTarget = null; return; }
     const t = pickAt(game, mouse.x, mouse.y);
-    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' ? t : null;
+    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' ? t : null;
   }
 
   /** Close everything (menus, death screen, new game). */
-  closeAll() { this.menu.close(); this.inv.close(); }
+  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); }
 }

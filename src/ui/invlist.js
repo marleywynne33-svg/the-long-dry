@@ -81,10 +81,20 @@ export function tooltipFor(sim, it) {
   }
   if (facts.length) lines.push(el('div', { class: 'tip-facts' }, facts.join(' · ')));
   lines.push(el('div', { class: 'tip-about' }, d.about));
-  if (d.category === 'food' || d.category === 'drink') lines.push(el('div', { class: 'tip-later' }, T.tip.later));
+  if (d.category === 'food' || d.category === 'drink') {
+    const fx = [];
+    if (d.hunger) fx.push(T.tip.hunger.replace('{n}', fmtSigned(d.hunger)));
+    if (d.thirst) fx.push(T.tip.thirst.replace('{n}', fmtSigned(d.thirst)));
+    if (d.stress) fx.push(T.tip.stress.replace('{n}', fmtSigned(d.stress)));
+    if (fx.length) lines.push(el('div', { class: 'tip-facts' }, (d.uses > 1 ? T.tip.eachServe : T.tip.each) + ' ' + fx.join(', ')));
+    if (d.spoil) lines.push(el('div', { class: 'tip-later' }, T.tip.keeps.replace('{n}', String(Math.round(d.spoil / 24)))));
+  }
   lines.push(el('div', { class: 'tip-hint' }, T.tipHint));
   return el('div', {}, ...lines);
 }
+
+/** A signed number for the tooltip: -30, +8. */
+function fmtSigned(n) { return (n > 0 ? '+' : '\u2212') + Math.abs(n); }
 
 /**
  * Weight for display: 0.05, 1.2, 10.

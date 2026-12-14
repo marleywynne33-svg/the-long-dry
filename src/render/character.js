@@ -17,7 +17,7 @@ const J = new Float64Array(JOINTS * 3);
 const P = new Float64Array(JOINTS * 3);
 const order = new Int32Array(8);
 const depth = new Float64Array(8);
-const F = new Float64Array(6);
+const F = new Float64Array(7);
 let FL = 0;
 /** A colour pushed toward white while the character flashes from a hit. */
 function col(hex) { return FL ? mix(hex, '#ffffff', FL * 0.5) : hex; }
@@ -26,7 +26,8 @@ const DEFAULTS = { kind: 'player', action: 'none', actionKind: 'none', k: 0, wea
 /** Joint j gets (u, v, depth) for a point in the body frame (forward, side, up). */
 function put(j, f, s, z) {
   const x = F[0] + F[2] * f + F[4] * s, y = F[1] + F[3] * f + F[5] * s;
-  J[j * 3] = (x - y) * HW; J[j * 3 + 1] = (x + y) * HH - z * ZP; J[j * 3 + 2] = x + y + z;
+  // F[6] lifts the whole figure (lying on a bed or couch).
+  J[j * 3] = (x - y) * HW; J[j * 3 + 1] = (x + y) * HH - (z + F[6]) * ZP; J[j * 3 + 2] = x + y + z + F[6];
 }
 
 /**
@@ -51,7 +52,7 @@ function poseKey(c) {
 export function drawCharacter(ctx, c, look, rc) {
   for (const k in DEFAULTS) if (c[k] === undefined) c[k] = DEFAULTS[k];
   const fx = Math.cos(c.facing), fy = Math.sin(c.facing);
-  F[0] = c.x; F[1] = c.y; F[2] = fx; F[3] = fy; F[4] = -fy; F[5] = fx;
+  F[0] = c.x; F[1] = c.y; F[2] = fx; F[3] = fy; F[4] = -fy; F[5] = fx; F[6] = c.lift || 0;
   buildPose(c, P);
   blend(c);
   for (let j = 0; j < JOINTS; j++) put(j, P[j * 3], P[j * 3 + 1], P[j * 3 + 2]);

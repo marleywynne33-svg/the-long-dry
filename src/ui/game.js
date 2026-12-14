@@ -10,6 +10,7 @@ import { Renderer } from '../render/renderer.js';
 import { zoomBy, screenToGround } from '../render/camera.js';
 import { attachFightSounds, bodySounds } from '../audio/fight.js';
 import { attachItemSounds } from '../audio/items.js';
+import { attachBodySounds, bodyLoop } from '../audio/body.js';
 import { countCrossings } from '../world/lineofsight.js';
 import { IconBank } from '../render/icons.js';
 
@@ -23,7 +24,7 @@ export class Game {
     this.data = data;
     this.ui = ui;
     this.opts = opts;
-    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null });
+    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null, infection: opts.infection || null });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);
@@ -61,6 +62,7 @@ export class Game {
     if (ui.audio) {
       this.unsubs.push(...attachFightSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
       this.unsubs.push(...attachItemSounds(ui.audio, bus, (x, y) => this.locateSound(x, y)));
+      this.unsubs.push(...attachBodySounds(ui.audio, bus));
       this.unsubs.push(bus.on('footstep', (e) => ui.audio.footstep(e.surface, e.mode)));
       this.unsubs.push(bus.on('door', (e) => ui.audio.door(e.action, e.door.kind)));
     }
@@ -184,7 +186,10 @@ export class Game {
     this._fpsT += dt; this._fpsN++;
     if (this._fpsT >= 0.5) { this.fps = this._fpsN / this._fpsT; this._fpsT = 0; this._fpsN = 0; }
     if (this.ui.hud) this.ui.hud.update(this);
-    if (this.ui.audio) bodySounds(this.ui.audio, this.sim.player, this.data.files.combat, dt, !this.paused && this.input.enabled);
+    if (this.ui.audio) {
+      bodySounds(this.ui.audio, this.sim.player, this.data.files.combat, dt, !this.paused && this.input.enabled);
+      bodyLoop(this.ui.audio, this.sim.player, dt, !this.paused && this.input.enabled);
+    }
     if (this.ui.onFrame) this.ui.onFrame();
   }
 

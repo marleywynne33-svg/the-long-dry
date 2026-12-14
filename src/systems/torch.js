@@ -34,7 +34,9 @@ export function litTorch(sim) {
 export function playerSightRange(sim) {
   const s = sim.data.files.player.sight;
   const r = rangeNow(sim, s.dayRange, s.nightRange);
-  return litTorch(sim) ? Math.max(r, sim.data.files.gear.torch.viewRange) : r;
+  // Tiredness shortens how far you see (player.mods.view).
+  const view = sim.player.mods ? sim.player.mods.view : 1;
+  return (litTorch(sim) ? Math.max(r, sim.data.files.gear.torch.viewRange) : r) * view;
 }
 
 /**

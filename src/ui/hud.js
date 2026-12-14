@@ -12,6 +12,9 @@ import { dayNumber, formatClock, airTemperature } from '../core/time.js';
 import { worldToScreen } from '../render/camera.js';
 import { doorCentre } from '../world/doorgeom.js';
 import { loadInfo } from '../systems/inventory.js';
+import { NeedCards } from './needsui.js';
+import { SleepPanel } from './sleepui.js';
+import { conditionWord } from '../systems/condition.js';
 import { currentAction } from '../systems/actions.js';
 import { lureItem } from '../systems/throw.js';
 import { readyTorch } from '../systems/torch.js';
@@ -45,11 +48,12 @@ export class Hud {
     this.carry = el('div', { class: 'hands-carry' });
     this.hands = el('div', { class: 'panel hud-hands' }, this.handsName, this.cond, this.carry, this.handsMode, this.handsKeys);
     this.healthFill = el('div', { class: 'bar-fill health' });
-    this.healthWord = el('span', { class: 'bar-word' });
+    this.healthWord = el('span', { class: 'bar-word cond-word' });
     this.staminaFill = el('div', { class: 'bar-fill stamina' });
     this.staminaWord = el('span', { class: 'bar-word' });
     this.vitals = el('div', { class: 'panel hud-vitals' },
-      el('div', { class: 'bar-row' }, el('span', { class: 'bar-label' }, H.health), el('div', { class: 'bar' }, this.healthFill), this.healthWord),
+      // Condition in words only (MILESTONE4.md: condition and blood are hidden numbers).
+      el('div', { class: 'bar-row' }, el('span', { class: 'bar-label' }, H.condition), this.healthWord),
       el('div', { class: 'bar-row' }, el('span', { class: 'bar-label' }, H.stamina), el('div', { class: 'bar' }, this.staminaFill), this.staminaWord));
     this.downNote = el('div', { class: 'hud-down', hidden: true }, H.down);
     this.logBox = el('div', { class: 'panel hud-log', 'aria-live': 'polite' });
@@ -60,6 +64,10 @@ export class Hud {
     this.busy = el('div', { class: 'panel hud-busy', hidden: true }, this.busyLabel, el('div', { class: 'busy-bar' }, this.busyFill));
     this.root = el('div', { class: 'hud' }, this.clock, this.pauseNote, this.downNote, this.hands, this.vitals, this.logBox, this.hint, this.fps);
     root.appendChild(this.root);
+    this.needs = new NeedCards(this.root, files);
+    /** Set by main.js: what Wake up does. */
+    this.onWake = () => {};
+    this.sleep = new SleepPanel(this.root, files, () => this.onWake());
     // The action bar sits above the inventory windows, so it shows while you move things.
     this.busyLayer = el('div', { class: 'hud-top' }, this.busy);
     root.appendChild(this.busyLayer);
@@ -114,6 +122,7 @@ export class Hud {
     if (paused) setText(this.pauseNote, this.autoPaused ? this.text.messages.autoPaused + ' Press Space to carry on.' : 'Paused. Press Space to carry on.');
     else this.autoPaused = false;
     this.updateBody(sim);
+    this.sleep.update(sim);
     const now = performance.now();
     for (const l of this.lines) l.node.classList.toggle('old', now - l.t > 15000);
     // Door hint: placed above the door on screen.
@@ -148,7 +157,7 @@ export class Hud {
     this.busyLayer.hidden = this.root.hidden;
     if (!a || sim.player.dead) { this.busy.hidden = true; return; }
     const p = sim.player, I = this.text.inventory;
-    setText(this.busyLabel, (I.doing[a.kind] || '') + '\u2026' + (a.left ? '  +' + a.left : ''));
+    setText(this.busyLabel, (I.doing[a.doing || a.kind] || '') + '\u2026' + (a.left ? '  +' + a.left : ''));
     this.busyFill.style.width = Math.round(a.progress * 100) + '%';
     const s = worldToScreen(game.renderer.camera, p.x, p.y, 2.4);
     this.busy.style.transform = 'translate(' + Math.round(s.sx) + 'px,' + Math.round(s.sy) + 'px) translate(-50%, -100%)';
@@ -193,7 +202,11 @@ export class Hud {
     this.healthFill.style.width = Math.round(hp * 100) + '%';
     this.staminaFill.style.width = Math.round(st * 100) + '%';
     const hw = H.healthWords, sw = H.staminaWords;
-    setText(this.healthWord, hp >= 0.9 ? hw[3] : hp >= 0.6 ? hw[2] : hp >= c.health.lowAt / 100 ? hw[1] : hw[0]);
+    const cw = conditionWord(sim);
+    setText(this.healthWord, cw.word);
+    this.healthWord.className = 'bar-word cond-word cond-' + cw.index;
+    void hw;
+    this.needs.update(sim);
     setText(this.staminaWord, p.winded ? sw[0] : st < c.stamina.weakBelow / 100 ? sw[1] : st < 0.7 ? sw[2] : sw[3]);
     this.vitals.classList.toggle('low', hp < c.health.lowAt / 100);
     this.vitals.classList.toggle('winded', !!p.winded);

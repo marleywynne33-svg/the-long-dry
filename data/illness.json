@@ -1,0 +1,53 @@
+{
+  "_about": "Illness (MILESTONE4.md). Hours are game hours. stomach: food sickness from rotten food (rottenChance per meal) or bad water: over its hours, hunger rises by hunger and condition falls by condition in all. bacterial: chance per hour of infection from an unclean wound or a dirty bandage, by wound type; once infected it adds pain and fever, and after harmAfter hours costs conditionPerHour (and shows as sicknessLater) until cured with antibiotics. Disinfecting a wound before it is infected removes its risk; a dirty bandage brings it back. zombie: chance per wound of the zombie infection (none cures it); queasy between queasyFrom and queasyTo hours, feverish at fever, dead between deathFrom and deathTo. infection settings: ?infection=off or low (chances x low). sickness: the Sickness need each shows as (the same words for every illness).",
+  "stomach": {
+    "hours": 6,
+    "hunger": 20,
+    "condition": 15,
+    "rottenChance": 0.6,
+    "sickness": 40
+  },
+  "staleHungerFactor": 0.5,
+  "foundAge": 0.6,
+  "fridgeSlow": 5,
+  "bacterial": {
+    "perHour": {
+      "scratch": 0.005,
+      "laceration": 0.02,
+      "bite": 0.02,
+      "fracture": 0,
+      "burn": 0.02
+    },
+    "pain": 10,
+    "harmAfter": 24,
+    "conditionPerHour": 1,
+    "sickness": 55,
+    "sicknessLater": 75
+  },
+  "zombie": {
+    "chance": {
+      "scratch": 0.07,
+      "laceration": 0.25,
+      "bite": 0.96,
+      "fracture": 0,
+      "burn": 0
+    },
+    "queasyFrom": 6,
+    "queasyTo": 12,
+    "fever": 24,
+    "deathFrom": 48,
+    "deathTo": 72,
+    "sickness": {
+      "queasy": 30,
+      "fever": 55,
+      "veryIll": 75,
+      "failing": 92
+    },
+    "veryIllBefore": 12,
+    "failingBefore": 4
+  },
+  "settings": {
+    "default": "on",
+    "low": 0.25
+  }
+}

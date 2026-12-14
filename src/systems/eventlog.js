@@ -24,16 +24,17 @@ export function countWord(n) {
  * @param {boolean} [show] also show it as a message
  * @param {string} [key] rate-limit key: the same key is recorded at most once per `every` seconds
  * @param {number} [every]
+ * @param {string[]} [tags] the causes of death it bears on (untagged lines are about zombies; '*' all)
  * @returns {void}
  */
-export function record(sim, text, show = false, key = '', every = 0) {
+export function record(sim, text, show = false, key = '', every = 0, tags = undefined) {
   if (key) {
     sim.logGate = sim.logGate || {};
     if (sim.time - (sim.logGate[key] ?? -1e9) < every) return;
     sim.logGate[key] = sim.time;
   }
-  sim.log.push({ minutes: sim.clock.minutes, clock: formatClock(sim.clock), text });
-  if (sim.log.length > 40) sim.log.shift();
+  sim.log.push(tags ? { minutes: sim.clock.minutes, clock: formatClock(sim.clock), text, tags } : { minutes: sim.clock.minutes, clock: formatClock(sim.clock), text });
+  if (sim.log.length > 80) sim.log.shift();
   if (show) sim.bus.emit('message', { text, tone: 'info' });
 }
 
@@ -62,31 +63,45 @@ export function attachEventLog(sim) {
   sim.bus.on('itemPicked', (e) => record(sim, M.pickedUp.replace('{item}', e.name.toLowerCase()), true));
   sim.bus.on('itemDropped', (e) => sim.bus.emit('message', { text: M.dropped.replace('{item}', e.name.toLowerCase()), tone: 'info' }));
   sim.bus.on('shout', () => record(sim, L.shout.replace('{place}', where()), true, 'shout', 3));
-  sim.bus.on('playerDied', () => record(sim, L.died, false));
+  sim.bus.on('playerDied', () => record(sim, L.died, false, '', 0, ['*']));
+}
+
+/** Does a record line bear on this cause of death? */
+function bearsOn(line, cause) {
+  if (!line.tags) return cause === 'zombies';
+  return line.tags.includes('*') || line.tags.includes(cause);
 }
 
 /**
- * What the death screen shows: the cause in one plain sentence, time survived, distance walked,
- * zombies put down, hits taken, and the last five things that happened with their clock times.
+ * What the death screen shows: the cause in one plain sentence (and, now it no longer matters, any
+ * illness you had), time survived, distance walked, zombies put down, hits taken, and the last five
+ * things that led there with their clock times.
  * @param {any} sim
- * @returns {{cause:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}}
+ * @returns {{cause:string, note:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}}
  */
 export function deathSummary(sim) {
   const p = sim.player, d = sim.death || { minutes: sim.clock.minutes, x: p.x, y: p.y, down: false };
   const C = sim.data.files.text.death;
+  const why = d.cause || 'zombies';
   let near = d.attackers;
   if (near === undefined) { near = 0; for (const z of sim.zombies) if (z.state !== 'dead' && Math.hypot(z.x - d.x, z.y - d.y) <= 1.6) near++; }
   const where = placeName(sim, d.x, d.y);
   const many = countWord(Math.max(1, near)).toLowerCase();
   let cause;
-  if (d.down) cause = C.dragged.replace('{count}', many);
+  if (why !== 'zombies' && C.causes[why]) cause = C.causes[why];
+  else if (d.down) cause = C.dragged.replace('{count}', many);
   else if (near >= 2) cause = C.many.replace('{count}', many);
   else if (near === 1) cause = C.one;
   else cause = C.unknown;
   cause = cause.replace('{place}', where);
+  // The game never names an illness while you live; afterwards it may.
+  const ill = (d.illness || []).filter((k) => !(k === 'zombie' && why === 'turning') && !(k === 'bacterial' && why === 'infection') && !(k === 'stomach' && why === 'sickness'));
+  const note = ill.map((k) => C.illnessNotes[k] || '').filter(Boolean).join(' ');
   const mins = Math.max(0, Math.round(d.minutes - sim.stats.startMinutes));
   const survived = C.survived.replace('{days}', String(Math.floor(mins / 1440))).replace('{hours}', String(Math.floor((mins % 1440) / 60))).replace('{minutes}', String(mins % 60));
   const m = p.distance;
   const distance = m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
-  return { cause, survived, distance, kills: sim.stats.kills, hits: sim.stats.hitsTaken, events: sim.log.slice(-5).map((l) => ({ clock: l.clock, text: l.text })) };
+  let lines = sim.log.filter((l) => bearsOn(l, why));
+  if (lines.length < 2) lines = sim.log;
+  return { cause, note, survived, distance, kills: sim.stats.kills, hits: sim.stats.hitsTaken, events: lines.slice(-5).map((l) => ({ clock: l.clock, text: l.text })) };
 }

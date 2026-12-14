@@ -4,7 +4,12 @@
  * god mode, and place zombies exactly (position, facing, state, how alert) or set how many to
  * scatter (optionally within an area).
  */
+import { addWound, updatePain } from './wounds.js';
+import { startInfection } from './illness.js';
+import { startSleep } from './sleep.js';
 import { makeItem, itemDef } from '../entities/items.js';
+import { setCondition } from './condition.js';
+import { updateStages } from './needs.js';
 import { syncHands } from './inventory.js';
 import { markSearched, putOnFloor } from './containers.js';
 import { findFreeSpot } from '../world/collision.js';
@@ -78,7 +83,7 @@ export function applyScenario(sim, id) {
   if (sc.weapon) giveWeapon(sim, sc.weapon);
   for (const s of sc.inventory || []) {
     const d = itemDef(sim.data, s.id);
-    const it = makeItem(sim, s.id, { qty: s.qty || 1, uses: s.uses, charge: s.charge !== undefined && d.charge ? Math.round(d.charge * s.charge) : undefined });
+    const it = makeItem(sim, s.id, { qty: s.qty || 1, uses: s.uses, age: s.age, charge: s.charge !== undefined && d.charge ? Math.round(d.charge * s.charge) : undefined });
     if (s.slot) for (const o of sim.player.inv) if (o.slot === s.slot) delete o.slot;
     if (s.slot) it.slot = s.slot;
     if (s.lit) it.lit = true;
@@ -89,8 +94,31 @@ export function applyScenario(sim, id) {
   for (const f of sc.floor || []) putOnFloor(sim, makeItem(sim, f.id, { qty: f.qty || 1 }), f.at[0], f.at[1]);
   if (sc.sneak) sim.player.sneakToggled = true;
   if (sc.god) sim.god = true;
-  if (sc.health !== undefined) sim.player.health = sc.health;
+  // Wounds (Milestone 4): {part, type, age?, bleedLeft?, bandage?: 'bandage'|'rag', dirty?, clean?, stitched?, splinted?}.
+  for (const ws of sc.wounds || []) {
+    const w = addWound(sim, ws.part, ws.type, { cause: 'zombies' });
+    for (const k of ['age', 'bleedLeft', 'clean', 'stitched', 'splinted', 'strips']) if (ws[k] !== undefined) w[k] = ws[k];
+    if (ws.bandage) w.bandage = { kind: ws.bandage, age: ws.dirty ? 13 : 0, dirty: !!ws.dirty };
+  }
+  for (const [kind, hours] of Object.entries(sc.infections || {})) {
+    startInfection(sim, kind);
+    sim.player.illness[kind].t = hours;
+  }
+  if (sc.wounds) updatePain(sim);
+  if (sc.health !== undefined) setCondition(sim, sc.health);
+  if (sc.blood !== undefined) setCondition(sim, sim.player.condition, sc.blood);
+  for (const [id, v] of Object.entries(sc.needs || {})) sim.player.needs[id] = v;
+  if (sc.needs) updateStages(sim);
   if (sc.stamina !== undefined) sim.player.stamina = sc.stamina;
+  // Start asleep on the nearest bed or couch (Milestone 4).
+  if (sc.asleep && sim.beds) {
+    let best = null, bd = Infinity;
+    for (const b of sim.beds.values()) {
+      const d = Math.hypot((b.box[0] + b.box[2]) / 2 - sim.player.x, (b.box[1] + b.box[3]) / 2 - sim.player.y);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (best) { sim.player.needs.tiredness = Math.max(sim.player.needs.tiredness, sim.data.files.sleep.minTiredness); startSleep(sim, best.id); }
+  }
   if (sc.zombies) {
     for (const zs of sc.zombies) {
       const spot = findFreeSpot(sim.world, zs.at[0], zs.at[1], sim.data.files.zombies.radius + 0.02, 0, 3);

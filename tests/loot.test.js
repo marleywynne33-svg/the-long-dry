@@ -62,7 +62,7 @@ test('guarantees hold across 1000 seeds at every scarcity; counts, capacity and 
       assert.ok(laundry.some((i) => i.id === 'torch' && i.charge === D('torch').charge), `seed ${s} ${level}: a charged torch`);
       assert.ok(laundry.some((i) => i.id === 'batteries'), `seed ${s} ${level}: batteries`);
       for (const c of sim.containers.values()) {
-        assert.ok(c.items.length <= 5, c.id + ' holds 0 to 5 items');
+        assert.ok(c.items.length <= (level === 'plentiful' ? 8 : 5), c.id + ' holds 0 to 5 items (8 when plentiful)');
         assert.ok(containerWeight(sim, c) <= c.capacity + 1e-9, c.id + ' within capacity');
         for (const it of c.items) {
           const d = D(it.id);
@@ -81,11 +81,11 @@ test('guarantees hold across 1000 seeds at every scarcity; counts, capacity and 
     if (level === 'normal') assert.ok(empty / plain > 0.15 && empty / plain < 0.26, 'about 1 in 5 empty: ' + (empty / plain).toFixed(3));
   }
   assert.ok(totals.scarce < totals.normal && totals.normal < totals.plentiful, JSON.stringify(totals));
-  // Leaving out the guaranteed nine, scarce is about half of normal and plentiful well above it
-  // (short of 1.5 because a container still holds at most five stacks).
+  // Leaving out the guaranteed nine, scarce is about half of normal and plentiful about 1.5 times
+  // (MILESTONE4.md: a plentiful container holds up to 8 stacks, so the extra really fits).
   const extra = (lv) => totals[lv] / 1000 - 9;
   assert.ok(Math.abs(extra('scarce') / extra('normal') - 0.5) < 0.08, 'scarce halves: ' + (extra('scarce') / extra('normal')).toFixed(2));
-  assert.ok(extra('plentiful') / extra('normal') > 1.25, 'plentiful adds: ' + (extra('plentiful') / extra('normal')).toFixed(2));
+  assert.ok(Math.abs(extra('plentiful') / extra('normal') - 1.5) < 0.1, 'plentiful is about 1.5 times: ' + (extra('plentiful') / extra('normal')).toFixed(2));
 });
 
 test('the bat stays on the verandah and the picket by the woodpile', async () => {

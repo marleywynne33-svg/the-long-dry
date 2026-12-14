@@ -1,0 +1,84 @@
+{
+  "_about": "Needs (MILESTONE4.md). Each runs 0 to 100; stages start at 25, 50, 70 and 90 (stage 0 below 25 shows nothing). rise: per game hour (60 simulation seconds). effects: from each threshold up, merged in order (a later threshold overrides the same key): speed, staminaRecovery, damage, actions and view multiply; conditionPerHour and stressPerHour add; noHealing, noSleep, heartbeat, collapse are flags. Effects from different needs multiply (speed together with load and wounds, never below minSpeed). hysteresis: a stage only falls once the value is this far under its threshold, so warnings do not repeat. warn: log line when a stage is reached (rising). cause and cure: the icon's tooltip.",
+  "stages": [25, 50, 70, 90],
+  "hysteresis": 3,
+  "minSpeed": 0.35,
+  "order": ["thirst", "hunger", "tiredness", "heat", "stress", "boredom", "pain", "sickness"],
+  "needs": {
+    "thirst": {
+      "name": "Thirst", "icon": "drop", "rise": 4,
+      "names": ["Thirsty", "Very thirsty", "Parched", "Dehydrated"],
+      "effects": { "50": { "staminaRecovery": 0.75 }, "70": { "staminaRecovery": 0.5 }, "90": { "conditionPerHour": -4 } },
+      "warn": ["You are thirsty.", "You are very thirsty.", "Your mouth is dry and your head aches. You need water.", "You are dehydrated. Drink, or you will die."],
+      "cause": "Rises all the time, faster in the heat and when running.",
+      "cure": "Drink: a bottle, a tap, the tank. Creek water can make you sick."
+    },
+    "hunger": {
+      "name": "Hunger", "icon": "bowl", "rise": 2.5,
+      "names": ["Peckish", "Hungry", "Very hungry", "Starving"],
+      "effects": { "50": { "damage": 0.9 }, "70": { "damage": 0.75, "noHealing": true }, "90": { "conditionPerHour": -1 } },
+      "warn": ["You are peckish.", "You are hungry.", "You are very hungry. Your blows are weaker and wounds will not heal.", "You are starving."],
+      "cause": "Rises all the time.",
+      "cure": "Eat. Tins need a can opener or a knife."
+    },
+    "tiredness": {
+      "name": "Tiredness", "icon": "moon", "rise": 5,
+      "names": ["Drowsy", "Tired", "Exhausted", "Nodding off"],
+      "effects": { "50": { "view": 0.8 }, "70": { "actions": 1.3 }, "90": { "view": 0.6, "actions": 1.6 }, "100": { "collapse": true } },
+      "warn": ["You are drowsy.", "You are tired. Your eyes are not what they were.", "You are exhausted. Everything takes longer.", "You are nodding off. Sleep, or you will drop where you stand."],
+      "cause": "Rises while you are awake.",
+      "cure": "Sleep on a bed or a couch (right-click it)."
+    },
+    "heat": {
+      "name": "Heat", "icon": "sun", "rise": 0,
+      "names": ["Warm", "Hot", "Heat exhaustion", "Heat stroke"],
+      "effects": { "50": { "staminaRecovery": 0.75 }, "70": { "staminaRecovery": 0.5, "speed": 0.85 }, "90": { "conditionPerHour": -12 } },
+      "warn": ["You are warm.", "You are hot. Get into the shade.", "Heat exhaustion: you are slowing down. Get indoors and cool off.", "Heat stroke. You are dying of the heat."],
+      "cause": "Sun on a hot day, warm clothes, running, fighting, carrying too much.",
+      "cure": "Shade or indoors, keep still, splash water at a tap, tank or trough; come night it cools."
+    },
+    "stress": {
+      "name": "Stress", "icon": "pulse", "rise": 0,
+      "names": ["Uneasy", "Stressed", "Panicky", "Terrified"],
+      "effects": { "50": { "damage": 0.85, "heartbeat": true }, "90": { "damage": 0.7, "noSleep": true } },
+      "warn": ["You feel uneasy.", "You are stressed. Your heart is pounding.", "You are panicky.", "You are terrified. You could not sleep like this."],
+      "cause": "Being chased, being hurt, and boredom.",
+      "cure": "Get out of sight and somewhere safe, indoors with the doors shut. A beer helps."
+    },
+    "boredom": {
+      "name": "Boredom", "icon": "clock", "rise": 2,
+      "names": ["Restless", "Bored", "Very bored", "Going spare"],
+      "effects": { "50": { "stressPerHour": 1 } },
+      "warn": ["You are restless.", "You are bored. It is getting to you.", "You are very bored.", "You are going spare."],
+      "cause": "Rises indoors when you are doing nothing.",
+      "cure": "Read a newspaper or play cards (right-click them)."
+    },
+    "pain": {
+      "name": "Pain", "icon": "bolt", "rise": 0,
+      "names": ["Sore", "Hurting", "Bad pain", "Agony"],
+      "effects": { "50": { "actions": 1.3 }, "70": { "speed": 0.85, "noSleep": true } },
+      "warn": ["You are sore.", "You are hurting. Everything takes longer.", "You are in bad pain.", "You are in agony."],
+      "cause": "Wounds.",
+      "cure": "Painkillers, and treating your wounds."
+    },
+    "sickness": {
+      "name": "Sickness", "icon": "face", "rise": 0,
+      "names": ["Queasy", "Feverish", "Very ill", "Failing"],
+      "effects": {},
+      "warn": ["You feel queasy.", "You are feverish.", "You are very ill.", "You are failing."],
+      "cause": "Bad food or water, or a wound gone wrong. You cannot tell which.",
+      "cure": "Rest, eat, drink. Antibiotics help if it is an infection."
+    }
+  },
+  "thirstHeat": [[25, 1.5], [50, 2]],
+  "thirstRunning": 2,
+  "stress": { "chasedPerSecond": 1, "hit": 15, "calmAfter": 10, "fallPerSecond": 0.5, "fallSafePerSecond": 1 },
+  "boredom": { "reliefActivity": 30, "seconds": 20, "cooldownMinutes": 60 },
+  "heat": {
+    "_about": "Change per hour = sun + clothing + exertion - cooling. sun = (air - 30) x perDegree, not below 0, x shadeFactor in shade or indoors. clothing: warmth of what you wear when the air is over 30 (a hat's minus warmth only in sun). exertion: running, fighting, carrying more than your limit. cooling: in shade or indoors when not running or fighting, or at night in the open. night: daylight below nightLight. splash: at a tap, tank or trough, once per splashEveryMinutes.",
+    "sunFrom": 30, "perDegree": 0.8, "shadeFactor": 0.4, "clothingAbove": 30,
+    "running": 20, "fighting": 10, "overloaded": 5, "fightingSeconds": 3,
+    "coolShade": 15, "coolNight": 10, "nightLight": 0.35,
+    "splash": -25, "splashSeconds": 3, "splashEveryMinutes": 30
+  }
+}

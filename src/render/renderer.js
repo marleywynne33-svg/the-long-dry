@@ -15,6 +15,7 @@ import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
 import { playerView, syncZombies, placeBody } from './actors.js';
 import { addBloodMark, addImpact, drawStrikes, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
+import { dripBlood, drawDrips, drawBodyDim } from './bodyfx.js';
 import { drawThrowAim, drawProjectiles, torchShape } from './throwdraw.js';
 import { torchBrightness } from '../systems/torch.js';
 import { IconBank } from './icons.js';
@@ -82,7 +83,7 @@ export class Renderer {
     this.drawables.push(this.player);
     this.pv.mem = null;
     this.zombieDrawables = new Map();
-    this.fx = { marks: [], count: 0, impacts: [], vignette: null, fadeMax: this.files.combat.death.fadeMax };
+    this.fx = { marks: [], count: 0, impacts: [], drips: [], dripCount: 0, lastDrip: -1e9, vignette: null, fadeMax: this.files.combat.death.fadeMax };
     const feel = this.files.combat.feel;
     sim.bus.on('hit', (e) => { addBloodMark(this.fx, e, feel.bloodMarks); addImpact(this.fx, e, this.time); });
     sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });
@@ -150,10 +151,12 @@ export class Renderer {
       if (f.u + 300 < view[0] || f.u - 300 > view[2] || f.v + 200 < view[1] || f.v - 200 > view[3]) continue;
       this.sprites.drawRec(ctx, f.rec, f.u, f.v, cam.scale);
     }
+    dripBlood(this.fx, sim);
     drawGround(ctx, this.fx, sim, rc);
+    drawDrips(ctx, this.fx);
     dimOutsideView(ctx, sim, px, py, pv.facing, view);
     syncZombies(this, sim, alphaT, dt);
-    this.shadow(ctx, cam, px, py, 1);
+    if (!p.sleep) this.shadow(ctx, cam, px, py, 1);
     for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawWarnings(ctx, sim, this.zombieDrawables);
@@ -214,6 +217,7 @@ export class Renderer {
       this.overlay(ctx, this, { px, py, vis, order });
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    drawBodyDim(ctx, sim, this.canvas.width, this.canvas.height);
     drawScreenOverlays(ctx, this.fx, this.canvas.width, this.canvas.height, this.lowHealth, this.deathFade);
     if (nowMs !== undefined && typeof performance !== 'undefined') this.stats.ms = performance.now() - t0;
   }

@@ -28,6 +28,9 @@ function ease(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); 
  * @property {string|null} weapon bat | picket | null
  * @property {number} weaponLength metres
  * @property {any} look          hunch, limp, sway for zombies
+ * @property {number} [hunch]     the player bent over (exhausted, very ill), 0..1
+ * @property {number} [limp]      the player favouring a hurt leg, 0..1
+ * @property {number} [limpSide]  which leg: 0 left, 1 right
  * @property {number} time       seconds, for idle sway
  */
 
@@ -57,6 +60,12 @@ export function buildPose(c, P) {
   } else if (c.mode === 'run') { hip = 0.9; lean = 0.12; swing = s * 0.42; lift = 0.16; arm = -s * 0.34; bob = ca * 0.05; elbow = 0.9; }
   else if (c.mode === 'sneak') { hip = 0.74; lean = 0.18; swing = s * 0.2; lift = 0.06; arm = -s * 0.08; bob = ca * 0.015; elbow = 0.6; }
   else { lean = 0.02; swing = s * 0.3; lift = 0.08; arm = -s * 0.22; bob = ca * 0.025; elbow = 0.2; }
+  if (!zombie) {
+    // Milestone 4: hunched when exhausted or very ill; a dip and a sway on a hurt leg.
+    const hu = c.hunch || 0, lp = c.limp || 0;
+    lean += hu * 0.26; headDrop += hu * 0.07; hip -= hu * 0.03;
+    if (c.moving && lp) { bob += Math.abs(Math.sin(a * 0.5)) * 0.035 * lp; sway += Math.sin(a * 0.5) * 0.045 * lp; }
+  }
   if (c.action === 'feed') { hip = 0.42; lean = 0.75; swing = 0; lift = 0; }
   if (c.action === 'stagger') lean -= 0.32 * (1 - ease(c.k));
   if (c.action === 'climb') { lean = 0.55; hip = 0.82; }
@@ -70,11 +79,11 @@ export function buildPose(c, P) {
   set(P, PELVIS, 0, sway, hipZ);
   set(P, CHEST, leanF, sway * 1.5, chestZ);
   set(P, HEAD, leanF * 1.25 + (zombie ? 0.05 : 0), sway * 1.7, chestZ + 0.2 - headDrop);
-  const limp = zombie ? (L.limp || 0) : 0;
+  const limp = zombie ? (L.limp || 0) : (c.moving ? c.limp || 0 : 0), bad = zombie ? 0 : (c.limpSide || 0);
   for (let side = 0; side < 2; side++) {
     const sg = side ? 1 : -1, ph = side ? Math.PI : 0;
-    const sw = (side ? -swing : swing) * (side === 0 ? 1 - limp * 0.45 : 1);
-    const lf = Math.max(0, Math.cos(a + ph)) * lift * (side === 0 ? 1 - limp * 0.7 : 1);
+    const sw = (side ? -swing : swing) * (side === bad ? 1 - limp * 0.45 : 1);
+    const lf = Math.max(0, Math.cos(a + ph)) * lift * (side === bad ? 1 - limp * 0.7 : 1);
     const kneeBend = hip < 0.8 ? 0.18 + (c.action === 'feed' ? 0.25 : 0) : 0.06 + lf * 0.8;
     set(P, side ? HIP_R : HIP_L, 0, sg * 0.1 + sway, hipZ);
     set(P, side ? KNEE_R : KNEE_L, sw * 0.5 + kneeBend, sg * 0.1 + sway * 0.5, hipZ * 0.52 + lf * 0.6);
@@ -121,7 +130,7 @@ const NOT_SWINGS = new Set(['punch', 'shove', 'stomp', 'zombie', 'none']);
 function actionArms(c, P, leanF, chestZ, hipZ) {
   const k = ease(c.k), K = c.actionKind, len = c.weaponLength || 0.85;
   if (c.action === 'none' || c.action === 'feed' && c.kind === 'player') return;
-  if (c.action === 'dead' || c.action === 'down' || c.action === 'fall') {
+  if (c.action === 'dead' || c.action === 'down' || c.action === 'fall' || c.action === 'sleep') {
     // Arms fall to the sides; one stays a little raised while it is only down.
     for (let sg = -1; sg <= 1; sg += 2) {
       const up = c.action === 'down' && sg > 0 ? 0.25 : 0;
@@ -231,6 +240,7 @@ export function tiltFor(c) {
   switch (c.action) {
     case 'fall': return lie * ease(c.k);
     case 'down': case 'dead': return lie * ease(Math.min(1, c.k));
+    case 'sleep': return lie;
     case 'getup': return lie * (1 - ease(c.k));
     default: return 0;
   }

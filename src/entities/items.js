@@ -39,7 +39,7 @@ export function itemDef(data, id) {
  * Make a new instance. opts may set qty, cond, uses, charge or open.
  * @param {any} sim anything with data and a nextUid counter
  * @param {string} id
- * @param {{qty?:number, cond?:number, uses?:number, charge?:number, open?:boolean}} [opts]
+ * @param {{qty?:number, cond?:number, uses?:number, charge?:number, open?:boolean, age?:number}} [opts]
  * @returns {any}
  */
 export function makeItem(sim, id, opts = {}) {
@@ -48,6 +48,7 @@ export function makeItem(sim, id, opts = {}) {
   const it = { uid: sim.nextUid, id, qty: Math.max(1, Math.min(d.stack, opts.qty || 1)), cond: opts.cond ?? d.condition, uses: opts.uses ?? d.uses };
   if (d.weapon) it.type = d.weapon;
   if (d.charge) it.charge = opts.charge ?? d.charge;
+  if (d.spoil) it.age = opts.age ?? 0;
   if (opts.open) it.open = true;
   return it;
 }
@@ -113,6 +114,8 @@ export function addToList(data, list, it) {
       if (s === it || !sameState(s, it) || s.qty >= d.stack) continue;
       const n = Math.min(d.stack - s.qty, it.qty);
       s.qty += n; it.qty -= n;
+      // Merged food takes the older age, so nothing ever gets fresher by stacking.
+      if (it.age !== undefined) s.age = Math.max(s.age || 0, it.age);
       got.push(s);
     }
   }
@@ -154,6 +157,11 @@ export function stateWord(data, it, words) {
   const d = itemDef(data, it.id);
   if (it.slot) return words.slots[it.slot] || it.slot;
   if (d.charge) return Math.round((100 * (it.charge || 0)) / d.charge) + '%';
+  if (d.spoil && words.fresh) {
+    let f = (it.age || 0) / d.spoil;
+    if (it.openAge !== undefined && d.spoilOpened) f = Math.max(f, it.openAge / d.spoilOpened);
+    if (f >= 1) return f >= 2 ? words.rotten : words.stale;
+  }
   if (d.tags.includes('tin')) return it.open ? words.open : words.sealed;
   if (d.category === 'drink' || d.tags.includes('keep_empty')) {
     if (it.uses <= 0) return words.empty;
@@ -162,6 +170,7 @@ export function stateWord(data, it, words) {
   }
   if (d.weapon || d.tags.includes('tool') || d.category === 'clothing') return conditionWord(it.cond, words);
   if (d.uses > 1) return it.uses + ' ' + words.left;
+  if (d.spoil && words.fresh) return words.fresh;
   return words.none;
 }
 

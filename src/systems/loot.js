@@ -52,6 +52,8 @@ function found(sim, rng, id, extra) {
   if (wear && opts.cond === undefined) opts.cond = int(rng, wear[0], wear[1]);
   const part = L.partUsed[id];
   if (part && opts.uses === undefined) opts.uses = int(rng, part[0], part[1]);
+  // Found food has been sitting a while already (up to foundAge of its keeping time).
+  if (d.spoil && opts.age === undefined) opts.age = d.spoil * sim.data.files.illness.foundAge * nextFloat(rng);
   if (d.charge && opts.charge === undefined) opts.charge = Math.round(d.charge * (L.torchCharge[0] + (L.torchCharge[1] - L.torchCharge[0]) * nextFloat(rng)));
   else if (d.charge && extra && extra.charge !== undefined) opts.charge = Math.round(d.charge * extra.charge);
   return makeItem(sim, id, opts);
@@ -91,8 +93,9 @@ export function rollLoot(sim, c) {
   const rng = createRng(sim.seedText + ':loot:' + c.id);
   const mult = scarcity(sim);
   const items = [];
-  // Bodies hold 0 to 2 small things; everything else 0 to 5 stacks.
-  const maxRows = c.kind === 'body' ? 2 : 5;
+  // Bodies hold 0 to 2 small things; everything else 0 to 5 stacks (8 when loot is plentiful).
+  const S = L.scarcity;
+  const maxRows = c.kind === 'body' ? 2 : S.maxStacks[sim.opts.loot] ?? S.maxStacks[S.default];
   let kg = 0;
   const add = (inst) => {
     const d = itemDef(sim.data, inst.id), w = d.weight * inst.qty;

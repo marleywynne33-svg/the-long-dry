@@ -8,6 +8,10 @@ import { getContainer, inReach } from './containers.js';
 import { itemDef } from '../entities/items.js';
 import { carryRoomFor, loadInfo } from './inventory.js';
 import { tinTool } from './useitems.js';
+import { waterSource, waterBlocked } from './water.js';
+import { treatBlocked } from './firstaid.js';
+import { bedById, sleepBlocked } from './sleep.js';
+import { pastimeBlocked } from './pastime.js';
 
 /**
  * @typedef {Object} Choice
@@ -73,7 +77,12 @@ export function itemChoices(sim, where, it) {
     if (mine && it.slot) out.push(opt(V.takeOff, true, '', [{ do: 'unequip', uid: it.uid }], { primary: true }));
     else out.push(opt(d.bag ? (d.slot[0] === 'off' ? V.carryBag : V.putOn) : V.wear, reach, W.outOfReach, [{ do: 'equip', uid: it.uid, from }], { primary: mine }));
   }
-  if (d.category === 'medical') out.push(opt(V.use, false, W.treatLater));
+  if (d.category === 'medical' && mine) out.push(medicalChoice(sim, d));
+  if (d.category === 'clothing' && mine) out.push(opt(V.tearRags, !it.slot, W.takeOffFirst, [{ do: 'tear', uid: it.uid }]));
+  if (mine && sim.data.files.treatment.boredomActivity.items.includes(d.id)) {
+    const why = pastimeBlocked(sim, it.uid);
+    out.push(opt(d.id === 'newspaper' ? V.readPaper : V.playCards, !why, W[why], [{ do: 'pastime', uid: it.uid }], { primary: true }));
+  }
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {
     // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
@@ -83,6 +92,18 @@ export function itemChoices(sim, where, it) {
   }
   out.push(opt(V.inspect, true, '', [{ do: 'inspect', where, uid: it.uid }]));
   return { title: d.name + (it.qty > 1 ? ' ×' + it.qty : ''), options: out };
+}
+
+/** A medical item: pills are taken at once; the rest open the health window (H). */
+function medicalChoice(sim, d) {
+  const T = texts(sim), V = T.verbs, W = T.why, M = sim.data.files.treatment;
+  for (const how of ['painkillers', 'antibiotics']) {
+    if (d.id !== M[how].item) continue;
+    const why = treatBlocked(sim, how);
+    return opt(how === 'painkillers' ? V.takePainkillers : V.takeAntibiotics, !why, W[why], [{ do: 'treat', how }], { primary: true });
+  }
+  const hurt = (sim.player.wounds || []).length > 0;
+  return opt(V.firstAid, hurt, W.nothingToTreat, [{ do: 'health' }], { primary: true });
 }
 
 /**
@@ -106,7 +127,41 @@ export function containerChoices(sim, id) {
   }
   const n = c.items.length;
   out.push(opt(V.inspect, true, '', undefined, { say: c.searched ? (n ? T.holds.replace('{n}', String(n)) : W.empty) : T.notSearchedYet }));
+  // A sink has a tap: water too.
+  if (waterSource(sim, id)) out.push(...waterChoices(sim, id).options.map((o) => ({ ...o, primary: false })));
   return { title: title + (c.searched ? ' · ' + T.searchedWord : ''), options: out };
+}
+
+/**
+ * Choices at water: drink, fill an empty bottle, splash yourself (MILESTONE4.md).
+ * @param {any} sim
+ * @param {string} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function waterChoices(sim, id) {
+  const T = texts(sim), V = T.verbs, W = T.why, src = waterSource(sim, id);
+  if (!src) return { title: '', options: [] };
+  const out = [];
+  for (const [kind, label] of [['drinkWater', V.drinkWater], ['fillBottle', V.fillBottle], ['splash', V.splash]]) {
+    if (!src.drink && kind !== 'splash') continue;
+    const why = waterBlocked(sim, src, kind);
+    out.push(opt(label, !why, W[why], [{ do: 'water', id, kind }], { primary: kind === 'drinkWater' }));
+  }
+  if (src.kind === 'creek') out.push(opt(V.inspect, true, '', undefined, { say: T.creekWater }));
+  return { title: src.name, options: out };
+}
+
+/**
+ * Choices at a bed or couch: sleep (greyed with the reason), or look.
+ * @param {any} sim
+ * @param {string} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function bedChoices(sim, id) {
+  const S = sim.data.files.text.sleep, b = bedById(sim, id);
+  if (!b) return { title: '', options: [] };
+  const why = sleepBlocked(sim, id);
+  return { title: b.name, options: [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })] };
 }
 
 /**

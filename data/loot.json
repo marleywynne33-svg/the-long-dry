@@ -1,5 +1,5 @@
 {
-  "_about": "Containers and loot (MILESTONE3.md). kinds: what each furniture or prop container is called and how many kg it holds. Each room type has one table; an entry has a chance (its weight when picking), a quantity range and, optionally, the container kinds or furniture types it can be found in. A container gets 0 to 5 items (count weights below); about 1 in 5 is empty. scarcity multiplies quantities (stochastic rounding). Guarantees are added at every scarcity. Contents are decided on first search from the game seed plus the container id.",
+  "_about": "Containers and loot (MILESTONE3.md). kinds: what each furniture or prop container is called and how many kg it holds. Each room type has one table; an entry has a chance (its weight when picking), a quantity range and, optionally, the container kinds or furniture types it can be found in. A container gets 0 to 5 items (count weights below; up to maxStacks stacks, 8 when plentiful); about 1 in 5 is empty. scarcity multiplies quantities (stochastic rounding). Guarantees are added at every scarcity. Contents are decided on first search from the game seed plus the container id.",
   "reach": 1.6,
   "kinds": {
       "drawer": {
@@ -51,9 +51,9 @@
   "emptyChance": 0.2,
   "countWeights": [0.3, 0.3, 0.2, 0.12, 0.08],
   "body": {"counts": [0.45, 0.35, 0.2], "table": "body"},
-  "scarcity": {"default": "normal", "levels": {"plentiful": 1.5, "normal": 1, "scarce": 0.5}},
+  "scarcity": {"default": "normal", "levels": {"plentiful": 1.5, "normal": 1, "scarce": 0.5}, "maxStacks": {"plentiful": 8, "normal": 5, "scarce": 5}},
   "wear": {"weapon": [35, 100], "tool": [40, 100], "clothing": [40, 100], "container": [50, 100]},
-  "partUsed": {"matches": [6, 20], "lighter": [20, 100], "cigarettes": [3, 20], "duct_tape": [3, 10], "glue": [1, 5], "painkillers": [2, 10], "adhesive_strips": [3, 10], "sewing_kit": [3, 10], "yeast_spread": [3, 10], "instant_coffee": [5, 20], "tea_bags": [5, 20]},
+  "partUsed": {"matches": [6, 20], "lighter": [20, 100], "cigarettes": [3, 20], "duct_tape": [3, 10], "glue": [1, 5], "painkillers": [2, 12], "adhesive_strips": [3, 10], "sewing_kit": [3, 10], "yeast_spread": [3, 10], "instant_coffee": [5, 20], "tea_bags": [5, 20], "antiseptic": [3, 10], "antibiotics": [2, 6], "suture_kit": [1, 3]},
   "torchCharge": [0.2, 1],
   "guarantees": [
       {

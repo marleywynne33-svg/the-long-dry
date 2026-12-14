@@ -43,7 +43,6 @@ const fail = (err) => {
 installErrorPanel(() => versionText, (err) => { state.errors.push(String((err && err.stack) || err)); if (state.game) state.game.loop.stop(); });
 
 const LATER = {
-  health: 'The health screen arrives in Milestone 4.',
   crafting: 'Crafting arrives in Milestone 6.',
   skills: 'Skills arrive in Milestone 6.',
   map: 'The map arrives in Milestone 5.',
@@ -66,8 +65,9 @@ async function main() {
   if (params.mute) audio.forceMute = true;
   const input = new Input(canvas, data.files.controls.bindings);
   const hud = new Hud(uiRoot, data.files);
+  hud.onWake = () => { if (state.game) state.game.command({ do: 'wake' }); };
   const windows = new WindowManager(uiRoot, settings, save);
-  const debug = new DebugPanel(uiRoot, () => state.game);
+  const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
   input.onContext = (x, y) => { if (state.screen === 'game' && !pauseEl) items.rightClick(x, y); };
   let game = null;
@@ -93,7 +93,7 @@ async function main() {
     if (game) game.stop();
     run = { scenario, seed };
     hud.clearLog();
-    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
+    game = new Game(data, { seed, scenario, zombies: params.zombies, loot: params.loot || null, infection: params.infection || null }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     game.onDeath = showDeath;
     state.game = game;
     if (params.placeholders) addPlaceholders(game.renderer, params.placeholders, game.sim.player.x, game.sim.player.y);
@@ -179,6 +179,8 @@ async function main() {
   input.onAction = (action) => {
     if (action === 'menu') {
       // Esc: stop what you are doing first, then close the menu or the top window, then pause.
+      // Asleep: Esc wakes you (unless the game is paused, when it opens the menu as usual).
+      if (state.screen === 'game' && !pauseEl && game && game.sim.player.sleep && !game.paused) { game.command({ do: 'wake' }); return true; }
       if (state.screen === 'game' && !pauseEl && items.escape()) return true;
       if (windows.closeTop()) return true;
       if (pauseEl) { closePause(); return true; }
@@ -195,6 +197,7 @@ async function main() {
     if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (action === 'attack' && items.takeSwallow()) return true;
     if (action === 'inventory') { items.inv.toggle(); return true; }
+    if (action === 'health') { items.health.toggle(); return true; }
     if (LATER[action]) { hud.log(LATER[action]); return true; }
     return false;
   };

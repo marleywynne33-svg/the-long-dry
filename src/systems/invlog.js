@@ -36,8 +36,13 @@ export function attachInventoryLog(sim) {
     say(T.foundSome.replace('{n}', listWords(shown)).replace('{name}', where));
   });
   sim.bus.on('actionsCancelled', (e) => say(T.cancelled[e.cause] || '', e.cause === 'hurt' ? 'warn' : 'info'));
-  sim.bus.on('ate', (e) => say(L[e.finished ? 'ateAll' : 'ate'].replace('{name}', e.name.toLowerCase()) + (e.left ? ' ' + L.left.replace('{name}', name(e.left)) : '')));
-  sim.bus.on('drank', (e) => say(L[e.finished ? 'drankAll' : 'drank'].replace('{name}', e.name.toLowerCase()) + (e.left ? ' ' + L.left.replace('{name}', name(e.left)) : '')));
+  sim.bus.on('ate', (e) => say(L[e.finished ? 'ateAll' : 'ate'].replace('{name}', e.name.toLowerCase()) + (e.fresh === 'rotten' ? ' ' + L.tasteRotten : e.fresh === 'stale' ? ' ' + L.tasteStale : '') + (e.left ? ' ' + L.left.replace('{name}', name(e.left)) : '')));
+  sim.bus.on('drank', (e) => {
+    if (e.id === 'water') { say(L.drankFrom.replace('{name}', e.name.toLowerCase())); return; }
+    say(L[e.finished ? 'drankAll' : 'drank'].replace('{name}', e.name.toLowerCase()) + (e.left ? ' ' + L.left.replace('{name}', name(e.left)) : ''));
+  });
+  sim.bus.on('bottleFilled', (e) => say(L.filled.replace('{name}', e.name.toLowerCase())));
+  sim.bus.on('splashed', () => say(L.splashed));
   sim.bus.on('tinOpened', (e) => say(L.opened.replace('{name}', name(e.id))));
   sim.bus.on('equipped', (e) => say(L[e.slot === 'main' ? 'equipped' : e.slot === 'off' ? 'held' : e.slot === 'belt' ? 'belted' : 'wore'].replace('{name}', e.name.toLowerCase())));
   sim.bus.on('unequipped', (e) => say(L.tookOff.replace('{name}', e.name.toLowerCase())));

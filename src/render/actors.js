@@ -8,6 +8,7 @@ import { makeDrawable, setBox } from './drawable.js';
 import { drawCharacter } from './character.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 import { clearLine } from '../ai/navigate.js';
+import { compassToAngle } from '../world/orient.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -91,7 +92,10 @@ export function playerView(v, sim, alphaT, dt) {
   const w = p.weapon ? c.weapons[p.weapon.type] : null;
   v.weapon = p.weapon ? p.weapon.type : null;
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null; v.weaponHead = w ? w.head || null : null;
-  v.actionKind = 'none'; v.k = 0;
+  v.actionKind = 'none'; v.k = 0; v.lift = 0;
+  bodyLook(v, sim);
+  // Asleep (or died asleep): lying on the bed.
+  if (p.sleep) { sleepingView(v, sim); return; }
   if (p.dead) { v.action = 'dead'; v.k = Math.min(1, (sim.time - p.deadAt) / 0.5); settle(v, sim); return; }
   if (p.down) {
     if (p.standT > 0) { v.action = 'getup'; v.k = 1 - p.standT / c.dragDown.standSeconds; }
@@ -109,6 +113,36 @@ export function playerView(v, sim, alphaT, dt) {
   if (a.t < a.windup) { v.action = 'windup'; v.k = a.t / a.windup; }
   else if (a.t < a.windup + a.active) { v.action = 'strike'; v.k = (a.t - a.windup) / a.active; }
   else { v.action = 'recover'; v.k = Math.min(1, (a.t - a.windup - a.active) / a.recover); }
+}
+
+/** A limp from the worst hurt leg or foot; a hunch when exhausted or very ill (MILESTONE4.md). */
+function bodyLook(v, sim) {
+  const p = sim.player;
+  let limp = 0, side = 0;
+  for (const w of p.wounds || []) {
+    if (!/Leg$|Foot$/.test(w.part)) continue;
+    const k = w.type === 'fracture' ? (w.splinted ? 0.7 : 1) : 0.55;
+    if (k > limp) { limp = k; side = w.part.startsWith('left') ? 0 : 1; }
+  }
+  v.limp = limp; v.limpSide = side;
+  const n = p.needs || {};
+  v.hunch = n.tiredness >= 70 || n.sickness >= 75 ? 1 : n.tiredness >= 50 || n.sickness >= 50 ? 0.45 : 0;
+}
+
+/** Asleep: lying flat along the bed or couch (feet at the foot end), or where you dropped. */
+function sleepingView(v, sim) {
+  const s = sim.player.sleep;
+  v.action = 'sleep'; v.k = 1; v.weapon = null; v.moving = false; v.lieLen = BODY_LEN;
+  const b = s.id && sim.beds ? sim.beds.get(s.id) : null;
+  const f = b ? sim.world.furniture.find((q) => q.id === b.furn) : null;
+  if (!b || !f) { v.lieTarget = undefined; return; }
+  const cx = (b.box[0] + b.box[2]) / 2, cy = (b.box[1] + b.box[3]) / 2;
+  // A bed's front is its foot; a couch is lain along its length.
+  const dir = b.where === 'bed' ? compassToAngle(f.face) : (b.box[2] - b.box[0] >= b.box[3] - b.box[1] ? 0 : Math.PI / 2);
+  v.facing = dir;
+  v.x = cx + Math.cos(dir) * (BODY_LEN / 2 - 0.05);
+  v.y = cy + Math.sin(dir) * (BODY_LEN / 2 - 0.05);
+  v.lift = b.where === 'bed' ? 0.44 : 0.42;
 }
 
 /**
@@ -186,15 +220,18 @@ export function syncZombies(renderer, sim, alphaT, dt) {
  * @returns {void}
  */
 export function placeBody(d, v, r) {
-  const lying = v.action === 'dead' || v.action === 'down' || (v.action === 'getup' && v.k < 0.6) || (v.action === 'fall');
+  const lying = v.action === 'dead' || v.action === 'down' || v.action === 'sleep' || (v.action === 'getup' && v.k < 0.6) || (v.action === 'fall');
   const x = v.x, y = v.y, R = d.rect;
   if (lying) {
     // The body lies back along the way it was facing: from the feet to about 1.7 m behind (less curled up).
     const len = v.lieLen || BODY_LEN;
     const bx = x - Math.cos(v.facing) * len, by = y - Math.sin(v.facing) * len;
-    setBox(d, Math.min(x, bx) - 0.2, Math.min(y, by) - 0.2, 0, Math.max(x, bx) + 0.2, Math.max(y, by) + 0.2, 0.35);
+    // On a bed or couch the sort box sits above the furniture's, so the body is drawn over it.
+    const z0 = v.lift ? 1.05 : 0;
+    setBox(d, Math.min(x, bx) - 0.2, Math.min(y, by) - 0.2, z0, Math.max(x, bx) + 0.2, Math.max(y, by) + 0.2, z0 + 0.35);
     const u0 = (Math.min(x, bx) - Math.max(y, by)) * HW, u1 = (Math.max(x, bx) - Math.min(y, by)) * HW;
-    R[0] = u0 - 30; R[2] = u1 + 30; R[1] = (Math.min(x, bx) + Math.min(y, by)) * HH - 24; R[3] = (Math.max(x, bx) + Math.max(y, by)) * HH + 14;
+    const up = (v.lift || 0) * 32;
+    R[0] = u0 - 30; R[2] = u1 + 30; R[1] = (Math.min(x, bx) + Math.min(y, by)) * HH - 24 - up; R[3] = (Math.max(x, bx) + Math.max(y, by)) * HH + 14 - up;
     return;
   }
   const k = r * 0.7;
