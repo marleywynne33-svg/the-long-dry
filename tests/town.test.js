@@ -50,11 +50,11 @@ test('buildings, rooms, doors, furniture and props are the same things in the sa
   const a = old.world, b = town.world;
   assert.deepEqual(b.buildings.slice(0, a.buildings.length).map((q) => [q.id, q.template, q.x - OX, q.y - OY, q.w, q.h]), a.buildings.map((q) => [q.id, q.template, q.x, q.y, q.w, q.h]));
   assert.deepEqual(b.rooms.slice(0, a.rooms.length).map((r) => [r.id, r.name, r.type, r.outdoor, r.tiles]), a.rooms.map((r) => [r.id, r.name, r.type, r.outdoor, r.tiles]));
-  assert.equal(b.doors.length, a.doors.length);
+  assert.ok(b.doors.length >= a.doors.length);
   a.doors.forEach((d, i) => { const e = b.doors[i]; assert.equal(e.name, d.name); near(e.x - OX, d.x, 'door x'); near(e.y - OY, d.y, 'door y'); assert.equal(e.kind, d.kind); });
-  assert.equal(b.furniture.length, a.furniture.length);
+  assert.ok(b.furniture.length >= a.furniture.length, 'the Pryor furniture comes first, in the same order');
   a.furniture.forEach((f, i) => { const g = b.furniture[i]; assert.equal(g.type, f.type); assert.equal(g.face, f.face); near(g.x - OX, f.x, 'furniture x'); near(g.y - OY, f.y, 'furniture y'); assert.equal(g.id, f.id); });
-  assert.equal(b.props.length, a.props.length, 'the same number of props (scatter included)');
+  assert.ok(b.props.length >= a.props.length, 'the Pryor props (scatter included) come first, in the same order');
   a.props.forEach((p, i) => { const q = b.props[i]; assert.equal(q.type, p.type); near(q.x - OX, p.x, 'prop x'); near(q.y - OY, p.y, 'prop y'); assert.equal(q.variant, p.variant, `prop ${i} (${p.type}) keeps its look`); });
   assert.equal(b.roadLines[0].y - OY, a.roadLines[0].y);
 });
@@ -75,7 +75,7 @@ test('the same containers hold the same loot, and the starting things are where 
 
 test('the Pryor link road meets Carrow Creek Road with a bend outside the block', () => {
   const w = town.world, L = w.levels[0], t = (x, y) => w.terrainTypes[L.terrain[y * 320 + x]].id;
-  assert.equal(t(64, 128), 'dirt'); assert.equal(t(64, 190), 'dirt');
+  assert.equal(t(64, 135), 'dirt'); assert.equal(t(64, 190), 'dirt'); assert.equal(t(64, 127), 'bitumen', 'it meets Main Street'); assert.equal(t(64, 128), 'dirt');
   assert.equal(t(100, 188), 'dirt', 'east along the top of the block');
   assert.equal(t(131, 230), 'dirt', 'south along its east side');
   assert.equal(t(131, 271), 'bitumen', 'joins the sealed road');
@@ -89,7 +89,7 @@ test('the Pryor link road meets Carrow Creek Road with a bend outside the block'
     seen.add(k);
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (x + dx >= 0 && y + dy >= 0 && x + dx < 320 && y + dy < 320) q.push([x + dx, y + dy]);
   }
-  assert.ok(seen.has(128 * 320 + 64), 'the road runs from the Pryor road to y 128');
+  assert.ok(seen.has(135 * 320 + 64), 'the road runs from the Pryor road up to Main Street');
 });
 
 test('chunk helpers: the 5 x 5 window, clipping at the map edge, and the buckets find what is there', async () => {
@@ -161,4 +161,53 @@ test('walking away cancels forcing a door: the door stays locked', async () => {
   stepSim(sim, inp, 1 / 30);
   for (let i = 0; i < 30 * 10; i++) stepSim(sim, emptyInput(), 1 / 30);
   assert.equal(door.locked, true);
+});
+
+test('you can walk from the Pryor place out onto the road and up to Main Street (the old road barriers are hidden)', async () => {
+  const { validateTown, reachableGrid } = await import('../src/world/validate.js');
+  const w = town.world;
+  const g = reachableGrid(w, w.start.x, w.start.y, 0.25);
+  const at = (x, y) => g.reached[Math.round(y / g.step) * g.cols + Math.round(x / g.step)] === 1;
+  assert.ok(at(100, 271.5), 'the Pryor road');
+  assert.ok(at(131, 240), 'the bend'); assert.ok(at(64, 150), 'the link road'); assert.ok(at(160, 124), 'Main Street');
+  const barriers = w.props.filter((p) => p.type === 'barrier' && p.x > 100 && p.x < 108);
+  assert.ok(barriers.length === 8 && barriers.every((p) => p.hidden && p.collide === null), 'the barriers are still in the list (ids unchanged) but no longer there');
+  assert.deepEqual(validateTown(w, 0.25, data.files.loot.reach), []);
+});
+
+test('a mirrored template is the same building flipped: rooms, doors, furniture, roofs and hinges all follow', async () => {
+  const { mirrorTemplate } = await import('../src/world/mirror.js');
+  const furn = data.files.furniture.types;
+  const t = data.buildings.farmhouse_weatherboard;
+  for (const mode of ['x', 'y', 'xy']) {
+    const m = mirrorTemplate(t, mode, furn);
+    const [W, H] = t.size;
+    assert.deepEqual(m.size, t.size);
+    // Mirroring twice gives the original back.
+    const back = mirrorTemplate(m, mode, furn);
+    assert.deepEqual(back.rooms, t.rooms, mode + ' rooms'); assert.deepEqual(back.openings.map((o) => [o.edge, o.at, o.hinge]), t.openings.map((o) => [o.edge, o.at, o.hinge]), mode + ' openings');
+    assert.deepEqual(back.furniture.map((f) => [f.type, f.at, f.face || 'S']), t.furniture.map((f) => [f.type, f.at, f.face || 'S']), mode + ' furniture');
+    assert.deepEqual(back.roofs.map((r) => [r.rect, r.slope]), t.roofs.map((r) => [r.rect, r.slope]), mode + ' roofs');
+    // Tile for tile the rooms cover the same area.
+    const area = (tp) => tp.rooms.map((r) => r.rects.reduce((n, q) => n + q[2] * q[3], 0));
+    assert.deepEqual(area(m), area(t));
+    for (const r of m.rooms) for (const [x, y, w, d] of r.rects) assert.ok(x >= 0 && y >= 0 && x + w <= W && y + d <= H, 'inside the building');
+  }
+  // The farmhouse's front door is on the north edge of the verandah row: flipped north-south it moves to the other end.
+  const my = mirrorTemplate(t, 'y', furn);
+  const front = t.openings.find((o) => o.name === 'Front door'), flipped = my.openings.find((o) => o.name === 'Front door');
+  assert.deepEqual([flipped.at[0], flipped.at[1]], [front.at[0], t.size[1] - front.at[1]]);
+});
+
+test('every mirror of the Pryor farmhouse can be built, and its doors and containers are reachable', async () => {
+  const { buildWorld } = await import('../src/world/mapbuild.js');
+  const { validateWorld, validateTown } = await import('../src/world/validate.js');
+  const { createRng, seedToU32 } = await import('../src/core/random.js');
+  for (const mode of ['x', 'y', 'xy']) {
+    const d2 = structuredClone(data);
+    d2.maps.mirrorcheck = { ...d2.maps.homestead, id: 'mirrorcheck', buildings: [{ template: 'farmhouse_weatherboard', at: [56, 52], id: 'house', mirror: mode }, d2.maps.homestead.buildings[1]] };
+    const w = buildWorld(d2, 'mirrorcheck', seedToU32('m'), createRng('m'));
+    const problems = [...validateWorld(w, 0.25), ...validateTown(w, 0.25, d2.files.loot.reach)].filter((p) => !/Start position|start position/.test(p));
+    assert.deepEqual(problems, [], mode);
+  }
 });

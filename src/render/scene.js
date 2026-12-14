@@ -113,6 +113,7 @@ export function buildScene(world, files, sprites, rc) {
     }));
   }
   for (const p of world.props) {
+    if (p.hidden) continue;
     const kind = p.def.draw, occl = !!p.def.occluder || p.height >= fade.occluderMinHeight;
     const base = 'prop:' + p.type + ':' + p.variant + ':' + p.rot;
     if (kind === 'steps' || kind === 'rubbish') {

@@ -25,7 +25,7 @@ export class FloorCache {
     this.rows = Math.ceil(world.height / this.size);
     this.chunks = new Array(this.cols * this.rows).fill(null);
     this.layers = [...new Set(world.terrainTypes.map((t) => t.layer || 0))].sort((a, b) => a - b);
-    this.shadowCasters = world.props.filter((p) => p.def.shadow);
+    this.shadowCasters = world.props.filter((p) => p.def.shadow && !p.hidden);
     this.bakedThisFrame = 0;
     this.totalBakes = 0;
     this.frame = 0;

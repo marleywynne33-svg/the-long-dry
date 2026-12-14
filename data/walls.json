@@ -1,26 +1,516 @@
 {
   "types": [
-    { "id": "none" },
-    { "id": "weatherboard", "name": "Weatherboard wall", "kind": "wall", "height": 2.7, "thickness": 0.12, "blocksMove": true, "blocksSight": true, "ext": "weatherboard", "int": "vj" },
-    { "id": "plaster", "name": "Inside wall", "kind": "wall", "height": 2.7, "thickness": 0.1, "blocksMove": true, "blocksSight": true, "ext": "vj", "int": "vj" },
-    { "id": "iron", "name": "Iron wall", "kind": "wall", "height": 2.5, "thickness": 0.08, "blocksMove": true, "blocksSight": true, "ext": "iron", "int": "ironInside" },
-    { "id": "fence_rail", "name": "Post-and-rail fence", "kind": "fence", "style": "rail", "height": 1.1, "thickness": 0.1, "blocksMove": true, "blocksSight": false },
-    { "id": "fence_wire", "name": "Wire fence", "kind": "fence", "style": "wire", "height": 1.15, "thickness": 0.06, "blocksMove": true, "blocksSight": false },
-    { "id": "rail_verandah", "name": "Verandah rail", "kind": "fence", "style": "balustrade", "height": 0.9, "thickness": 0.08, "blocksMove": true, "blocksSight": false }
+    {
+      "id": "none"
+    },
+    {
+      "id": "weatherboard",
+      "name": "Weatherboard wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "weatherboard",
+      "int": "vj"
+    },
+    {
+      "id": "plaster",
+      "name": "Inside wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.1,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "vj",
+      "int": "vj"
+    },
+    {
+      "id": "iron",
+      "name": "Iron wall",
+      "kind": "wall",
+      "height": 2.5,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "iron",
+      "int": "ironInside"
+    },
+    {
+      "id": "fence_rail",
+      "name": "Post-and-rail fence",
+      "kind": "fence",
+      "style": "rail",
+      "height": 1.1,
+      "thickness": 0.1,
+      "blocksMove": true,
+      "blocksSight": false
+    },
+    {
+      "id": "fence_wire",
+      "name": "Wire fence",
+      "kind": "fence",
+      "style": "wire",
+      "height": 1.15,
+      "thickness": 0.06,
+      "blocksMove": true,
+      "blocksSight": false
+    },
+    {
+      "id": "rail_verandah",
+      "name": "Verandah rail",
+      "kind": "fence",
+      "style": "balustrade",
+      "height": 0.9,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": false
+    },
+    {
+      "id": "brick_red",
+      "name": "Red brick wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "brick_red",
+      "int": "vj"
+    },
+    {
+      "id": "brick_brown",
+      "name": "Brown brick wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "brick_brown",
+      "int": "vj"
+    },
+    {
+      "id": "brick_cream",
+      "name": "Cream brick wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "brick_cream",
+      "int": "vj"
+    },
+    {
+      "id": "fibro_pale",
+      "name": "Fibro wall",
+      "kind": "wall",
+      "height": 2.6,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "fibro_pale",
+      "int": "vj"
+    },
+    {
+      "id": "fibro_mint",
+      "name": "Painted fibro wall",
+      "kind": "wall",
+      "height": 2.6,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "fibro_mint",
+      "int": "vj"
+    },
+    {
+      "id": "wb_green",
+      "name": "Green weatherboard wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "wb_green",
+      "int": "vj"
+    },
+    {
+      "id": "wb_blue",
+      "name": "Blue weatherboard wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "wb_blue",
+      "int": "vj"
+    },
+    {
+      "id": "wb_white",
+      "name": "White weatherboard wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "wb_white",
+      "int": "vj"
+    },
+    {
+      "id": "wb_yellow",
+      "name": "Yellow weatherboard wall",
+      "kind": "wall",
+      "height": 2.7,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "wb_yellow",
+      "int": "vj"
+    },
+    {
+      "id": "render_white",
+      "name": "White rendered wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "render_white",
+      "int": "vj"
+    },
+    {
+      "id": "render_cream",
+      "name": "Cream rendered wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "render_cream",
+      "int": "vj"
+    },
+    {
+      "id": "shop_brick",
+      "name": "Shopfront brick wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "shop_brick",
+      "int": "vj"
+    },
+    {
+      "id": "block_grey",
+      "name": "Block wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "block_grey",
+      "int": "vj"
+    },
+    {
+      "id": "hall_green",
+      "name": "Green weatherboard hall wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "hall_green",
+      "int": "vj"
+    },
+    {
+      "id": "school_cream",
+      "name": "School weatherboard wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "school_cream",
+      "int": "vj"
+    },
+    {
+      "id": "iron_green",
+      "name": "Green tin wall",
+      "kind": "wall",
+      "height": 2.5,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "iron_green",
+      "int": "vj"
+    },
+    {
+      "id": "iron_cream",
+      "name": "Cream tin wall",
+      "kind": "wall",
+      "height": 2.5,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "iron_cream",
+      "int": "vj"
+    },
+    {
+      "id": "caravan_cream",
+      "name": "Caravan wall",
+      "kind": "wall",
+      "height": 2.2,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "caravan_cream",
+      "int": "vj"
+    },
+    {
+      "id": "caravan_sage",
+      "name": "Caravan wall",
+      "kind": "wall",
+      "height": 2.2,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "caravan_sage",
+      "int": "vj"
+    },
+    {
+      "id": "caravan_sand",
+      "name": "Caravan wall",
+      "kind": "wall",
+      "height": 2.2,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "caravan_sand",
+      "int": "vj"
+    },
+    {
+      "id": "plaster_tall",
+      "name": "Inside wall",
+      "kind": "wall",
+      "height": 3.1,
+      "thickness": 0.1,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "vj",
+      "int": "vj"
+    },
+    {
+      "id": "plaster_low",
+      "name": "Low partition",
+      "kind": "wall",
+      "height": 2.2,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "vj",
+      "int": "vj"
+    },
+    {
+      "id": "fence_picket",
+      "name": "Picket fence",
+      "kind": "fence",
+      "style": "rail",
+      "height": 1,
+      "thickness": 0.08,
+      "blocksMove": true,
+      "blocksSight": false
+    }
   ],
-  "features": ["none", "window", "door", "opening", "gate"],
+  "features": [
+    "none",
+    "window",
+    "door",
+    "opening",
+    "gate"
+  ],
   "materials": {
-    "weatherboard": { "color": "#ddd2b2", "line": "#c2b593", "board": 0.17, "seam": "#5c5446" },
-    "vj": { "color": "#e4dcc6", "line": "#d4cab0", "board": 0, "vgroove": 0.2, "seam": "#6a6250" },
-    "iron": { "color": "#a3acaf", "line": "#8d9699", "rib": 0.15, "seam": "#5d6567" },
-    "ironInside": { "color": "#959ea1", "line": "#858e91", "rib": 0.15, "seam": "#5d6567" }
+    "weatherboard": {
+      "color": "#ddd2b2",
+      "line": "#c2b593",
+      "board": 0.17,
+      "seam": "#5c5446"
+    },
+    "vj": {
+      "color": "#e4dcc6",
+      "line": "#d4cab0",
+      "board": 0,
+      "vgroove": 0.2,
+      "seam": "#6a6250"
+    },
+    "iron": {
+      "color": "#a3acaf",
+      "line": "#8d9699",
+      "rib": 0.15,
+      "seam": "#5d6567"
+    },
+    "ironInside": {
+      "color": "#959ea1",
+      "line": "#858e91",
+      "rib": 0.15,
+      "seam": "#5d6567"
+    },
+    "brick_red": {
+      "color": "#a35a47",
+      "line": "#8c4a3a",
+      "board": 0.075,
+      "seam": "#4a2a22"
+    },
+    "brick_brown": {
+      "color": "#8d6448",
+      "line": "#775239",
+      "board": 0.075,
+      "seam": "#3f2c20"
+    },
+    "brick_cream": {
+      "color": "#cdb98f",
+      "line": "#b8a47b",
+      "board": 0.075,
+      "seam": "#5a4d36"
+    },
+    "fibro_pale": {
+      "color": "#e2d8bc",
+      "line": "#cdc3a4",
+      "board": 0,
+      "vgroove": 0.6,
+      "seam": "#6a6250"
+    },
+    "fibro_mint": {
+      "color": "#b9cdb4",
+      "line": "#a3b79e",
+      "board": 0,
+      "vgroove": 0.6,
+      "seam": "#5a6650"
+    },
+    "wb_green": {
+      "color": "#a7b896",
+      "line": "#90a17f",
+      "board": 0.17,
+      "seam": "#4f5a44"
+    },
+    "wb_blue": {
+      "color": "#a2b6c0",
+      "line": "#8aa0ab",
+      "board": 0.17,
+      "seam": "#4a5a62"
+    },
+    "wb_white": {
+      "color": "#ebe6d6",
+      "line": "#d5cfbc",
+      "board": 0.17,
+      "seam": "#5c5446"
+    },
+    "wb_yellow": {
+      "color": "#e1d092",
+      "line": "#cbba7c",
+      "board": 0.17,
+      "seam": "#5c5436"
+    },
+    "render_white": {
+      "color": "#e7e3d6",
+      "line": "#d3cebd",
+      "board": 0,
+      "seam": "#6a6454"
+    },
+    "render_cream": {
+      "color": "#e4d8b0",
+      "line": "#cfc399",
+      "board": 0,
+      "seam": "#6a6246"
+    },
+    "shop_brick": {
+      "color": "#a8624a",
+      "line": "#8e5039",
+      "board": 0.075,
+      "seam": "#4a2a22"
+    },
+    "block_grey": {
+      "color": "#b5b8b2",
+      "line": "#9fa29c",
+      "board": 0.2,
+      "seam": "#555853"
+    },
+    "hall_green": {
+      "color": "#a9b79a",
+      "line": "#93a184",
+      "board": 0.17,
+      "seam": "#4a5440"
+    },
+    "school_cream": {
+      "color": "#dccfa3",
+      "line": "#c7ba8d",
+      "board": 0.17,
+      "seam": "#5a5036"
+    },
+    "iron_green": {
+      "color": "#8fa48e",
+      "line": "#7b907a",
+      "rib": 0.15,
+      "seam": "#4a5a49"
+    },
+    "iron_cream": {
+      "color": "#d8d1b4",
+      "line": "#c2bb9e",
+      "rib": 0.15,
+      "seam": "#6a6550"
+    },
+    "caravan_cream": {
+      "color": "#efe8d4",
+      "line": "#dcd5c0",
+      "board": 0,
+      "seam": "#7a7360"
+    },
+    "caravan_sage": {
+      "color": "#d3dccb",
+      "line": "#bfc9b6",
+      "board": 0,
+      "seam": "#6a7262"
+    },
+    "caravan_sand": {
+      "color": "#e6d4a8",
+      "line": "#d1bf95",
+      "board": 0,
+      "seam": "#6a5f42"
+    }
   },
   "fenceStyles": {
-    "rail": { "post": "#6b4a2e", "rail": "#7a5534", "postEvery": 1, "rails": [0.45, 0.95] },
-    "wire": { "post": "#55524d", "wire": "#8f8a80", "postEvery": 3, "wires": [0.35, 0.65, 0.95] },
-    "balustrade": { "post": "#e8e1cf", "rail": "#e8e1cf", "postEvery": 1, "rails": [0.85], "balusters": 0.18 }
+    "rail": {
+      "post": "#6b4a2e",
+      "rail": "#7a5534",
+      "postEvery": 1,
+      "rails": [
+        0.45,
+        0.95
+      ]
+    },
+    "wire": {
+      "post": "#55524d",
+      "wire": "#8f8a80",
+      "postEvery": 3,
+      "wires": [
+        0.35,
+        0.65,
+        0.95
+      ]
+    },
+    "balustrade": {
+      "post": "#e8e1cf",
+      "rail": "#e8e1cf",
+      "postEvery": 1,
+      "rails": [
+        0.85
+      ],
+      "balusters": 0.18
+    }
   },
-  "openingHeights": { "door": 2.1, "windowSill": 0.95, "windowHead": 2.0, "gate": 1.1 },
+  "openingHeights": {
+    "door": 2.1,
+    "windowSill": 0.95,
+    "windowHead": 2,
+    "gate": 1.1
+  },
   "frameWidth": 0.08,
   "colors": {
     "frame": "#efe8d5",
@@ -33,6 +523,17 @@
     "gate": "#7a5534",
     "outline": "#2b2620"
   },
-  "door": { "swingSeconds": 0.28, "panelThickness": 0.05, "clearance": 0.02 },
-  "barriers": { "_about": "Health of things zombies bash through (MILESTONE2.md).", "interiorDoor": 60, "exteriorDoor": 120, "gate": 80, "window": 30, "shakeSeconds": 0.2 }
+  "door": {
+    "swingSeconds": 0.28,
+    "panelThickness": 0.05,
+    "clearance": 0.02
+  },
+  "barriers": {
+    "_about": "Health of things zombies bash through (MILESTONE2.md).",
+    "interiorDoor": 60,
+    "exteriorDoor": 120,
+    "gate": 80,
+    "window": 30,
+    "shakeSeconds": 0.2
+  }
 }

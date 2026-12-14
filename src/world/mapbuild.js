@@ -5,6 +5,7 @@
 import { createWorld, ensureLevel, tileIndex, inBounds, edgeIndexN, edgeIndexW } from './world.js';
 import { layFence, placeOpening } from './fences.js';
 import { stampBuilding } from './templates.js';
+import { mirrorTemplate } from './mirror.js';
 import { placeProp, placeFurniture } from './objects.js';
 import { buildColliders } from './colliders.js';
 import { compassToAngle } from './orient.js';
@@ -136,8 +137,11 @@ function stampMap(w, data, map, ox, oy, defs, rng) {
     const t = data.buildings[b.template];
     if (!t) throw new Error('Map "' + map.id + '" uses unknown building "' + b.template + '".');
     // A map entry may recolour a template: wall (an exterior wall type) and roof (a colour), and `sign` (text).
-    const tt = b.wall || b.roof ? { ...t, exteriorWall: b.wall || t.exteriorWall, roofs: (t.roofs || []).map((r) => (b.roof && r.recolour !== false ? { ...r, color: b.roof } : r)) } : t;
-    stampBuilding(w, tt, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
+    let tt = b.mirror ? mirrorTemplate(t, b.mirror, defs.furniture) : t;
+    if (b.wall || b.roof) tt = { ...tt, exteriorWall: b.wall || tt.exteriorWall, roofs: (tt.roofs || []).map((r) => (b.roof && r.recolour !== false ? { ...r, color: b.roof } : r)) };
+    const built = stampBuilding(w, tt, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
+    // `lock: ["Back door"]` locks that building's doors with those names (the map decides which are locked).
+    for (const name of b.lock || []) for (const d of w.doors) if (d.building === built.index && d.name === name) d.locked = true;
   }
   for (const fence of map.fences || []) {
     layFence(w, fence.type, fence.path.map(([x, y]) => [x + ox, y + oy]), 0);
@@ -192,6 +196,14 @@ export function buildWorld(data, mapId, seed, rng) {
     w.origin = [ox, oy];
     stampMap(w, data, sub, ox, oy, defs, rng);
     w.origin = [0, 0];
+    // Props a block lists under `hide` stay in the list (so every later id is unchanged) but stop colliding
+    // and are not drawn: the old map's road barriers, which sealed the Pryor place in, are opened this way.
+    for (const h of blk.hide || []) {
+      for (const p of w.props) {
+        if (p.type !== h.type || p.x < ox + h.rect[0] || p.x > ox + h.rect[2] || p.y < oy + h.rect[1] || p.y > oy + h.rect[3]) continue;
+        p.hidden = true; p.collide = null;
+      }
+    }
     w.blocks.push({ id: blk.id || blk.map, map: blk.map, name: sub.name, title: blk.title || sub.name, x: ox, y: oy, w: bw, h: bh });
   }
   stampMap(w, data, map, 0, 0, defs, rng);

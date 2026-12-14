@@ -30,7 +30,23 @@
   },
   "buildings": [
     "data/buildings/farmhouse_weatherboard.json",
-    "data/buildings/shed_iron.json"
+    "data/buildings/shed_iron.json",
+    "data/buildings/foodmart.json",
+    "data/buildings/house_a.json",
+    "data/buildings/house_b.json",
+    "data/buildings/house_c.json",
+    "data/buildings/house_d.json",
+    "data/buildings/house_e.json",
+    "data/buildings/house_f.json",
+    "data/buildings/pub.json",
+    "data/buildings/servo.json",
+    "data/buildings/chemist.json",
+    "data/buildings/clinic.json",
+    "data/buildings/police.json",
+    "data/buildings/hardware.json",
+    "data/buildings/hall.json",
+    "data/buildings/school.json",
+    "data/buildings/rural.json"
   ],
   "maps": [
     "data/maps/homestead.json",

@@ -14,19 +14,22 @@ function shelf(name, len, h, frame, board, fill, palette, container, seed, extra
   const r = lcg(seed);
   const parts = [box(0.04, 0.12, 0, len - 0.04, 0.88, 0.1, frame), box(0.04, 0.12, 0.1, len - 0.04, 0.2, h, frame), box(0.04, 0.12, 0.1, 0.1, 0.88, h, frame), box(len - 0.1, 0.12, 0.1, len - 0.04, 0.88, h, frame)];
   const rows = Math.max(3, Math.round(h / 0.42));
-  const decals = [];
   for (let k = 0; k < rows; k++) {
     const z0 = 0.18 + k * ((h - 0.3) / rows);
-    parts.push(box(0.1, 0.12, z0 - 0.04, len - 0.1, 0.88, z0, board));
-    // Products stand in a row along the front (south) face.
+    // Each row of products is painted with the board it stands on, so the boards above never cover it.
+    const decals = [];
     let a = 0.14;
     while (a < len - 0.2) {
       const wdt = r.range(0.1, 0.24), ht = r.range(0.18, 0.3);
-      if (r() < fill) decals.push(faceRect('front', a, z0 + 0.01, Math.min(len - 0.13, a + wdt), z0 + ht, r.pick(palette)));
+      if (r() < fill) {
+        // On both long faces, so the stock shows from the camera whichever way the shelf is turned.
+        const col = r.pick(palette), a1 = Math.min(len - 0.13, a + wdt);
+        decals.push(faceRect('front', a, z0 + 0.01, a1, z0 + ht, col), faceRect('back', a, z0 + 0.01, a1, z0 + ht, col));
+      }
       a += wdt + 0.03;
     }
+    parts.push(box(0.1, 0.12, z0 - 0.04, len - 0.1, 0.88, z0, board, decals));
   }
-  parts[0].decals = decals;
   return recipe(name, [len, 1], parts, { container, collide: [0.04, 0.1, len - 0.04, 0.9], ...extra });
 }
 T.shop_shelf = shelf('Shop shelves', 2, 1.7, '#4a4f53', '#8c9296', 0.92, STOCK, 'aisle', 'shop_shelf', { emptyVariant: 'shop_shelf_bare' });
