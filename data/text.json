@@ -659,7 +659,8 @@
         "stress": "You wake in a panic.",
         "boredom": "You wake restless.",
         "pain": "Pain wakes you.",
-        "sickness": "You wake shaking and ill."
+        "sickness": "You wake shaking and ill.",
+        "fumes": "You wake with a pounding head. Something is wrong with the air."
       },
       "weak": "You wake cold and weak. Something is wrong."
     },

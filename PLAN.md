@@ -260,7 +260,7 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Build tab with ghost placement; seven structures; built edges block movement, sight and paths; saved as changes
 
 ### F. Power and water fail
-- [ ] Seeded failure days, radio warnings, tanks with volume, storms, rain collectors, campfire boiling, generator and fuel, hand pump
+- [x] Seeded failure days, radio warnings, tanks with volume, storms, rain collectors, campfire boiling, generator and fuel, hand pump
 
 ### G. Pressure
 - [ ] Lit windows and campfires draw zombies at night; nightly passers-by from existing zombies; wake-ups with direction; death summary additions

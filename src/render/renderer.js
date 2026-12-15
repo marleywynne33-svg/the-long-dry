@@ -6,6 +6,7 @@
 import { createCamera, updateCamera, viewRect, snapCamera } from './camera.js';
 import { SpriteBank } from './sprites.js';
 import { drawTraps } from './trapdraw.js';
+import { drawFlames, drawLeads, drawGloom, drawRain, fireLights } from './firedraw.js';
 import { drawGhost } from './ghostdraw.js';
 import { FloorCache } from './floor.js';
 import { buildScene, addFurniture, rebuildEdges } from './scene.js';
@@ -181,6 +182,7 @@ export class Renderer {
     drawGround(ctx, this.fx, sim, rc);
     drawDrips(ctx, this.fx);
     drawTraps(ctx, sim, view);
+    drawLeads(ctx, sim, view);
     dimOutsideView(ctx, sim, px, py, pv.facing, view);
     syncZombies(this, sim, alphaT, dt);
     if (!p.sleep) this.shadow(ctx, cam, px, py, 1);
@@ -233,10 +235,14 @@ export class Renderer {
 
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawProjectiles(ctx, sim, this.icons, cam.scale);
+    drawFlames(ctx, sim, view, this.time);
     if (this.ghost) drawGhost(ctx, this.ghost);
     const lit = darkness > 0.01 ? torchBrightness(sim, this.time) : 0;
     const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing), strength: lit } : null;
-    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const storm = drawGloom(ctx, sim, this.canvas.width, this.canvas.height);
+    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside, darkness > 0.01 ? fireLights(sim, this.files.utilities.campfire, this.time) : null);
+    drawRain(ctx, storm, this.time, this.canvas.width, this.canvas.height, this.dpr);
     if (this.throwAim) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       drawThrowAim(ctx, sim, this.throwAim, px, py, cam.scale);

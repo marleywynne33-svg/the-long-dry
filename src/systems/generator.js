@@ -162,9 +162,9 @@ export function tickGenerators(sim) {
     const before = u.fumes;
     u.fumes += 1;
     if (before < G.fumeWarnMinutes && u.fumes >= G.fumeWarnMinutes) {
-      sim.bus.emit('message', { text: T.fumesWarn, tone: 'warn' });
+      // Asleep, the waking line says it; awake, the warning does.
+      if (!wake(sim, 'need', 'fumes')) sim.bus.emit('message', { text: T.fumesWarn, tone: 'warn' });
       sim.bus.emit('fumesWarned', {});
-      wake(sim, 'need', 'fumes');
     }
     if (u.fumes >= G.fumeKillMinutes) loseCondition(sim, 1000, 'fumes');
   } else if (u.fumes > 0) u.fumes = Math.max(0, u.fumes - G.fumeRecover);

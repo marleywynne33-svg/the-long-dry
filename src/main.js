@@ -28,6 +28,7 @@ import { ensureFresh } from './ui/fresh.js';
 import { BUILD } from './core/build.js';
 import { ItemUI } from './ui/itemui.js';
 import { MapScreen } from './ui/mapscreen.js';
+import { utilityLoop } from './audio/utilities.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -337,7 +338,9 @@ async function main() {
     if (game) {
       const sim = game.sim, p = sim.player;
       const dark = 1 - daylight(hourOfDay(sim.clock), data.files.time);
-      audio.update(dark, playerPlace(sim.world, p.x, p.y).inside >= 0, state.screen === 'game' && !game.paused);
+      const inside = playerPlace(sim.world, p.x, p.y).inside >= 0, playing = state.screen === 'game' && !game.paused;
+      audio.update(dark, inside, playing);
+      utilityLoop(audio, sim, playing, inside);
     }
   }
 

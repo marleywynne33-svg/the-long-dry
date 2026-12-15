@@ -468,3 +468,23 @@ which a graphics card does far faster.
   - A rebuild of the collision index after each build costs about 2 ms in the town (measured), so nothing hitches.
   - The Build tab fits at 1024x600 (bottom 547 of 600). Built things look the same after a save and load (checked in two pictures).
   - The rain collector and the campfire are placed here with their water and fire records; what they do (filling in rain, boiling) is Phase F.
+- Milestone 6, Phase F (done): power and water fail, storms, fire, generator, fuel.
+  - `data/utilities.json` holds every number. `src/systems/schedule.js` (failure days and the storm calendar, pure functions of the world seed),
+    `utilities.js` (state in `sim.util`, one tick a game minute, which buildings have power), `weather.js`, `radio.js`, `fire.js`, `generator.js`,
+    `fuelpump.js`, `utilactions.js` and `utilchoices.js` (the jobs and the menus), `src/render/firedraw.js` (flames, exhaust, the lead, gloom and
+    rain), `src/audio/utilities.js` (rain, thunder, engine, crackle).
+  - Decision: failure days are rolled from the world seed with a stateless hash, never from the game's random stream, so loot and zombies are
+    exactly what they were. The water goes on a day from 3 to 15 and the power from 5 to 20, each at an hour from 08:00 to 20:00 (so you see it).
+    A 0.5.0 save rolls them from its seed too, but always after the day it is already on.
+  - Decision: `building.wired` is what a building has (a template with power), `building.power` is what it has now (mains on, or a running
+    generator connected to it). Lights, window glow and fridges all read `power`, so one switch does all three.
+  - Decision: a fridge keeps food five times longer only while it has power. Things first found in a fridge after the mains failed have aged a fifth
+    as fast only up to the failure (a generator keeping a never-opened fridge cold is not counted back in time).
+  - Decision: a fuel can now holds 5 L (it was 20; the item is migrated), a generator comes with an empty tank, and its `uses` is the litres in it.
+    The servo's tanks hold 200 L under the forecourt; every fill draws them down. With the power off the same pumps work by hand (14 s, 12 m noise).
+  - Decision: a storm lasts 1.5 to 3 hours from 12:00 to 19:00 and fills a collector at 8 to 14 L an hour; the first is on a seeded day from 5 to 10, then
+    about a day in six. It dulls every noise to 70%, darkens the sky a little and draws rain. Tanks are not filled by rain (only collectors).
+  - Decision: a campfire is lit as it is built, burns 180 minutes, takes 90 more a plank (6 hours at most), and needs a lighter or matches to relight.
+  - Decision: the generator is part of `sim.built` (a record with its fuel, switch and connection), so it is saved and restored in order like a crate.
+  - Guarantees added at the end of the list: a generator (empty) in the hardware shop's tool shelving, 4 full cans at the servo (two drums/crates),
+    1 full can in a drum in every farm shed.

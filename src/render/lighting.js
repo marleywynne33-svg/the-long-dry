@@ -103,9 +103,10 @@ export class Lighting {
    * @param {{x:number, y:number, torch?: any}} player interpolated position, and the torch beam
    *   ({cone, beam} polygons in world px and its strength 0..1) when it is on
    * @param {number} inside building the player is inside (its roof is off, so its rooms show), or -1
+   * @param {{x:number, y:number, r:number}[]|null} [fires] lit campfires: warm round lights of radius r metres
    * @returns {void}
    */
-  draw(ctx, cam, darkness, dusk, player, inside) {
+  draw(ctx, cam, darkness, dusk, player, inside, fires = null) {
     const c = this.cfg;
     const W = cam.viewW * cam.dpr, H = cam.viewH * cam.dpr;
     if (dusk > 0.01) {
@@ -151,6 +152,7 @@ export class Lighting {
     }
     const pg = c.playerGlow;
     this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
+    if (fires) for (const f of fires) this.glow(g, f.x, f.y, 0.4, f.r, pg.bands);
     const tc = player.torch, T = this.torchCfg;
     if (tc && T) {
       // The torch: the whole view cone lit a little, the beam in the middle lit well.
@@ -174,6 +176,15 @@ export class Lighting {
     if (tc && T) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       this.poly(ctx, tc.beam, rgba(T.warm, T.warmAlpha * darkness * tc.strength));
+    }
+    if (fires && fires.length) {
+      const Rf = fires[0].r * HW * SQ2, fg = this.warm(ctx, 2, Rf * 0.8, '#ffb25a', pg.warmAlpha * 1.3 * darkness);
+      for (const f of fires) {
+        const fu = (f.x - f.y) * HW, fv = (f.x + f.y) * HH - 0.4 * ZP, k = f.r / fires[0].r;
+        ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + fu * cam.scale, cam.ty + fv * cam.scale);
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.ellipse(0, 0, Rf * k, Rf * k * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
     const R2 = c.windowSpill.radius * HW * SQ2;
     const wg = this.warm(ctx, 1, R2, c.roomLight.warm, c.windowSpill.warmAlpha * darkness);
