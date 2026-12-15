@@ -319,7 +319,7 @@ export async function dayPlan(bot, S, day, lastDay) {
   bot.tendFn = async () => tend(bot, S);
   let s = await bot.status();
   await bot.note(`--- day ${day}: condition ${s.condition.toFixed(0)}, blood ${s.blood.toFixed(0)}, thirst ${s.needs.thirst.toFixed(0)}, hunger ${s.needs.hunger.toFixed(0)}, tiredness ${s.needs.tiredness.toFixed(0)}; ${s.foodItems} food items, tank ${s.tank.toFixed(0)} L, ${s.planksUp} planks up`);
-  if (day === 1) {
+  if (day === 1 && !bot.resumed) {
     await openHallDoors(bot, S);
     await lootBuilding(bot, S, 'house', HOUSE_ORDER);
     await dressAndArm(bot, S);
@@ -338,6 +338,11 @@ export async function dayPlan(bot, S, day, lastDay) {
     await dropJunk(bot, S);
     // One room to hold: the main bedroom. Its wardrobe, dresser and bedsides make planks.
     await dismantleFor(bot, S, 14, ROOM_FURNITURE);
+    // A real save, so a later run can carry on from here (F6, then reopen with Continue).
+    await S.page.keyboard.press('F6'); await S.sleep(1500);
+    await bot.note('saved the game (F6)');
+  }
+  if (day === 1) {
     await fillBottles(bot, S);
     await feed(bot, S, { force: true });
     await bot.go(65.2, 252.6);

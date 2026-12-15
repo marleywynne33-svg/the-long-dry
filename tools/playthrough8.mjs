@@ -17,7 +17,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const seed = process.argv[2] || 'week-run';
 const lastDay = Number(process.argv[3]) || 8;
 const server = await startServer(6900 + (process.pid % 90));
-const browser = await chromium.launch();
+const profile = process.env.WEEK_PROFILE || '/tmp/week8-profile';
+const resume = process.env.WEEK_RESUME === '1';
+const browser = await chromium.launchPersistentContext(profile, { viewport: { width: 1600, height: 900 } });
 const results = [];
 const S = new Session(server.address().port, results, ROOT);
 S.shot = async (name) => S.page.screenshot({ path: `${ROOT}/shots/play8_${name}.png` });
@@ -25,7 +27,12 @@ const bot = new Bot(S);
 const t0 = Date.now();
 
 await S.open(browser, `seed=${seed}`);
-await S.newGameFromMenu({ slot: 1, permadeath: true });
+if (resume) {
+  // Carry on from the save the last run made after the furniture work (a real Continue from the menu).
+  await S.page.click('[data-menu="continue"]'); await S.sleep(2500);
+  await S.ev(() => window.__longdry.game.setPaused(false));
+  bot.resumed = true; bot.tracking = true;
+} else await S.newGameFromMenu({ slot: 1, permadeath: true });
 await S.ev(() => { const c = window.__longdry.game.renderer.camera; c.zoom = c.targetZoom = 1.4; });
 const start = await bot.status();
 console.log(`The week starts on day ${start.day} at ${start.clock}: pack ${start.food.join(',') || 'nothing'}, tank ${start.tank} L`);
