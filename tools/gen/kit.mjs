@@ -255,31 +255,39 @@ Tpl.prototype.furnishRoom = function furnishRoom(id, items) {
   const r = this.t.rooms.find((q) => q.id === id);
   const inRoom = (x, y, w, d) => { for (let j = y; j < y + d; j++) for (let i = x; i < x + w; i++) if (this.tileRoom(i, j) !== id) return false; return true; };
   let placed = 0, wanted = 0;
+  /** Try one type against one wall; place it at the first free spot and say whether it went in. */
+  const tryPlace = (it, type, wall) => {
+    const face = it.face || AWAY[wall];
+    const [fw, fd] = footprint(type, Array.isArray(face) ? face[0] : face);
+    const cands = [];
+    for (const [rx, ry, rw, rd] of r.rects) {
+      const mx = rx + rw / 2, my = ry + rd / 2;
+      for (let y = ry; y <= ry + rd - fd; y++) {
+        for (let x = rx; x <= rx + rw - fw; x++) {
+          if (wall === 'N' && y !== ry) continue;
+          if (wall === 'S' && y !== ry + rd - fd) continue;
+          if (wall === 'W' && x !== rx) continue;
+          if (wall === 'E' && x !== rx + rw - fw) continue;
+          const score = wall === 'C' ? Math.hypot(x + fw / 2 - mx, y + fd / 2 - my) : (wall === 'N' || wall === 'S' ? x : y) * (it.reverse ? -1 : 1);
+          cands.push([score, x, y]);
+        }
+      }
+    }
+    cands.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
+    const hit = cands.find(([, x, y]) => inRoom(x, y, fw, fd) && this.canClaim(x, y, fw, fd));
+    if (!hit) return false;
+    this.furn(type, hit[1], hit[2], face);
+    return true;
+  };
+  // An item may list `walls` to try in turn and `alt` types to fall back on (a single bed where a double will not fit),
+  // so the things a room must have (a fridge, a stove, a bed, a bath) are not lost to a tight layout.
   for (const it of items) {
     for (let k = 0; k < (it.n || 1); k++) {
       wanted++;
-      const face = it.face || AWAY[it.wall || 'C'];
-      const [fw, fd] = footprint(it.type, Array.isArray(face) ? face[0] : face);
-      const cands = [];
-      for (const [rx, ry, rw, rd] of r.rects) {
-        const mx = rx + rw / 2, my = ry + rd / 2;
-        for (let y = ry; y <= ry + rd - fd; y++) {
-          for (let x = rx; x <= rx + rw - fw; x++) {
-            const wall = it.wall || 'C';
-            if (wall === 'N' && y !== ry) continue;
-            if (wall === 'S' && y !== ry + rd - fd) continue;
-            if (wall === 'W' && x !== rx) continue;
-            if (wall === 'E' && x !== rx + rw - fw) continue;
-            const score = wall === 'C' ? Math.hypot(x + fw / 2 - mx, y + fd / 2 - my) : (wall === 'N' || wall === 'S' ? x : y) * (it.reverse ? -1 : 1);
-            cands.push([score, x, y]);
-          }
-        }
-      }
-      cands.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
-      const hit = cands.find(([, x, y]) => inRoom(x, y, fw, fd) && this.canClaim(x, y, fw, fd));
-      if (!hit) continue;
-      this.furn(it.type, hit[1], hit[2], face);
-      placed++;
+      const walls = it.walls || [it.wall || 'C'];
+      let done = false;
+      for (const type of [it.type, ...(it.alt || [])]) { for (const wall of walls) { if (tryPlace(it, type, wall)) { done = true; break; } } if (done) break; }
+      if (done) placed++;
     }
   }
   if (placed < wanted) (this.warnings = this.warnings || []).push(id + ': placed ' + placed + ' of ' + wanted);

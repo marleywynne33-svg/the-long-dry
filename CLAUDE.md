@@ -18,6 +18,11 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Visual check: `node tools/shots.mjs [scenario ...]` drives the real game in headless Chromium
   (pre-installed Playwright) at 1600x900, saves PNGs to `shots/` and fails on console errors.
 - Side by side with a reference: `node tools/compare.mjs shots/<file>.png reference/<file>.png out.png`.
+- Milestone 5: `node tools/playthrough5.mjs` (nine play-throughs: walk Pryor to Main Street, search the supermarket,
+  crowbar a locked door, save and reopen the browser, export and import, permadeath on and off, the map, every kind of
+  building), `node tools/m5shots.mjs` (pictures beside references 18, 19, 20), `node tools/perf5.mjs [frames hitch load memory]`,
+  `node tools/checktown.mjs [map] [seed]` (lints a map), `node tools/gen/all.mjs` (rewrites furniture, walls, buildings,
+  `data/maps/carrow.json` and the loot tables from the generators in `tools/gen`; the JSON is what the game reads).
 - Play-throughs: `node tools/playthrough.mjs` (Milestone 2), `node tools/playthrough3.mjs` (Milestone 3,
   about 15 minutes) and `node tools/playthrough4.mjs` (Milestone 4, about 4 minutes);
   `node tools/m3shots.mjs` (references 09, 10, 12), `node tools/m4shots.mjs` (14, 15, 16); `node tools/lootreport.mjs`.
@@ -40,6 +45,8 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - `src/save`: settings in localStorage (`settings.js`); game saves (Milestone 5: `snapshot.js`, `format.js`,
   `saves.js`, `autosave.js`, `store.js`, `idbstore.js`, see ARCHITECTURE.md, Saving). `src/debug`: overlay and panel.
 - `src/world/chunks.js`: the 32 x 32 chunk grid, the 5 x 5 simulation window and per-chunk buckets.
+- Milestone 5 also: `src/ai/lod.js` (dormant zombies), `src/systems/{explore,spawntown}.js`, `src/world/{mirror,names}.js`,
+  `src/render/mapdraw.js`, `src/ui/{mapscreen,mainmenu,menupanels}.js`, `src/debug/worldtools.js`, `tools/gen/*.mjs`.
 - `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
 - `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.
 - `reference/`: concept images. Direction only, never loaded by the game.

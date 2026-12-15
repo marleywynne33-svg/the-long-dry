@@ -6,11 +6,12 @@
 import { Tpl } from './kit.mjs';
 
 export const SPEC = {
-  kitchen: [{ type: 'counter', wall: 'N', n: 2 }, { type: 'counter_sink', wall: 'N' }, { type: 'stove', wall: 'N' }, { type: 'fridge', wall: 'N' }, { type: 'pantry', wall: 'E' }, { type: 'dining_table', wall: 'C' }, { type: 'chair', wall: 'C', n: 3, face: ['S', 'E', 'W'] }],
+  // The things a kitchen, bedroom and bathroom must have come first and may try every wall.
+  kitchen: [{ type: 'counter_sink', walls: ['N', 'E', 'W', 'S'] }, { type: 'stove', walls: ['N', 'E', 'W', 'S'] }, { type: 'fridge', walls: ['N', 'E', 'W', 'S'] }, { type: 'counter', walls: ['N', 'E', 'W', 'S'], n: 2 }, { type: 'pantry', walls: ['E', 'W', 'S', 'N'] }, { type: 'dining_table', wall: 'C' }, { type: 'chair', wall: 'C', n: 3, face: ['S', 'E', 'W'] }],
   lounge: [{ type: 'tv_unit', wall: 'N' }, { type: 'couch_3', wall: 'S' }, { type: 'coffee_table', wall: 'C' }, { type: 'armchair', wall: 'W' }, { type: 'bookshelf', wall: 'E' }],
-  bed_main: [{ type: 'bed_double', wall: 'N' }, { type: 'wardrobe', wall: 'W' }, { type: 'bedside', wall: 'N' }, { type: 'dresser', wall: 'S' }],
-  bed_small: [{ type: 'bed_single', wall: 'N' }, { type: 'bedside', wall: 'N' }, { type: 'wardrobe', wall: 'E' }],
-  bath: [{ type: 'bath', wall: 'N' }, { type: 'toilet', wall: 'E' }, { type: 'vanity', wall: 'W' }, { type: 'washing_machine', wall: 'S' }],
+  bed_main: [{ type: 'bed_double', walls: ['N', 'S', 'W', 'E'], alt: ['bed_single'] }, { type: 'wardrobe', walls: ['W', 'E', 'S', 'N'] }, { type: 'bedside', wall: 'N' }, { type: 'dresser', wall: 'S' }],
+  bed_small: [{ type: 'bed_single', walls: ['N', 'S', 'W', 'E'] }, { type: 'bedside', wall: 'N' }, { type: 'wardrobe', walls: ['E', 'W', 'S', 'N'] }],
+  bath: [{ type: 'bath', walls: ['N', 'S', 'E', 'W'] }, { type: 'toilet', walls: ['E', 'W', 'S', 'N'] }, { type: 'vanity', walls: ['W', 'E', 'S', 'N'] }, { type: 'washing_machine', walls: ['S', 'N', 'E', 'W'] }],
   hall: [{ type: 'hall_table', wall: 'W' }],
 };
 // id, name, type, floor, preset

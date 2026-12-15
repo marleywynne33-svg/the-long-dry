@@ -133,7 +133,7 @@ export function farms(add) {
     t.room('canteen', 'Canteen', 'clubrooms', 'lino', [[10, 0, 6, 6]]);
     t.room('change', 'Change rooms', 'clubrooms', 'tiles', [[0, 6, 10, 3]]);
     t.room('toilets', 'Toilets', 'bathroom', 'tiles', [[10, 6, 6, 3]]);
-    t.door('N', 4, 6, 'Front door'); t.door('N', 5, 6, 'Front door'); t.door('N', 14, 0, 'Back door', { locked: true });
+    t.door('W', 0, 3, 'Front door'); t.door('N', 14, 0, 'Back door', { locked: true });
     t.connect('club', 'canteen', 'Canteen door'); t.connect('club', 'change', 'Change room door'); t.connect('canteen', 'toilets', 'Toilets door');
     t.autoWindows('club', { every: 2 }); t.autoWindows('canteen', { every: 2 });
     t.keepDoors();

@@ -240,31 +240,47 @@
  ],
  "furniture": [
   {
-   "type": "counter",
+   "type": "counter_sink",
    "at": [
     0,
     0
    ]
   },
   {
-   "type": "counter",
+   "type": "stove",
    "at": [
     2,
     0
    ]
   },
   {
-   "type": "counter_sink",
+   "type": "fridge",
    "at": [
     3,
     0
    ]
   },
   {
-   "type": "pantry",
+   "type": "counter",
    "at": [
     3,
     1
+   ],
+   "face": "W"
+  },
+  {
+   "type": "counter",
+   "at": [
+    3,
+    3
+   ],
+   "face": "W"
+  },
+  {
+   "type": "pantry",
+   "at": [
+    3,
+    4
    ],
    "face": "W"
   },
@@ -350,6 +366,14 @@
    "face": "W"
   },
   {
+   "type": "bed_double",
+   "at": [
+    0,
+    7
+   ],
+   "face": "N"
+  },
+  {
    "type": "wardrobe",
    "at": [
     0,
@@ -365,20 +389,20 @@
    ]
   },
   {
-   "type": "dresser",
-   "at": [
-    0,
-    8
-   ],
-   "face": "N"
-  },
-  {
    "type": "hall_table",
    "at": [
     3,
     5
    ],
    "face": "E"
+  },
+  {
+   "type": "bath",
+   "at": [
+    6,
+    6
+   ],
+   "face": "N"
   },
   {
    "type": "toilet",
@@ -391,18 +415,10 @@
   {
    "type": "vanity",
    "at": [
-    6,
+    8,
     6
    ],
-   "face": "E"
-  },
-  {
-   "type": "washing_machine",
-   "at": [
-    7,
-    6
-   ],
-   "face": "N"
+   "face": "W"
   },
   {
    "type": "bed_single",
@@ -410,6 +426,14 @@
     8,
     7
    ]
+  },
+  {
+   "type": "wardrobe",
+   "at": [
+    6,
+    8
+   ],
+   "face": "N"
   }
  ],
  "optional": [

@@ -31,6 +31,8 @@ export class Game {
     this.id = opts.id || 'game-' + (opts.seed || 'x') + '-' + Date.now().toString(36);
     /** True once this game has written its own save into its slot. */
     this.owns = !!opts.owns;
+    /** The save number this game last wrote or loaded (src/save/saves.js uses it to notice another tab saving the same game). */
+    this.saveSeq = opts.saveSeq;
     this.sim = opts.sim || createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || (opts.mapId === 'homestead' ? 'start' : 'new_town'), zombies: opts.zombies ?? null, loot: opts.loot || null, infection: opts.infection || null, mapId: opts.mapId || undefined });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];

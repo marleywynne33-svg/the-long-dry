@@ -102,3 +102,30 @@ test('food ages from the start of the game, not from the first search (a powered
     first.forEach((a, k) => assert.ok(Math.abs(later[k] - a - 50 * rate) < 1e-6, `${c.id}: ${later[k]} - ${a} should be ${50 * rate}`));
   }
 });
+
+test('every house has what the brief lists: a kitchen with bench, sink, stove, fridge, table and chairs; a lounge; a bath and toilet; a bed', () => {
+  const w = town.world;
+  for (const b of w.buildings.filter((q) => /^house_\d+$/.test(q.id) || /^[a-z]+_house$/.test(q.id) || q.id === 'house')) {
+    const here = w.furniture.filter((f) => f.building === b.index).map((f) => f.type);
+    const has = (...types) => types.every((t) => here.includes(t));
+    assert.ok(has('counter_sink', 'stove', 'fridge', 'dining_table', 'chair') && (here.includes('counter') || b.id === 'house'), b.id + ' kitchen: ' + here.filter((t) => /counter|sink|stove|fridge|table|chair/.test(t)).join(' '));
+    assert.ok(has('couch_3', 'coffee_table', 'tv_unit'), b.id + ' lounge');
+    assert.ok(has('bath', 'toilet'), b.id + ' bathroom');
+    assert.ok(here.some((t) => /^bed_/.test(t)) && has('wardrobe'), b.id + ' bedroom');
+  }
+});
+
+test('every building has at least one door that is not locked, so it can be entered without a crowbar', () => {
+  const w = town.world;
+  for (const b of w.buildings) {
+    const doors = w.doors.filter((d) => d.kind === 'door' && d.x >= b.x && d.x <= b.x + b.w && d.y >= b.y && d.y <= b.y + b.h);
+    const outside = doors.filter((d) => {
+      const tx = d.side === 'N' ? d.x : d.x - 1, ty = d.side === 'N' ? d.y - 1 : d.y;
+      const a = w.levels[0].room[ty * w.width + tx], c = w.levels[0].room[d.y * w.width + d.x];
+      const inA = a >= 0 && !w.rooms[a].outdoor, inC = c >= 0 && !w.rooms[c].outdoor;
+      return inA !== inC;
+    });
+    if (!outside.length) continue;
+    assert.ok(outside.some((d) => !d.locked), b.id + ' has only locked doors to the outside');
+  }
+});

@@ -55,7 +55,7 @@ export async function openIdbStore() {
       return run('readwrite', (os) => {
         const cur = os.get(key);
         cur.onsuccess = () => {
-          if (rotate) { if (cur.result) os.put({ ...cur.result, key: backupKey }); } else os.delete(backupKey);
+          if (rotate === 'keep') { /* the current record is damaged: leave the backup alone */ } else if (rotate) { if (cur.result) os.put({ ...cur.result, key: backupKey }); } else os.delete(backupKey);
           os.put({ ...record, key });
         };
       });

@@ -167,4 +167,42 @@ Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player
   doors and windows by their changing fields; the world itself is never saved.
 - Add a format: bump `FORMAT`, add `MIGRATIONS[old]`, generate a new fixture with `tools/make-save-fixture.mjs`
   and keep every old one.
+- Format 2 (the map screen) adds `explored`, `known`, `markers` and `nextMarker`; `MIGRATIONS[1]` gives an
+  older game nothing explored. `tests/fixtures/save_v2.json` is a real town save kept for the next migration.
+
+## The town (Milestone 5)
+
+```
+ data/maps/carrow.json  ◄── tools/gen/*.mjs (recipes, walls, houses, shops, farms, town, outskirts, loot)
+   320 x 320 m, 32 x 32 m chunks;  blocks: the Pryor place (the homestead map) stamped at (0,192) first
+   buildings[]: template + at + id + mirror + wall + roof colour + lock   districts[]: zombie quotas   streets[]
+ world/mapbuild.js  buildWorld(): blocks, then terrain, buildings (world/templates.js, mirror.js), fences, props, scatter
+ world/chunks.js    chunkIdAt, windowAround, buildChunkIndex (furniture/props/doors/buildings per chunk)
+```
+
+- Buildings are data (`data/buildings/*.json`, written by `tools/gen/*.mjs`; edit the JSON freely): rooms, doors, windows,
+  furniture, optional clutter that the seed decides, roofs. `mirror: "x" | "y" | "xy"` flips one; `wall` and `roof`
+  recolour it; `lock: ["Back door"]` locks doors by name. Rooms carry a type, and a type picks a loot table (`data/loot.json`
+  `roomTables`). Furniture recipes (`data/furniture.json`) can name an `emptyVariant`: a shelf or fridge that has been
+  searched empty is drawn with it (`renderer.rc.bare`).
+- Locked doors: `door.locked`; a crowbar forces one in 8 s with a 12 m noise (`systems/actions.js` `force`). Saved with the doors.
+- Loot is rolled the first time a container is searched, from the seed and the container id, so search order changes
+  nothing. Food in it has been ageing since the game began (`hoursSinceStart` in `systems/loot.js`; a powered fridge five times
+  slower). Guarantees can name a building and room, or a `share` of buildings chosen from the seed ("a can opener in 60% of the houses").
+- Zombies (`systems/spawntown.js`): the quotas in `districts` are shared out in proportion when `?zombies=N` is given.
+  `ai/lod.js` keeps a zombie dormant when it is more than 8 m outside the 5 x 5 chunks round the player: it keeps its place,
+  drifts a few steps now and then (collision applies) and has no senses or route finding; waking one makes it idle where it
+  stands. The tier is saved with the zombie (`dormant`, `homeX`, `homeY`, `district`).
+- Rendering a big map: ground chunks bake at most one missing chunk a frame and one ahead of the view; wall pieces that look
+  alike share one picture (`edgeSpriteKey` in `render/scene.js`); `Renderer.warmAhead` bakes a few pictures a frame just
+  outside the view.
+
+## The map screen (Milestone 5)
+
+- `systems/explore.js` keeps `sim.explored` (a byte per 2 m cell), `sim.known` (buildings you have been close to) and
+  `sim.markers`; `stepExplore` runs every 5th step. `render/mapdraw.js` draws them (`MapView`): the world is turned 45 degrees
+  so up on the map is the way W walks you (north-west); the compass shows north up and to the right, like the log's
+  compass words (`systems/vision.js`). `ui/mapscreen.js` is the window (M); `world/names.js` says what each building is called.
+- Menus: `ui/mainmenu.js` (Continue, New game, Load, Import, Settings) builds the panels in `ui/menupanels.js`; the pause menu
+  gains Save and Save and quit.
 

@@ -61,3 +61,22 @@ each notes where it would fit.
 - **A first-aid skill** that makes treatments quicker and stitches neater. Fits Milestone 6 (skills).
 - **Painkillers that dull you a little** (actions slower), so they are a choice. Balance; any time.
 
+## From Milestone 5
+
+- **Street names on the map and in the log** ("on Wattle Street", "heard from Kurrajong Street"), and house numbers, so a
+  note on the map can say where. Small; the street list is already in the map data.
+- **Light switches and a power cut** that spoils the fridges once the power goes (food already ages from the start of the game).
+  Fits Milestone 7 (the long haul).
+- **Zombies that were somewhere**: the ones indoors at the start remembered as a shopkeeper at the till or a child at the school.
+  Cosmetic; Milestone 10.
+- **A tidy-up of dormant zombies**: they drift only a few steps; a slow "day shift" that moves the crowd between districts
+  would make the town feel alive on a second visit. Fits Milestone 7 or 9.
+- **Fences and gates for the town yards**, and a letterbox with the family name on it, so houses read as someone's.
+  The farms have them already. Small; Milestone 10.
+- **Chimneys and satellite dishes** on the house roofs, and a water tank on the school. Cosmetic.
+- **Show where you have searched** on the map (a small tick on a building once everything inside is searched).
+  Small; fits Milestone 8.
+- **Several players' worth of slots with names** ("Dad's game"), and exporting every slot at once. Small; Milestone 10.
+- **A real image for the school, hall, servo and farm shed interiors** (reference 25 never arrived); the layouts follow the
+  brief's table and can be tuned when the picture turns up.
+

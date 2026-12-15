@@ -15,11 +15,14 @@ import { loadPanel, newGamePanel, importPanel } from './menupanels.js';
 export async function buildMainMenu(files, d) {
   const { saves, say, T } = d, M = files.text.menus;
   const usable = (s) => s.status === 'ok' || s.status === 'backup';
-  const hasSave = (await saves.slots()).some(usable);
+  // If the browser will not let the game keep saves, the menu still comes up (with every slot empty) and says so.
+  let trouble = null;
+  const slotList = async () => { try { return await saves.slots(); } catch (e) { trouble = e; return [1, 2, 3].map((slot) => ({ slot, status: 'empty' })); } };
+  const hasSave = (await slotList()).some(usable);
   /** @type {HTMLElement} */
   const el = mainMenu(files, {
     hasSave,
-    onContinue: async () => { const n = await saves.newestSlot(); if (n && !(await d.loadSlot(n))) flash(T.bothDamaged); },
+    onContinue: async () => { const n = await saves.newestSlot().catch(() => null); if (n) await d.loadSlot(n); },
     onNew: () => openNew(),
     onLoad: () => openLoad(),
     onImport: () => openImport(),
@@ -51,28 +54,29 @@ export async function buildMainMenu(files, d) {
     } catch (e) { flash(e && e.kind === 'empty' ? T.noSaveToLoad : e && e.kind === 'damaged' ? T.bothDamaged : say(e && e.kind, e)); }
   }
   async function openLoad() {
-    const draw = async () => show(loadPanel(await saves.slots(), M, {
+    const draw = async () => show(loadPanel(await slotList(), M, {
       onClose: close,
       onLoad: (n) => d.loadSlot(n).then((ok) => { if (!ok) flash(T.bothDamaged); }),
       onExport: exportSlot,
       onDelete: async (n) => {
         try { await saves.remove(n); } catch (e) { flash(say(e && e.kind, e)); }
         await draw();
-        if (!(await saves.slots()).some(usable)) { const c = el.querySelector('[data-menu="continue"]'); if (c) c.remove(); }
+        if (!(await slotList()).some(usable)) { const c = el.querySelector('[data-menu="continue"]'); if (c) c.remove(); }
       },
     }));
     await draw();
   }
   async function openNew() {
-    show(newGamePanel(await saves.slots(), M, files.saves.newGame, { onClose: close, onStart: d.start }));
+    show(newGamePanel(await slotList(), M, files.saves.newGame, { onClose: close, onStart: d.start }));
   }
   async function openImport() {
-    show(importPanel(await saves.slots(), M, {
+    show(importPanel(await slotList(), M, {
       onClose: close,
       onFile: async (text, slot) => {
         try { await saves.importText(text, slot); await openImport(); flash(M.importDone.replace('{slot}', String(slot))); } catch (e) { flash(importMessage(e)); }
       },
     }));
   }
+  if (trouble) setTimeout(() => flash(say(trouble.kind, trouble)), 0);
   return el;
 }

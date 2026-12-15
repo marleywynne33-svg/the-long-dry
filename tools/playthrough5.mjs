@@ -10,6 +10,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 import { Session, chromium } from './pt5lib.mjs';
@@ -188,9 +189,15 @@ if (want(7)) {
   await S.page.waitForSelector('.death-screen', { timeout: 20000 });
   const slotAfter = await slotsNow();
   await S.shot('7_permadeath_off_death');
+  // Try again would replace the saved game in this slot: it asks first, and Back leaves the save alone.
+  const focusedOnLoad = await S.ev(() => /Load last save/.test(document.activeElement && document.activeElement.textContent));
+  await S.page.locator('.death-buttons button', { hasText: 'Try again' }).click(); await S.sleep(500);
+  const asked = await S.page.locator('.death-note', { hasText: 'still holds your last save' }).count();
+  const slotMid = await slotsNow();
+  await S.page.locator('.death-buttons button', { hasText: 'Back' }).click(); await S.sleep(600);
   await S.page.locator('.death-buttons button', { hasText: 'Load last save' }).click(); await S.sleep(2200);
   const b = await simState();
-  S.record(7, 'permadeath off: die and load', same(a, viaF9, ['x', 'y', 'tick', 'minutes']) && Math.hypot(moved.x - a.x, moved.y - a.y) > 1 && slotAfter.find((s) => s[0] === 3)[1] === 'ok' && same(a, b, ['x', 'y', 'tick', 'minutes', 'zombies']), `F9 took me back from y ${moved.y.toFixed(1)} to ${viaF9.y.toFixed(1)} (saved at ${a.y.toFixed(1)}); the save survived my death (${slotAfter.find((s) => s[0] === 3)[1]}); "Load last save" put me at ${b.x.toFixed(2)},${b.y.toFixed(2)}, tick ${b.tick}`);
+  S.record(7, 'permadeath off: die and load', same(a, viaF9, ['x', 'y', 'tick', 'minutes']) && Math.hypot(moved.x - a.x, moved.y - a.y) > 1 && slotAfter.find((s) => s[0] === 3)[1] === 'ok' && same(a, b, ['x', 'y', 'tick', 'minutes', 'zombies']) && focusedOnLoad && asked === 1 && slotMid.find((s) => s[0] === 3)[1] === 'ok', `Load last save had the focus: ${focusedOnLoad}; Try again asked before replacing the save: ${asked === 1}; F9 took me back from y ${moved.y.toFixed(1)} to ${viaF9.y.toFixed(1)} (saved at ${a.y.toFixed(1)}); the save survived my death (${slotAfter.find((s) => s[0] === 3)[1]}); "Load last save" put me at ${b.x.toFixed(2)},${b.y.toFixed(2)}, tick ${b.tick}`);
   await ctx.close();
 }
 
@@ -252,6 +259,9 @@ if (want(9)) {
     await S.shot('9_' + name);
     if (spot.indoors && spot.building === id) inside++;
   }
+  // Each picture beside its reference (21 outside, 22 houses, 23 shops, 24 services; 25 never arrived).
+  const refs = { pub: '24_service_interiors', supermarket: '23_shop_interiors', hardware: '23_shop_interiors', chemist: '24_service_interiors', clinic: '24_service_interiors', police: '24_service_interiors', house: '22_house_interiors', house_south: '22_house_interiors', servo: '24_service_interiors', farm_store: '23_shop_interiors' };
+  for (const [name, ref] of Object.entries(refs)) execFileSync('node', [path.join(ROOT, 'tools/compare.mjs'), path.join(ROOT, 'shots', `play5_9_${name}.png`), path.join(ROOT, 'reference', ref + '.png'), path.join(ROOT, 'shots', `compare_building_${name}.png`), name, ref]);
   S.record(9, 'go into one of each kind of building', !missing.length && inside === kinds.length, `${inside} of ${kinds.length} places entered and photographed${missing.length ? '; no such building: ' + missing.join(', ') : ''} (shots/play5_9_*.png)`);
 }
 

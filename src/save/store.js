@@ -3,8 +3,9 @@
  * in-memory one (tests, and a browser that has no IndexedDB) and idbstore.js (the real one).
  *   available()                      true if saves can be kept at all
  *   get(key)                         a record, or null
- *   commit(key, backupKey, record, rotate)  in ONE step: if rotate (the default), copy what is at key to backupKey;
- *                                    if not (a different game takes the slot) drop the old backup instead;
+ *   commit(key, backupKey, record, rotate)  in ONE step: if rotate is true (the default), copy what is at key to backupKey;
+ *                                    if 'keep' (what is at key is damaged) leave the backup alone;
+ *                                    if false (a different game takes the slot) drop the old backup instead;
  *                                    then put record at key. If anything fails nothing changes
  *   remove(keys)                     delete records
  * Failures are SaveError('full' | 'denied' | 'write' | 'unavailable').
@@ -32,7 +33,7 @@ export function createMemoryStore(opts = {}) {
       if (store.opts.unavailable) throw new SaveError('unavailable', 'unavailable');
       if (store.opts.failWrites) throw new SaveError(store.opts.failWrites === 'full' ? 'full' : 'write', store.opts.failWrites);
       const next = new Map(rows);
-      if (rotate) { if (next.has(key)) next.set(backupKey, next.get(key)); } else next.delete(backupKey);
+      if (rotate === 'keep') { /* the damaged current record is replaced; the backup stays as it is */ } else if (rotate) { if (next.has(key)) next.set(backupKey, next.get(key)); } else next.delete(backupKey);
       next.set(key, structuredClone(record));
       let bytes = 0;
       for (const r of next.values()) bytes += r.text ? r.text.length : 0;

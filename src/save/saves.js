@@ -11,11 +11,22 @@
 import { createSim } from '../systems/sim.js';
 import { snapshotSim, restoreSim } from './snapshot.js';
 import { FORMAT, GAME_ID, SaveError, packRecord, openRecord, validatePayload } from './format.js';
+import { checksum } from './encode.js';
 import { conditionWord } from '../systems/condition.js';
 import { summaryPlace } from '../systems/places.js';
 import { dayNumber, formatClock } from '../core/time.js';
 
 export const SLOTS = 3;
+
+/**
+ * A fingerprint of the town's fixed layout (every door and window, every building), kept in a save's header.
+ * A save is only put back onto a town with the same fingerprint.
+ * @param {any} w world
+ * @returns {string}
+ */
+export function worldSignature(w) {
+  return checksum(JSON.stringify([w.doors.map((d) => [d.x, d.y, d.side, d.name, d.kind]), w.windows.map((x) => [x.x, x.y, x.side]), w.buildings.map((b) => [b.id, b.x, b.y, b.w, b.h])]));
+}
 const key = (slot) => 'slot' + slot;
 const backupKey = (slot) => 'slot' + slot + '.backup';
 
@@ -70,6 +81,7 @@ export class SaveManager {
   metaFor(sim, game) {
     const c = sim.clock;
     return {
+      world: worldSignature(sim.world),
       gameId: game.id || 'game-' + sim.seedText, seed: sim.seedText, mapId: sim.world.mapId, permadeath: !!game.permadeath, gameVersion: this.data.files.version.version,
       opts: { loot: sim.opts.loot || null, infection: sim.opts.infection || null },
       summary: { day: dayNumber(c), clock: formatClock(c), place: summaryPlace(sim), condition: conditionWord(sim).word, kills: sim.stats.kills },
@@ -90,12 +102,18 @@ export class SaveManager {
       if (!Number.isInteger(slot) || slot < 1 || slot > SLOTS) throw new SaveError('write', 'No such slot.');
       // The snapshot is taken now, in one go, so it is one moment of the game even if the write takes a while.
       const payload = { format: FORMAT, meta: this.metaFor(sim, game), state: snapshotSim(sim) };
-      const rec = packRecord(payload, this.now());
-      // The save it replaces becomes the backup only if it is the same game (a different game taking
-      // the slot must not leave its predecessor behind as a backup that could be loaded by mistake).
       const cur = await this.store.get(key(slot));
       const same = !cur || (cur.meta && cur.meta.gameId === payload.meta.gameId);
-      await this.store.commit(key(slot), backupKey(slot), rec, same);
+      const curOk = !!cur && (() => { try { openRecord(cur); return true; } catch { return false; } })();
+      // Another tab has saved this game since this one loaded or saved it: saving here would wipe that progress.
+      if (cur && same && curOk && game.saveSeq !== undefined && (cur.meta.seq || 0) !== game.saveSeq) throw new SaveError('conflict', 'conflict');
+      payload.meta.seq = Math.max((cur && cur.meta && cur.meta.seq) || 0, game.saveSeq || 0) + 1;
+      const rec = packRecord(payload, this.now());
+      // The save it replaces becomes the backup only if it is the same game (a different game taking the slot
+      // must not leave its predecessor behind as a backup that could be loaded by mistake) and only if it is
+      // whole (a damaged one must not push the good backup out).
+      await this.store.commit(key(slot), backupKey(slot), rec, !cur ? true : !same ? false : curOk ? true : 'keep');
+      game.saveSeq = payload.meta.seq;
       return { bytes: rec.bytes, savedAt: rec.savedAt };
     };
     const p = this.chain.then(run, run);
@@ -111,8 +129,12 @@ export class SaveManager {
     let sim;
     try {
       sim = createSim(this.data, { seed: m.seed, mapId: m.mapId, zombies: 0, loot: m.opts ? m.opts.loot : null, infection: m.opts ? m.opts.infection : null });
+      // A game saved against a different town (a later version moved a door) is not loaded onto this one: that
+      // would put locks and damage on the wrong doors. It is left in the slot, and can still be exported.
+      if (m.world && m.world !== worldSignature(sim.world)) throw new SaveError('version', 'version');
       restoreSim(sim, payload.state);
     } catch (e) {
+      if (e instanceof SaveError && e.kind === 'version') throw e;
       throw new SaveError('damaged', 'damaged: ' + (e && e.message));
     }
     return { sim, meta: m };
@@ -136,6 +158,7 @@ export class SaveManager {
    * @returns {Promise<{sim:any, meta:any, usedBackup:boolean}>}
    */
   async load(slot) {
+    await this.chain;
     const [cur, back] = await Promise.all([this.store.get(key(slot)), this.store.get(backupKey(slot))]);
     if (!cur && !back) throw new SaveError('empty', 'empty');
     let first = null;
@@ -145,7 +168,7 @@ export class SaveManager {
     if (back) {
       try { return { ...this.build(back), usedBackup: true }; } catch (e) { first = first || e; }
     }
-    throw first instanceof SaveError && first.kind === 'map' ? first : new SaveError('damaged', 'damaged');
+    throw first instanceof SaveError && (first.kind === 'map' || first.kind === 'version') ? first : new SaveError('damaged', 'damaged');
   }
 
   /**

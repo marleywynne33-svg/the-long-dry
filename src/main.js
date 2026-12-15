@@ -154,7 +154,7 @@ async function main() {
     autosaver.loading = true;
     try {
       const r = await saves.load(slot);
-      makeGame(NEW_GAME, true, r.meta.seed, { sim: r.sim, slot, permadeath: r.meta.permadeath, id: r.meta.gameId, owns: true });
+      makeGame(NEW_GAME, true, r.meta.seed, { sim: r.sim, slot, permadeath: r.meta.permadeath, id: r.meta.gameId, owns: true, saveSeq: r.meta.seq, loot: r.meta.opts && r.meta.opts.loot, infection: r.meta.opts && r.meta.opts.infection });
       if (menuEl) { menuEl.remove(); menuEl = null; }
       startPlaying(false);
       hud.log(T.loaded);
@@ -220,13 +220,29 @@ async function main() {
     const fresh = run.scenario === NEW_GAME;
     // A new game keeps its slot and its permadeath choice when you try again.
     const keep = fresh && game.slot != null ? { slot: game.slot, permadeath: game.permadeath, ...lastChoice } : {};
-    const again = (seed) => () => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed, keep); startPlaying(fresh); if (fresh && keep.slot != null) autosaver.save('start', true); };
+    const dead = game;
+    const go = (seed) => { if (deathEl) { deathEl.remove(); deathEl = null; } makeGame(run.scenario, fresh, seed, keep); startPlaying(fresh); if (fresh && keep.slot != null) autosaver.save('start', true); };
+    // With permadeath off the slot may still hold your last save, and a new game in it would replace that save:
+    // ask first. (With permadeath on the save is already gone.)
+    const again = (seed) => async () => {
+      const row = deathEl && deathEl.querySelector('.death-buttons');
+      let holds = false;
+      if (fresh && !dead.permadeath && dead.slot != null) {
+        try { const s = (await saves.slots()).find((x) => x.slot === dead.slot); holds = !!s && s.status !== 'empty'; } catch { holds = false; }
+      }
+      if (!holds || !row) { go(seed); return; }
+      const M = data.files.text.menus;
+      row.replaceChildren(
+        Object.assign(document.createElement('p'), { className: 'death-note', textContent: M.deathReplace.replace('{slot}', String(dead.slot)) }),
+        Object.assign(document.createElement('button'), { className: 'btn btn-big', textContent: M.ngReplaceYes, onclick: () => go(seed) }),
+        Object.assign(document.createElement('button'), { className: 'btn btn-big', textContent: M.ngBack, onclick: () => { if (deathEl) { deathEl.remove(); deathEl = null; } showDeath(); } }));
+      const b = row.querySelector('button:last-child'); if (b) /** @type {HTMLElement} */ (b).focus({ preventScroll: true });
+    };
     deathEl = deathScreen(data.files.text.death, deathSummary(game.sim), {
       onAgain: again(run.seed), onNewSeed: () => again(freshSeed())(), onMenu: () => showMenu(),
     });
     uiRoot.appendChild(deathEl);
-    // With permadeath off, a game in a slot can go back to its last save.
-    const dead = game;
+    // With permadeath off, a game in a slot can go back to its last save (and that button is the one with the focus).
     if (!dead.permadeath && dead.slot != null) {
       saves.slots().then((list) => {
         const s = list.find((x) => x.slot === dead.slot);
@@ -236,7 +252,8 @@ async function main() {
         b.className = 'btn btn-big'; b.textContent = T.loadLast;
         b.addEventListener('click', () => { if (deathEl) { deathEl.remove(); deathEl = null; } loadSlot(dead.slot); });
         row.insertBefore(b, row.firstChild);
-      });
+        b.focus({ preventScroll: true });
+      }).catch(() => {});
     }
     const first = deathEl.querySelector('button');
     if (first) /** @type {HTMLElement} */ (first).focus({ preventScroll: true });
@@ -256,7 +273,7 @@ async function main() {
       } : null,
       onSettings: openSettings,
       onControls: openControls,
-      onQuit: () => { closePause(); showMenu(); },
+      onQuit: async () => { closePause(); if (keptInSlot && !game.sim.player.dead) await autosaver.save('manual', true); showMenu(); },
     }, data.files.text.menus);
     uiRoot.appendChild(pauseEl);
   };

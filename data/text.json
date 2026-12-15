@@ -580,7 +580,9 @@
     "full": "Your browser has no room left for saves. Free up some space, or export this game to a file, then save again.",
     "write": "That save did not work ({why}). Your earlier save is untouched.",
     "incognito": "Games played in a Private or Incognito window are not kept when it closes.",
-    "loadLast": "Load last save"
+    "loadLast": "Load last save",
+    "conflict": "This game has been saved from another tab since you opened it, so this save was not made. Close the other tab, or load the slot again.",
+    "version": "That save was made with a different version of the town, so this version cannot load it. It is still in the slot: you can export it."
   },
   "menus": {
     "continue": "Continue",
@@ -629,6 +631,7 @@
     "pauseSaveQuit": "Save and quit to menu",
     "saveQuitFailed": "The save did not work, so the game has not been closed.",
     "storageNote": "Games are kept in this browser. A private or Incognito window forgets them when it closes.",
-    "importReplace": "Slot {slot} already holds a game. Importing into it replaces that game."
+    "importReplace": "Slot {slot} already holds a game. Importing into it replaces that game.",
+    "deathReplace": "Slot {slot} still holds your last save. Starting again there replaces it."
   }
 }

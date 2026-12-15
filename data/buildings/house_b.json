@@ -302,38 +302,46 @@
    "face": "W"
   },
   {
-   "type": "counter",
+   "type": "counter_sink",
    "at": [
     6,
     0
    ]
   },
   {
-   "type": "counter",
+   "type": "stove",
    "at": [
     7,
     0
    ]
   },
   {
-   "type": "counter_sink",
+   "type": "fridge",
    "at": [
     9,
     0
    ]
   },
   {
-   "type": "stove",
+   "type": "counter",
    "at": [
     10,
     0
    ]
   },
   {
-   "type": "pantry",
+   "type": "counter",
    "at": [
     10,
     1
+   ],
+   "face": "W"
+  },
+  {
+   "type": "pantry",
+   "at": [
+    10,
+    2
    ],
    "face": "W"
   },
@@ -462,6 +470,14 @@
     10,
     7
    ]
+  },
+  {
+   "type": "wardrobe",
+   "at": [
+    7,
+    8
+   ],
+   "face": "N"
   }
  ],
  "optional": [

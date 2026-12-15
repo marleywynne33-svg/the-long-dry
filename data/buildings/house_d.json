@@ -294,35 +294,35 @@
    "face": "W"
   },
   {
-   "type": "counter",
+   "type": "counter_sink",
    "at": [
     5,
     0
    ]
   },
   {
-   "type": "counter",
+   "type": "stove",
    "at": [
     6,
     0
    ]
   },
   {
-   "type": "counter_sink",
+   "type": "fridge",
    "at": [
     8,
     0
    ]
   },
   {
-   "type": "stove",
+   "type": "counter",
    "at": [
     9,
     0
    ]
   },
   {
-   "type": "fridge",
+   "type": "counter",
    "at": [
     10,
     0

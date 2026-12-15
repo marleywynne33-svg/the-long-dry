@@ -102,3 +102,22 @@ test('the debug damaged-save tool leaves the newest save unreadable and the back
   assert.equal(r.usedBackup, true);
   assert.equal(r.sim.tick, sim.tick);
 });
+
+import { compassWord } from '../src/systems/vision.js';
+import { COMPASS_ON_MAP, mapDirection } from '../src/render/mapdraw.js';
+import { screenToWorldDir } from '../src/systems/control.js';
+
+test('the map is turned so up is the way W walks you, and its compass agrees with the words in the log', () => {
+  // The four named directions land where the compass draws them.
+  for (const [word, [sx, sy]] of Object.entries(COMPASS_ON_MAP)) {
+    const dir = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] }[word];
+    assert.equal(compassWord(dir[0], dir[1]), word);
+    const [mx, my] = mapDirection(dir[0], dir[1]);
+    assert.ok(Math.sign(mx) === Math.sign(sx) && Math.sign(my) === Math.sign(sy), word + ' points ' + [mx, my] + ' on the map');
+  }
+  // Pressing W moves you up the screen; on the map, up is the same way: north-west, straight up.
+  const w = screenToWorldDir(0, -1);
+  const [mx, my] = mapDirection(w.x, w.y);
+  assert.ok(Math.abs(mx) < 1e-9 && my < 0, 'W walks you up the map: ' + [mx, my]);
+  assert.equal(compassWord(w.x, w.y), 'north-west');
+});

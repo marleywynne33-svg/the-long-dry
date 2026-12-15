@@ -25,7 +25,7 @@ export const MIGRATIONS = {
 /** Something wrong with a save, with a kind for the interface to act on. */
 export class SaveError extends Error {
   /**
-   * @param {'unavailable'|'denied'|'full'|'write'|'damaged'|'badFile'|'newer'|'map'|'empty'} kind
+   * @param {'unavailable'|'denied'|'full'|'write'|'damaged'|'badFile'|'newer'|'map'|'empty'|'conflict'|'version'} kind
    * @param {string} message plain words for the player
    */
   constructor(kind, message) {
@@ -93,6 +93,8 @@ export function validatePayload(payload, data) {
   if (typeof m.seed !== 'string' || typeof m.mapId !== 'string') bad('no seed or map');
   if (!data.maps[m.mapId]) throw new SaveError('map', m.mapId);
   if (typeof m.permadeath !== 'boolean') bad('no permadeath setting');
+  const sm = m.summary;
+  if (!sm || typeof sm.day !== 'number' || typeof sm.clock !== 'string' || typeof sm.place !== 'string' || typeof sm.kills !== 'number') bad('no summary');
   if (!Array.isArray(s.rng) || s.rng.length !== 4) bad('no random state');
   for (const k of ['clock', 'player', 'zombies', 'containers', 'floor', 'doors', 'windows', 'stats', 'log']) if (s[k] === undefined || s[k] === null) bad('no ' + k);
   if (!Array.isArray(s.zombies) || !Array.isArray(s.doors) || !Array.isArray(s.windows)) bad('wrong shape');

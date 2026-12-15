@@ -1193,10 +1193,7 @@
     96
    ],
    "id": "caravan_4",
-   "mirror": "x",
-   "lock": [
-    "Caravan door"
-   ]
+   "mirror": "x"
   },
   {
    "template": "caravan_b",
@@ -1221,10 +1218,7 @@
     54,
     107
    ],
-   "id": "caravan_7",
-   "lock": [
-    "Caravan door"
-   ]
+   "id": "caravan_7"
   },
   {
    "template": "caravan_b",
@@ -1233,10 +1227,7 @@
     107
    ],
    "id": "caravan_8",
-   "mirror": "x",
-   "lock": [
-    "Caravan door"
-   ]
+   "mirror": "x"
   },
   {
    "template": "caravan_c",
@@ -4279,7 +4270,7 @@
     28,
     47
    ],
-   "face": "E"
+   "face": "S"
   },
   {
    "type": "headstone",
@@ -4311,7 +4302,7 @@
     43,
     47
    ],
-   "face": "E"
+   "face": "S"
   },
   {
    "type": "headstone",
@@ -4335,7 +4326,7 @@
     52,
     47
    ],
-   "face": "S"
+   "face": "E"
   },
   {
    "type": "headstone",
@@ -4359,7 +4350,7 @@
     34,
     50
    ],
-   "face": "E"
+   "face": "S"
   },
   {
    "type": "headstone",
@@ -4383,7 +4374,7 @@
     46,
     50
    ],
-   "face": "S"
+   "face": "E"
   },
   {
    "type": "headstone",
@@ -4423,7 +4414,7 @@
     34,
     57
    ],
-   "face": "S"
+   "face": "E"
   },
   {
    "type": "headstone",
@@ -4431,7 +4422,7 @@
     37,
     57
    ],
-   "face": "S"
+   "face": "E"
   },
   {
    "type": "headstone",
@@ -4532,7 +4523,7 @@
   {
    "type": "rubbish_heap",
    "at": [
-    286,
+    287,
     76
    ]
   },
@@ -4540,62 +4531,62 @@
    "type": "rubbish_heap",
    "at": [
     293,
-    76
+    77
    ]
   },
   {
    "type": "rubbish_heap",
    "at": [
     299,
-    76
-   ]
-  },
-  {
-   "type": "rubbish_heap",
-   "at": [
-    305,
-    76
-   ]
-  },
-  {
-   "type": "rubbish_heap",
-   "at": [
-    286,
-    82
-   ]
-  },
-  {
-   "type": "rubbish_heap",
-   "at": [
-    293,
-    83
-   ]
-  },
-  {
-   "type": "rubbish_heap",
-   "at": [
-    299,
-    82
+    77
    ]
   },
   {
    "type": "rubbish_heap",
    "at": [
     304,
-    82
+    77
    ]
   },
   {
    "type": "rubbish_heap",
    "at": [
     287,
-    89
+    82
    ]
   },
   {
    "type": "rubbish_heap",
    "at": [
-    293,
+    292,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    298,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    304,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    286,
+    88
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    292,
     89
    ]
   },
@@ -4603,14 +4594,14 @@
    "type": "rubbish_heap",
    "at": [
     299,
-    88
+    89
    ]
   },
   {
    "type": "rubbish_heap",
    "at": [
     304,
-    89
+    88
    ]
   },
   {

@@ -78,15 +78,15 @@ if (want('load')) {
 }
 
 if (want('memory')) {
-  await S.open(browser, 'scenario=m5_mainstreet&seed=perf5');
+  await S.open(browser, 'scenario=m5_mainstreet&seed=perf5&zombies=250');
   await S.ev(FRAME_PROBE);
   // A lap of the map: Main Street east, Station Road north, the railway road west, down the west side, back through Kurrajong Street.
-  const lap = [[30, 124.5], [300, 124.5], [200, 124.5], [200, 48], [100, 78], [100, 172.5], [180, 172.5], [200, 240], [130, 275], [64, 188], [64, 130], [30, 124.5]];
+  const lap = [[30, 124.5], [300, 124.5], [200, 124.5], [200, 48], [100, 78], [100, 172.5], [180, 172.5], [200, 240], [130, 275], [64, 188], [64, 130]];
   await S.ev(([lap]) => {
     const sim = window.__longdry.game.sim, p = sim.player; sim.god = true; window.__lap = { i: 0, d: 0, laps: 0 };
     const f = () => {
       const L = window.__lap; if (!L) return;
-      const [x0, y0] = lap[L.i], [x1, y1] = lap[(L.i + 1) % lap.length], len = Math.hypot(x1 - x0, y1 - y0);
+      const [x0, y0] = lap[L.i], [x1, y1] = lap[(L.i + 1) % lap.length], len = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
       L.d += 0.1; if (L.d >= len) { L.d = 0; L.i = (L.i + 1) % lap.length; if (L.i === 0) L.laps++; }
       const t = Math.min(1, L.d / len); p.x = p.prevX = x0 + (x1 - x0) * t; p.y = p.prevY = y0 + (y1 - y0) * t;
       requestAnimationFrame(f);

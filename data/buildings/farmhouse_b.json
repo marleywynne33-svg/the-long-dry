@@ -335,38 +335,46 @@
  ],
  "furniture": [
   {
-   "type": "counter",
+   "type": "counter_sink",
    "at": [
     0,
     0
    ]
   },
   {
-   "type": "counter",
+   "type": "stove",
    "at": [
     1,
     0
    ]
   },
   {
-   "type": "counter_sink",
+   "type": "fridge",
    "at": [
     3,
     0
    ]
   },
   {
-   "type": "stove",
+   "type": "counter",
    "at": [
     4,
     0
    ]
   },
   {
-   "type": "pantry",
+   "type": "counter",
    "at": [
     4,
     1
+   ],
+   "face": "W"
+  },
+  {
+   "type": "pantry",
+   "at": [
+    4,
+    3
    ],
    "face": "W"
   },

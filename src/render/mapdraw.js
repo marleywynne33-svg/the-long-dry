@@ -9,6 +9,20 @@ import { buildingKind, buildingLabel } from '../world/names.js';
 
 const SQRT1_2 = Math.SQRT1_2;
 
+/**
+ * Where each compass direction points on the turned map, as a screen direction (x right, y down). World north is
+ * (0, -1); the map puts world (x, y) at ((x - y), (x + y)), so north is up and to the right.
+ */
+export const COMPASS_ON_MAP = { north: [1, -1], east: [1, 1], south: [-1, 1], west: [-1, -1] };
+
+/**
+ * Project a world direction onto the map's screen axes.
+ * @param {number} dx world x (east)
+ * @param {number} dy world y (south)
+ * @returns {number[]} [right, down]
+ */
+export function mapDirection(dx, dy) { return [dx - dy, dx + dy]; }
+
 export class MapView {
   /**
    * @param {HTMLCanvasElement} canvas
@@ -163,8 +177,8 @@ export class MapView {
     g.beginPath(); g.arc(x, y, 36, 0, Math.PI * 2); g.fill(); g.stroke();
     g.font = '700 13px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     // World north is (0, -1): on screen it is up and to the right.
-    for (const [ch, dx, dy, c] of [['N', 1, -1, '#e2b93b'], ['E', 1, 1, '#d8d2bd'], ['S', -1, 1, '#d8d2bd'], ['W', -1, -1, '#d8d2bd']]) {
-      const l = Math.hypot(dx, dy);
+    for (const [ch, name, c] of [['N', 'north', '#e2b93b'], ['E', 'east', '#d8d2bd'], ['S', 'south', '#d8d2bd'], ['W', 'west', '#d8d2bd']]) {
+      const [dx, dy] = COMPASS_ON_MAP[name], l = Math.hypot(dx, dy);
       g.strokeStyle = c; g.lineWidth = ch === 'N' ? 2 : 1;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + (dx / l) * 14, y + (dy / l) * 14); g.stroke();
       g.fillStyle = c; g.fillText(ch, x + (dx / l) * 26, y + (dy / l) * 26);

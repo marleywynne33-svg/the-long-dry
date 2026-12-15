@@ -249,6 +249,8 @@ test('bad imports are refused with the right reason and change nothing', async (
     ['from a newer game', tweak((f) => { const p = JSON.parse(f.text); p.format = 99; f.text = JSON.stringify(p); resign(f); }), 'newer'],
     ['for a map this game lacks', tweak((f) => { const p = JSON.parse(f.text); p.meta.mapId = 'nowhere'; f.text = JSON.stringify(p); resign(f); }), 'map'],
     ['whole but missing the zombies', tweak((f) => { const p = JSON.parse(f.text); delete p.state.zombies; f.text = JSON.stringify(p); resign(f); }), 'damaged'],
+    ['whole but missing the slot summary', tweak((f) => { const p = JSON.parse(f.text); delete p.meta.summary; f.text = JSON.stringify(p); resign(f); }), 'damaged'],
+    ['whole but made for a different town', tweak((f) => { const p = JSON.parse(f.text); p.meta.world = 'other-town'; f.text = JSON.stringify(p); resign(f); }), 'version'],
     ['whole but wrong door count', tweak((f) => { const p = JSON.parse(f.text); p.state.doors.pop(); f.text = JSON.stringify(p); resign(f); }), 'damaged'],
   ];
   for (const [name, file, kind] of cases) {
@@ -438,3 +440,58 @@ test('a real format-2 save file (a game in the town, with a map, markers and a c
   run(sim, sim.tick, 300);
   assert.equal(sim.player.dead, false);
 });
+
+test('after a fall-back load the next save does not push the good backup out, and the damaged one is not kept as a backup', async () => {
+  const { sim } = busyGame();
+  const { mgr, store } = newManager();
+  settle(sim);
+  const game = { permadeath: false, id: 'g' };
+  await mgr.save(1, sim, game);
+  const firstTick = sim.tick;
+  run(sim, sim.tick, 60); settle(sim);
+  await mgr.save(1, sim, game);
+  store.damage('slot1');
+  const back = await mgr.load(1);
+  assert.equal(back.usedBackup, true);
+  const loaded = { permadeath: false, id: 'g', saveSeq: back.meta.seq };
+  run(back.sim, back.sim.tick, 30); settle(back.sim);
+  await mgr.save(1, back.sim, loaded);
+  const slots = await mgr.slots();
+  assert.equal(slots[0].status, 'ok', 'the new save is whole');
+  assert.equal(JSON.parse(store.rows.get('slot1.backup').text).state.tick, firstTick, 'the good backup is still the one it was');
+  store.damage('slot1');
+  assert.equal((await mgr.load(1)).sim.tick, firstTick, 'and it still loads');
+});
+
+test('a second tab that loaded the same game cannot overwrite what the first has saved since', async () => {
+  const { sim } = busyGame();
+  const { mgr } = newManager();
+  settle(sim);
+  await mgr.save(1, sim, { permadeath: false, id: 'g' });
+  const a = await mgr.load(1), b = await mgr.load(1);
+  const tabA = { permadeath: false, id: 'g', saveSeq: a.meta.seq }, tabB = { permadeath: false, id: 'g', saveSeq: b.meta.seq };
+  run(b.sim, b.sim.tick, 60); settle(b.sim);
+  await mgr.save(1, b.sim, tabB);
+  await rejects(() => mgr.save(1, a.sim, tabA), 'conflict');
+  const now = await mgr.load(1);
+  assert.equal(now.sim.tick, b.sim.tick, 'tab B\'s progress is what is in the slot');
+  // Tab B can carry on saving; tab A, after loading the slot again, can too.
+  await mgr.save(1, b.sim, tabB);
+  const a2 = await mgr.load(1);
+  await mgr.save(1, a2.sim, { permadeath: false, id: 'g', saveSeq: a2.meta.seq });
+});
+
+test('a save is only put back onto the town it was made in', async () => {
+  const { sim } = busyGame();
+  const { mgr, store } = newManager();
+  settle(sim);
+  await mgr.save(1, sim, { permadeath: false, id: 'g' });
+  const rec = store.rows.get('slot1');
+  const p = JSON.parse(rec.text); p.meta.world = 'a-different-town';
+  const text = JSON.stringify(p);
+  store.rows.set('slot1', { ...rec, text, checksum: checksum(text) });
+  await rejects(() => mgr.load(1), 'version');
+  assert.equal((await mgr.slots())[0].status, 'ok', 'it is left in the slot');
+  assert.ok((await mgr.exportSlot(1)).text.length > 1000, 'and can still be exported');
+});
+

@@ -91,7 +91,7 @@ export function outskirts({ put, rect, terrain, furniture, props, scatter, fence
   if (has('park_office')) put('park_office', 38, 108, { id: 'park_office', wall: 'wb_green', roof: '#6a7d8c' });
   if (has('amenities')) put('amenities', 56, 94, { id: 'amenities', roof: '#8a8f92' });
   [[26, 96, 'a', 0], [32, 96, 'b', 1], [38, 96, 'c', 0], [44, 96, 'a', 1], [26, 106, 'b', 0], [48, 107, 'c', 1], [54, 107, 'a', 0], [60, 107, 'b', 1], [50, 96, 'c', 1]].forEach(([x, y, k, mx], i) => {
-    if (has('caravan_' + k)) put('caravan_' + k, x, y, { id: 'caravan_' + (i + 1), ...(mx ? { mirror: 'x' } : {}), ...(R() < 0.25 ? { lock: ['Caravan door'] } : {}) });
+    if (has('caravan_' + k)) put('caravan_' + k, x, y, { id: 'caravan_' + (i + 1), ...(mx ? { mirror: 'x' } : {}) });
   });
   furniture.push({ type: 'car_white', at: [57, 102], face: 'S' }, { type: 'car_blue', at: [34, 111], face: 'S' });
   props.push({ type: 'wheelie_bin', at: [51.5, 106] }, { type: 'woodpile', at: [66.5, 112] }, { type: 'rubbish', at: [47.5, 112.5] }, { type: 'gum_tree', at: [66, 100] }, { type: 'gum_tree', at: [48, 94.5] });

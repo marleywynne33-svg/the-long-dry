@@ -85,6 +85,16 @@
   no longer blames a bite; dying asleep leaves you on the bed; zombies in view when you wake are
   warned about. Four new tests.
 
+- Milestone 5 "The town" (version 0.5.0): Carrow Creek, a 320 x 320 m map in 32 m chunks with the Pryor place stamped in
+  unchanged; ten town-centre buildings, 30 houses (six designs, mirrored and recoloured), seven farms, silos, rail siding,
+  caravan park, footy oval, cemetery, tip, dry creek, railway; every building enterable, some exterior doors locked (crowbar,
+  8 s, 12 m of noise); 16 new loot tables with guarantees at every scarcity and food that ages from the start of the game;
+  about 250 zombies by district with a dormant tier outside the 5 x 5 chunks; saving to IndexedDB (3 slots, backup, export and
+  import, autosave, permadeath per game); the map screen (M) with fog, names, markers and a compass; a new main menu, New game
+  options and pause Save and Save and quit; debug tools and six m5 scenarios.
+  Checks: `npm test` (306 tests), `node tools/playthrough5.mjs` (nine play-throughs, all pass), `node tools/m5shots.mjs`
+  (pictures beside references 18, 19, 20), `node tools/perf5.mjs`, and the Milestone 1 to 4 checks again.
+
 ## Broken / known rough edges
 - Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
   12 hours (168 blood), so an unbandaged bite, or any neck wound, kills in hours. Bandage first.
@@ -153,7 +163,8 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 5 "The town" in progress (MILESTONE5.md, PLAN.md). Image 25_more_interiors.png did not arrive.
+- Milestone 6 "Holding out" (barricades, crafting, skills). Waiting for the owner's go-ahead and any play-test notes on Milestone 5.
+- Image 25_more_interiors.png (school, hall, servo, farm shed interiors) never arrived: those four were built from the brief's table. If it turns up, compare and tune.
 
 ## Decisions made
 - No GitHub repository is attached to this session, so work is committed locally; pushing waits
@@ -325,4 +336,34 @@ which a graphics card does far faster.
     the simulation, and a test makes any new top-level key of `sim` an explicit decision (saved or rebuilt).
   - One save costs about 8 ms on the main thread (a 0.55 MB state, 250 zombies, everything searched); the
     database write is asynchronous.
+- Milestone 5, Phase C to F decisions (the town):
+  - Buildings are data written by generators in `tools/gen` (furniture recipes, wall types, building templates, the map,
+    the loot tables); the JSON they write is the truth the game reads and can be edited by hand. House design for each lot
+    is fixed in the map data; the seed varies colour, mirroring and clutter, so a guarantee holds for every seed.
+  - The Pryor compound was sealed (road barriers at its east end plus fences): the town hides those eight barrier props
+    through the block's `hide` list (their ids are unchanged), so you can walk out onto the road.
+  - Locked doors: `locked` on a door record, saved with the doors. A crowbar forces one in 8 s with 12 m of noise (at the
+    start and when it gives). Every building has at least one door that is not locked, and windows can always be broken.
+  - Food ages from the start of the game: a container's contents are rolled when first searched, with age =
+    the usual found age + the hours since the game began (a powered fridge counts one fifth). Same seed, same loot, at any time.
+  - "A can opener in at least half the houses" is a `share` guarantee: 60% of the houses, picked by a seeded shuffle.
+  - Shelves and fridges are drawn bare once searched and emptied (a bare look is a recipe named in `emptyVariant`).
+    Taking only some of the things leaves the stocked look.
+  - Zombies: quotas per district in the map file (centre 100, residential 90, outskirts 30, rural 30), shared out in
+    proportion for `?zombies=N`, 10 to 30 per cent of each district indoors. A zombie more than 8 m outside the 5 x 5
+    chunks round you is dormant: it keeps its place, drifts a few steps now and then and has no senses; waking one makes
+    it idle where it stands. Dormant zombies use a hash of their id and the time, not the random generator, so the
+    simulation window never changes anything else. The tier is saved.
+  - Wall pieces that look alike share one picture (a 3 m repeat), cutting 11,500 sprite records to 6,100 with identical pixels;
+    a few pictures a frame are painted just outside the view so walking into a new street does not paint a hundred at once.
+- Milestone 5, Phase G and H decisions (map, menus, proof):
+  - The map is turned 45 degrees so up on the map is the way W walks you (north-west); the compass shows north up and to the
+    right, the same words the log uses. Fog is explored cells of 2 m with soft edges. A building's name shows once you have been
+    within 14 m; houses, sheds and caravans have no name. Zombies are never drawn. The game does not pause while it is open.
+  - Format 2 of the save adds explored ground, known buildings and markers; format 1 saves load with nothing explored.
+  - New game saves into the slot you pick (asking first if it holds a game), with permadeath on by default; the zombie
+    amount is Few 125, Normal 250 or Many 375 (the town's usual crowd, scaled), and `?zombies=` still overrides it.
+  - Debug (`?debug=1`): chunk borders now also show the 5 x 5 simulated chunks in green; Reveal map; Zombies by district;
+    Force a damaged save (the undamaged one becomes the backup); clicking the map teleports you while the panel's teleport
+    switch is on.
 
