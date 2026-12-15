@@ -15,7 +15,7 @@ const nameOf = (sim, id) => itemDef(sim.data, id).name;
  */
 export function buildEntries(sim) {
   const have = skillLevel(sim, 'carpentry');
-  return sim.data.files.buildables.structures.map((def) => {
+  return sim.data.files.buildables.structures.filter((def) => !def.hidden).map((def) => {
     const materials = def.inputs.map((i) => ({ name: nameOf(sim, i.item), have: countMaterial(sim, i.item), need: i.qty }));
     const tools = [];
     if (def.tools.length) { const t = def.tools.find((id) => hasTool(sim, id)); tools.push({ name: t ? nameOf(sim, t) : def.toolName, ok: !!t, where: t ? 'in your pack' : 'missing' }); }

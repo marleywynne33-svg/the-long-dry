@@ -155,6 +155,12 @@ const GUARANTEES = [
   G({ room: 'shed', share: { id: '^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$', fraction: 1 }, in: 'workbench', items: [{ item: 'nails', qty: 30 }] }),
   G({ room: 'shed', building: 'shed', in: 'workbench', items: [{ item: 'hammer', qty: 1 }, { item: 'nails', qty: 40 }] }),
   G({ room: 'shed', building: 'shed', in: 'shelf', items: [{ item: 'plank', qty: 6 }] }),
+  // Power and fuel: a generator (with an empty tank) in the hardware store; four full 5 L cans at the servo, two in each of two drums;
+  // one full can in a drum in every farm shed.
+  G({ room: 'shop', building: 'hardware', in: 'tool_shelf', items: [{ item: 'generator', qty: 1, uses: 0 }] }),
+  G({ room: 'store', building: 'servo', in: 'drum', items: [{ item: 'fuel_can', qty: 2 }] }),
+  G({ room: 'store', building: 'servo', in: 'crate_stack', items: [{ item: 'fuel_can', qty: 2 }] }),
+  G({ room: 'shed', share: { id: '^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$', fraction: 1 }, in: 'drum', items: [{ item: 'fuel_can', qty: 1 }] }),
 ];
 
 const loot = JSON.parse(readFileSync(PATH, 'utf8'));

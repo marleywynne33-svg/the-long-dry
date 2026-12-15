@@ -31,6 +31,8 @@ export function migrateTo3(payload) {
   for (const list of itemLists(st)) {
     for (const it of list) {
       if (it && it.id === 'skill_book') it.id = BOOK_IDS[Math.floor(hashFloat(it.uid | 0, 6, seed) * BOOK_IDS.length)];
+      // A fuel can used to hold 20 L; it now holds 5 (the most a can of the new size can have in it).
+      if (it && it.id === 'fuel_can' && it.uses > 5) it.uses = 5;
     }
   }
 }

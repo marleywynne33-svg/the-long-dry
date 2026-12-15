@@ -6,6 +6,7 @@
  */
 import { countCrossings } from '../world/lineofsight.js';
 import { investigate } from '../ai/brain.js';
+import { noiseFactor } from './weather.js';
 
 /**
  * The radius a listener actually gets once walls are counted.
@@ -38,6 +39,8 @@ export function muffledRadius(w, sx, sy, lx, ly, radius, wallFactor, z = 0) {
  * @returns {number} how many zombies heard it
  */
 export function emitNoise(sim, x, y, radius, kind, source = null) {
+  // Heavy rain dulls every noise (Milestone 6).
+  radius *= noiseFactor(sim);
   if (radius <= 0) return 0;
   const nd = sim.data.files.noise;
   sim.noises.push({ x, y, radius, kind, t: sim.time, source: source ? source.id : -1 });

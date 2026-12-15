@@ -49,6 +49,7 @@ import { stepSkills, skillBonus, newSkills } from './skills.js';
 import { stepTraps } from './traps.js';
 import { worldSignature } from '../save/signature.js';
 import { followWalkTo } from './walkto.js';
+import { attachUtilities, initUtilities, stepUtilities } from './utilities.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -80,7 +81,7 @@ export function emptyInput() {
 /**
  * Create a simulation.
  * @param {import('../core/data.js').GameData} data
- * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null, infection?: string|null}} [opts]
+ * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null, infection?: string|null, power?: number|null, water?: number|null}} [opts]
  * @returns {any}
  */
 export function createSim(data, opts = {}) {
@@ -106,7 +107,7 @@ export function createSim(data, opts = {}) {
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0, skills: newSkills(), removed: [], traps: [], built: [],
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null, power: opts.power ?? null, water: opts.water ?? null },
   };
   // Everything lying on the ground, as one list (it lives in the floor containers).
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
@@ -118,6 +119,8 @@ export function createSim(data, opts = {}) {
   initWounds(sim);
   initSleep(sim);
   initWater(sim);
+  attachUtilities(sim);
+  initUtilities(sim);
   initExplore(sim);
   attachActions(sim);
   attachNoiseSources(sim);
@@ -221,6 +224,7 @@ export function stepSim(sim, input, dt) {
   stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
   stepSleep(sim);
   stepSpoil(sim, dt);
+  stepUtilities(sim, dt);
   stepExplore(sim);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();

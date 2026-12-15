@@ -52,6 +52,7 @@ export class ItemUI {
     this.unsubs.push(bus.on('openContainer', (e) => this.inv.open(e.id)));
     this.unsubs.push(bus.on('openHealth', () => this.health.open()));
     this.unsubs.push(bus.on('openBook', (e) => this.book.open(e.uid)));
+    this.unsubs.push(bus.on('startPlacing', (e) => { this.menu.close(); this.inv.close(); this.placing.start(e.sid); }));
     this.unsubs.push(bus.on('containerSearched', (e) => {
       const c = getContainer(game.sim, e.id);
       if (e.first && c && inReach(game.sim, c)) this.inv.open(e.id);

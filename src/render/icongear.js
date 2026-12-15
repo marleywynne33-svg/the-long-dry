@@ -232,4 +232,12 @@ export const GEAR_ICONS = {
     k.stick(20, 9, 26.5, 3, 2, '#e2b93b'); k.rect(18.5, 8, 4, 3, '#e2b93b', 0.5, 0.8);
     k.path((c) => { c.moveTo(14.5, 13); c.quadraticCurveTo(18.5, 18, 14.5, 23.5); c.quadraticCurveTo(10.5, 18, 14.5, 13); c.closePath(); }, '#e2b93b', 0.8);
   },
+  generator: (k) => {
+    k.rect(3, 13, 26, 14, '#b8322a', 2.2);
+    k.rect(6, 7, 13, 7, '#3a3d40', 1.4);
+    k.rect(21, 15.5, 6, 6, '#e9dcc0', 0.8, 0.8); k.circle(24, 18.5, 1.6, '#2f362c', 0.8);
+    k.line(5, 23, 18, 23, '#8a2018', 1);
+    k.rect(5, 27, 4, 2.5, '#2a2a2a', 0.5); k.rect(23, 27, 4, 2.5, '#2a2a2a', 0.5);
+    k.stick(7, 7, 13, 3, 1.6, '#c9ced4');
+  },
 };

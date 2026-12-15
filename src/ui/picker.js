@@ -95,10 +95,10 @@ export function pickAt(game, mx, my) {
   }
   // The tank and trough (water props).
   for (const src of sim.water.values()) {
-    if (src.kind !== 'tank' && src.kind !== 'trough') continue;
+    if (src.kind !== 'tank' && src.kind !== 'trough' && src.kind !== 'collector') continue;
     const cx = (src.box[0] + src.box[2]) / 2, cy = (src.box[1] + src.box[3]) / 2;
     if (!near(cx, cy)) continue;
-    hit({ kind: 'water', id: src.id, x: cx, y: cy }, rayBoxFront(u, v, src.box, 0, src.kind === 'tank' ? 2.1 : 0.6));
+    hit({ kind: 'water', id: src.id, x: cx, y: cy }, rayBoxFront(u, v, src.box, 0, src.kind === 'tank' ? 2.1 : src.kind === 'collector' ? 1.3 : 0.6));
   }
   // Beds and couches (to sleep on).
   for (const b of (sim.beds || new Map()).values()) {
@@ -107,9 +107,9 @@ export function pickAt(game, mx, my) {
     hit({ kind: 'bed', id: b.id, x: cx, y: cy }, rayBoxFront(u, v, b.box, 0, b.where === 'couch' ? 0.9 : 0.5));
   }
   // Furniture that is no container or bed but can be taken apart. It loses to anything else under the mouse (an item at its foot, a door).
-  const dis = sim.data.files.dismantle.types;
+  const dis = sim.data.files.dismantle.types, util = sim.data.files.utilities.pickTypes;
   for (const f of w.furniture) {
-    if (f.removed || f.flat || !dis[f.type] || !near(f.x, f.y) || !visible(f.x, f.y)) continue;
+    if (f.removed || f.flat || !(dis[f.type] || util.includes(f.type)) || !near(f.x, f.y) || !visible(f.x, f.y)) continue;
     if (sim.containers.has('f:' + f.id) || (sim.beds && sim.beds.has('b:' + f.id))) continue;
     hit({ kind: 'furniture', id: f.id, x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2 }, rayBoxFront(u, v, f.collide, 0, Math.min(2.2, f.height || 1)) - 3);
   }

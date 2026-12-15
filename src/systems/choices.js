@@ -17,6 +17,7 @@ import { barricadeBlocked, removeBlocked, isBarricaded, plankCount, hasMetal, ba
 import { dismantleBlocked, dismantleDef, dismantleSeconds, furnitureById } from './dismantle.js';
 import { setTrapBlocked } from './traps.js';
 import { builtRecord, takeDownBlocked } from './building.js';
+import { utilItemOptions, utilFurnitureOptions, waterSay } from './utilchoices.js';
 
 /**
  * @typedef {Object} Choice
@@ -94,6 +95,7 @@ export function itemChoices(sim, where, it) {
     const mins = sim.data.files.skills.reading.minutes;
     out.push(opt(part ? V.readResume.replace('{done}', String(Math.round(it.read * mins))).replace('{total}', String(mins)) : V.read, !why, W[why], [{ do: 'openBook', uid: it.uid }], { primary: true }));
   }
+  if (mine) out.push(...utilItemOptions(sim, it, d));
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {
     // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
@@ -160,6 +162,7 @@ export function waterChoices(sim, id) {
     out.push(opt(label, !why, W[why], [{ do: 'water', id, kind }], { primary: kind === 'drinkWater' }));
   }
   if (src.kind === 'creek') out.push(opt(V.inspect, true, '', undefined, { say: T.creekWater }));
+  else if (waterSay(sim, src)) out.push(opt(V.inspect, true, '', undefined, { say: waterSay(sim, src) }));
   return { title: src.name, options: out };
 }
 
@@ -260,9 +263,11 @@ export function furnitureChoices(sim, fid) {
   const f = furnitureById(sim, fid);
   if (!f || f.removed) return { title: '', options: [] };
   const out = dismantleOptions(sim, f);
-  const built = builtRecord(sim, 'furniture', f.id);
-  if (built) out.push(takeDownOption(sim, built, 'furniture', f.id));
-  out.push(opt(texts(sim).verbs.inspect, true, '', undefined, { say: f.def.name + '.', primary: out.length === 0 }));
+  const built = builtRecord(sim, 'furniture', f.id), util = utilFurnitureOptions(sim, f);
+  if (util) out.unshift(...util.options);
+  else if (built) out.push(takeDownOption(sim, built, 'furniture', f.id));
+  if (util && built && !f.gen) out.push(takeDownOption(sim, built, 'furniture', f.id));
+  out.push(opt(texts(sim).verbs.inspect, true, '', undefined, { say: util ? util.say : f.def.name + '.', primary: out.length === 0 }));
   return { title: f.def.name, options: out };
 }
 

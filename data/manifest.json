@@ -32,6 +32,7 @@
     "dismantle": "data/dismantle.json",
     "crafting": "data/crafting.json",
     "buildables": "data/buildables.json",
+    "utilities": "data/utilities.json",
     "version": "data/version.json"
   },
   "buildings": [

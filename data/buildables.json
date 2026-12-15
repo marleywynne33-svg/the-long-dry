@@ -197,6 +197,25 @@
       "carpentry": 0,
       "seconds": 5,
       "noise": 0
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "about": "A generator you carry, set down.",
+      "kind": "furniture",
+      "furniture": "generator",
+      "size": [
+        1,
+        1
+      ],
+      "hidden": true,
+      "item": "generator",
+      "inputs": [],
+      "tools": [],
+      "toolName": "",
+      "carpentry": 0,
+      "seconds": 4,
+      "noise": 20
     }
   ],
   "reach": 2.2,

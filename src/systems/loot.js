@@ -46,7 +46,7 @@ function fairRound(rng, x) {
 
 /**
  * How many game hours food in this container has been ageing since the game began (a powered fridge
- * keeps it five times longer). Food ages from the start, not from the first time it is opened.
+ * keeps it five times longer until the power fails). Food ages from the start, not from the first time it is opened.
  * @param {any} sim
  * @param {any} c container
  * @returns {number}
@@ -54,7 +54,10 @@ function fairRound(rng, x) {
 export function hoursSinceStart(sim, c) {
   if (c.kind === 'body') return 0;
   const hours = Math.max(0, (sim.clock.minutes - sim.stats.startMinutes) / 60);
-  return c.cold ? hours / sim.data.files.illness.fridgeSlow : hours;
+  if (!c.wired) return hours;
+  // A fridge with mains kept it five times longer until the power failed, and not since (Milestone 6).
+  const u = sim.util, up = u && u.powerOut ? Math.min(hours, Math.max(0, (u.powerAt - sim.stats.startMinutes) / 60)) : hours;
+  return up / sim.data.files.illness.fridgeSlow + (hours - up);
 }
 
 /** Make one instance of a found item: tools and weapons worn, some things part used. */
@@ -151,7 +154,12 @@ export function rollLoot(sim, c) {
   };
   const since = hoursSinceStart(sim, c);
   const sure = guaranteesFor(sim, c);
-  for (const g of sure) for (let i = 0; i < g.qty; i++) add(found(sim, rng, g.item, g.charge !== undefined ? { charge: g.charge } : { cond: 100 }, since));
+  for (const g of sure) {
+    const opts = g.charge !== undefined ? { charge: g.charge } : { cond: 100 };
+    // A guarantee may fix how much of something is in it (the generator comes with an empty tank).
+    if (g.uses !== undefined) opts.uses = g.uses;
+    for (let i = 0; i < g.qty; i++) add(found(sim, rng, g.item, opts, since));
+  }
   let n;
   if (c.kind === 'body') n = weighted(rng, L.body.counts);
   else if (!sure.length && nextFloat(rng) < L.emptyChance) n = 0;

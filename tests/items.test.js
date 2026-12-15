@@ -20,19 +20,21 @@ const BRIEF = {
 };
 const BRANDS = /vegemite|coke|coca|pepsi|milo|arnott|tim ?tam|\bweet|bunnings|esky|bundaberg|vb\b|xxxx|cottee|sanitarium|maggi|nutri|band-?aid|panadol|zippo|bic\b|stanley|akubra|rm williams|bonds|holden|ford/i;
 
-test('the catalogue holds the 92 items of the Milestone 3 brief, the eight handbooks and the five things Milestone 6 lets you make', async () => {
+test('the catalogue holds the 92 items of the Milestone 3 brief, the eight handbooks and the five things Milestone 6 lets you make and the generator', async () => {
   const data = await loadData();
   const items = data.files.items.items;
   // Milestone 6 replaced the one generic skill book with eight handbooks (data/skills.json) and added what can be crafted: four weapons and a tripwire.
-  assert.equal(items.length, 92 + data.files.skills.books.length + 5);
+  assert.equal(items.length, 92 + data.files.skills.books.length + 5 + 1);
   const byName = new Map(items.map((i) => [i.name, i]));
+  // Milestone 6: a fuel can now holds 5 L (it was 20), so it weighs 4.5 kg full.
+  const CHANGED = { 'Fuel can': 4.5 };
   let n = 0;
   for (const [cat, list] of Object.entries(BRIEF)) {
     for (const part of list.split(', ')) {
       const m = /^(.*) ([\d.]+)$/.exec(part);
       const it = byName.get(m[1]);
       assert.ok(it, 'missing ' + m[1]);
-      assert.equal(it.weight, Number(m[2]), m[1] + ' weight');
+      assert.equal(it.weight, CHANGED[m[1]] ?? Number(m[2]), m[1] + ' weight');
       assert.equal(it.category, cat, m[1] + ' category');
       n++;
     }

@@ -18,6 +18,9 @@ import { conditionWord } from '../systems/condition.js';
 import { currentAction } from '../systems/actions.js';
 import { lureItem } from '../systems/throw.js';
 import { readyTorch } from '../systems/torch.js';
+import { nearestPoint } from '../systems/containers.js';
+import { drinkHint } from '../systems/utilchoices.js';
+import { raining } from '../systems/weather.js';
 
 const SPEED_TEXT = ['Paused', '1×', '5×', '20×'];
 const SPEED_ICON = ['❚❚', '▶', '▶▶', '▶▶▶'];
@@ -144,7 +147,7 @@ export class Hud {
   update(game) {
     const sim = game.sim, c = sim.clock, t = this.files.time;
     setText(this.clockMain, 'Day ' + dayNumber(c) + '  ·  ' + formatClock(c));
-    setText(this.clockSub, Math.round(airTemperature(c, t, sim.seed)) + ' °C  ·  ' + this.text.weather);
+    setText(this.clockSub, Math.round(airTemperature(c, t, sim.seed)) + ' °C  ·  ' + (raining(sim) ? this.files.text.weatherStorm : this.text.weather));
     const si = c.speedIndex;
     setText(this.speed, SPEED_ICON[si] + '  ' + SPEED_TEXT[si]);
     this.speed.classList.toggle('flash', performance.now() < this.flashUntil);
@@ -168,6 +171,9 @@ export class Hud {
     } else if (f && f.item && !paused) {
       const s = worldToScreen(game.renderer.camera, f.item.x, f.item.y, 0.5);
       this.placeHint(s, this.files.text.hud.pickUp + ' ' + itemDef(sim.data, f.item.id).name.toLowerCase());
+    } else if (f && f.kind === 'water' && f.src && !paused) {
+      const n = nearestPoint(f.src, sim.player.x, sim.player.y);
+      this.placeHint(worldToScreen(game.renderer.camera, n.x, n.y, f.src.kind === 'tank' ? 1.6 : 0.9), drinkHint(sim, f.src));
     } else if (f && f.c && !paused) {
       const I = this.text.inventory, s = worldToScreen(game.renderer.camera, f.c.x, f.c.y, f.kind === 'body' ? 0.6 : 1.3);
       const what = (f.kind === 'body' ? I.body : f.c.name).toLowerCase();

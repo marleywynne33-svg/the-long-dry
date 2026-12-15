@@ -18,7 +18,7 @@ import { skillLevel, skillBonus, addXp } from './skills.js';
 import { addBuiltContainer } from './containers.js';
 import { emitNoise } from './noise.js';
 import { putOnFloor } from './containers.js';
-import { makeItem } from '../entities/items.js';
+import { makeItem, takeFromList } from '../entities/items.js';
 import { sealedIn } from './sealcheck.js';
 
 /**
@@ -136,6 +136,7 @@ export function buildBlocked(sim, id, spot) {
   if (!def) return 'gone';
   if (sim.player.sleep) return 'readAsleep';
   if (skillLevel(sim, 'carpentry') < def.carpentry) return 'craftSkill';
+  if (def.item && !sim.player.inv.some((i) => i.id === def.item)) return 'genNoItem';
   if (def.tools.length && !def.tools.some((t) => hasTool(sim, t))) return 'needHammer';
   if (def.inputs.some((i) => countMaterial(sim, i.item) < i.qty)) return 'craftMaterials';
   if (def.light && !def.light.some((t) => countMaterial(sim, t) > 0)) return 'buildLight';
@@ -180,7 +181,8 @@ export function applyBuilt(sim, rec) {
     if (def.furniture === 'built_crate') addBuiltContainer(sim, f);
     if (sim.beds && def.kind === 'furniture' && rec.kind === 'bed') sim.beds.set('b:' + f.id, { id: 'b:' + f.id, where: 'bed', name: f.def.name, box: f.collide.slice(), furn: f.id });
     if (rec.kind === 'collector') sim.water.set('f:' + f.id, { id: 'f:' + f.id, kind: 'collector', name: f.def.name, box: f.collide.slice(), drink: true, safe: true, litres: rec.litres ?? 0, capacity: def.litres });
-    if (rec.kind === 'campfire') { f.fire = { fuel: rec.fuel ?? 180 }; }
+    if (rec.kind === 'campfire') f.fire = { fuel: rec.fuel ?? sim.data.files.utilities.campfire.startMinutes, lit: rec.lit ?? true };
+    if (rec.kind === 'generator') f.gen = { fuel: rec.fuel ?? 0, on: !!rec.on, link: rec.link ?? -1 };
     sim.bus.emit('built', { kind: rec.kind, box: f.collide.slice(), furniture: f.id });
     cleanPaths(sim);
   }
@@ -204,16 +206,20 @@ export function build(sim, id, spot) {
   if (why) return { ok: false, why };
   const def = structureDef(sim, id);
   for (const i of def.inputs) takeMaterial(sim, i.item, i.qty);
+  // A generator is the one you carry, set down with the fuel it holds.
+  const carried = def.item ? sim.player.inv.find((i) => i.id === def.item) : null;
+  if (carried) takeFromList(sim, sim.player.inv, carried.uid, 1);
   if (def.light) { const l = def.light.find((t) => countMaterial(sim, t) > 0); takeMaterial(sim, l, 1); }
   const rec = { kind: id, x: spot.x, y: spot.y };
   if (spot.side) rec.side = spot.side;
   if (def.kind === 'furniture') rec.face = spot.face || 'S';
+  if (carried) rec.fuel = Math.round(carried.uses * 10) / 10;
   rec.hp = def.hp ? Math.round(def.hp * (1 + skillBonus(sim, 'carpentry', 'hp'))) : undefined;
   if (rec.hp === undefined) delete rec.hp;
   applyBuilt(sim, rec);
   sim.built.push(rec);
   addXp(sim, 'carpentry', sim.data.files.skills.xp.material * def.inputs.length);
-  sim.stats.built = (sim.stats.built || 0) + 1;
+  if (!def.item) sim.stats.built = (sim.stats.built || 0) + 1;
   sim.bus.emit('builtDone', { kind: id });
   return { ok: true };
 }
@@ -252,6 +258,8 @@ export function takeDownBlocked(sim, rec) {
   if (!rec || rec.gone) return 'gone';
   const p = sim.player, R = sim.data.files.buildables.reach;
   if (Math.hypot(rec.x + 0.5 - p.x, rec.y + 0.5 - p.y) > R + 1) return 'outOfReach';
+  // Picking a generator up needs no tool, only that it is switched off.
+  if (rec.kind === 'generator') { const g = sim.world.furniture[rec.ref].gen; return g && g.on ? 'genRunning' : null; }
   if (!hasTool(sim, 'hammer') && !hasTool(sim, 'crowbar')) return 'needHammer';
   if (rec.kind === 'crate') { const c = sim.containers.get('f:' + rec.ref); if (c && c.items.length) return 'dismNotEmpty'; }
   return null;
@@ -271,10 +279,12 @@ export function takeDown(sim, rec) {
   else if (def.kind === 'door') removeBuiltDoor(w, w.doors[rec.ref]);
   else {
     const f = w.furniture[rec.ref];
+    if (f.gen) rec.fuel = f.gen.fuel;
     removeFurniture(w, f);
     sim.containers.delete('f:' + f.id); if (sim.beds) sim.beds.delete('b:' + f.id); sim.water.delete('f:' + f.id);
   }
   rec.gone = true;
+  if (rec.kind === 'generator') putOnFloor(sim, makeItem(sim, 'generator', { uses: Math.round(rec.fuel * 10) / 10 }), p.x, p.y);
   for (const i of def.inputs) {
     const back = Math.floor(i.qty / 2);
     if (back > 0) putOnFloor(sim, makeItem(sim, i.item, { qty: Math.min(back, sim.data.files.items.items.find((q) => q.id === i.item).stack) }), p.x, p.y);
@@ -296,7 +306,8 @@ export function snapshotBuilt(sim) {
     const o = { ...r };
     if ((r.kind === 'wall' || r.kind === 'fence') && !r.gone) o.hp = w.structs[r.ref].hp;
     if (r.kind === 'collector' && !r.gone) { const s = sim.water.get('f:' + r.ref); if (s) o.litres = s.litres; }
-    if (r.kind === 'campfire' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.fire) o.fuel = f.fire.fuel; }
+    if (r.kind === 'campfire' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.fire) { o.fuel = f.fire.fuel; o.lit = f.fire.lit; } }
+    if (r.kind === 'generator' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.gen) { o.fuel = f.gen.fuel; o.on = f.gen.on; o.link = f.gen.link; } }
     return o;
   });
 }

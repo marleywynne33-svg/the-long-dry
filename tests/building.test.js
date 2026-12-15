@@ -47,7 +47,7 @@ const SPECS = {
 };
 
 test('each structure: its materials, Carpentry level and time; it appears when the work is done, and cancelling loses nothing', () => {
-  assert.deepEqual(B.structures.map((s) => s.id), Object.keys(SPECS));
+  assert.deepEqual(B.structures.filter((s) => !s.hidden).map((s) => s.id), Object.keys(SPECS));
   for (const [id, S] of Object.entries(SPECS)) {
     const sim = fresh();
     const def = structureDef(sim, id);

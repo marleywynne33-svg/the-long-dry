@@ -22,6 +22,7 @@ import { dismantleSeconds, dismantleNoise, dismantle, furnitureById } from './di
 import { craftSeconds, craftNoise, craft, recipeById } from './crafting.js';
 import { setTrap } from './traps.js';
 import { build, buildSeconds, buildNoise, structureDef, takeDown, builtRecord } from './building.js';
+import { isUtilKind, utilSeconds, utilStart, utilFinish } from './utilactions.js';
 
 /**
  * How long an action takes, in seconds.
@@ -68,8 +69,8 @@ export function actionSeconds(sim, a) {
     case 'craft': { const r = recipeById(sim, a.id); return r ? craftSeconds(sim, r) : 1; }
     case 'setTrap': return sim.data.files.crafting.trap.setSeconds;
     case 'build': { const d = structureDef(sim, a.sid); return d ? buildSeconds(sim, d) : 1; }
-    case 'takeDown': return barricadeSeconds(sim, 'remove');
-    default: return 1;
+    case 'takeDown': { const rec = builtRecord(sim, a.what, a.ref); return rec && rec.kind === 'generator' ? sim.data.files.utilities.generator.pickUpSeconds : barricadeSeconds(sim, 'remove'); }
+    default: return isUtilKind(a.kind) ? utilSeconds(sim, a) : 1;
   }
 }
 
@@ -107,7 +108,8 @@ function start(sim) {
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
   if (a.kind === 'craft') craftNoise(sim, a.id);
   if (a.kind === 'build') buildNoise(sim, a.sid, a.spot);
-  if (a.kind === 'takeDown') emitNoise(sim, p.x, p.y, sim.data.files.barricades.remove.noise, 'hammer');
+  if (a.kind === 'takeDown') { const rec = builtRecord(sim, a.what, a.ref); if (!rec || rec.kind !== 'generator') emitNoise(sim, p.x, p.y, sim.data.files.barricades.remove.noise, 'hammer'); }
+  if (isUtilKind(a.kind)) utilStart(sim, a);
   if (a.kind === 'dismantle') { const f = furnitureById(sim, a.fid); if (f) dismantleNoise(sim, f); }
   if (a.kind === 'barricade' || a.kind === 'unbar') { const b = barrierOf(sim, a); if (b) workNoise(sim, a.kind === 'unbar' ? 'remove' : a.what, b); }
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
@@ -209,7 +211,7 @@ function finish(sim, a) {
     case 'craft': { const r = craft(sim, a.id); if (!r.ok) refuse(sim, r.why); return; }
     case 'dismantle': { const r = dismantle(sim, a.fid); if (!r.ok) refuse(sim, r.why); return; }
     case 'unbar': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = takeOff(sim, b); if (!r.ok) refuse(sim, r.why); return; }
-    default: return undefined;
+    default: if (isUtilKind(a.kind)) { const r = utilFinish(sim, a); if (!r.ok) refuse(sim, r.why); } return undefined;
   }
 }
 

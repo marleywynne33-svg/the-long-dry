@@ -28,6 +28,7 @@ import { dismantleBlocked, furnitureById } from './dismantle.js';
 import { craftBlocked } from './crafting.js';
 import { setTrapBlocked, takeUpTrap } from './traps.js';
 import { buildBlocked, structureDef, builtRecord, takeDownBlocked } from './building.js';
+import { utilCommand } from './utilactions.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -213,7 +214,7 @@ export function applyCommands(sim, cmds) {
         say(sim, d.name + ' (' + stateWord(sim.data, it, T.state) + '). ' + d.about);
         break;
       }
-      default: break;
+      default: utilCommand(sim, c, (s2, k) => why(s2, k)); break;
     }
   }
 }

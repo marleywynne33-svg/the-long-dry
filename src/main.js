@@ -125,6 +125,9 @@ async function main() {
     hud.clearLog();
     // The URL (?zombies=, ?loot=, ?infection=) wins over the New game screen: it is for testing.
     const choice = { zombies: params.zombies ?? extra.zombies, loot: params.loot || extra.loot || null, infection: params.infection || extra.infection || null };
+    // ?power=N and ?water=N fix the failure days of a new game (a loaded game keeps its own).
+    if (!extra.sim && params.power !== undefined) choice.power = params.power;
+    if (!extra.sim && params.water !== undefined) choice.water = params.water;
     game = new Game(data, { seed, scenario, mapId: params.map || null, ...extra, ...choice }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     lastChoice = { zombies: extra.zombies, loot: extra.loot || null, infection: extra.infection || null };
     game.onDeath = showDeath;

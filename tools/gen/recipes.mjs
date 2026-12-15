@@ -146,6 +146,14 @@ T.campfire = recipe('Campfire', [1, 1], [
   cyl(0.5, 0.5, 0.42, 0, 0.12, '#6a645c'), cyl(0.5, 0.5, 0.28, 0.12, 0.16, '#2b2620'),
   box(0.25, 0.42, 0.16, 0.75, 0.52, 0.28, '#6b4a2e'), box(0.42, 0.25, 0.16, 0.52, 0.75, 0.3, '#7a5534'),
 ], { solid: false, collide: [0.2, 0.2, 0.8, 0.8] });
+// A petrol generator on a steel frame: red body, black engine housing, a pull-start, an exhaust and a socket panel on the front.
+T.generator = recipe('Generator', [1, 1], [
+  box(0.14, 0.2, 0, 0.86, 0.8, 0.07, '#2a2d2f'),
+  box(0.2, 0.26, 0.07, 0.8, 0.74, 0.55, '#b8322a', [faceRect('front', 0.52, 0.12, 0.74, 0.38, '#e9dcc0'), faceRect('front', 0.58, 0.18, 0.68, 0.3, '#2f362c'), faceRect('right', 0.16, 0.12, 0.5, 0.4, '#8a2018')]),
+  box(0.26, 0.32, 0.55, 0.6, 0.68, 0.74, '#3a3d40', [faceRect('front', 0.06, 0.04, 0.22, 0.12, '#c9ced4')]),
+  box(0.62, 0.4, 0.55, 0.74, 0.6, 0.66, '#c9ced4'),
+  box(0.7, 0.2, 0.3, 0.76, 0.26, 0.5, '#2a2d2f'),
+], { solid: true, collide: [0.14, 0.2, 0.86, 0.8] });
 const REPLACE = new Set(['car_red', 'car_blue', 'car_white', 'car_green', 'car_ute', 'chair_row']);
 const added = [];
 for (const [k, v] of Object.entries(T)) { if (!file.types[k] || REPLACE.has(k)) { file.types[k] = v; added.push(k); } }

@@ -31,6 +31,9 @@ export function initContainers(sim) {
       roomType: room ? (room.outdoor ? 'outdoors' : room.type) : 'outdoors', roomName: room ? room.name : null,
       items: [], rolled: false, searched: false,
       // A fridge in a building with the power on keeps food five times longer.
+      // wired: it has mains to lose (Milestone 6: when the power fails, or a generator feeds the building, cold follows the building).
+      buildingIndex: room ? room.building : -1,
+      wired: kind === 'fridge' && !!room && room.building >= 0 && !!w.buildings[room.building].wired,
       cold: kind === 'fridge' && !!room && room.building >= 0 && !!w.buildings[room.building].power,
     };
     all.set(id, c);

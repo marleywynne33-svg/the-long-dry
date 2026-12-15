@@ -93,7 +93,8 @@
       "infection": "A wound went bad. The infection killed you {place}.",
       "turning": "You turned {place}. One of their wounds carried it.",
       "sickness": "Bad food or water finished you {place}.",
-      "fall": "You died {place}."
+      "fall": "You died {place}.",
+      "fumes": "The generator's fumes killed you {place}."
     },
     "illnessNotes": {
       "zombie": "You were already infected. You would have turned.",
@@ -257,7 +258,26 @@
       "buildOutdoors": "That goes outdoors.",
       "buildSeal": "That would shut you in with no way out. Leave a door.",
       "buildLight": "You need a lighter or matches.",
-      "buildWalking": "You walk over to it."
+      "buildWalking": "You walk over to it.",
+      "tapDry": "The tap coughs and gives nothing.",
+      "sourceEmpty": "There is not enough left.",
+      "noLight": "You need a lighter or matches.",
+      "noPlank": "You need a plank.",
+      "fireBurning": "It is already burning.",
+      "fireNoWood": "There is no wood left to burn. Add a plank first.",
+      "fireFull": "It already has as much wood as it will take.",
+      "fireNotLit": "The fire is not lit.",
+      "noUnsafe": "You have no bottle of creek water to boil.",
+      "genRunning": "Switch it off first.",
+      "genNotRunning": "It is not running.",
+      "genEmpty": "The tank is empty.",
+      "genFull": "The tank is full.",
+      "genNoCan": "You have no fuel in a can.",
+      "genNoBuilding": "There is no building within 12 m with wiring to connect to.",
+      "genNotLinked": "It is not connected to anything.",
+      "genNoItem": "You have no generator to set down.",
+      "pumpNoCan": "You have no fuel can with room in it.",
+      "pumpDry": "The tank under the pump is dry."
     },
     "you": "You",
     "floor": "Floor",
@@ -334,7 +354,16 @@
       "build": "Building",
       "takeDown": "Taking it down",
       "unbar": "Taking it off",
-      "force": "Forcing the door"
+      "force": "Forcing the door",
+      "boil": "Boiling",
+      "feedFire": "Feeding the fire",
+      "lightFire": "Lighting the fire",
+      "genStart": "Starting it",
+      "genStop": "Switching it off",
+      "genFuel": "Pouring in fuel",
+      "genConnect": "Running the lead",
+      "genDisconnect": "Disconnecting",
+      "pump": "Pumping"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -392,7 +421,21 @@
       "dismantle": "Take apart",
       "setTrap": "Set it here (2 s)",
       "takeUp": "Take it up",
-      "takeDown": "Take down"
+      "takeDown": "Take down",
+      "boil": "Boil a bottle of creek water (10 s)",
+      "feedFire": "Put a plank on the fire (2 s)",
+      "lightFire": "Light it (3 s)",
+      "genStart": "Start it (3 s)",
+      "genStop": "Switch it off (3 s)",
+      "genFuel": "Fill the tank from a fuel can (5 s)",
+      "genConnect": "Connect to {building} (8 s)",
+      "genDisconnect": "Disconnect the lead (3 s)",
+      "genPickUp": "Pick it up (6 s)",
+      "setDown": "Set it down…",
+      "radioOn": "Switch on",
+      "radioOff": "Switch off",
+      "pump": "Fill a fuel can (6 s)",
+      "handPump": "Hand-pump into a fuel can (14 s, loud)"
     },
     "log": {
       "more": "{n} more",
@@ -734,5 +777,57 @@
     "noneNear": "no window or door near",
     "notHere": "not here",
     "needsHammer": "needs a hammer"
-  }
+  },
+  "utilities": {
+    "powerOff": "The mains are off.",
+    "waterOff": "The taps have stopped.",
+    "rainStart": "Thunder somewhere to the west, then heavy rain.",
+    "rainEnd": "The rain has passed. The ground steams.",
+    "radioOn": "The radio hisses, then finds a voice.",
+    "radioOff": "You switch the radio off.",
+    "radioPrefix": "The radio: ",
+    "radioWater": [
+      "Some towns in the district may lose their water supply tomorrow. Fill what you can.",
+      "The water authority says supply may be interrupted tomorrow. No date for its return.",
+      "Tomorrow, expect the taps to fail in places. Store water now."
+    ],
+    "radioPower": [
+      "Power to some districts is expected to fail tomorrow. There is no word on repairs.",
+      "The grid is failing. Tomorrow some areas will lose power. Keep your torch handy.",
+      "Expect outages tomorrow. Food in fridges will not last long without power."
+    ],
+    "radioStorm": [
+      "A storm cell is moving in this afternoon. Heavy rain, possible flooding of low ground.",
+      "A short, heavy storm is forecast for this afternoon.",
+      "Storms are expected this afternoon. Secure loose items."
+    ],
+    "radioNothing": [
+      "A tone, then a recorded voice: stay where you are.",
+      "Static, and under it a voice counting something.",
+      "The same recorded message again. Stay indoors. Do not travel.",
+      "Nothing but a long, flat tone."
+    ],
+    "fireOut": "The campfire has burnt down.",
+    "genOut": "The generator coughs and stops. The tank is empty.",
+    "fumesWarn": "Your head is pounding. That generator should not be running in here.",
+    "tankSay": "{name}: {litres} L left.",
+    "collectorSay": "{name}: {litres} of {capacity} L.",
+    "fireSay": "A campfire. It will burn another {time}.",
+    "fireOutSay": "A campfire, burnt down. {wood}",
+    "fireWood": "There is still wood in it.",
+    "fireNoWood": "There is no wood left.",
+    "genSay": "A generator. {fuel} of {tank} L in the tank, {state}.",
+    "genOn": "running",
+    "genOffState": "switched off",
+    "genLinked": "connected to {building}",
+    "genUnlinked": "not connected to anything",
+    "pumpSay": "A fuel pump. {power}",
+    "pumpOn": "It has power.",
+    "pumpOff": "It has no power, but the hand lever still works.",
+    "pumpDryLine": "The tank under it is dry.",
+    "drinkHint": "Drink from the {name} ({litres} L)",
+    "drinkHintTap": "Drink from the {name}",
+    "tapOffSay": "The tap is dry. The mains are off."
+  },
+  "weatherStorm": "Storm"
 }
