@@ -93,6 +93,16 @@ export async function dressAndArm(bot, S) {
   }
 }
 
+/** Put down what a week at home does not need (fuel, wire, spare clothes, odds and ends), so the pack has room for planks. */
+export async function dropJunk(bot, S) {
+  const KEEP = /^(plank|nails|rag|tarp|duct_tape|hammer|saw|crowbar|can_opener|lighter|matches|torch|batteries|painkillers|antiseptic|adhesive_strips|suture_kit|empty_bottle|water_bottle|backpack|steel_pipe|kitchen_knife|sheet_metal|chocolate|muesli_bar|tinned_.*|corned_beef|long_life_milk|soft_drink|biscuits|apple|cheese|jam|scissors)$/;
+  const junk = await S.ev((src) => { const re = new RegExp(src); const s = window.__longdry.game.sim, defs = new Map(s.data.files.items.items.map((i) => [i.id, i])); return s.player.inv.filter((i) => !i.slot && !re.test(i.id)).map((i) => ({ id: i.id, name: defs.get(i.id).name })); }, KEEP.source);
+  let dropped = 0;
+  for (const j of junk) { if (await bot.useItem(j.name, /^Drop/)) dropped++; }
+  const s = await bot.status();
+  await bot.note(`put down ${dropped} things we do not need; carrying ${s.load?.toFixed(1)} of ${s.limit?.toFixed(1)} kg`);
+}
+
 /** Fight whatever is close: face it, close in, swing. Returns true if there was a fight. */
 export async function fight(bot, S, { maxSeconds = 90 } = {}) {
   let fought = false;
@@ -167,10 +177,11 @@ export async function dismantleFor(bot, S, want, ids) {
     const spots = [[f.x, f.y + 1.1], [f.x, f.y - 1.1], [f.x + 1.1, f.y], [f.x - 1.1, f.y], [f.x + 0.7, f.y + 0.7], [f.x - 0.7, f.y - 0.7]];
     let there = false;
     for (const [x, y] of spots) { if (!(await S.ev(LOOK.free, [x, y]))) continue; if (await bot.go(x, y, { timeout: 9000 })) { there = true; break; } }
-    if (!there) continue;
+    if (!there) { await bot.note(`could not get to furniture ${id}`); continue; }
     const t = await bot.rightClick(f.x, f.y, 0.5, /^Take apart/);
-    if (!t) continue;
+    if (!t) { await bot.note(`could not take furniture ${id} apart`); continue; }
     await bot.idle(60000);
+    await bot.note(`took furniture ${id} apart (${t})`);
     // Pick up what fell: right-click each thing on the floor nearby.
     for (let n = 0; n < 8; n++) {
       const item = await S.ev(() => { const s = window.__longdry.game.sim, p = s.player; return s.items.filter((i) => Math.hypot(i.x - p.x, i.y - p.y) < 2.2 && /^(plank|nails|rag)$/.test(i.id)).map((i) => ({ x: i.x, y: i.y })).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null; });
@@ -242,6 +253,7 @@ export async function dayPlan(bot, S, day, lastDay) {
     await dressAndArm(bot, S);
     await bot.go(62.5, 243.2); await bot.go(62.6, 245.2);
     await S.shot('1_loot');
+    await dropJunk(bot, S);
     await dismantleFor(bot, S, 14, PLANK_FURNITURE);
     await secureHouse(bot, S, { want: 2 });
     for (let k = 0; k < 3 && (await bot.status()).planksUp < 20; k++) {

@@ -1,8 +1,8 @@
 {
   "version": "0.6.0",
-  "milestone": 5,
-  "milestoneName": "The town",
-  "updated": "2026-12-15T09:43:23Z",
+  "milestone": 6,
+  "milestoneName": "Holding out",
+  "updated": "2026-12-15T09:44:15Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
