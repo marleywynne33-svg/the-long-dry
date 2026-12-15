@@ -280,3 +280,19 @@ test('the hardware store always holds 24 planks, 200 nails, 2 saws, 2 hammers, 4
     }
   }
 });
+
+test('taking furniture apart never moves a guarantee: the same things are in the same containers either way', () => {
+  const mk = () => createSim(data, { seed: 'g-dismantle', zombies: 0, scenario: 'new_town' });
+  const rolledIn = (sim, b) => Object.fromEntries([...sim.containers.values()].filter((c) => c.buildingId === b).map((c) => [c.id, rollLoot(sim, c).map((i) => i.id + 'x' + i.qty).sort().join(',')]));
+  for (const level of ['normal', 'scarce']) {
+    const a = mk(); a.opts.loot = level;
+    const base = rolledIn(a, 'hardware');
+    const b = mk(); b.opts.loot = level;
+    // Search two crate stacks and a rack, take one of each apart, then see what the others roll.
+    const crates = [...b.containers.values()].filter((c) => c.buildingId === 'hardware' && c.furnType === 'crate_stack');
+    const racks = [...b.containers.values()].filter((c) => c.buildingId === 'hardware' && c.furnType === 'timber_rack');
+    for (const c of [crates[0], racks[0]]) { c.rolled = true; c.searched = true; c.items = []; const f = b.world.furniture[c.ref.id]; b.sim = b; b.containers.delete(c.id); f.removed = true; }
+    const after = rolledIn(b, 'hardware');
+    for (const id of Object.keys(after)) assert.equal(after[id], base[id], level + ' ' + id + ' rolls the same');
+  }
+});

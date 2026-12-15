@@ -49,6 +49,16 @@ export function initContainers(sim) {
     make('p:' + p.id, p.def.container, p.def.name, r.slice(), room, p.type, p);
   }
   sim.floor = new Map();
+  // Which containers each room started with, kept as they were: a guarantee picks its container from this list, so taking a piece of
+  // furniture apart (or building a crate) never changes where the guaranteed things are.
+  sim.baseRooms = new Map();
+  for (const c of all.values()) {
+    if (!c.roomId) continue;
+    let list = sim.baseRooms.get(c.roomId);
+    if (!list) sim.baseRooms.set(c.roomId, list = []);
+    list.push({ id: c.id, kind: c.kind, furnType: c.furnType });
+  }
+  for (const list of sim.baseRooms.values()) list.sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 /**

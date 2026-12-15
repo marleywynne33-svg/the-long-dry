@@ -114,10 +114,10 @@ export function guaranteesFor(sim, c) {
     if (g.building && g.building !== c.buildingId) continue;
     if (g.share && !sharedBuildings(sim, gi, g.share).has(c.buildingId)) continue;
     if (g.room !== c.roomLocal && g.room !== c.roomType) continue;
-    const matches = [...sim.containers.values()].filter((o) => o.roomId === c.roomId && (o.furnType === g.in || o.kind === g.in)).sort((a, b) => (a.id < b.id ? -1 : 1));
+    const matches = (sim.baseRooms.get(c.roomId) || []).filter((o) => o.furnType === g.in || o.kind === g.in);
     if (!matches.length) continue;
     const rng = createRng(sim.seedText + ':guarantee:' + gi + ':' + c.roomId);
-    if (pick(rng, matches) !== c) continue;
+    if (pick(rng, matches).id !== c.id) continue;
     if (g.pick) { for (let i = 0; i < g.qty; i++) out.push({ item: pick(rng, g.pick), qty: 1 }); }
     for (const it of g.items || []) out.push({ ...it });
   }

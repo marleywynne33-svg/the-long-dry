@@ -25,7 +25,7 @@ export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 
 export const LAZY_KEYS = ['nextTrap', 'nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
 
 /** The top-level state of sim that a load rebuilds or recomputes instead (a test makes sure nothing is in neither list). */
-export const REBUILT_KEYS = ['exploredCols', 'exploredRows', 'data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid'];
+export const REBUILT_KEYS = ['exploredCols', 'exploredRows', 'data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid', 'baseRooms'];
 
 /** A door or window as an index, so it can be found again in the rebuilt world. */
 function refOf(w, b) {

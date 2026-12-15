@@ -44,7 +44,7 @@ export class MakeWindow {
     this.body = el('div', { class: 'make' });
     this.key = '';
     this.render();
-    this.windows.show('make', 'Make and build (B)', this.body, { width: Math.min(1140, window.innerWidth - 40), at: { x: Math.max(10, (window.innerWidth - Math.min(1140, window.innerWidth - 40)) / 2), y: 60 }, gameKeys: true, onClose: () => { this.body = null; } });
+    this.windows.show('make', 'Make and build (B)', this.body, { width: Math.min(1140, window.innerWidth - 40), at: { x: Math.max(10, (window.innerWidth - Math.min(1140, window.innerWidth - 40)) / 2), y: Math.max(10, Math.min(60, window.innerHeight - 660)) }, gameKeys: true, onClose: () => { this.body = null; } });
   }
 
   /** Close it. @returns {void} */
