@@ -43,7 +43,7 @@
    "id": "class0",
    "name": "Classroom",
    "type": "school",
-   "floor": "floorboards",
+   "floor": "carpet_green",
    "rects": [
     [
      0,
@@ -57,7 +57,7 @@
    "id": "class1",
    "name": "Classroom",
    "type": "school",
-   "floor": "floorboards",
+   "floor": "carpet_green",
    "rects": [
     [
      10,
@@ -71,7 +71,7 @@
    "id": "class2",
    "name": "Classroom",
    "type": "school",
-   "floor": "floorboards",
+   "floor": "carpet_green",
    "rects": [
     [
      20,
@@ -85,7 +85,7 @@
    "id": "class3",
    "name": "Classroom",
    "type": "school",
-   "floor": "floorboards",
+   "floor": "carpet_green",
    "rects": [
     [
      30,

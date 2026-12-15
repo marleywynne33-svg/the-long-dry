@@ -198,7 +198,7 @@ export function shops(add) {
     const t = new Tpl('school', 'Carrow Creek State School', 40, 30, { ext: 'school_cream', power: true });
     aw(t, 40, '#9fa9ad');
     t.room('corridor', 'Corridor', 'school', 'lino', [[0, 2, 40, 3]]);
-    for (let i = 0; i < 4; i++) t.room('class' + i, 'Classroom', 'school', 'floorboards', [[i * 10, 5, 10, 10]]);
+    for (let i = 0; i < 4; i++) t.room('class' + i, 'Classroom', 'school', 'carpet_green', [[i * 10, 5, 10, 10]]);
     t.room('staff', 'Staff room', 'school', 'carpet', [[0, 15, 12, 8]]);
     t.room('library', 'Library', 'school', 'carpet', [[12, 15, 14, 8]]);
     t.room('office', 'School office', 'school', 'lino', [[26, 15, 14, 8]]);

@@ -235,6 +235,21 @@
       "walkable": true,
       "layer": 1,
       "blend": 0
+    },
+    {
+      "id": "carpet_green",
+      "name": "Green carpet",
+      "tones": [
+        "#6f8456",
+        "#6b8052",
+        "#677c4f"
+      ],
+      "detail": "checker",
+      "detailColor": "#5d7247",
+      "step": "carpet",
+      "walkable": true,
+      "layer": 9,
+      "blend": 0
     }
   ],
   "roadLine": {

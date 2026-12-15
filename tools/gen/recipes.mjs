@@ -100,7 +100,11 @@ T.school_desk = recipe('School desk', [1, 1], [box(0.15, 0.12, 0.0, 0.2, 0.17, 0
 T.teacher_desk = recipe('Teacher\'s desk', [2, 1], [box(0.1, 0.15, 0.0, 1.9, 0.85, 0.74, '#8a6a46', [faceRect('front', 0.14, 0.1, 0.9, 0.7, '#6f5236'), faceRect('front', 1.1, 0.1, 1.86, 0.7, '#6f5236')]), box(0.1, 0.15, 0.74, 1.9, 0.85, 0.78, '#a58259')], { container: 'drawer', collide: [0.1, 0.15, 1.9, 0.85] });
 T.blackboard = recipe('Blackboard', [3, 1], [box(0.1, 0.02, 0.85, 2.9, 0.1, 2.05, '#2d4a3a', [faceRect('front', 0.15, 0.9, 2.85, 2.0, '#35563f'), faceLine('front', [0.4, 1.7], [1.6, 1.7], '#e8e2cc', 1.4), faceLine('front', [0.4, 1.45], [1.2, 1.45], '#e8e2cc', 1.4)]), box(0.1, 0.0, 0.8, 2.9, 0.12, 0.85, '#7a5534')], { solid: false });
 T.stage = recipe('Stage', [4, 2], [box(0.0, 0.0, 0.0, 4.0, 2.0, 0.7, '#6f4a2c', [faceRect('front', 0.05, 0.05, 3.95, 0.65, '#5a3b22'), faceLine('front', [0.0, 0.7], [4.0, 0.7], '#8a6440', 2)]), box(0.0, 0.0, 0.7, 4.0, 2.0, 0.74, '#9a7448')], { collide: [0.0, 0.0, 4.0, 2.0] });
-T.chair_row = recipe('Row of chairs', [4, 1], Array.from({ length: 4 }, (_, i) => box(0.1 + i, 0.2, 0.0, 0.9 + i, 0.8, 0.5, '#6b4a30', [faceRect('front', 0.15 + i, 0.5, 0.85 + i, 0.9, '#5a3b22')])), { collide: [0.05, 0.15, 3.95, 0.85] });
+T.chair_row = recipe('Row of chairs', [4, 1], Array.from({ length: 4 }).flatMap((_, i) => [
+  box(0.26 + i, 0.26, 0, 0.32 + i, 0.32, 0.44, '#5e4128'), box(0.68 + i, 0.26, 0, 0.74 + i, 0.32, 0.44, '#5e4128'),
+  box(0.26 + i, 0.68, 0, 0.32 + i, 0.74, 0.44, '#5e4128'), box(0.68 + i, 0.68, 0, 0.74 + i, 0.74, 0.44, '#5e4128'),
+  box(0.24 + i, 0.24, 0.44, 0.76 + i, 0.76, 0.5, '#8a6440'), box(0.24 + i, 0.22, 0.5, 0.76 + i, 0.3, 0.98, '#7a5534'),
+]), { collide: [0.05, 0.15, 3.95, 0.85] });
 T.trestle_table = recipe('Trestle table', [3, 1], [box(0.1, 0.2, 0.0, 0.18, 0.28, 0.72, '#5e5e5e'), box(2.82, 0.2, 0.0, 2.9, 0.28, 0.72, '#5e5e5e'), box(0.1, 0.72, 0.0, 0.18, 0.8, 0.72, '#5e5e5e'), box(2.82, 0.72, 0.0, 2.9, 0.8, 0.72, '#5e5e5e'), box(0.05, 0.15, 0.72, 2.95, 0.85, 0.77, '#c9b890')], { collide: [0.05, 0.15, 2.95, 0.85] });
 
 // Servo, farm, scenery.
@@ -122,7 +126,7 @@ T.caravan_bunk = recipe('Caravan bunk', [1, 2], [box(0.08, 0.05, 0.0, 0.92, 1.95
 T.bench = recipe('Bench', [2, 1], [box(0.1, 0.3, 0.0, 0.2, 0.7, 0.42, '#5e4128'), box(1.8, 0.3, 0.0, 1.9, 0.7, 0.42, '#5e4128'), box(0.05, 0.25, 0.42, 1.95, 0.75, 0.5, '#8a6440')], { collide: [0.05, 0.25, 1.95, 0.75] });
 
 // Recipes already in the file are kept as they are (it can be edited by hand), except the ones listed here, which this file owns.
-const REPLACE = new Set(['car_red', 'car_blue', 'car_white', 'car_green', 'car_ute']);
+const REPLACE = new Set(['car_red', 'car_blue', 'car_white', 'car_green', 'car_ute', 'chair_row']);
 const added = [];
 for (const [k, v] of Object.entries(T)) { if (!file.types[k] || REPLACE.has(k)) { file.types[k] = v; added.push(k); } }
 writeFileSync(PATH, JSON.stringify(file, null, 1) + '\n');
