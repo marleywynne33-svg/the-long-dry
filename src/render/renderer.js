@@ -150,6 +150,7 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     viewRect(cam, 8, this.view);
     const view = this.view;
+    this.sprites.view = view;
     this.stats.chunks = this.floor.draw(ctx, cam, view, Math.abs(cam.zoom - cam.targetZoom) < 1e-4, dt < 0.03);
 
     for (const f of this.flats) {
@@ -238,12 +239,13 @@ export class Renderer {
   warmAhead(view, scale) {
     const m = this.cfg.warmMarginPx;
     let left = this.cfg.warmBakesPerFrame;
-    const ds = this.drawables;
+    const ds = this.drawables, t0 = performance.now(), budget = this.cfg.warmBudgetMs;
     const n = ds.length, start = this.warmCursor % n;
     for (let k = 0; k < n && left > 0; k++) {
       const d = ds[(start + k) % n], q = d.rect;
       if (!d.rec || q[2] < view[0] - m || q[0] > view[2] + m || q[3] < view[1] - m || q[1] > view[3] + m) continue;
-      if (this.sprites.warm(d.rec, scale)) left--;
+      // A big picture comes in strips: keep going on it until it is all painted or the frame's time is spent.
+      while (left > 0 && this.sprites.warm(d.rec, scale)) { left--; if (performance.now() - t0 > budget) { left = 0; break; } }
       this.warmCursor = start + k + 1;
     }
     if (left === this.cfg.warmBakesPerFrame) this.warmCursor = 0;
