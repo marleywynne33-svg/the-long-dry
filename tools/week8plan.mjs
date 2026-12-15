@@ -149,19 +149,37 @@ export async function nail(bot, S, b, planks) {
   return used;
 }
 
-/** Plank every window and outer door of the house twice (two planks hide the light), as far as the planks go. */
+/** Pick up planks lying about in the house (what the furniture gave) until the pack holds `want` or the weight says stop. */
+export async function gatherPlanks(bot, S, want) {
+  const skip = new Set();
+  for (let k = 0; k < 40; k++) {
+    const st = await bot.status();
+    if (st.planks >= want || (st.load ?? 0) > (st.limit ?? 18) * 1.45) break;
+    const item = await S.ev((skipList) => { const s = window.__longdry.game.sim, p = s.player; return s.items.filter((i) => i.id === 'plank' && !skipList.includes(i.uid) && i.x > 55 && i.x < 71 && i.y > 243 && i.y < 258).map((i) => ({ uid: i.uid, x: i.x, y: i.y })).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null; }, [...skip]);
+    if (!item) break;
+    if (!(await bot.go(item.x, item.y, { near: 0.7, timeout: 9000 }))) { skip.add(item.uid); continue; }
+    const got = await bot.rightClick(item.x, item.y, 0.05, /^Take\b/);
+    if (!got) { skip.add(item.uid); continue; }
+    await bot.idle(20000);
+  }
+  const s = await bot.status();
+  return s.planks;
+}
+
+/** Plank the windows and outer doors of the house twice (two planks hide the light), nearest first, fetching planks from the floor as they run out. */
 export async function secureHouse(bot, S, { want = 2 } = {}) {
-  const list = await S.ev(LOOK.barriers);
-  let used = 0;
-  // Doors first, then the windows of the long front and back, then the sides.
-  list.sort((a, b) => (a.t === 'door' ? 0 : 1) - (b.t === 'door' ? 0 : 1) || a.cy - b.cy || a.cx - b.cx);
-  for (const b of list) {
-    if (b.broken || b.metal || b.tarp) continue;
-    const need = want - b.pieces;
-    if (need <= 0) continue;
-    const have = (await bot.status()).planks;
-    if (have <= 0) { await bot.note('out of planks with ' + list.filter((q) => (q.pieces ?? 0) < want).length + ' barriers short'); break; }
-    used += await nail(bot, S, b, Math.min(need, have));
+  let used = 0, idleRounds = 0;
+  for (let round = 0; round < 60 && idleRounds < 3; round++) {
+    const list = (await S.ev(LOOK.barriers)).filter((b) => !b.broken && !b.metal && !b.tarp && b.pieces < want);
+    if (!list.length) break;
+    let st = await bot.status();
+    if (st.planks < 2) { await gatherPlanks(bot, S, Math.min(8, 2 * list.length)); st = await bot.status(); }
+    if (st.planks < 1) { await bot.note('no planks left to fetch with ' + list.length + ' barriers short'); break; }
+    list.sort((a, b) => Math.hypot(a.cx - st.x, a.cy - st.y) - Math.hypot(b.cx - st.x, b.cy - st.y));
+    const n = await nail(bot, S, list[0], Math.min(want - list[0].pieces, st.planks));
+    used += n;
+    idleRounds = n ? 0 : idleRounds + 1;
+    if (!n) { list[0].pieces = want; }
   }
   const s = await bot.status();
   await bot.note(`nailed up ${used} planks; ${s.planksUp} planks are up, ${s.planks} left in the pack`);
@@ -182,14 +200,6 @@ export async function dismantleFor(bot, S, want, ids) {
     if (!t) { await bot.note(`could not take furniture ${id} apart`); continue; }
     await bot.idle(60000);
     await bot.note(`took furniture ${id} apart (${t})`);
-    // Pick up what fell: right-click each thing on the floor nearby.
-    for (let n = 0; n < 8; n++) {
-      const item = await S.ev(() => { const s = window.__longdry.game.sim, p = s.player; return s.items.filter((i) => Math.hypot(i.x - p.x, i.y - p.y) < 2.2 && /^(plank|nails|rag)$/.test(i.id)).map((i) => ({ x: i.x, y: i.y })).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null; });
-      if (!item) break;
-      const got = await bot.rightClick(item.x, item.y, 0.05, /^Take\b/);
-      if (!got) break;
-      await bot.idle(20000);
-    }
   }
   const s = await bot.status();
   await bot.note(`${s.planks} planks, ${s.nails} nails in the pack after taking furniture apart`);
@@ -254,18 +264,14 @@ export async function dayPlan(bot, S, day, lastDay) {
     await bot.go(62.5, 243.2); await bot.go(62.6, 245.2);
     await S.shot('1_loot');
     await dropJunk(bot, S);
-    await dismantleFor(bot, S, 14, PLANK_FURNITURE);
+    await dismantleFor(bot, S, 999, PLANK_FURNITURE);
     await secureHouse(bot, S, { want: 2 });
-    for (let k = 0; k < 3 && (await bot.status()).planksUp < 20; k++) {
-      await dismantleFor(bot, S, 14, PLANK_FURNITURE);
-      await secureHouse(bot, S, { want: 2 });
-    }
     await S.shot('1_secured');
   } else {
     await feed(bot, S);
     const bars = await S.ev(LOOK.barriers);
     const weak = bars.filter((b) => !b.metal && !b.tarp && (b.pieces < 2 || b.broken));
-    if (weak.length) { await bot.note(`${weak.length} barriers need mending`); await dismantleFor(bot, S, 6, PLANK_FURNITURE); await secureHouse(bot, S, { want: 2 }); }
+    if (weak.length) { await bot.note(`${weak.length} barriers need mending`); await secureHouse(bot, S, { want: 2 }); }
   }
   // Waiting indoors until evening, feeding as needed.
   for (let guard = 0; guard < 6; guard++) {
