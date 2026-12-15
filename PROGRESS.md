@@ -431,4 +431,15 @@ which a graphics card does far faster.
   - Existing loot tables: the old skill book chance is spread over the eight (Book One twice as likely as Two); a Carpentry Book One is
     guaranteed in the hardware store and the school (tested over 200 seeds and three scarcities).
   - Play-through 3 (`tools/playthrough6.mjs 3`) reads a book, stops, saves, closes the browser, reopens, finishes it.
+- Milestone 6, Phase C (done): barricades.
+  - `data/barricades.json` (numbers), `src/world/bars.js` (what a barricade is made of and how a blow is taken), `src/systems/barricade.js`
+    (rules, materials, timed work), `src/systems/materials.js` (counts from your pack and what lies or sits within 2 m), `src/render/bardraw.js`
+    (planks, sheet metal, tarp, splinters), `src/audio/building.js`.
+  - Decision: the pieces are separate objects on the door or window (each with its own hit points) and take the blows first, newest first,
+    then the glass or door; so planks visibly fall one by one and a full window (350 in all) lasts 42 s against one zombie, 21 against two.
+  - Decision: sheet metal and planks do not go on together: planks come off first (the brief says metal replaces planks). A tarp goes with either.
+  - Decision: a zombie waiting for its turn at a barrier stands beside it; the zombies' path cost counts a barricade's remaining hit points
+    (`barricadePerHp`), so a fully barricaded window makes the door or another window the cheaper way in.
+  - Planks on the far face of a wall are drawn through the opening only, and drawn brighter when the wall is faded, so they stay readable.
+  - A barricade, the damage on it and the splinters are saved with the door or window.
 

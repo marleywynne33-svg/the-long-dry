@@ -28,6 +28,7 @@
     "illness": "data/illness.json",
     "treatment": "data/treatment.json",
     "skills": "data/skills.json",
+    "barricades": "data/barricades.json",
     "version": "data/version.json"
   },
   "buildings": [

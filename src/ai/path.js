@@ -7,6 +7,7 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { isFree } from '../world/collision.js';
+import { barHp } from '../world/bars.js';
 
 const SQ2 = Math.SQRT2;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -50,8 +51,10 @@ export function edgeCost(w, side, ex, ey, o, pc) {
   if (b === null) return 0;
   if (b === false) return Infinity;
   if (!o.bash) return Infinity;
-  if (b.kind) return pc.closedDoorCost;
-  return b.broken ? pc.brokenWindowCost : pc.windowCost;
+  // Pieces fixed over it make it worth going round.
+  const extra = b.bar ? barHp(b) * (pc.barricadePerHp || 0) : 0;
+  if (b.kind) return pc.closedDoorCost + extra;
+  return (b.broken ? pc.brokenWindowCost : pc.windowCost) + extra;
 }
 
 /**

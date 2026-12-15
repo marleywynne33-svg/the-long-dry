@@ -91,8 +91,8 @@ export function snapshotSim(sim) {
     skills: encode(sim.skills, 'skills'),
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
-    doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked })),
-    windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake })),
+    doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar || null, spl: d.splinters || 0 })),
+    windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake, bar: x.bar || null, spl: x.splinters || 0 })),
   };
 }
 
@@ -123,11 +123,11 @@ export function restoreSim(sim, st) {
   // The world's moving parts. A door's collision leaf comes from setDoorOpen; a broken one has none.
   st.doors.forEach((s, i) => {
     const d = w.doors[i];
-    Object.assign(d, { anim: s.anim, animPrev: s.animPrev, hp: s.hp, broken: s.broken, shake: s.shake, locked: s.locked });
+    Object.assign(d, { anim: s.anim, animPrev: s.animPrev, hp: s.hp, broken: s.broken, shake: s.shake, locked: s.locked, bar: s.bar || null, splinters: s.spl || 0 });
     setDoorOpen(w, d, s.open, s.swing);
     if (d.broken) d.leafRect = null;
   });
-  st.windows.forEach((s, i) => Object.assign(w.windows[i], s));
+  st.windows.forEach((s, i) => Object.assign(w.windows[i], s, { bar: s.bar || null, splinters: s.spl || 0 }));
   // You.
   refill(sim.player, decode(st.player));
   syncHands(sim);

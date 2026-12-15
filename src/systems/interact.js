@@ -14,6 +14,7 @@ import { searchOrOpen, queueMove, applyCommands } from './commands.js';
 import { waterNearby, waterSource, waterInReach } from './water.js';
 import { queueAction } from './actions.js';
 import { itemDef } from '../entities/items.js';
+import { isBarricaded } from '../world/bars.js';
 
 /**
  * Open or shut a door (E, or Open/Close in its menu). Says why if it will not move.
@@ -23,6 +24,11 @@ import { itemDef } from '../entities/items.js';
  */
 export function useDoor(sim, door) {
   const p = sim.player;
+  // Nailed up: it stays shut until the barricade is off.
+  if (isBarricaded(door)) {
+    sim.bus.emit('message', { text: sim.data.files.text.inventory.why.barricaded, tone: 'info' });
+    return false;
+  }
   // Zombies standing in the way stop a door shutting (or swinging open into them).
   const bodies = [p];
   for (const z of sim.zombies) if (z.state !== 'dead' && z.state !== 'down') bodies.push(z);

@@ -22,6 +22,8 @@ import { treatBlocked, tearBlocked } from './firstaid.js';
 import { startSleep, wake } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
 import { readBlocked } from './books.js';
+import { barricadeBlocked, removeBlocked } from './barricade.js';
+import { barrierOf } from './actions.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -107,6 +109,16 @@ export function applyCommands(sim, cmds) {
         break;
       }
       case 'health': sim.bus.emit('openHealth', {}); break;
+      case 'barricade': {
+        const b = barrierOf(sim, c), w4 = b ? barricadeBlocked(sim, c.what, b) : 'gone';
+        if (w4) say(sim, why(sim, w4), 'warn'); else queueAction(sim, { kind: 'barricade', what: c.what, t: c.t, i: c.i });
+        break;
+      }
+      case 'unbar': {
+        const b = barrierOf(sim, c), w5 = b ? removeBlocked(sim, b) : 'gone';
+        if (w5) say(sim, why(sim, w5), 'warn'); else queueAction(sim, { kind: 'unbar', t: c.t, i: c.i });
+        break;
+      }
       case 'openBook': sim.bus.emit('openBook', { uid: c.uid }); break;
       case 'stopRead': { const q0 = p.queue && p.queue[0]; if (q0 && q0.kind === 'read') cancelActions(sim, 'esc'); break; }
       case 'read': {

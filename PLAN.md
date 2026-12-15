@@ -250,7 +250,7 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Eight books, reading rules, XP doubling, old skill books migrate; Carpentry book guaranteed in hardware and school
 
 ### C. Barricades
-- [ ] Planks, sheet metal, tarp on windows and doors from either side; hit points; 2-attacker limit; removal; every state in 26 readable
+- [x] Planks, sheet metal, tarp on windows and doors from either side; hit points; 2-attacker limit; removal; every state in 26 readable
 
 ### D. Dismantling, materials and crafting
 - [ ] Dismantle furniture; materials counted from hands, bags and the floor within 2 m; guarantees in hardware, farm sheds, Pryor shed

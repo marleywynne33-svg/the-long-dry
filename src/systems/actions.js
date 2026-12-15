@@ -17,6 +17,7 @@ import { emitNoise } from './noise.js';
 import { forceDoor, doorInReach as inReachOfDoor } from './interact.js';
 import { dropToNormalSpeed } from '../core/time.js';
 import { minutesLeft, trackReading, finishReading } from './books.js';
+import { barricadeSeconds, putUp, takeOff, workNoise, isBarricaded } from './barricade.js';
 
 /**
  * How long an action takes, in seconds.
@@ -57,6 +58,8 @@ export function actionSeconds(sim, a) {
     case 'tear': return sim.data.files.treatment.tearRags.seconds;
     case 'pastime': return sim.data.files.needs.boredom.seconds;
     case 'read': { const it = carried(sim, a.uid); return it ? minutesLeft(sim, it) : 1; }
+    case 'barricade': return barricadeSeconds(sim, a.what);
+    case 'unbar': return barricadeSeconds(sim, 'remove');
     default: return 1;
   }
 }
@@ -93,6 +96,7 @@ function start(sim) {
   if (a.kind === 'read') { const it = carried(sim, a.uid); a.read0 = it ? Math.min(1, it.read || 0) : 0; a.total = sim.data.files.skills.reading.minutes * (p.mods ? p.mods.actions : 1); }
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
+  if (a.kind === 'barricade' || a.kind === 'unbar') { const b = barrierOf(sim, a); if (b) workNoise(sim, a.kind === 'unbar' ? 'remove' : a.what, b); }
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
 }
@@ -114,6 +118,16 @@ export function cancelActions(sim, cause) {
   q.length = 0;
   sim.bus.emit('actionsCancelled', { cause, kind });
   return true;
+}
+
+/**
+ * The door or window an action points at ({t: 'door'|'window', i: index}).
+ * @param {any} sim
+ * @param {any} a
+ * @returns {any|null}
+ */
+export function barrierOf(sim, a) {
+  return (a.t === 'door' ? sim.world.doors[a.i] : sim.world.windows[a.i]) || null;
 }
 
 /** Say why an action could not finish. */
@@ -166,6 +180,7 @@ function finish(sim, a) {
       const d = sim.world.doors[a.index];
       if (!d || !d.locked) return refuse(sim, 'gone');
       if (!inReachOfDoor(sim, d)) return refuse(sim, 'outOfReach');
+      if (isBarricaded(d)) return refuse(sim, 'barricaded');
       if (!sim.player.inv.some((i) => i.id === 'crowbar')) return refuse(sim, 'needCrowbar');
       forceDoor(sim, d);
       return;
@@ -174,6 +189,8 @@ function finish(sim, a) {
     case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'read': { const r = finishReading(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'barricade': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = putUp(sim, a.what, b); if (!r.ok) refuse(sim, r.why); return; }
+    case 'unbar': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = takeOff(sim, b); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }
 }

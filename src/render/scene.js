@@ -12,6 +12,7 @@ import { drawGumTrunk, drawGumCanopy, drawDeadTree, drawSaltbush, drawRock, gumC
 import { roofGeometry, roofDrawFn } from './roofs.js';
 import { BoundsContext } from './boundsctx.js';
 import { windowOnEdge } from '../world/barriers.js';
+import { drawBar } from './bardraw.js';
 
 /**
  * Draw a drawable through the sprite bank.
@@ -98,6 +99,11 @@ export function drawEdgeSprite(ctx, d, rc) {
     if (w && w.shake > 0) du = Math.sin(rc.time * 70) * 1.5;
   }
   rc.sprites.drawRec(ctx, rec, d.u + du, d.v, rc.scale);
+  if (d.win && (d.win.bar || d.win.splinters)) {
+    if (du) { ctx.save(); ctx.translate(du, 0); }
+    drawBar(ctx, d.win, rc, { sill: d.heights.windowSill, head: d.heights.windowHead, wall: d.t });
+    if (du) ctx.restore();
+  }
 }
 
 function propBox(p, z1, circleFactor) {

@@ -1,5 +1,6 @@
 /**
  * Milestone 6 play-throughs in headless Chromium, driven with real keys and clicks. They are added phase by phase:
+ *   2 two zombies break through a barricaded window;
  *   3 read a book, stop, save, reload, finish (and the skills window);
  * Each saves shots/play6_<n>_<name>.png and prints pass or FAIL with the evidence.
  * Usage: node tools/playthrough6.mjs [numbers...]     (exit code 1 if any fail)
@@ -28,6 +29,52 @@ const unpause = () => S.ev(() => window.__longdry.game.setPaused(false));
 const invRow = (text) => S.page.locator('.window[data-id="inv-you"] .inv-row', { hasText: text }).first();
 const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await S.ev(fn, arg)) return true; await S.sleep(100); } return false; };
 const progress = () => S.ev(() => { const it = window.__longdry.game.sim.player.inv.find((i) => /^book_/.test(i.id)); return it ? { read: it.read || 0, id: it.id, uid: it.uid } : null; });
+
+// 2. Barricade a window with real clicks (4 planks), then two zombies break through it.
+if (want(2)) {
+  await S.open(browser, 'scenario=yard&zombies=0&seed=play6-bar');
+  await sim(async () => {
+    const { makeItem } = await import('/src/entities/items.js'); const g = window.__longdry.game, s = g.sim, p = s.player;
+    p.inv.push(makeItem(s, 'hammer'), makeItem(s, 'nails', { qty: 60 }));
+    for (let i = 0; i < 4; i++) p.inv.push(makeItem(s, 'plank'));
+    p.x = p.prevX = 60.5; p.y = p.prevY = 64.1; s.god = true; s.clock.minutes = 9 * 60;
+    const c = g.renderer.camera; c.zoom = c.targetZoom = 1.8;
+  });
+  await S.sleep(800);
+  const planks = () => sim(() => (window.__longdry.game.sim.world.windows[6].bar || { pieces: [] }).pieces.length);
+  const seen = []; let menuLabels = [];
+  for (let n = 1; n <= 4; n++) {
+    const at = await S.screenOf(60.5, 63, 1.45);
+    await S.page.mouse.click(at.x, at.y, { button: 'right' }); await S.sleep(250);
+    if (n === 1) menuLabels = await S.page.locator('.ctx-item').allTextContents();
+    await S.page.locator('.ctx-item', { hasText: 'Nail up a plank' }).first().click();
+    await until((n) => (window.__longdry.game.sim.world.windows[6].bar || { pieces: [] }).pieces.length >= n, 15000, n);
+    await S.sleep(200);
+    seen.push(await planks());
+  }
+  await S.shot('2_four_planks');
+  const hammered = await sim(() => window.__longdry.events.filter((x) => x.k === 'noise' && x.e.kind === 'hammer').length);
+  const blocked = await sim(async () => { const { lineOfSight } = await import('/src/ai/senses.js'); return !lineOfSight(window.__longdry.game.sim.world, 60.5, 65.5, 60.5, 61.5); });
+  // Now two zombies and you on the other side of the glass.
+  await sim(async () => {
+    const { addZombie } = await import('/src/systems/spawn.js'); const g = window.__longdry.game, s = g.sim, p = s.player;
+    p.x = p.prevX = 60.5; p.y = p.prevY = 62.2;
+    window.__fell = 0; s.bus.on('plankFell', () => { window.__fell++; });
+    const w = s.world.windows[6]; window.__t0 = s.time; window.__bashing = 0;
+    s.bus.on('zombieBash', () => {}); 
+    for (const dx of [-0.3, 0.3]) { const z = addZombie(s, 60.5 + dx, 64.0, -Math.PI / 2); z.state = 'bash'; z.bashT = 0; z.bash = { ref: w, side: 'N', ex: w.x, ey: w.y, from: 'chase' }; z.goal = { x: 60.5, y: 62.2 }; }
+    g.sim.clock.speedIndex = 2;
+  });
+  await until(() => window.__longdry.game.sim.world.windows[6].bar && window.__longdry.game.sim.world.windows[6].bar.pieces.length <= 2, 20000);
+  await S.shot('2_cracking');
+  const broke = await until(() => window.__longdry.game.sim.world.windows[6].broken, 20000);
+  const took = await sim(() => window.__longdry.game.sim.time - window.__t0);
+  const fell = await sim(() => window.__fell);
+  await S.sleep(500);
+  await S.shot('2_broken_through');
+  S.record(2, 'barricade a window, then two zombies break through it', menuLabels.some((l) => /Nail up a plank \(4 s\)/.test(l)) && seen.join() === '1,2,3,4' && hammered === 4 && blocked && broke && fell === 4 && took > 19 && took < 24,
+    `menu offered "Nail up a plank (4 s)": ${menuLabels.some((l) => /Nail up a plank/.test(l))}; planks after each go: ${seen.join(', ')}; hammering heard ${hammered} times; nothing can be seen through 4 planks: ${blocked}; two zombies took ${took.toFixed(1)} s of game time (expected about 21); planks fell ${fell} times; window broken: ${broke}`);
+}
 
 // 3. Read a book, stop, save, reload, finish.
 if (want(3)) {

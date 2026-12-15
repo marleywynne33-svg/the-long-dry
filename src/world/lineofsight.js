@@ -6,6 +6,7 @@
  *               doors and broken windows do not (each one counted muffles a noise).
  */
 import { FEATURE, edgeIndexN, edgeIndexW, hasEdgeN, hasEdgeW } from './world.js';
+import { blocksSight } from './bars.js';
 
 /**
  * Does the edge block at a point `along` (0..1 from its start) for the given mode?
@@ -40,6 +41,11 @@ export function edgeBlocksAt(w, side, ex, ey, along, mode, z) {
   }
   if (mode === 'sight') {
     if (!wt.blocksSight) return false;
+    if (feat === FEATURE.window && L.winN) {
+      // Two planks or more, a sheet of metal or a tarp over a window: nothing can be seen through it.
+      const k = isN ? L.winN[i] : L.winW[i], win = k ? w.windows[k - 1] : null;
+      if (win && win.bar && blocksSight(w.barricadeCfg, win)) return true;
+    }
     if (feat === FEATURE.window || feat === FEATURE.opening) return inFrame;
     if (feat === FEATURE.door || feat === FEATURE.gate) {
       const d = w.doors[(isN ? L.doorN[i] : L.doorW[i]) - 1];

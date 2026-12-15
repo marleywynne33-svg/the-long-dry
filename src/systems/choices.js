@@ -13,6 +13,7 @@ import { treatBlocked } from './firstaid.js';
 import { bedById, sleepBlocked } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
 import { readBlocked } from './books.js';
+import { barricadeBlocked, removeBlocked, isBarricaded, plankCount, hasMetal, barricadeSeconds } from './barricade.js';
 
 /**
  * @typedef {Object} Choice
@@ -186,8 +187,9 @@ export function doorChoices(sim, door, reach) {
     out.push(opt(V.locked, false, reach ? W.isLocked : W.outOfReach, undefined, { primary: true }));
     const bar = sim.player.inv.some((i) => i.id === 'crowbar');
     out.push(opt(V.force, reach && bar, reach ? W.needCrowbar : W.outOfReach, [{ do: 'force', index: idx }]));
-  } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken, door.broken ? W.broken : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
-  out.push(opt(V.inspect, true, '', undefined, { say: door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut }));
+  } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken && !isBarricaded(door), door.broken ? W.broken : isBarricaded(door) ? W.barricaded : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
+  if (!door.broken) out.push(...barricadeOptions(sim, door, 'door', idx));
+  out.push(opt(V.inspect, true, '', undefined, { say: (door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut) + barState(sim, door) }));
   return { title: door.name, options: out };
 }
 
@@ -199,6 +201,32 @@ export function doorChoices(sim, door, reach) {
  */
 export function windowChoices(sim, win) {
   const T = texts(sim);
-  const say = win.broken ? T.windowBroken : win.hp < win.maxHp ? T.windowCracked : T.windowIntact;
-  return { title: T.window, options: [opt(T.verbs.inspect, true, '', undefined, { say, primary: true })] };
+  const say = (win.broken ? T.windowBroken : win.hp < win.maxHp ? T.windowCracked : T.windowIntact) + barState(sim, win);
+  const out = win.broken ? [] : barricadeOptions(sim, win, 'window', win.index);
+  out.push(opt(T.verbs.inspect, true, '', undefined, { say, primary: out.length === 0 }));
+  return { title: T.window, options: out };
+}
+
+/** What is nailed over a door or window, in a sentence to add to what Inspect says. */
+function barState(sim, b) {
+  const S = texts(sim).barState, n = plankCount(b), max = sim.data.files.barricades.plank.max[b.kind ? 'door' : 'window'];
+  const parts = [];
+  if (hasMetal(b)) parts.push(S.metal);
+  else if (n === 1) parts.push(S.plank);
+  else if (n > 1) parts.push(S.planks.replace('{n}', String(n)).replace('{max}', String(max)));
+  if (b.bar && b.bar.tarp) parts.push(S.tarp);
+  return parts.length ? ' ' + parts.join(' ') : '';
+}
+
+/** The barricade choices for a door or window: a plank, sheet metal, a tarp (windows) or taking a piece off. */
+function barricadeOptions(sim, b, t, i) {
+  const V = texts(sim).verbs, W = texts(sim).why;
+  const give = (what, verb) => {
+    const why = barricadeBlocked(sim, what, b), secs = barricadeSeconds(sim, what).toFixed(0);
+    return opt(verb + ' (' + secs + ' s)', !why, W[why], [{ do: 'barricade', what, t, i }]);
+  };
+  const out = [give('plank', V.barPlank), give('metal', V.barMetal)];
+  if (t === 'window') out.push(give('tarp', V.barTarp));
+  if (isBarricaded(b)) { const why = removeBlocked(sim, b); out.push(opt(V.barOff + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, W[why], [{ do: 'unbar', t, i }])); }
+  return out;
 }

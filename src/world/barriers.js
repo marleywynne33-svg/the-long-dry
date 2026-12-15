@@ -5,6 +5,7 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW, roomAt } from './world.js';
 import { setDoorOpen } from './doors.js';
+import { absorbBlow, clearOnBreak } from './bars.js';
 
 function outdoors(w, x, y, z) {
   const r = roomAt(w, x, y, z);
@@ -26,6 +27,9 @@ export function initBarriers(w, cfg) {
     d.hp = d.maxHp;
     d.broken = false;
     d.shake = 0;
+    d.baseHp = d.maxHp;
+    d.bar = null;
+    d.splinters = 0;
   }
   w.windows = [];
   for (const key of Object.keys(w.levels)) {
@@ -48,7 +52,7 @@ export function initBarriers(w, cfg) {
 }
 
 function addWindow(w, side, x, y, z, cfg) {
-  w.windows.push({ index: w.windows.length, side, x, y, z, hp: cfg.window, maxHp: cfg.window, broken: false, shake: 0 });
+  w.windows.push({ index: w.windows.length, side, x, y, z, hp: cfg.window, maxHp: cfg.window, baseHp: cfg.window, broken: false, shake: 0, bar: null, splinters: 0 });
   return w.windows.length;
 }
 
@@ -81,10 +85,15 @@ export function windowOnEdge(w, side, x, y, z = 0) {
  */
 export function damageBarrier(w, b, damage, shakeSeconds) {
   if (b.broken) return false;
-  b.hp = Math.max(0, b.hp - damage);
   b.shake = shakeSeconds;
+  // Whatever is fixed over it takes the blow first, piece by piece; only what is left reaches the glass or the door.
+  const r = absorbBlow(b, damage);
+  b.fell = r.fell;
+  if (r.left <= 0) return false;
+  b.hp = Math.max(0, b.hp - r.left);
   if (b.hp > 0) return false;
   b.broken = true;
+  clearOnBreak(b);
   if (b.kind) {
     // A door or gate: off its hinges and open for good. The leaf no longer collides.
     setDoorOpen(w, b, true, b.swing || 1);

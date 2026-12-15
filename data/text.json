@@ -221,7 +221,22 @@
       "readSeen": "Not with one of them in sight.",
       "readAsleep": "Not while you are asleep.",
       "readGone": "That book is not in your hands any more.",
-      "readDone": "You have read this one all the way through."
+      "readDone": "You have read this one all the way through.",
+      "barBroken": "It is broken.",
+      "barCloseFirst": "Close it first.",
+      "needHammer": "You need a hammer.",
+      "barOtherSide": "The barricade is on the other side. Work from there.",
+      "barMetalUp": "Sheet metal is up. Take it off first.",
+      "barFull": "There is no room for more.",
+      "needPlank": "You need a plank.",
+      "needNails": "You need more nails.",
+      "barPlanksFirst": "Take the planks off first.",
+      "needMetal": "You need a sheet of metal.",
+      "barNoTarpDoor": "A tarp only goes over a window.",
+      "needTarp": "You need a tarp.",
+      "needTape": "You need duct tape.",
+      "barNone": "There is nothing nailed up.",
+      "barricaded": "It is barricaded. Take it off first."
     },
     "you": "You",
     "floor": "Floor",
@@ -292,6 +307,8 @@
       "tear": "Tearing into rags",
       "pastime": "Passing the time",
       "read": "Reading",
+      "barricade": "Hammering",
+      "unbar": "Taking it off",
       "force": "Forcing the door"
     },
     "lureChosen": "Next throw: the {name}.",
@@ -342,7 +359,11 @@
       "force": "Force with crowbar (8 s, loud)",
       "locked": "Locked",
       "read": "Read",
-      "readResume": "Keep reading ({done} of {total} min done)"
+      "readResume": "Keep reading ({done} of {total} min done)",
+      "barPlank": "Nail up a plank",
+      "barMetal": "Nail up sheet metal",
+      "barTarp": "Hang a tarp",
+      "barOff": "Take a piece off"
     },
     "log": {
       "more": "{n} more",
@@ -417,7 +438,16 @@
     "paused": "The game is paused. Press Space to carry on.",
     "howToStop": "Moving or being hit will stop you.",
     "creekWater": "Muddy water in a waterhole. It could make you sick.",
-    "doorLocked": "The door is locked. A crowbar would force it, noisily."
+    "doorLocked": "The door is locked. A crowbar would force it, noisily.",
+    "barState": {
+      "none": "No barricade.",
+      "planks": "{n} of {max} planks nailed up.",
+      "plank": "{n} plank nailed up. You can see through.",
+      "metal": "Sheet metal is nailed up.",
+      "tarp": "A tarp is taped over it.",
+      "and": " ",
+      "cracked": "Planks hang cracked."
+    }
   },
   "health": {
     "title": "Health",

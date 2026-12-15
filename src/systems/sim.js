@@ -90,6 +90,7 @@ export function createSim(data, opts = {}) {
   const world = buildWorld(data, mapId, seed, rng);
   initBarriers(world, data.files.walls.barriers);
   world.barrierCfg = data.files.walls.barriers;
+  world.barricadeCfg = data.files.barricades;
   world.sightBlockers = buildSightBlockers(world);
   world.cover = world.props.filter((p) => p.def.cover).map((p) => ({ x: p.x, y: p.y, r: p.collide ? p.collide.circle || 0.3 : 0.3 }));
   world.nav = buildNavGrid(world);
