@@ -409,4 +409,13 @@ which a graphics card does far faster.
   lists every container, door and window of the town for four seeds, and a test fails if any later change moves or renumbers one. So
   furniture in the four interiors compared with reference 25 is edited in place, and anything new is added at the very end of the
   map's scenery list; windows and doors are not added or moved.
-
+- Milestone 6, Phase A (done): signs, cars, speed, four interiors, menu sizes.
+  - Baked pictures now land on whole device pixels (`SpriteBank.drawRec`, zombie-free scene cost fell from about 11 ms to 3 ms of
+    drawing in the headless test). Crowd of 150 zombies: 40 to 46 fps before, 54 to 59 after (headless, software drawing).
+  - A zombie picture cache was tried (one copy per zombie instead of thirty canvas calls) and dropped: no gain once the pixel
+    snapping was in, and it would have quantised the walk.
+  - Big pictures (long roofs) are baked in strips of about 600,000 pixels, only the strips in view, and a warm-ahead picture is
+    painted straight away within a 5 ms budget per frame. Walking 260 m along Main Street: slowest frame 26 to 29 ms in three runs
+    (was 50 to 67).
+  - Menu: the two columns shrink to the window (stack under 860 px wide), menu screens scroll, Esc closes New game, Load and Import,
+    the message log is as wide as the room beside the Condition panel allows, the death card fits down to 440 px tall.

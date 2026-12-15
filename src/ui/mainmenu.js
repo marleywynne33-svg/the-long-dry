@@ -31,6 +31,12 @@ export async function buildMainMenu(files, d) {
   const right = () => el.querySelector('.menu-right');
   const show = (node) => right().replaceChildren(node);
   const close = () => right().replaceChildren();
+  // Esc closes whichever panel is open (New game, Load game, Import) while this menu is on screen.
+  const onEsc = (e) => {
+    if (!el.isConnected) { document.removeEventListener('keydown', onEsc); return; }
+    if (e.key === 'Escape' && right().firstChild) { close(); e.preventDefault(); }
+  };
+  document.addEventListener('keydown', onEsc);
   function flash(text) {
     const old = el.querySelector('.menu-flash'); if (old) old.remove();
     const p = document.createElement('p'); p.className = 'menu-flash'; p.textContent = text; p.setAttribute('role', 'status');

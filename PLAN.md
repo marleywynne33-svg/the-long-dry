@@ -240,10 +240,10 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 30. Upper floors are NOT in this milestone (see 6B).
 
 ### A. Tidy up
-- [ ] Shop signs readable from the street; parked cars with wheels, bonnet, boot, windscreen, lights, shadow; ute with a tray
-- [ ] Crowd frame rate (150 zombies in view) profiled, aim 55 fps; walking into new ground under 35 ms
-- [ ] School, hall, servo and farm shed compared with 25 and improved
-- [ ] Menus fit and scroll at 1920x1080, 1366x768, 1093x614, 1024x600; Esc closes the New game and Load panels; log never covers Condition and Stamina; death screen fits
+- [x] Shop signs readable from the street; parked cars with wheels, bonnet, boot, windscreen, lights, shadow; ute with a tray
+- [x] Crowd frame rate (150 zombies in view) profiled, aim 55 fps; walking into new ground under 35 ms
+- [x] School, hall, servo and farm shed compared with 25 and improved
+- [x] Menus fit and scroll at 1920x1080, 1366x768, 1093x614, 1024x600; Esc closes the New game and Load panels; log never covers Condition and Stamina; death screen fits
 
 ### B. Skills and books
 - [ ] Skills window (K), eight skills with XP and effects, log line and sound on a new level
