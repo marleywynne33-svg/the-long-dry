@@ -14,6 +14,7 @@ import { pumpBlocked, reserveOf, pumpSeconds } from '../src/systems/fuelpump.js'
 import { setSkillLevel, skillsOf } from '../src/systems/skills.js';
 import { snapshotSim, restoreSim } from '../src/save/snapshot.js';
 import { useWater } from '../src/systems/water.js';
+import { sleepBlocked } from '../src/systems/sleep.js';
 import { stormToday } from '../src/systems/weather.js';
 import { itemChoices, furnitureChoices } from '../src/systems/choices.js';
 
@@ -166,6 +167,25 @@ test('a generator running indoors: a headache after 10 minutes, dead after 60; o
   const g2 = (add(open, 'generator', { uses: 10 }), place(open, 'generator'));
   g2.gen.fuel = 10; g2.gen.on = true; g2.gen.link = 0;
   minutes(open, 90); assert.equal(open.player.dead, false); assert.equal(open.util.fumes, 0);
+});
+
+test('once the fumes have warned you cannot lie down in them, and if you somehow sleep on you are woken every minute: no one dies asleep from them', () => {
+  const sim = fresh();
+  const house = sim.world.buildings.find((b) => b.wired);
+  const room = sim.world.rooms.find((r) => r.building === house.index && !r.outdoor);
+  const [rx, ry] = room.rects[0];
+  const f = (add(sim, 'generator', { uses: 10 }), place(sim, 'generator', { x: rx + 1, y: ry + 1, face: 'S' }));
+  f.gen.fuel = 10; f.gen.on = true; f.gen.link = house.index;
+  const p = sim.player; p.x = p.prevX = rx + 2.5; p.y = p.prevY = ry + 2.5; sim.god = false;
+  minutes(sim, 11);
+  assert.ok(sim.util.fumes >= 10);
+  const bed = [...sim.beds.values()][0];
+  p.needs.tiredness = 80;
+  p.sleep = { where: 'floor', id: null, since: sim.time, from: 80, x: p.x, y: p.y };
+  minutes(sim, 1.2);
+  assert.equal(p.sleep, null, 'woken');
+  assert.equal(sleepBlocked(sim, bed.id), 'fumes', 'and the bed refuses you');
+  void bed;
 });
 
 test('a servo pump fills a fuel can in 6 s with power; with none it is a 14 s hand pump, heard 12 m away; the tank under it runs out', () => {

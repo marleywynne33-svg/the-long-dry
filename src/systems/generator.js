@@ -166,6 +166,8 @@ export function tickGenerators(sim) {
       if (!wake(sim, 'need', 'fumes')) sim.bus.emit('message', { text: T.fumesWarn, tone: 'warn' });
       sim.bus.emit('fumesWarned', {});
     }
+    // Once the air is bad enough to warn, nobody sleeps in it: waking again at every minute, so a second lie-down is never a way to die in your sleep.
+    if (u.fumes >= G.fumeWarnMinutes && sim.player.sleep) wake(sim, 'need', 'fumes');
     if (u.fumes >= G.fumeKillMinutes) loseCondition(sim, 1000, 'fumes');
   } else if (u.fumes > 0) u.fumes = Math.max(0, u.fumes - G.fumeRecover);
 }

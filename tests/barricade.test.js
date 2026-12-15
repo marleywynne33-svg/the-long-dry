@@ -174,6 +174,21 @@ test('a hammer anywhere in the pack will do, and so will a crowbar for taking pl
   assert.equal(takeOff(sim, win(sim)).ok, true);
 });
 
+test('with no hammer or crowbar a barricade can still be taken off by hand, in three times the time, so a lost hammer never walls you in', () => {
+  const sim = fresh(); give(sim); outside(sim);
+  assert.ok(putUp(sim, 'plank', win(sim)).ok);
+  const withTool = barricadeSeconds(sim, 'remove');
+  sim.player.inv = sim.player.inv.filter((i) => i.id !== 'hammer' && i.id !== 'crowbar');
+  assert.equal(barricadeSeconds(sim, 'remove'), withTool * C.remove.bareHandsFactor);
+  assert.equal(C.remove.bareHandsFactor, 3);
+  queueAction(sim, { kind: 'unbar', t: 'window', i: 6 });
+  let n = 0; while (sim.player.queue.length && n++ < 30 * 30) stepSim(sim, emptyInput(), 1 / 30);
+  assert.ok(n / 30 > withTool * 2.9 && n / 30 < withTool * 3.2 + 0.5, 'took ' + n / 30 + ' s');
+  assert.equal(plankCount(win(sim)), 0);
+  // Putting one up still needs the hammer.
+  assert.equal(barricadeBlocked(sim, 'plank', win(sim)), 'needHammer');
+});
+
 // ---- Zombies ----
 /** Zombies already at the barrier and bashing it (the way one starts is tested with the run below). */
 function bashers(sim, b, n) {

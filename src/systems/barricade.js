@@ -66,7 +66,10 @@ export function reachable(sim, b) {
  */
 export function barricadeSeconds(sim, what) {
   const C = sim.data.files.barricades;
-  return C[what].seconds * Math.max(0.2, 1 - skillBonus(sim, 'carpentry', 'speed'));
+  let secs = C[what].seconds * Math.max(0.2, 1 - skillBonus(sim, 'carpentry', 'speed'));
+  // Taking something down without a hammer or a crowbar can still be done, with your hands, in three times the time: a lost hammer must never leave you walled in.
+  if (what === 'remove' && !hasTool(sim, 'hammer') && !hasTool(sim, 'crowbar')) secs *= C.remove.bareHandsFactor;
+  return secs;
 }
 
 /**
@@ -115,7 +118,7 @@ export function putUp(sim, what, b) {
 }
 
 /**
- * Why a piece cannot be taken off, or null. Needs a hammer or a crowbar.
+ * Why a piece cannot be taken off, or null. A hammer or a crowbar is quick; without one it can still be done by hand, slowly.
  * @param {any} sim
  * @param {any} b
  * @returns {string|null}
@@ -123,7 +126,6 @@ export function putUp(sim, what, b) {
 export function removeBlocked(sim, b) {
   if (!isBarricaded(b)) return 'barNone';
   if (!reachable(sim, b)) return 'outOfReach';
-  if (!hasTool(sim, 'hammer') && !hasTool(sim, 'crowbar')) return 'needHammer';
   return null;
 }
 

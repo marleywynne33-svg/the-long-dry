@@ -249,7 +249,7 @@ export function builtRecord(sim, what, ref) {
 }
 
 /**
- * Why a built thing cannot be taken down now, or null: you need a hammer or a crowbar, and to be near it, and a crate must be empty.
+ * Why a built thing cannot be taken down now, or null: you need to be near it, and a crate must be empty.
  * @param {any} sim
  * @param {any} rec
  * @returns {string|null}
@@ -258,9 +258,8 @@ export function takeDownBlocked(sim, rec) {
   if (!rec || rec.gone) return 'gone';
   const p = sim.player, R = sim.data.files.buildables.reach;
   if (Math.hypot(rec.x + 0.5 - p.x, rec.y + 0.5 - p.y) > R + 1) return 'outOfReach';
-  // Picking a generator up needs no tool, only that it is switched off.
+  // Picking a generator up needs no tool, only that it is switched off. Taking anything else down is quicker with a hammer or crowbar and possible without.
   if (rec.kind === 'generator') { const g = sim.world.furniture[rec.ref].gen; return g && g.on ? 'genRunning' : null; }
-  if (!hasTool(sim, 'hammer') && !hasTool(sim, 'crowbar')) return 'needHammer';
   if (rec.kind === 'crate') { const c = sim.containers.get('f:' + rec.ref); if (c && c.items.length) return 'dismNotEmpty'; }
   return null;
 }

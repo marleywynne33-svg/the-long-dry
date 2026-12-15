@@ -2,7 +2,7 @@
   "title": "THE LONG DRY",
   "tagline": "Carrow Creek. The fourth year of the drought.",
   "intro": "14 January. The power is still on. Nobody is coming.",
-  "milestoneNote": "This build is Milestone 5: the town of Carrow Creek. Walk in from the Pryor place, search the shops, and press M for the map. Your game is saved as you go.",
+  "milestoneNote": "This build is Milestone 6: holding out. Take furniture apart for planks, nail them over windows and doors, build walls and a campfire, and keep the house through the nights as the power and water fail. B opens building, K your skills. Your game is saved as you go.",
   "messages": {
     "blocked": "Something is in the way.",
     "inDoorway": "You're standing in the doorway.",
@@ -641,7 +641,8 @@
       "need_hunger": "You are too hungry to sleep. Eat first.",
       "need_heat": "You are too hot to sleep. Cool down first.",
       "need_boredom": "You are too restless to sleep.",
-      "need_sickness": "You are too ill to settle."
+      "need_sickness": "You are too ill to settle.",
+      "fumes": "The air in here is bad. Get out of the building, or switch the generator off."
     },
     "lie": {
       "bed": "You lie down on the bed.",

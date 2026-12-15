@@ -1,12 +1,51 @@
 {
   "_about": "Barricades (Milestone 6, MILESTONE6.md section C). Hit points are added to what a zombie has to break through: a window has 30 and a full one 30 + 4 x 80 = 350, which lasts 42 seconds against one zombie at 10 damage every 1.2 seconds and 21 against two. Times are seconds at 1x; noise is the radius in metres.",
-  "plank": { "hp": 80, "nails": 4, "seconds": 4, "noise": 25, "max": { "window": 4, "door": 3 }, "xp": 15 },
-  "metal": { "hp": 250, "nails": 8, "seconds": 8, "noise": 25, "xp": 15, "removeNails": 4 },
-  "tarp": { "seconds": 3, "tape": 1, "noise": 0 },
-  "remove": { "seconds": 3, "noise": 12, "returnChance": 0.75, "nails": 2 },
+  "plank": {
+    "hp": 80,
+    "nails": 4,
+    "seconds": 4,
+    "noise": 25,
+    "max": {
+      "window": 4,
+      "door": 3
+    },
+    "xp": 15
+  },
+  "metal": {
+    "hp": 250,
+    "nails": 8,
+    "seconds": 8,
+    "noise": 25,
+    "xp": 15,
+    "removeNails": 4
+  },
+  "tarp": {
+    "seconds": 3,
+    "tape": 1,
+    "noise": 0
+  },
+  "remove": {
+    "seconds": 3,
+    "noise": 12,
+    "returnChance": 0.75,
+    "nails": 2,
+    "bareHandsFactor": 3
+  },
   "seeThroughPlanks": 1,
   "maxAttackers": 2,
   "reach": 1.5,
   "crackedBelow": 0.45,
-  "slots": { "window": [0.45, 0.68, 0.22, 0.9], "door": [0.5, 0.74, 0.26] }
+  "slots": {
+    "window": [
+      0.45,
+      0.68,
+      0.22,
+      0.9
+    ],
+    "door": [
+      0.5,
+      0.74,
+      0.26
+    ]
+  }
 }
