@@ -238,11 +238,11 @@ function barricadeOptions(sim, b, t, i) {
   const V = texts(sim).verbs, W = texts(sim).why;
   const give = (what, verb) => {
     const why = barricadeBlocked(sim, what, b), secs = barricadeSeconds(sim, what).toFixed(0);
-    return opt(verb + ' (' + secs + ' s)', !why, W[why], [{ do: 'barricade', what, t, i }]);
+    return opt(verb + ' (' + secs + ' s)', !why, W[why], [{ do: 'barricade', what, bt: t, i }]);
   };
   const out = [give('plank', V.barPlank), give('metal', V.barMetal)];
   if (t === 'window') out.push(give('tarp', V.barTarp));
-  if (isBarricaded(b)) { const why = removeBlocked(sim, b); out.push(opt(V.barOff + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, W[why], [{ do: 'unbar', t, i }])); }
+  if (isBarricaded(b)) { const why = removeBlocked(sim, b); out.push(opt(V.barOff + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, W[why], [{ do: 'unbar', bt: t, i }])); }
   return out;
 }
 
@@ -287,7 +287,8 @@ export function trapChoices(sim, id) {
 /** Take down something somebody built, with half the materials back. */
 function takeDownOption(sim, rec, what, ref) {
   const why = takeDownBlocked(sim, rec);
-  return opt(texts(sim).verbs.takeDown + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, texts(sim).why[why], [{ do: 'takeDown', what, ref }]);
+  const secs = rec.kind === 'generator' ? sim.data.files.utilities.generator.pickUpSeconds : barricadeSeconds(sim, 'remove');
+  return opt(texts(sim).verbs.takeDown + ' (' + secs.toFixed(0) + ' s)', !why, texts(sim).why[why], [{ do: 'takeDown', what, ref }]);
 }
 
 /**
@@ -299,6 +300,7 @@ function takeDownOption(sim, rec, what, ref) {
 export function structChoices(sim, index) {
   const s = sim.world.structs[index], rec = s && !s.broken ? builtRecord(sim, 'struct', index) : null;
   if (!rec) return { title: '', options: [] };
-  const T = texts(sim);
-  return { title: s.type === 'wall' ? 'Wooden wall' : 'Wooden fence', options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say: (s.type === 'wall' ? 'A wooden wall. ' : 'A wooden fence. ') + Math.round(s.hp) + ' of ' + s.maxHp + ' hit points left.', primary: false })] };
+  const T = texts(sim), M = sim.data.files.text.make, wall = s.type === 'wall';
+  const say = (wall ? M.wallSay : M.fenceSay).replace('{hp}', String(Math.round(s.hp))).replace('{max}', String(s.maxHp));
+  return { title: wall ? M.wall : M.fence, options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say, primary: false })] };
 }

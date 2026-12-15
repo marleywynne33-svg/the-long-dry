@@ -18,6 +18,10 @@ export class Bot {
     this.closest = { d: 1e9, day: 0, state: '' };
     this.shortest = {};
     this.lastClock = null;
+    this.inFight = false;
+    this.tracking = false;
+    // Whatever the bot is doing, it looks up from its walking when something is on it.
+    S.onTick = async () => this.guard();
   }
 
   /** Write a line in the diary (with the game's clock). */
@@ -63,6 +67,7 @@ export class Bot {
     if (s.blood < this.lowest.blood) { this.lowest.blood = s.blood; this.lowest.at.blood = `day ${s.day} ${s.clock}`; }
     for (const k of Object.keys(this.worst)) if ((s.needs[k] ?? 0) > this.worst[k]) { this.worst[k] = s.needs[k]; this.worst[k + 'At'] = `day ${s.day} ${s.clock}`; }
     if (s.near.d < this.closest.d) this.closest = { d: s.near.d, day: s.day, state: s.near.state, clock: s.clock };
+    if (!this.tracking) return;
     for (const [k, v] of [['food items', s.foodItems], ['planks in pack', s.planks], ['tank litres', s.tank], ['bottle draughts', s.bottles]]) {
       if (this.shortest[k] === undefined || v < this.shortest[k].v) this.shortest[k] = { v, at: `day ${s.day} ${s.clock}` };
     }
@@ -81,8 +86,49 @@ export class Bot {
       const s = await this.status();
       this.track(s);
       if ((!s.queue && !s.walking) || s.dead || Date.now() - t0 > maxMs) { this.minutes.active += s.minutes - m0; return s; }
+      if (s.near.d < 6 && s.near.state !== 'idle' && (await this.guard())) { this.minutes.active += (await this.status()).minutes - m0; return await this.status(); }
       await this.S.sleep(120);
     }
+  }
+
+  /** Awake zombies within r metres of you, nearest first. */
+  threats(r) {
+    return this.S.ev((r) => { const s = window.__longdry.game.sim, p = s.player; return s.zombies.filter((z) => z.state !== 'dead' && !z.dormant && Math.hypot(z.x - p.x, z.y - p.y) < r).map((z) => ({ id: z.id, x: z.x, y: z.y, d: Math.hypot(z.x - p.x, z.y - p.y), state: z.state })).sort((a, b) => a.d - b.d); }, r);
+  }
+
+  /** If something is on you, deal with it. True when a fight happened (so a walk in progress should stop and think again). */
+  async guard() {
+    if (this.inFight) return false;
+    const th = (await this.threats(6)).filter((z) => z.state !== 'down');
+    if (!th.length) return false;
+    return this.fight();
+  }
+
+  /** Fight whatever is close: face it, close in, swing. */
+  async fight({ maxSeconds = 90 } = {}) {
+    const S = this.S;
+    this.inFight = true;
+    let fought = false, kills0 = (await this.status()).kills;
+    const t0 = Date.now();
+    try {
+      while (Date.now() - t0 < maxSeconds * 1000) {
+        const st = await this.status();
+        this.track(st);
+        if (st.dead) break;
+        const th = (await this.threats(7)).filter((z) => z.state !== 'down');
+        if (!th.length) { await S.sleep(400); if (!(await this.threats(7)).length) break; continue; }
+        fought = true;
+        const z = th[0];
+        if (z.d > 1.5) await S.steer(z.x, z.y, { near: 1.1, timeout: 300 });
+        await S.aim(z.x, z.y, 0.9);
+        const at = await S.screenOf(z.x, z.y, 0.9);
+        await S.page.mouse.click(at.x, at.y);
+        await S.sleep(170);
+        if (z.d < 0.9 && st.down) await S.page.keyboard.press('KeyF');
+      }
+    } finally { this.inFight = false; }
+    if (fought) { const s = await this.status(); await this.note(`fought: ${s.kills - kills0} put down (${s.kills} in all), condition ${s.condition.toFixed(0)}`); }
+    return fought;
   }
 
   /** Close every open window. */

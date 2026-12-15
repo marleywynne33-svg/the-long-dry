@@ -14,6 +14,8 @@ import { lineOfSight } from '../src/ai/senses.js';
 import { snapshotSim, restoreSim } from '../src/save/snapshot.js';
 import { damageBarrier } from '../src/world/barriers.js';
 import { applyCommands } from '../src/systems/commands.js';
+import { doorChoices } from '../src/systems/choices.js';
+const barricadeMenu = (sim, b, t, i) => doorChoices(sim, b, true).options.find((o) => /^Nail up a plank/.test(o.label));
 
 const data = await loadData();
 const C = data.files.barricades;
@@ -103,7 +105,7 @@ test('the work is a timed action: hammering is heard 25 m, a tarp not at all, an
   const sim = fresh(); give(sim, { tarp: true }); outside(sim);
   const w = win(sim), noises = [];
   sim.bus.on('noise', (e) => noises.push(e));
-  queueAction(sim, { kind: 'barricade', what: 'plank', t: 'window', i: w.index });
+  queueAction(sim, { kind: 'barricade', what: 'plank', bt: 'window', i: w.index });
   steps(sim, 30 * 2);
   cancelActions(sim, 'esc');
   steps(sim, 30 * 5);
@@ -111,11 +113,11 @@ test('the work is a timed action: hammering is heard 25 m, a tarp not at all, an
   assert.equal(count(sim, 'plank'), 6); assert.equal(count(sim, 'nails'), 100, 'and nothing used');
   assert.ok(noises.some((n) => n.kind === 'hammer' && n.radius === 25), 'hammering carries 25 m');
   noises.length = 0;
-  queueAction(sim, { kind: 'barricade', what: 'plank', t: 'window', i: w.index });
+  queueAction(sim, { kind: 'barricade', what: 'plank', bt: 'window', i: w.index });
   steps(sim, 30 * 4.2);
   assert.equal(plankCount(w), 1, 'done after 4 seconds');
   noises.length = 0;
-  queueAction(sim, { kind: 'barricade', what: 'tarp', t: 'window', i: w.index });
+  queueAction(sim, { kind: 'barricade', what: 'tarp', bt: 'window', i: w.index });
   steps(sim, 30 * 3.2);
   assert.equal(w.bar.tarp, true);
   assert.equal(noises.filter((n) => n.kind === 'hammer').length, 0, 'a tarp goes up silently');
@@ -130,7 +132,7 @@ test('taking a piece off: 3 seconds, 12 m of noise, the plank back 3 times in 4,
   const before = (id) => sim.floor && [...sim.floor.values()].flatMap((c) => c.items).filter((i) => i.id === id).reduce((n, i) => n + i.qty, 0);
   for (let i = 0; i < 4; i++) {
     const p0 = before('plank') || 0, n0 = before('nails') || 0;
-    queueAction(sim, { kind: 'unbar', t: 'window', i: w.index });
+    queueAction(sim, { kind: 'unbar', bt: 'window', i: w.index });
     steps(sim, 30 * 3.2);
     planksBack += (before('plank') || 0) - p0; nailsBack += (before('nails') || 0) - n0;
   }
@@ -181,12 +183,30 @@ test('with no hammer or crowbar a barricade can still be taken off by hand, in t
   sim.player.inv = sim.player.inv.filter((i) => i.id !== 'hammer' && i.id !== 'crowbar');
   assert.equal(barricadeSeconds(sim, 'remove'), withTool * C.remove.bareHandsFactor);
   assert.equal(C.remove.bareHandsFactor, 3);
-  queueAction(sim, { kind: 'unbar', t: 'window', i: 6 });
+  queueAction(sim, { kind: 'unbar', bt: 'window', i: 6 });
   let n = 0; while (sim.player.queue.length && n++ < 30 * 30) stepSim(sim, emptyInput(), 1 / 30);
   assert.ok(n / 30 > withTool * 2.9 && n / 30 < withTool * 3.2 + 0.5, 'took ' + n / 30 + ' s');
   assert.equal(plankCount(win(sim)), 0);
   // Putting one up still needs the hammer.
   assert.equal(barricadeBlocked(sim, 'plank', win(sim)), 'needHammer');
+});
+
+test('a door is barricaded and unbarred through the menu commands (not only a window): the command says which, and the job acts on the door', () => {
+  const sim = fresh(); give(sim); sim.god = true;
+  const d = door(sim), p = sim.player;
+  p.x = p.prevX = 63.5; p.y = p.prevY = 64.1;
+  const choice = barricadeMenu(sim, d, 'door', sim.world.doors.indexOf(d));
+  assert.ok(choice, 'the door menu offers a plank');
+  assert.equal(choice.cmds[0].bt, 'door');
+  applyCommands(sim, choice.cmds);
+  let n = 0; while (sim.player.queue.length && n++ < 30 * 20) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(plankCount(d), 1, 'the plank is on the door');
+  assert.equal(plankCount(win(sim)), 0, 'and not on a window');
+  const off = doorChoices(sim, d, true).options.find((o) => /Take a piece off/.test(o.label));
+  assert.ok(off && off.ok); assert.equal(off.cmds[0].bt, 'door');
+  applyCommands(sim, off.cmds);
+  n = 0; while (sim.player.queue.length && n++ < 30 * 20) stepSim(sim, emptyInput(), 1 / 30);
+  assert.equal(plankCount(d), 0, 'and it comes off the door');
 });
 
 // ---- Zombies ----
@@ -291,10 +311,10 @@ test('a barricade, its damage and its splinters survive a save and load', () => 
 test('the right-click menu offers the work with its time, and says why when it cannot', () => {
   const sim = fresh(); give(sim, { hammer: false }); outside(sim);
   const lines = []; sim.bus.on('message', (e) => lines.push(e.text));
-  applyCommands(sim, [{ do: 'barricade', what: 'plank', t: 'window', i: win(sim).index }]);
+  applyCommands(sim, [{ do: 'barricade', what: 'plank', bt: 'window', i: win(sim).index }]);
   assert.ok(lines.some((l) => /hammer/i.test(l)), lines.join('|'));
   sim.player.inv.push(makeItem(sim, 'hammer'));
-  applyCommands(sim, [{ do: 'barricade', what: 'plank', t: 'window', i: win(sim).index }]);
+  applyCommands(sim, [{ do: 'barricade', what: 'plank', bt: 'window', i: win(sim).index }]);
   assert.equal(sim.player.queue.length, 1);
   assert.equal(countMaterial(sim, 'plank'), 6);
 });

@@ -213,7 +213,7 @@ export function build(sim, id, spot) {
   const rec = { kind: id, x: spot.x, y: spot.y };
   if (spot.side) rec.side = spot.side;
   if (def.kind === 'furniture') rec.face = spot.face || 'S';
-  if (carried) rec.fuel = Math.round(carried.uses * 10) / 10;
+  if (carried) rec.fuel = carried.uses;
   rec.hp = def.hp ? Math.round(def.hp * (1 + skillBonus(sim, 'carpentry', 'hp'))) : undefined;
   if (rec.hp === undefined) delete rec.hp;
   applyBuilt(sim, rec);
@@ -283,7 +283,7 @@ export function takeDown(sim, rec) {
     sim.containers.delete('f:' + f.id); if (sim.beds) sim.beds.delete('b:' + f.id); sim.water.delete('f:' + f.id);
   }
   rec.gone = true;
-  if (rec.kind === 'generator') putOnFloor(sim, makeItem(sim, 'generator', { uses: Math.round(rec.fuel * 10) / 10 }), p.x, p.y);
+  if (rec.kind === 'generator') putOnFloor(sim, makeItem(sim, 'generator', { uses: rec.fuel }), p.x, p.y);
   for (const i of def.inputs) {
     const back = Math.floor(i.qty / 2);
     if (back > 0) putOnFloor(sim, makeItem(sim, i.item, { qty: Math.min(back, sim.data.files.items.items.find((q) => q.id === i.item).stack) }), p.x, p.y);
@@ -303,7 +303,8 @@ export function snapshotBuilt(sim) {
   const w = sim.world;
   return sim.built.map((r) => {
     const o = { ...r };
-    if ((r.kind === 'wall' || r.kind === 'fence') && !r.gone) o.hp = w.structs[r.ref].hp;
+    // hp is what it was built with (its most); cur is what is left. One that zombies broke is gone, as it is in the world.
+    if ((r.kind === 'wall' || r.kind === 'fence') && !r.gone) { const s = w.structs[r.ref]; if (s.broken) o.gone = true; else o.cur = s.hp; }
     if (r.kind === 'collector' && !r.gone) { const s = sim.water.get('f:' + r.ref); if (s) o.litres = s.litres; }
     if (r.kind === 'campfire' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.fire) { o.fuel = f.fire.fuel; o.lit = f.fire.lit; } }
     if (r.kind === 'generator' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.gen) { o.fuel = f.gen.fuel; o.on = f.gen.on; o.link = f.gen.link; } }
@@ -322,6 +323,9 @@ export function restoreBuilt(sim, list) {
   for (const r of list || []) {
     const rec = { ...r };
     applyBuilt(sim, rec);
+    // What is left of a wall or fence's hit points goes back on it (its record keeps the most it was built with).
+    if (rec.cur !== undefined && !rec.gone && sim.world.structs[rec.ref]) sim.world.structs[rec.ref].hp = rec.cur;
+    delete rec.cur;
     sim.built.push(rec);
     if (rec.gone) { rec.gone = false; takeDownQuiet(sim, rec); }
   }

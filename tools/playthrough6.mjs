@@ -304,8 +304,8 @@ if (want(5)) {
   await sim(() => { const p = window.__longdry.game.sim.player; p.x = p.prevX = 66; p.y = p.prevY = 67; });
   await S.sleep(1200);
   await S.shot('5_generator_on');
-  S.record(5, 'the mains fail, then a generator is set down, fuelled, connected and started', failed && dark.power === false && dark.cold && tapMenu.some((t) => /coughs/.test(t)) && /click to set it down/.test(tipBefore) && genMenu.some((t) => /Set it down/.test(t)) && lit.on && lit.fuel === 10 && lit.link === 0 && lit.house && lit.cold && lit.xp === 60,
-    `water and power failed: ${failed}; the house was dark and its fridges warm: ${dark.power === false && dark.cold}; the tap menu said "${tapMenu.filter((t) => /coughs/.test(t)).join('')}"; ghost said "${tipBefore}"; generator menu: ${m1.map((t) => t.replace(/\s+/g, ' ')).join(' / ')}; after connecting it offered: ${m2.length} things, then ${m3.filter((t) => /Switch/.test(t)).join('')}; running: ${lit.on}, 10 L in the tank: ${lit.fuel === 10}, house lit: ${lit.house}, fridge cold again: ${lit.cold}, Electrical XP ${lit.xp}`);
+  S.record(5, 'the mains fail, then a generator is set down, fuelled, connected and started', failed && dark.power === false && dark.cold && tapMenu.some((t) => /coughs/.test(t)) && /click to set it down/.test(tipBefore) && genMenu.some((t) => /Set it down/.test(t)) && lit.on && lit.fuel > 9.5 && lit.fuel <= 10 && lit.link === 0 && lit.house && lit.cold && lit.xp === 60,
+    `water and power failed: ${failed}; the house was dark and its fridges warm: ${dark.power === false && dark.cold}; the tap menu said "${tapMenu.filter((t) => /coughs/.test(t)).join('')}"; ghost said "${tipBefore}"; generator menu: ${m1.map((t) => t.replace(/\s+/g, ' ')).join(' / ')}; after connecting it offered: ${m2.length} things, then ${m3.filter((t) => /Switch/.test(t)).join('')}; running: ${lit.on}, about 10 L in the tank: ${lit.fuel.toFixed(2)}, house lit: ${lit.house}, fridge cold again: ${lit.cold}, Electrical XP ${lit.xp}`);
   void log;
 }
 

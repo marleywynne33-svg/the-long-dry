@@ -642,7 +642,7 @@
       "need_heat": "You are too hot to sleep. Cool down first.",
       "need_boredom": "You are too restless to sleep.",
       "need_sickness": "You are too ill to settle.",
-      "fumes": "The air in here is bad. Get out of the building, or switch the generator off."
+      "fumes": "The air is bad round here. Get well away from the generator, or switch it off."
     },
     "lie": {
       "bed": "You lie down on the bed.",
@@ -767,7 +767,10 @@
     "footer": "Experience comes from doing. Handbooks double it for a while.",
     "bookDone": "You finish {name}. {skill} experience counts double until you are past level {to}.",
     "bookStopped": "You put the book down at {done} of {total} minutes.",
-    "bookRead": "You have read this one all the way through."
+    "bookRead": "You have read this one all the way through.",
+    "readBtn": "Read",
+    "keepReadingBtn": "Keep reading",
+    "putDownBtn": "Put it down"
   },
   "make": {
     "plankName": "Plank",
@@ -782,7 +785,37 @@
     "standBy": "Stand by a window or door",
     "noneNear": "no window or door near",
     "notHere": "not here",
-    "needsHammer": "needs a hammer"
+    "needsHammer": "needs a hammer",
+    "pack": "in your pack",
+    "missing": "missing",
+    "lighterOrMatches": "Lighter or matches",
+    "needsCarpentry": "needs Carpentry {n}",
+    "needsN": "needs {n} {what}",
+    "needsLighter": "needs a lighter or matches",
+    "needsAThing": "needs {what}",
+    "ready": "ready",
+    "placeIt": "Place it",
+    "makeIt": "Make it",
+    "aTool": "a tool",
+    "notNow": "not now",
+    "nothingHere": "Nothing here yet.",
+    "headMaterials": "MATERIALS (IN BAGS AND WITHIN 2 M)",
+    "headTools": "TOOLS",
+    "headSkill": "SKILL AND TIME",
+    "youHave": "you have {n}",
+    "time": "Time",
+    "gameMinutes": "{n} game minutes",
+    "noiseWorking": "Noise while working",
+    "none": "none",
+    "metres": "{n} m",
+    "hintBuild": "Move the mouse, R turns it, click to start, Esc cancels.",
+    "carpentry": "Carpentry",
+    "wall": "Wooden wall",
+    "fence": "Wooden fence",
+    "wallSay": "A wooden wall. {hp} of {max} hit points left.",
+    "fenceSay": "A wooden fence. {hp} of {max} hit points left.",
+    "tipBuild": "{name}: click to build, R turns it, Esc stops",
+    "tipSetDown": "{name}: click to set it down, R turns it, Esc stops"
   },
   "utilities": {
     "powerOff": "The mains are off.",

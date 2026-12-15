@@ -35,13 +35,15 @@ function refOf(w, b) {
   const di = w.doors.indexOf(b);
   if (di >= 0) return { t: 'door', i: di };
   const wi = w.windows.indexOf(b);
-  return wi >= 0 ? { t: 'window', i: wi } : null;
+  if (wi >= 0) return { t: 'window', i: wi };
+  const si = (w.structs || []).indexOf(b);
+  return si >= 0 ? { t: 'struct', i: si } : null;
 }
 
 /** The door or window an index names. */
 function derefOf(w, r) {
   if (!r) return null;
-  return r.t === 'door' ? w.doors[r.i] : w.windows[r.i];
+  return r.t === 'door' ? w.doors[r.i] : r.t === 'struct' ? w.structs[r.i] : w.windows[r.i];
 }
 
 /** Empty an object (or array) and fill it with another's contents, keeping the same object. */
@@ -95,8 +97,8 @@ export function snapshotSim(sim) {
     skills: encode(sim.skills, 'skills'), removed: [...sim.removed], built: snapshotBuilt(sim), util: snapshotUtil(sim), pressure: { t: sim.pressure.t, night: sim.pressure.night, visits: sim.pressure.visits.map((v) => ({ ...v })) }, traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
-    doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar || null, spl: d.splinters || 0 })),
-    windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake, bar: x.bar || null, spl: x.splinters || 0 })),
+    doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar ? structuredClone(d.bar) : null, spl: d.splinters || 0 })),
+    windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake, bar: x.bar ? structuredClone(x.bar) : null, spl: x.splinters || 0 })),
   };
 }
 

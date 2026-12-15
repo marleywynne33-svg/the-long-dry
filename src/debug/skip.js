@@ -69,14 +69,16 @@ export function skipInSlices(game, minutes, onDone) {
   const wasPaused = game.paused;
   game.setPaused(true);
   let left = minutes, done = 0;
+  const finish = (why) => { if (!wasPaused) game.setPaused(false); if (onDone) onDone({ minutes: done, stopped: why }); };
   const slice = () => {
-    const take = Math.min(left, 20), r = fastForward(sim, take, { stopOnDanger: false });
-    done += r.minutes; left -= take;
-    const why = dangerNow(sim, c0);
-    if (why || left <= 0 || sim.player.dead) {
-      if (!wasPaused) game.setPaused(false);
-      if (onDone) onDone({ minutes: done, stopped: why });
-      return;
+    try {
+      const take = Math.min(left, 20), r = fastForward(sim, take);
+      done += r.minutes; left -= take;
+      const why = r.stopped || dangerNow(sim, c0);
+      if (why || left <= 0 || sim.player.dead) { finish(why); return; }
+    } catch (e) {
+      // Whatever went wrong, the game is not left held: it carries on and the error goes where errors go.
+      finish('error'); throw e;
     }
     setTimeout(slice, 0);
   };

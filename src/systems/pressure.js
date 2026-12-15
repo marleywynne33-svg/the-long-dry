@@ -127,8 +127,32 @@ function sendVisitors(sim) {
     const spot = findFreeSpot(sim.world, p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r, z.r, z.z, 4);
     if (!spot) continue;
     if (z.dormant) wakeZombie(sim, z);
-    investigate(sim, z, spot.x, spot.y, 'pass');
+    // On its way: it is not put back to sleep for being far from you until it has had time to arrive.
+    z.visitUntil = sim.time + V.stayAwakeMinutes;
+    z.visitGoal = { x: spot.x, y: spot.y };
+    legOf(sim, z);
     sim.bus.emit('visitorSent', { id: z.id, x: spot.x, y: spot.y });
+  }
+}
+
+/**
+ * Send a visitor on its next leg: a zombie cannot plan a route much beyond 40 m, so one from further off is sent to a spot at most `leg` metres
+ * along the way, and on to the next when it gets there, until it is near the place it was meant to pass.
+ */
+function legOf(sim, z) {
+  const V = sim.data.files.pressure.visitors, g = z.visitGoal, d = Math.hypot(g.x - z.x, g.y - z.y);
+  if (d <= V.leg) { investigate(sim, z, g.x, g.y, 'pass'); return; }
+  const k = V.leg / d, spot = findFreeSpot(sim.world, z.x + (g.x - z.x) * k, z.y + (g.y - z.y) * k, z.r, z.z, 6);
+  investigate(sim, z, spot ? spot.x : g.x, spot ? spot.y : g.y, 'pass');
+}
+
+/** Keep every visitor on its way: when a leg is done (or it has stopped), send it on. */
+function moveVisitors(sim) {
+  for (const z of sim.zombies) {
+    if (!z.visitGoal) continue;
+    if (z.state === 'dead' || z.state === 'chase' || z.state === 'attack' || z.state === 'bash' || !(z.visitUntil > sim.time) || Math.hypot(z.visitGoal.x - z.x, z.visitGoal.y - z.y) < 4) { delete z.visitGoal; continue; }
+    const underway = z.state === 'investigate' && !z.searching && z.goal && Math.hypot(z.goal.x - z.x, z.goal.y - z.y) > 3;
+    if (!underway) legOf(sim, z);
   }
 }
 
@@ -147,6 +171,7 @@ export function stepPressure(sim, dt) {
   if (sim.player.dead) return;
   drawToLight(sim);
   sendVisitors(sim);
+  moveVisitors(sim);
 }
 
 /**

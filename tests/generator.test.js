@@ -134,7 +134,7 @@ test('the generator: set down with its fuel, fill from cans, connect within 12 m
   const rec = builtRecord(sim, 'furniture', f.id);
   assert.ok(takeDown(sim, rec).ok);
   const dropped = [...sim.floor.values()].flatMap((c) => c.items).find((i) => i.id === 'generator');
-  assert.ok(dropped && dropped.uses === 3.1, 'it keeps its fuel: ' + (dropped && dropped.uses));
+  assert.ok(dropped && dropped.uses === 3.14, 'it keeps its fuel to the last drop: ' + (dropped && dropped.uses));
   assert.equal(generators(sim).length, 0);
 });
 

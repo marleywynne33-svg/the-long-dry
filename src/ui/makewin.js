@@ -69,25 +69,26 @@ export class MakeWindow {
     if (key === this.key) return;
     this.key = key;
     clear(this.body);
+    const M = this.files.text.make;
     const tabs = el('div', { class: 'make-tabs', role: 'tablist' }, ...TABS.map(([id, label]) => el('button', { class: 'make-tab' + (id === this.tab ? ' on' : ''), role: 'tab', onclick: () => { this.tab = id; this.key = ''; this.render(); } }, label)));
     const left = el('div', { class: 'make-list' }, el('div', { class: 'make-head' }, LISTS[this.tab]),
       ...list.map((e) => el('button', { class: 'make-row' + (sel && e.id === sel.id ? ' on' : ''), onclick: () => { this.sel[this.tab] = e.id; this.key = ''; this.render(); } }, el('span', {}, e.name), el('span', { class: 'make-state' + (e.ok ? ' ok' : '') }, e.state))));
-    if (!list.length) left.appendChild(el('div', { class: 'make-empty' }, 'Nothing here yet.'));
+    if (!list.length) left.appendChild(el('div', { class: 'make-empty' }, this.files.text.make.nothingHere));
     const right = el('div', { class: 'make-detail' });
     if (sel) {
       right.append(el('h3', { class: 'make-title' }, sel.name), el('p', { class: 'make-about' }, sel.about));
       const rows = (head, items) => { if (items.length) right.append(el('div', { class: 'make-head' }, head), ...items); };
-      rows('MATERIALS (IN BAGS AND WITHIN 2 M)', sel.materials.map((m) => el('div', { class: 'make-line' }, el('span', {}, m.name), el('span', { class: m.have >= m.need ? 'ok' : 'short' }, m.have + ' of ' + m.need))));
-      rows('TOOLS', sel.tools.map((t) => el('div', { class: 'make-line' }, el('span', {}, t.name), el('span', { class: t.ok ? 'ok' : 'short' }, t.where))));
+      rows(M.headMaterials, sel.materials.map((m) => el('div', { class: 'make-line' }, el('span', {}, m.name), el('span', { class: m.have >= m.need ? 'ok' : 'short' }, m.have + ' of ' + m.need))));
+      rows(M.headTools, sel.tools.map((t) => el('div', { class: 'make-line' }, el('span', {}, t.name), el('span', { class: t.ok ? 'ok' : 'short' }, t.where))));
       const sk = [];
-      if (sel.skill) sk.push(el('div', { class: 'make-line' }, el('span', {}, sel.skill.name + (sel.skill.need ? ' ' + sel.skill.need : '')), el('span', { class: sel.skill.have >= sel.skill.need ? 'ok' : 'short' }, 'you have ' + sel.skill.have)));
-      sk.push(el('div', { class: 'make-line' }, el('span', {}, 'Time'), el('span', {}, Math.round(sel.seconds * 10) / 10 + ' game minutes')));
-      sk.push(el('div', { class: 'make-line' }, el('span', {}, 'Noise while working'), el('span', { class: sel.noise > 0 ? 'loud' : 'ok' }, sel.noise > 0 ? sel.noise + ' m' : 'none')));
-      rows('SKILL AND TIME', sk);
+      if (sel.skill) sk.push(el('div', { class: 'make-line' }, el('span', {}, sel.skill.name + (sel.skill.need ? ' ' + sel.skill.need : '')), el('span', { class: sel.skill.have >= sel.skill.need ? 'ok' : 'short' }, M.youHave.replace('{n}', String(sel.skill.have)))));
+      sk.push(el('div', { class: 'make-line' }, el('span', {}, M.time), el('span', {}, M.gameMinutes.replace('{n}', String(Math.round(sel.seconds * 10) / 10)))));
+      sk.push(el('div', { class: 'make-line' }, el('span', {}, M.noiseWorking), el('span', { class: sel.noise > 0 ? 'loud' : 'ok' }, sel.noise > 0 ? M.metres.replace('{n}', String(sel.noise)) : M.none)));
+      rows(M.headSkill, sk);
       const b = sel.button;
       const go = el('button', { class: 'btn make-go', onclick: () => { if (this.tab === 'build') this.onBuild(sel); else if (b.cmd) game.command(b.cmd); } }, b.label);
       if (!b.ok) go.disabled = true;
-      right.append(el('div', { class: 'make-actions' }, go, el('span', { class: 'make-hint' }, b.ok ? (this.tab === 'build' ? 'Move the mouse, R turns it, click to start, Esc cancels.' : '') : this.files.text.inventory.why[b.why] || '')));
+      right.append(el('div', { class: 'make-actions' }, go, el('span', { class: 'make-hint' }, b.ok ? (this.tab === 'build' ? M.hintBuild : '') : this.files.text.inventory.why[b.why] || '')));
     }
     this.body.append(tabs, el('div', { class: 'make-body' }, left, right));
   }

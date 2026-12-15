@@ -103,29 +103,7 @@ export async function dropJunk(bot, S) {
   await bot.note(`put down ${dropped} things we do not need; carrying ${s.load?.toFixed(1)} of ${s.limit?.toFixed(1)} kg`);
 }
 
-/** Fight whatever is close: face it, close in, swing. Returns true if there was a fight. */
-export async function fight(bot, S, { maxSeconds = 90 } = {}) {
-  let fought = false;
-  const t0 = Date.now();
-  while (Date.now() - t0 < maxSeconds * 1000) {
-    const st = await bot.status();
-    bot.track(st);
-    if (st.dead) return fought;
-    const th = (await S.ev(LOOK.threats, 7)).filter((z) => z.state !== 'down');
-    if (!th.length) { if (fought) await S.sleep(500); const again = (await S.ev(LOOK.threats, 7)).length; if (!again) break; continue; }
-    fought = true;
-    const z = th[0];
-    if (z.d > 1.6) { await S.steer(z.x, z.y, { near: 1.2, timeout: 350 }); }
-    await S.aim(z.x, z.y, 0.9);
-    const at = await S.screenOf(z.x, z.y, 0.9);
-    await S.page.mouse.click(at.x, at.y);
-    await S.sleep(180);
-    if (z.d < 1 && st.needs.stress > 80) { await S.page.keyboard.press('KeyF'); }
-  }
-  await S.ev(() => {});
-  if (fought) await bot.note('fought; ' + (await bot.status()).kills + ' put down so far');
-  return fought;
-}
+export const fight = (bot) => bot.fight();
 
 /** Walk up to a barrier on a side we can stand on, and put planks on it with the right-click menu. */
 export async function nail(bot, S, b, planks) {
@@ -261,6 +239,7 @@ export async function dayPlan(bot, S, day, lastDay) {
     await bot.go(75.5, 238.2);
     await lootBuilding(bot, S, 'shed', ['shed']);
     await dressAndArm(bot, S);
+    bot.tracking = true;
     await bot.go(62.5, 243.2); await bot.go(62.6, 245.2);
     await S.shot('1_loot');
     await dropJunk(bot, S);

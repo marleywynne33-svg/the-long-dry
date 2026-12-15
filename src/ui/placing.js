@@ -68,7 +68,7 @@ export class Placing {
     game.renderer.ghost = { id: this.id, kind: def.kind, spot, size: def.size || [1, 1], ok: this.result.ok };
     const why = this.files.text.inventory.why;
     this.tip.hidden = false;
-    this.tip.textContent = this.result.ok ? def.name + (def.item ? ': click to set it down, R turns it, Esc stops' : ': click to build, R turns it, Esc stops') : (why[this.result.why] || '');
+    this.tip.textContent = this.result.ok ? (def.item ? this.files.text.make.tipSetDown : this.files.text.make.tipBuild).replace('{name}', def.name) : (why[this.result.why] || '');
     this.tip.className = 'ghost-tip' + (this.result.ok ? '' : ' bad');
     this.tip.style.left = (m.x + 18) + 'px'; this.tip.style.top = (m.y + 18) + 'px';
   }

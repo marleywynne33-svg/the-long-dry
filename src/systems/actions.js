@@ -136,13 +136,13 @@ export function cancelActions(sim, cause) {
 }
 
 /**
- * The door or window an action points at ({t: 'door'|'window', i: index}).
+ * The door or window an action points at ({bt: 'door'|'window', i: index}). (Not `t`: an action's own `t` is how long it has run.)
  * @param {any} sim
  * @param {any} a
  * @returns {any|null}
  */
 export function barrierOf(sim, a) {
-  return (a.t === 'door' ? sim.world.doors[a.i] : sim.world.windows[a.i]) || null;
+  return (a.bt === 'door' ? sim.world.doors[a.i] : sim.world.windows[a.i]) || null;
 }
 
 /** Say why an action could not finish. */

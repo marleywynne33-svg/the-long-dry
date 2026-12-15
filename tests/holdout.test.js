@@ -197,3 +197,42 @@ test('the debug tools: materials, a storm now, a group of zombies, and a jump th
   const r3 = fastForward(s3, 600);
   assert.ok(r3.stopped && r3.minutes < 600, 'stopped early: ' + r3.stopped);
 });
+
+test('a wall that zombies broke stays broken after a load, a damaged one keeps its most, and a zombie mid-bash on one is still bashing the same one', () => {
+  const sim = createSim(data, { seed: 'hold-wall', zombies: 0, scenario: 'yard' }); sim.god = true;
+  setSkillLevel(sim, 'carpentry', 4);
+  for (let i = 0; i < 20; i++) add(sim, 'plank');
+  add(sim, 'nails', { qty: 100 }); add(sim, 'hammer');
+  const mk = (spot) => { sim.player.x = sim.player.prevX = spot.x + 0.5; sim.player.y = sim.player.prevY = spot.y - 1.4; const r = build(sim, 'wall', spot); assert.ok(r.ok, r.why); return sim.world.structs[sim.world.structs.length - 1]; };
+  const a = mk({ side: 'N', x: 76, y: 85 }), b = mk({ side: 'N', x: 78, y: 85 }), c = mk({ side: 'N', x: 80, y: 85 });
+  const most = a.maxHp; assert.ok(most > 200, 'Carpentry 4 makes it tougher: ' + most);
+  b.hp = 120; a.broken = true; a.hp = 0;
+  // A zombie working on c.
+  const z = addZombie(sim, 80.5, 83.6, Math.PI / 2); z.state = 'bash'; z.bashT = 0.4; z.bash = { ref: c, side: 'N', ex: 80, ey: 85, from: 'chase' };
+  const snap = plainJson(sim);
+  const twin = createSim(data, { seed: 'hold-wall', zombies: 0, scenario: 'yard' }); restoreSim(twin, snap);
+  assert.equal(twin.built.filter((r) => r.kind === 'wall' && !r.gone).length, 2, 'the broken one is gone');
+  assert.equal(twin.world.structs[0].broken, true, 'and its place is open');
+  assert.equal(twin.world.structs[1].hp, 120); assert.equal(twin.world.structs[1].maxHp, most, 'a damaged wall keeps what it was built with');
+  const tz = twin.zombies.find((q) => q.id === z.id);
+  assert.equal(tz.bash.ref, twin.world.structs[2], 'the zombie is bashing the real wall');
+  assert.equal(firstDiff(plainJson(twin), snap), null);
+  steps(sim, 600); steps(twin, 600);
+  assert.equal(firstDiff(plainJson(twin), plainJson(sim)), null, 'and they stay the same');
+});
+
+test('a visitor sent from beyond the simulated ground is not put back to sleep on the way and gets to you', () => {
+  const sim = createSim(data, { seed: 'hold-visit', zombies: 0, mapId: 'carrow', scenario: 'new_town' }); sim.god = true;
+  const p = sim.player;
+  const z = addZombie(sim, p.x + 70, p.y - 90, 0); z.dormant = true; z.state = 'idle';
+  const V = data.files.pressure.visitors;
+  sim.clock.minutes = 2 * 1440 + 21 * 60;
+  sim.pressure.visits = [{ at: sim.clock.minutes, done: false, i: 0 }]; sim.pressure.night = 2;
+  steps(sim, 90);
+  assert.equal(z.dormant, false, 'woken');
+  assert.ok(z.visitUntil > sim.time && V.stayAwakeMinutes > 0);
+  const d0 = Math.hypot(z.x - p.x, z.y - p.y);
+  steps(sim, 30 * 200);
+  assert.equal(z.dormant, false, 'and not put back to sleep for being far away');
+  assert.ok(Math.hypot(z.x - p.x, z.y - p.y) < d0 - 25, 'it came on: ' + d0.toFixed(0) + ' m then ' + Math.hypot(z.x - p.x, z.y - p.y).toFixed(0) + ' m');
+});

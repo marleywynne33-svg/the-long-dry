@@ -126,9 +126,9 @@ export class BookWindow {
     if (key === this.key) return;
     this.key = key;
     clear(this.body);
-    const go = el('button', { class: 'btn', onclick: () => { game.command({ do: 'read', uid: this.uid }); } }, done > 0 ? 'Keep reading' : 'Read');
+    const go = el('button', { class: 'btn', onclick: () => { game.command({ do: 'read', uid: this.uid }); } }, done > 0 ? this.files.text.skills.keepReadingBtn : this.files.text.skills.readBtn);
     if (reading || finished) go.disabled = true;
-    const stop = el('button', { class: 'btn', onclick: () => { game.command({ do: 'stopRead' }); } }, 'Put it down');
+    const stop = el('button', { class: 'btn', onclick: () => { game.command({ do: 'stopRead' }); } }, this.files.text.skills.putDownBtn);
     if (!reading) stop.disabled = true;
     this.body.append(
       el('p', {}, 'Doubles ' + skill + ' XP until level ' + b.to + ' is passed.'),

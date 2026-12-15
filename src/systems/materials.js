@@ -5,6 +5,7 @@
  */
 import { itemDef } from '../entities/items.js';
 import { syncHands } from './inventory.js';
+import { segmentBlocked } from '../world/lineofsight.js';
 
 const NEAR = 2;
 
@@ -14,11 +15,15 @@ function stacks(sim, id) {
   for (const it of p.inv) if (it.id === id) out.push({ list: p.inv, it });
   for (const c of sim.floor.values()) {
     if (!c.items.length || Math.abs(c.x - p.x) > NEAR + 1 || Math.abs(c.y - p.y) > NEAR + 1) continue;
-    for (const it of c.items) if (it.id === id && Math.hypot((it.x ?? c.x) - p.x, (it.y ?? c.y) - p.y) <= NEAR) out.push({ list: c.items, it });
+    for (const it of c.items) {
+      if (it.id !== id || Math.hypot((it.x ?? c.x) - p.x, (it.y ?? c.y) - p.y) > NEAR) continue;
+      // Not through a wall: planks lying inside a house are not yours from the yard.
+      if (!segmentBlocked(sim.world, p.x, p.y, it.x ?? c.x, it.y ?? c.y, 'sound', p.z)) out.push({ list: c.items, it });
+    }
   }
   for (const c of sim.containers.values()) {
     if (c.kind === 'body' || !c.searched || !c.items.length) continue;
-    if (Math.hypot(c.x - p.x, c.y - p.y) > NEAR) continue;
+    if (Math.hypot(c.x - p.x, c.y - p.y) > NEAR || segmentBlocked(sim.world, p.x, p.y, c.x, c.y, 'sound', p.z)) continue;
     for (const it of c.items) if (it.id === id) out.push({ list: c.items, it });
   }
   return out;

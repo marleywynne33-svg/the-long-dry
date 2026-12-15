@@ -35,7 +35,7 @@ export function updateTiers(sim) {
   for (const z of sim.zombies) {
     if (z.dormant) {
       if (z.x >= x0 && z.x < x1 && z.y >= y0 && z.y < y1) wake(sim, z);
-    } else if ((z.x < x0 - m || z.x >= x1 + m || z.y < y0 - m || z.y >= y1 + m) && CALM.has(z.state)) {
+    } else if ((z.x < x0 - m || z.x >= x1 + m || z.y < y0 - m || z.y >= y1 + m) && CALM.has(z.state) && !(z.visitUntil > sim.time)) {
       sleep(z);
     }
   }

@@ -116,12 +116,12 @@ export function applyCommands(sim, cmds) {
       case 'health': sim.bus.emit('openHealth', {}); break;
       case 'barricade': {
         const b = barrierOf(sim, c), w4 = b ? barricadeBlocked(sim, c.what, b) : 'gone';
-        if (w4) say(sim, why(sim, w4), 'warn'); else queueAction(sim, { kind: 'barricade', what: c.what, t: c.t, i: c.i });
+        if (w4) say(sim, why(sim, w4), 'warn'); else queueAction(sim, { kind: 'barricade', what: c.what, bt: c.bt, i: c.i });
         break;
       }
       case 'unbar': {
         const b = barrierOf(sim, c), w5 = b ? removeBlocked(sim, b) : 'gone';
-        if (w5) say(sim, why(sim, w5), 'warn'); else queueAction(sim, { kind: 'unbar', t: c.t, i: c.i });
+        if (w5) say(sim, why(sim, w5), 'warn'); else queueAction(sim, { kind: 'unbar', bt: c.bt, i: c.i });
         break;
       }
       case 'dismantle': {

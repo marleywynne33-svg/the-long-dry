@@ -13,7 +13,8 @@ const nameOf = (sim, id) => itemDef(sim.data, id).name;
 /** Where a tool is: in the pack (or not at all). */
 function toolRow(sim, ids, label) {
   const have = ids.find((id) => hasTool(sim, id));
-  return { name: have ? nameOf(sim, have) : label || nameOf(sim, ids[0]), ok: !ids.length || !!have, where: have ? 'in your pack' : 'missing' };
+  const T = sim.data.files.text.make;
+  return { name: have ? nameOf(sim, have) : label || nameOf(sim, ids[0]), ok: !ids.length || !!have, where: have ? T.pack : T.missing };
 }
 
 /**
@@ -25,14 +26,15 @@ export function craftEntries(sim) {
   return sim.data.files.crafting.recipes.map((r) => {
     const st = recipeStatus(sim, r), why = craftBlocked(sim, r.id);
     const short = st.inputs.find((i) => i.have < i.need);
-    const state = !why ? 'ready' : !st.skill.ok ? 'needs Carpentry ' + st.skill.need : !st.tool.ok ? 'needs ' + (r.toolName || 'a tool') : short ? 'needs ' + (short.need - short.have) + ' ' + nameOf(sim, short.item).toLowerCase() : 'not now';
+    const T = sim.data.files.text.make, fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => String(o[k]));
+    const state = !why ? T.ready : !st.skill.ok ? fill(T.needsCarpentry, { n: st.skill.need }) : !st.tool.ok ? fill(T.needsAThing, { what: r.toolName || T.aTool }) : short ? fill(T.needsN, { n: short.need - short.have, what: nameOf(sim, short.item).toLowerCase() }) : T.notNow;
     return {
       id: r.id, name: r.name, state, ok: !why, about: r.about,
       materials: st.inputs.map((i) => ({ name: nameOf(sim, i.item), have: i.have, need: i.need })),
       tools: r.tools.length ? [toolRow(sim, r.tools, r.toolName)] : [],
-      skill: { name: 'Carpentry', need: r.carpentry, have: st.skill.have },
+      skill: { name: T.carpentry, need: r.carpentry, have: st.skill.have },
       seconds: craftSeconds(sim, r), noise: r.noise,
-      button: { label: 'Make it', ok: !why, why, cmd: { do: 'craft', id: r.id } },
+      button: { label: T.makeIt, ok: !why, why, cmd: { do: 'craft', id: r.id } },
     };
   });
 }
@@ -66,7 +68,7 @@ export function barricadeEntries(sim) {
       materials: mats.map((m) => ({ name: nameOf(sim, m.item), have: countMaterial(sim, m.item), need: m.need })),
       tools: toolIds.length ? [toolRow(sim, toolIds)] : [], skill: what === 'remove' ? null : { name: 'Carpentry', need: 0, have: skillLevel(sim, 'carpentry') },
       seconds: barricadeSeconds(sim, what), noise: barricadeNoise(sim, what),
-      button: { label: near ? T.doIt.replace('{what}', near.t === 'door' ? T.door : T.window) : T.standBy, ok: why === null, why, cmd: near ? { do: what === 'remove' ? 'unbar' : 'barricade', what, t: near.t, i: near.i } : null },
+      button: { label: near ? T.doIt.replace('{what}', near.t === 'door' ? T.door : T.window) : T.standBy, ok: why === null, why, cmd: near ? { do: what === 'remove' ? 'unbar' : 'barricade', what, bt: near.t, i: near.i } : null },
     };
   };
   return [
