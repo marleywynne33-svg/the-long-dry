@@ -17,7 +17,7 @@ const n = await S.ev(async () => {
   for (let t = 0; t < 20000 && k < 150; t++) { const a = (t * 2.399) % (Math.PI * 2), r = 4 + ((t * 7.31) % 22), x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (isFree(sim.world, x, y, 0.4)) { addZombie(sim, x, y); k++; } }
   for (const z of sim.zombies) { z.state = 'wander'; z.timer = 1; }
   sim.god = true;
-  window.__f = []; let last = performance.now(); const f = (t) => { window.__f.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
+  window.__f = []; let last = 0; const f = (t) => { if (last) window.__f.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
   return sim.zombies.length;
 });
 // The drawing alone, un-capped by the screen's 60 Hz: call the renderer in a loop and force the canvas to finish each frame.
@@ -39,7 +39,7 @@ const cost = async (label, setup) => {
 const live = async (label, state) => {
   await S.ev((st) => { for (const z of window.__longdry.game.sim.zombies) { z.state = st; z.timer = 1; z.moving = st !== 'idle'; } window.__f.length = 0; }, state);
   await S.sleep(5000);
-  const r = await S.ev(() => { const f = window.__f.slice(30), t = f.slice().sort((a, b) => a - b), sum = f.reduce((a, b) => a + b, 0); return { fps: +(f.length / sum * 1000).toFixed(1), p50: +t[Math.floor(t.length / 2)].toFixed(1), p95: +t[Math.floor(t.length * 0.95)].toFixed(1), worst: +t[t.length - 1].toFixed(0), inView: window.__longdry.game.sim.zombies.filter((z) => z.seenByPlayer).length }; });
+  const r = await S.ev(() => { const f = window.__f.slice(60), t = f.slice().sort((a, b) => a - b), sum = f.reduce((a, b) => a + b, 0); return { fps: +(f.length / sum * 1000).toFixed(1), p50: +t[Math.floor(t.length / 2)].toFixed(1), p95: +t[Math.floor(t.length * 0.95)].toFixed(1), worst: +t[t.length - 1].toFixed(0), inView: window.__longdry.game.sim.zombies.filter((z) => z.seenByPlayer).length }; });
   console.log(label.padEnd(30), 'real frames:', JSON.stringify(r));
 };
 await live('crowd wandering', 'wander');

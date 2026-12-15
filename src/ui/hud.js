@@ -77,10 +77,13 @@ export class Hud {
     this.flashUntil = 0;
     this.autoPaused = false;
     this.showFps = false;
+    // The log's position depends on the window and interface size: check again when either changes.
+    window.addEventListener('resize', this.onResize = () => this.fitLog());
+    this.fitTimer = setInterval(() => this.fitLog(), 600);
   }
 
   /** Remove from the page. */
-  destroy() { this.root.remove(); this.busyLayer.remove(); }
+  destroy() { this.root.remove(); this.busyLayer.remove(); window.removeEventListener('resize', this.onResize); clearInterval(this.fitTimer); }
 
   /**
    * Add a line to the message log (newest at the bottom, last four kept).
@@ -95,6 +98,7 @@ export class Hud {
     this.logBox.appendChild(node);
     this.lines.push({ text, node, t: performance.now() });
     while (this.lines.length > 4) this.lines.shift().node.remove();
+    this.fitLog();
   }
 
   /**
@@ -109,10 +113,24 @@ export class Hud {
     this.savedUntil = performance.now() + seconds * 1000;
   }
 
+  /**
+   * Keep the message log clear of the Condition and Stamina panel: if the two would share any of the same screen columns
+   * (a narrow window, or a large interface size), the log sits just above the panel instead of beside it.
+   * @returns {void}
+   */
+  fitLog() {
+    const box = this.logBox, vit = this.vitals;
+    if (!this.lines.length) { box.style.bottom = ''; return; }
+    box.style.bottom = '';
+    const a = box.getBoundingClientRect(), v = vit.getBoundingClientRect();
+    if (a.left < v.right + 6 && a.right > v.left - 6) box.style.bottom = (15 + Math.ceil(v.height) + 8) + 'px';
+  }
+
   /** Empty the message log (a new game or Try again). */
   clearLog() {
     for (const l of this.lines) l.node.remove();
     this.lines = [];
+    this.fitLog();
   }
 
   /** Briefly highlight the speed indicator (after Space or 1/2/3). */

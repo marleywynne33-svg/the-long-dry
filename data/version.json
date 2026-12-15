@@ -2,7 +2,7 @@
   "version": "0.5.0",
   "milestone": 5,
   "milestoneName": "The town",
-  "updated": "2026-12-15T01:54:33Z",
+  "updated": "2026-12-15T02:12:11Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
@@ -55,6 +55,7 @@
     "data/render.json",
     "data/saves.json",
     "data/scenarios.json",
+    "data/skills.json",
     "data/sleep.json",
     "data/terrain.json",
     "data/text.json",
