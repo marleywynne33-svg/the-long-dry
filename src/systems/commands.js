@@ -24,6 +24,9 @@ import { pastimeBlocked } from './pastime.js';
 import { readBlocked } from './books.js';
 import { barricadeBlocked, removeBlocked } from './barricade.js';
 import { barrierOf } from './actions.js';
+import { dismantleBlocked, furnitureById } from './dismantle.js';
+import { craftBlocked } from './crafting.js';
+import { setTrapBlocked, takeUpTrap } from './traps.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -119,6 +122,22 @@ export function applyCommands(sim, cmds) {
         if (w5) say(sim, why(sim, w5), 'warn'); else queueAction(sim, { kind: 'unbar', t: c.t, i: c.i });
         break;
       }
+      case 'dismantle': {
+        const f = furnitureById(sim, c.fid), w6 = dismantleBlocked(sim, f);
+        if (w6) say(sim, why(sim, w6), 'warn'); else queueAction(sim, { kind: 'dismantle', fid: c.fid });
+        break;
+      }
+      case 'craft': {
+        const w7 = craftBlocked(sim, c.id);
+        if (w7) say(sim, why(sim, w7), 'warn'); else queueAction(sim, { kind: 'craft', id: c.id });
+        break;
+      }
+      case 'setTrap': {
+        const w8 = setTrapBlocked(sim, c.uid);
+        if (w8) say(sim, why(sim, w8), 'warn'); else queueAction(sim, { kind: 'setTrap', uid: c.uid });
+        break;
+      }
+      case 'takeUpTrap': { const r = takeUpTrap(sim, c.id); if (!r.ok) say(sim, why(sim, r.why), 'warn'); break; }
       case 'openBook': sim.bus.emit('openBook', { uid: c.uid }); break;
       case 'stopRead': { const q0 = p.queue && p.queue[0]; if (q0 && q0.kind === 'read') cancelActions(sim, 'esc'); break; }
       case 'read': {

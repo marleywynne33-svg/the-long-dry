@@ -16,12 +16,13 @@ import { syncHands } from '../systems/inventory.js';
 import { getContainer } from '../systems/containers.js';
 import { setDoorOpen } from '../world/doors.js';
 import { newSkills } from '../systems/skills.js';
+import { takeAway } from '../systems/dismantle.js';
 
 /** The top-level state of sim that a save holds. */
-export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills'];
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap'];
 
 /** Saved keys that only exist once the game has first used them (a load must not invent them). */
-export const LAZY_KEYS = ['nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
+export const LAZY_KEYS = ['nextTrap', 'nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
 
 /** The top-level state of sim that a load rebuilds or recomputes instead (a test makes sure nothing is in neither list). */
 export const REBUILT_KEYS = ['exploredCols', 'exploredRows', 'data', 'seedText', 'seed', 'bus', 'world', 'focus', 'scenario', 'pathBudget', 'opts', 'beds', 'water', 'startState', 'crowdGrid'];
@@ -88,7 +89,7 @@ export function snapshotSim(sim) {
     stats: encode({ ...sim.stats }, 'stats'),
     flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
     death: sim.death ? encode(sim.death, 'death') : null,
-    skills: encode(sim.skills, 'skills'),
+    skills: encode(sim.skills, 'skills'), removed: [...sim.removed], traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar || null, spl: d.splinters || 0 })),
@@ -143,6 +144,9 @@ export function restoreSim(sim, st) {
     if (!box) throw new Error('This save holds a container (' + c.id + ') that the map does not have.');
     box.rolled = c.rolled; box.searched = c.searched; box.items = decode(c.items);
   }
+  // Furniture taken apart stays gone (after the containers, which may include one that was then taken apart).
+  sim.removed.length = 0;
+  for (const id of st.removed || []) { const f = w.furniture[id]; if (f) takeAway(sim, f); }
   sim.floor.clear();
   for (const c of st.floor) {
     const [tx, ty] = c.id.slice(6).split(',').map(Number);
@@ -156,5 +160,6 @@ export function restoreSim(sim, st) {
   sim.nextMarker = st.nextMarker || 1 + sim.markers.reduce((n, m) => Math.max(n, m.id), 0);
   // Milestone 6: what a game that has not learned or built anything yet holds. (Later phases add their parts here.)
   refill(sim.skills, st.skills ? decode(st.skills) : newSkills());
+  sim.traps = (st.traps || []).map((t) => ({ ...t }));
   sim.focus = null;
 }

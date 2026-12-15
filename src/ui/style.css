@@ -389,3 +389,29 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
   .skill-row .skill-short { grid-column: 1 / -1; text-align: left; }
   .skill-bar.wide { width: 120px; }
 }
+
+/* Make and build window (reference 27) */
+.make { min-width: 0; }
+.make-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--edge-dim); margin: -4px -4px 0; padding: 0 4px; }
+.make-tab { font: inherit; font-size: 15px; color: var(--ink-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; cursor: pointer; }
+.make-tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.make-body { display: grid; grid-template-columns: minmax(180px, 400px) 1fr; min-height: 380px; }
+.make-list { border-right: 1px solid var(--edge-dim); padding: 6px 0; display: flex; flex-direction: column; }
+.make-head { font-size: 12px; letter-spacing: 0.1em; color: var(--ink-dim); font-weight: 700; padding: 12px 4px 4px; }
+.make-list .make-head { padding-left: 12px; }
+.make-row { display: flex; justify-content: space-between; gap: 10px; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--edge-dim); padding: 9px 12px; cursor: pointer; text-align: left; }
+.make-row.on { background: #34302a; }
+.make-row:hover { background: #2e2a25; }
+.make-state { color: var(--ink-dim); font-size: 14px; text-align: right; }
+.make-state.ok, .make-line .ok { color: #8fc46a; }
+.make-line .short { color: #e08a6a; }
+.make-line .loud { color: #e08a6a; }
+.make-empty { padding: 12px; color: var(--ink-dim); font-size: 14px; }
+.make-detail { padding: 8px 14px 12px; }
+.make-title { margin: 6px 0 4px; font-size: 18px; color: var(--ink); }
+.make-about { margin: 0 0 4px; font-size: 14px; color: var(--ink-dim); line-height: 1.45; }
+.make-line { display: flex; justify-content: space-between; font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--edge-dim); }
+.make-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.make-go { font-weight: 700; padding: 9px 18px; border: 2px solid var(--edge); }
+.make-hint { font-size: 14px; color: var(--ink-dim); }
+@media (max-width: 760px) { .make-body { grid-template-columns: 1fr; } .make-list { border-right: 0; border-bottom: 1px solid var(--edge-dim); } }

@@ -1,0 +1,12 @@
+{
+  "_about": "Things you can make (Milestone 6, MILESTONE6.md section D). inputs are used up (tape counts its uses); tools are needed but not used up (any one of the list); carpentry is the level you need; seconds are at 1x; noise is the radius in metres. Materials are counted from your hands and bags and from the floor and searched containers within 2 m.",
+  "recipes": [
+    { "id": "wooden_spear", "name": "Wooden spear", "makes": { "item": "wooden_spear", "qty": 1 }, "inputs": [{ "item": "plank", "qty": 1 }], "tools": ["kitchen_knife", "machete"], "toolName": "a knife", "carpentry": 0, "seconds": 8, "noise": 4, "about": "Whittle a plank to a point. Long reach and weak; it breaks after 20 hits." },
+    { "id": "sharpened_picket", "name": "Sharpened picket", "makes": { "item": "sharpened_picket", "qty": 1 }, "inputs": [{ "item": "fence_picket", "qty": 1 }], "tools": ["kitchen_knife", "machete"], "toolName": "a knife", "carpentry": 0, "seconds": 5, "noise": 4, "about": "Put a point on a picket. Hits harder than a plain one; it breaks after 12." },
+    { "id": "nailed_bat", "name": "Nailed cricket bat", "makes": { "item": "nailed_bat", "qty": 1 }, "inputs": [{ "item": "cricket_bat", "qty": 1 }, { "item": "nails", "qty": 6 }], "tools": ["hammer"], "toolName": "a hammer", "carpentry": 1, "seconds": 6, "noise": 15, "about": "Drive six nails through the head of a bat. More damage." },
+    { "id": "splint", "name": "Splint", "makes": { "item": "splint", "qty": 1 }, "inputs": [{ "item": "plank", "qty": 1 }, { "item": "rag", "qty": 2 }], "tools": ["saw"], "toolName": "a saw", "carpentry": 0, "seconds": 6, "noise": 10, "about": "Two slats and some rag, for a broken arm or leg." },
+    { "id": "can_tripwire", "name": "Can tripwire", "makes": { "item": "can_tripwire", "qty": 1 }, "inputs": [{ "item": "empty_can", "qty": 2 }, { "item": "wire", "qty": 1 }], "tools": [], "toolName": "", "carpentry": 0, "seconds": 6, "noise": 0, "about": "Two tins on a wire. Set across a way in, it rattles 12 m when a zombie walks into it." },
+    { "id": "spear_knife", "name": "Spear with knife", "makes": { "item": "spear_knife", "qty": 1 }, "inputs": [{ "item": "wooden_spear", "qty": 1 }, { "item": "kitchen_knife", "qty": 1 }, { "item": "duct_tape", "qty": 1 }], "tools": [], "toolName": "", "carpentry": 1, "seconds": 5, "noise": 0, "about": "Tape a kitchen knife to the end of a spear. Long reach and a real point." }
+  ],
+  "trap": { "rattleRadius": 12, "triggerRadius": 0.55, "setSeconds": 2 }
+}

@@ -7,8 +7,9 @@ import { ContextMenu } from './contextmenu.js';
 import { InventoryWindows } from './invwindow.js';
 import { HealthWindow } from './healthwin.js';
 import { SkillsWindow, BookWindow } from './skillswin.js';
+import { MakeWindow } from './makewin.js';
 import { pickAt } from './picker.js';
-import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices } from '../systems/choices.js';
+import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices, furnitureChoices, trapChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
@@ -31,6 +32,9 @@ export class ItemUI {
     this.health = new HealthWindow(windows, files, getGame);
     this.skills = new SkillsWindow(windows, files, getGame);
     this.book = new BookWindow(windows, files, getGame);
+    /** Set by main.js: start placing a structure from the Build tab. */
+    this.onBuild = (entry) => { void entry; };
+    this.make = new MakeWindow(windows, files, getGame, (e) => this.onBuild(e));
     this.unsubs = [];
     this.hoverFrame = 0;
   }
@@ -89,6 +93,8 @@ export class ItemUI {
       if (it) ch = itemChoices(sim, 'floor:' + Math.floor(it.x) + ',' + Math.floor(it.y), it);
     } else if (t.kind === 'door') { const d = sim.world.doors[t.index]; ch = doorChoices(sim, d, doorInReach(sim, d)); }
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
+    else if (t.kind === 'furniture') ch = furnitureChoices(sim, t.id);
+    else if (t.kind === 'trap') ch = trapChoices(sim, t.id);
     else if (t.kind === 'water') ch = waterChoices(sim, t.id);
     else if (t.kind === 'bed') ch = bedChoices(sim, t.id);
     else if (t.kind === 'floor') {
@@ -127,12 +133,13 @@ export class ItemUI {
     this.health.update();
     this.skills.update();
     this.book.update();
+    this.make.update();
     if (++this.hoverFrame % 4 !== 0) return;
     if (!mouse) { game.useTarget = null; return; }
     const t = pickAt(game, mouse.x, mouse.y);
-    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' ? t : null;
+    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' && t.kind !== 'furniture' && t.kind !== 'trap' ? t : null;
   }
 
   /** Close everything (menus, death screen, new game). */
-  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); this.skills.close(); this.book.close(); }
+  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); this.skills.close(); this.book.close(); this.make.close(); }
 }

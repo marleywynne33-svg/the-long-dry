@@ -226,12 +226,22 @@
     {"room": "store", "building": "clinic", "in": "cabinet", "items": [{"item": "antibiotics", "qty": 1},{"item": "bandage", "qty": 2}]},
     {"room": "shop", "building": "hardware", "in": "aisle", "items": [{"item": "crowbar", "qty": 1}]},
     {"room": "shop", "building": "hardware", "in": "workbench", "items": [{"item": "axe", "qty": 1}]},
-    {"room": "shop", "building": "hardware", "in": "aisle", "items": [{"item": "book_carpentry_1", "qty": 1}]},
-    {"room": "library", "building": "school", "in": "shelf", "items": [{"item": "book_carpentry_1", "qty": 1}]},
     {"room": "staff", "building": "foodmart", "in": "locker", "pick": ["backpack", "duffel_bag"], "qty": 1},
     {"room": "backroom", "building": "police", "in": "locker", "pick": ["duffel_bag", "backpack"], "qty": 1},
     {"room": "kitchen", "share": {"id": "^house_\\d+$", "fraction": 0.6}, "in": "cupboard", "items": [{"item": "can_opener", "qty": 1}]},
-    {"room": "kitchen", "share": {"id": "^[a-z]+_house$", "fraction": 0.6}, "in": "cupboard", "items": [{"item": "can_opener", "qty": 1}]}
+    {"room": "kitchen", "share": {"id": "^[a-z]+_house$", "fraction": 0.6}, "in": "cupboard", "items": [{"item": "can_opener", "qty": 1}]},
+    {"room": "shop", "building": "hardware", "in": "aisle", "items": [{"item": "book_carpentry_1", "qty": 1}]},
+    {"room": "library", "building": "school", "in": "shelf", "items": [{"item": "book_carpentry_1", "qty": 1}]},
+    {"room": "store", "building": "hardware", "in": "timber_rack", "items": [{"item": "plank", "qty": 12}]},
+    {"room": "store", "building": "hardware", "in": "crate_stack", "items": [{"item": "plank", "qty": 12}]},
+    {"room": "shop", "building": "hardware", "in": "shop_counter", "items": [{"item": "sheet_metal", "qty": 4}]},
+    {"room": "shop", "building": "hardware", "in": "paint_stack", "items": [{"item": "tarp", "qty": 2}]},
+    {"room": "shop", "building": "hardware", "in": "workbench", "items": [{"item": "nails", "qty": 100},{"item": "saw", "qty": 1},{"item": "hammer", "qty": 1},{"item": "duct_tape", "qty": 1}]},
+    {"room": "store", "building": "hardware", "in": "drum", "items": [{"item": "nails", "qty": 100},{"item": "saw", "qty": 1},{"item": "hammer", "qty": 1},{"item": "duct_tape", "qty": 1}]},
+    {"room": "shed", "share": {"id": "^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$", "fraction": 1}, "in": "tool_shelf", "items": [{"item": "plank", "qty": 6}]},
+    {"room": "shed", "share": {"id": "^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$", "fraction": 1}, "in": "workbench", "items": [{"item": "nails", "qty": 30}]},
+    {"room": "shed", "building": "shed", "in": "workbench", "items": [{"item": "hammer", "qty": 1},{"item": "nails", "qty": 40}]},
+    {"room": "shed", "building": "shed", "in": "shelf", "items": [{"item": "plank", "qty": 6}]}
   ],
   "tables": {
     "kitchen": [

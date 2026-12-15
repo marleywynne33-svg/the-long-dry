@@ -1,5 +1,6 @@
 /**
  * Milestone 6 play-throughs in headless Chromium, driven with real keys and clicks. They are added phase by phase:
+ *   1 take a table apart and use what it gave to barricade a window;
  *   2 two zombies break through a barricaded window;
  *   3 read a book, stop, save, reload, finish (and the skills window);
  * Each saves shots/play6_<n>_<name>.png and prints pass or FAIL with the evidence.
@@ -29,6 +30,55 @@ const unpause = () => S.ev(() => window.__longdry.game.setPaused(false));
 const invRow = (text) => S.page.locator('.window[data-id="inv-you"] .inv-row', { hasText: text }).first();
 const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await S.ev(fn, arg)) return true; await S.sleep(100); } return false; };
 const progress = () => S.ev(() => { const it = window.__longdry.game.sim.player.inv.find((i) => /^book_/.test(i.id)); return it ? { read: it.read || 0, id: it.id, uid: it.uid } : null; });
+
+// 1. Take a dining table apart with real clicks, pick up what falls out, and barricade a window with it.
+if (want(1)) {
+  await S.open(browser, 'scenario=yard&zombies=0&seed=play6-dismantle');
+  const spot = await sim(async () => {
+    const { makeItem } = await import('/src/entities/items.js'); const g = window.__longdry.game, s = g.sim, p = s.player;
+    p.inv.push(makeItem(s, 'saw'), makeItem(s, 'hammer'));
+    const f = s.world.furniture.find((q) => q.type === 'dining_table');
+    const cx = (f.collide[0] + f.collide[2]) / 2, cy = (f.collide[1] + f.collide[3]) / 2;
+    p.x = p.prevX = f.collide[0] - 0.8; p.y = p.prevY = cy; s.god = true; s.clock.minutes = 9 * 60;
+    const c = g.renderer.camera; c.zoom = c.targetZoom = 1.8;
+    // The window nearest the table, on the outside.
+    const wins = s.world.windows.filter((w) => w.side === 'N').sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+    return { id: f.id, cx, cy, win: wins[0].index, wx: wins[0].x + 0.5, wy: wins[0].y };
+  });
+  await S.sleep(800);
+  const at = await S.screenOf(spot.cx, spot.cy, 0.5);
+  await S.page.mouse.click(at.x, at.y, { button: 'right' }); await S.sleep(250);
+  const menu = await S.page.locator('.ctx-item').allTextContents();
+  await S.page.locator('.ctx-item', { hasText: 'Take apart' }).first().click();
+  await until(() => window.__longdry.game.sim.world.furniture.find((q) => q.type === 'dining_table').removed, 25000);
+  await S.sleep(300);
+  await S.shot('1_table_apart');
+  const floor = await sim(() => [...window.__longdry.game.sim.floor.values()].flatMap((c) => c.items).map((i) => i.id + ' x' + i.qty));
+  // Pick up the planks and nails from the floor (one at a time, by right-click, as a player would).
+  for (const id of ['plank', 'nails']) {
+    const where = await sim((id) => { const it = [...window.__longdry.game.sim.floor.values()].flatMap((c) => c.items).find((i) => i.id === id); return it ? { x: it.x, y: it.y } : null; }, id);
+    if (!where) continue;
+    await sim((w) => { const p = window.__longdry.game.sim.player; p.x = p.prevX = w.x - 0.6; p.y = p.prevY = w.y; }, where); await S.sleep(300);
+    const sc = await S.screenOf(where.x, where.y, 0.05);
+    await S.page.mouse.click(sc.x, sc.y, { button: 'right' }); await S.sleep(250);
+    const take = S.page.locator('.ctx-item', { hasText: /^Take/ }).first();
+    if (await take.count()) { await take.click(); await until((id) => window.__longdry.game.sim.player.inv.some((i) => i.id === id), 15000, id); await S.sleep(300); }
+    else await S.page.keyboard.press('Escape');
+  }
+  const mine = await sim(() => { const p = window.__longdry.game.sim.player; return { plank: p.inv.filter((i) => i.id === 'plank').reduce((n, i) => n + i.qty, 0), nails: p.inv.filter((i) => i.id === 'nails').reduce((n, i) => n + i.qty, 0) }; });
+  // On to the window, outside, and nail one plank across it.
+  await sim((spot) => { const g = window.__longdry.game, p = g.sim.player; p.x = p.prevX = spot.wx; p.y = p.prevY = spot.wy + 1.1; }, spot);
+  await S.sleep(600);
+  const ws = await S.screenOf(spot.wx, spot.wy, 1.45);
+  await S.page.mouse.click(ws.x, ws.y, { button: 'right' }); await S.sleep(250);
+  await S.page.locator('.ctx-item', { hasText: 'Nail up a plank' }).first().click();
+  const barred = await until((i) => (window.__longdry.game.sim.world.windows[i].bar || { pieces: [] }).pieces.length === 1, 15000, spot.win);
+  await S.sleep(300);
+  await S.shot('1_window_planked');
+  const xp = await sim(() => window.__longdry.game.sim.skills.xp.carpentry);
+  S.record(1, 'take a table apart and use what it gave to barricade a window', menu.some((l) => /Take apart \(8 s\)/.test(l)) && floor.some((l) => /plank x3/.test(l)) && floor.some((l) => /nails x6/.test(l)) && mine.plank === 3 && mine.nails === 6 && barred && xp === 25,
+    `menu offered "Take apart (8 s)": ${menu.some((l) => /Take apart/.test(l))}; on the floor afterwards: ${floor.join(', ')}; picked up ${mine.plank} planks and ${mine.nails} nails; window planked: ${barred}; Carpentry experience ${xp} (10 for the table, 15 for the plank)`);
+}
 
 // 2. Barricade a window with real clicks (4 planks), then two zombies break through it.
 if (want(2)) {

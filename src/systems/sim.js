@@ -46,6 +46,7 @@ import { attachDeathLog } from './deathlog.js';
 import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
 import { stepSkills, skillBonus, newSkills } from './skills.js';
+import { stepTraps } from './traps.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -99,7 +100,7 @@ export function createSim(data, opts = {}) {
   const sim = {
     data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
-    god: false, death: null, hitPause: 0, skills: newSkills(),
+    god: false, death: null, hitPause: 0, skills: newSkills(), removed: [], traps: [],
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
     opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
   };
@@ -207,6 +208,7 @@ export function stepSim(sim, input, dt) {
   stepCombat(sim, input, dt);
   stepBody(sim, dt);
   stepSkills(sim, dt);
+  stepTraps(sim);
   updateVision(sim);
   stepNeeds(sim, dt);
   stepWounds(sim, dt);

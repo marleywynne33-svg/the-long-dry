@@ -132,15 +132,29 @@ const GUARANTEES = [
   // The hardware has a crowbar and an axe.
   G({ room: 'shop', building: 'hardware', in: 'aisle', items: [{ item: 'crowbar', qty: 1 }] }),
   G({ room: 'shop', building: 'hardware', in: 'workbench', items: [{ item: 'axe', qty: 1 }] }),
-  // A Carpentry Book One in the hardware store and another in the school (Milestone 6).
-  G({ room: 'shop', building: 'hardware', in: 'aisle', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
-  G({ room: 'library', building: 'school', in: 'shelf', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
   // Two bags to carry things in, somewhere in town.
   G({ room: 'staff', building: 'foodmart', in: 'locker', pick: ['backpack', 'duffel_bag'], qty: 1 }),
   G({ room: 'backroom', building: 'police', in: 'locker', pick: ['duffel_bag', 'backpack'], qty: 1 }),
   // A can opener in at least half of the houses (60% of them, chosen from the seed).
   G({ room: 'kitchen', share: { id: '^house_\\d+$', fraction: 0.6 }, in: 'cupboard', items: [{ item: 'can_opener', qty: 1 }] }),
   G({ room: 'kitchen', share: { id: '^[a-z]+_house$', fraction: 0.6 }, in: 'cupboard', items: [{ item: 'can_opener', qty: 1 }] }),
+  // ---- Milestone 6 (added last, so the numbers of the older guarantees do not change) ----
+  // A Carpentry Book One in the hardware store and another in the school.
+  G({ room: 'shop', building: 'hardware', in: 'aisle', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
+  G({ room: 'library', building: 'school', in: 'shelf', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
+  // The hardware store: 24 planks, 200 nails, 2 saws, 2 hammers, 4 sheets of metal, 2 tarps and 2 rolls of duct tape, spread over containers
+  // that no other guarantee uses, so each one fits whatever else is in it.
+  G({ room: 'store', building: 'hardware', in: 'timber_rack', items: [{ item: 'plank', qty: 12 }] }),
+  G({ room: 'store', building: 'hardware', in: 'crate_stack', items: [{ item: 'plank', qty: 12 }] }),
+  G({ room: 'shop', building: 'hardware', in: 'shop_counter', items: [{ item: 'sheet_metal', qty: 4 }] }),
+  G({ room: 'shop', building: 'hardware', in: 'paint_stack', items: [{ item: 'tarp', qty: 2 }] }),
+  G({ room: 'shop', building: 'hardware', in: 'workbench', items: [{ item: 'nails', qty: 100 }, { item: 'saw', qty: 1 }, { item: 'hammer', qty: 1 }, { item: 'duct_tape', qty: 1 }] }),
+  G({ room: 'store', building: 'hardware', in: 'drum', items: [{ item: 'nails', qty: 100 }, { item: 'saw', qty: 1 }, { item: 'hammer', qty: 1 }, { item: 'duct_tape', qty: 1 }] }),
+  // Every farm shed has 6 planks and 30 nails; the Pryor place's shed has a hammer, 6 planks and 40 nails.
+  G({ room: 'shed', share: { id: '^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$', fraction: 1 }, in: 'tool_shelf', items: [{ item: 'plank', qty: 6 }] }),
+  G({ room: 'shed', share: { id: '^(kerrigan|osei|delaney|vukovic|nguyen|amaro|whitlock)_shed$', fraction: 1 }, in: 'workbench', items: [{ item: 'nails', qty: 30 }] }),
+  G({ room: 'shed', building: 'shed', in: 'workbench', items: [{ item: 'hammer', qty: 1 }, { item: 'nails', qty: 40 }] }),
+  G({ room: 'shed', building: 'shed', in: 'shelf', items: [{ item: 'plank', qty: 6 }] }),
 ];
 
 const loot = JSON.parse(readFileSync(PATH, 'utf8'));

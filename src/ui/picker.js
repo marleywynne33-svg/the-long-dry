@@ -106,6 +106,18 @@ export function pickAt(game, mx, my) {
     if (!near(cx, cy) || !visible(cx, cy)) continue;
     hit({ kind: 'bed', id: b.id, x: cx, y: cy }, rayBoxFront(u, v, b.box, 0, b.where === 'couch' ? 0.9 : 0.5));
   }
+  // Furniture that is no container or bed but can be taken apart. It loses to anything else under the mouse (an item at its foot, a door).
+  const dis = sim.data.files.dismantle.types;
+  for (const f of w.furniture) {
+    if (f.removed || f.flat || !dis[f.type] || !near(f.x, f.y) || !visible(f.x, f.y)) continue;
+    if (sim.containers.has('f:' + f.id) || (sim.beds && sim.beds.has('b:' + f.id))) continue;
+    hit({ kind: 'furniture', id: f.id, x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2 }, rayBoxFront(u, v, f.collide, 0, Math.min(2.2, f.height || 1)) - 3);
+  }
+  for (const t of sim.traps || []) {
+    if (!near(t.x, t.y) || !visible(t.x, t.y)) continue;
+    const s = worldToScreen(cam, t.x, t.y, 0.05);
+    if (Math.hypot(s.sx - mx, s.sy - my) < Math.max(14, (24 * cam.scale) / cam.dpr)) hit({ kind: 'trap', id: t.id, x: t.x, y: t.y }, t.x + t.y + 0.5);
+  }
   w.doors.forEach((d, i) => {
     if (!near(d.x, d.y)) return;
     const b = d.side === 'N' ? [d.x, d.y - 0.12, d.x + (d.width || 1), d.y + 0.12] : [d.x - 0.12, d.y, d.x + 0.12, d.y + (d.width || 1)];

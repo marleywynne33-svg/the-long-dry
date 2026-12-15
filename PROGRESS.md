@@ -442,4 +442,14 @@ which a graphics card does far faster.
     (`barricadePerHp`), so a fully barricaded window makes the door or another window the cheaper way in.
   - Planks on the far face of a wall are drawn through the opening only, and drawn brighter when the wall is faded, so they stay readable.
   - A barricade, the damage on it and the splinters are saved with the door or window.
+- Milestone 6, Phase D (done): dismantling, materials, crafting.
+  - `data/dismantle.json`, `src/systems/dismantle.js` (rules, time, yields), `src/world/removal.js` (out of collision and paths; saved as the
+    list `sim.removed`), `data/crafting.json` + `src/systems/crafting.js`, `src/systems/traps.js` (can tripwire), `src/ui/makewin.js` (B).
+  - Decision: planks now stack 10 (still 1.5 kg each) so 24 of them are 3 stacks; the guarantees for the hardware store are spread over
+    containers that no other guarantee uses, and all the new guarantees are added at the END of the list so the numbers of the older ones
+    (and what a 0.5.0 save rolls in a container it has not opened) do not change.
+  - Decision: "10 Carpentry for each material used" is 10 for each kind of material in a recipe (a bat and nails earn 20), not for each nail.
+  - Decision: furniture that cannot be taken apart (sinks, stoves, toilets, baths, fridges, washing machines, vehicles and so on) is simply not in
+    `dismantle.json`; loose furniture loses to any item or door when you click on it.
+  - A sprung tripwire drops its two cans and its wire; one you set and did not spring is saved and loads as it was.
 

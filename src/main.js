@@ -313,6 +313,7 @@ async function main() {
     if (action === 'inventory') { items.inv.toggle(); return true; }
     if (action === 'health') { items.health.toggle(); return true; }
     if (action === 'skills') { items.skills.toggle(); return true; }
+    if (action === 'crafting') { items.make.toggle(); return true; }
     if (action === 'map') { mapScreen.toggle(); return true; }
     if (action === 'quicksave') { quickSave(); return true; }
     if (action === 'quickload') { quickLoad(); return true; }

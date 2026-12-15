@@ -36,6 +36,22 @@ export function buildNavGrid(w) {
 }
 
 /**
+ * Work out again which tiles in a box are blocked (after furniture is taken away or something is built).
+ * @param {any} w world with w.nav
+ * @param {number[]} box [x0, y0, x1, y1] in metres
+ * @returns {void}
+ */
+export function refreshNav(w, box) {
+  const nav = w.nav;
+  if (!nav) return;
+  for (let y = Math.max(0, Math.floor(box[1]) - 1); y <= Math.min(w.height - 1, Math.floor(box[3]) + 1); y++) {
+    for (let x = Math.max(0, Math.floor(box[0]) - 1); x <= Math.min(w.width - 1, Math.floor(box[2]) + 1); x++) {
+      nav.blocked[y * w.width + x] = isFree(w, x + 0.5, y + 0.5, 0.22, 0) ? 0 : 1;
+    }
+  }
+}
+
+/**
  * What it costs to cross an edge between two neighbouring tiles: 0 free, a number for a barrier
  * the zombie would have to break or climb (with o.bash), Infinity if it cannot pass.
  * @param {any} w

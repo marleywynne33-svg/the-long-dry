@@ -5,6 +5,7 @@
  */
 import { createCamera, updateCamera, viewRect, snapCamera } from './camera.js';
 import { SpriteBank } from './sprites.js';
+import { drawTraps } from './trapdraw.js';
 import { FloorCache } from './floor.js';
 import { buildScene } from './scene.js';
 import { DepthSorter } from './depthsort.js';
@@ -160,6 +161,7 @@ export class Renderer {
     dripBlood(this.fx, sim);
     drawGround(ctx, this.fx, sim, rc);
     drawDrips(ctx, this.fx);
+    drawTraps(ctx, sim, view);
     dimOutsideView(ctx, sim, px, py, pv.facing, view);
     syncZombies(this, sim, alphaT, dt);
     if (!p.sleep) this.shadow(ctx, cam, px, py, 1);

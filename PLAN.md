@@ -253,8 +253,8 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Planks, sheet metal, tarp on windows and doors from either side; hit points; 2-attacker limit; removal; every state in 26 readable
 
 ### D. Dismantling, materials and crafting
-- [ ] Dismantle furniture; materials counted from hands, bags and the floor within 2 m; guarantees in hardware, farm sheds, Pryor shed
-- [ ] Craft tab with six recipes and the new weapons
+- [x] Dismantle furniture; materials counted from hands, bags and the floor within 2 m; guarantees in hardware, farm sheds, Pryor shed
+- [x] Craft tab with six recipes and the new weapons
 
 ### E. Building
 - [ ] Build tab with ghost placement; seven structures; built edges block movement, sight and paths; saved as changes

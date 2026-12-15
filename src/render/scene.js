@@ -22,11 +22,13 @@ import { drawBar } from './bardraw.js';
  * @returns {void}
  */
 export function drawSprite(ctx, d, rc) {
+  if (d.ref && d.ref.removed) return;
   rc.sprites.drawRec(ctx, d.rec, d.u, d.v, rc.scale);
 }
 
 /** Draw a piece of furniture; shelving and fridges that have been searched empty use their bare picture. */
 function drawFurnitureSprite(ctx, d, rc) {
+  if (d.ref.removed) return;
   rc.sprites.drawRec(ctx, d.alt && rc.bare && rc.bare(d.ref) ? d.alt : d.rec, d.u, d.v, rc.scale);
 }
 

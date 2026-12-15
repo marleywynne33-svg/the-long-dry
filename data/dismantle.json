@@ -1,0 +1,706 @@
+{
+  "_about": "What can be taken apart (Milestone 6, MILESTONE6.md section D): seconds at 1x, the tool class (wood: a saw, or a hammer at twice the time; metal: a screwdriver or a wrench), and what lands on the floor. Sinks, stoves, toilets, baths, fridges, vehicles and other fixtures are not listed, so they cannot be taken apart. A container must be empty first.",
+  "noise": 10,
+  "reach": 1.6,
+  "hammerSlower": 2,
+  "tools": {
+    "wood": [
+      "saw",
+      "hammer"
+    ],
+    "metal": [
+      "screwdriver",
+      "wrench"
+    ]
+  },
+  "types": {
+    "chair": {
+      "seconds": 4,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 1
+        },
+        {
+          "item": "nails",
+          "qty": 2
+        }
+      ]
+    },
+    "cane_chair": {
+      "seconds": 4,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 1
+        },
+        {
+          "item": "nails",
+          "qty": 2
+        }
+      ]
+    },
+    "waiting_chair": {
+      "seconds": 4,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 1
+        },
+        {
+          "item": "nails",
+          "qty": 2
+        }
+      ]
+    },
+    "bar_stool": {
+      "seconds": 4,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 1
+        },
+        {
+          "item": "nails",
+          "qty": 2
+        }
+      ]
+    },
+    "coffee_table": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "hall_table": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "bedside": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "round_table": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "school_desk": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "bench": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "crate_stack": {
+      "seconds": 5,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ]
+    },
+    "dining_table": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "desk": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "teacher_desk": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "trestle_table": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "vanity": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "tv_unit": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "counter": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "shop_counter": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ]
+    },
+    "bed_double": {
+      "seconds": 10,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 4
+        },
+        {
+          "item": "nails",
+          "qty": 8
+        },
+        {
+          "item": "rag",
+          "qty": 2
+        }
+      ]
+    },
+    "bed_single": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        },
+        {
+          "item": "rag",
+          "qty": 2
+        }
+      ]
+    },
+    "hospital_bed": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        },
+        {
+          "item": "rag",
+          "qty": 2
+        }
+      ]
+    },
+    "caravan_bunk": {
+      "seconds": 8,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        },
+        {
+          "item": "rag",
+          "qty": 2
+        }
+      ]
+    },
+    "wardrobe": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "bookshelf": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "dresser": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "pantry": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "workbench": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "reception_desk": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "police_counter": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "bar_counter": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "shelf": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        }
+      ]
+    },
+    "couch_3": {
+      "seconds": 10,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "rag",
+          "qty": 4
+        }
+      ]
+    },
+    "armchair": {
+      "seconds": 10,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "rag",
+          "qty": 4
+        }
+      ]
+    },
+    "chair_row": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 4
+        },
+        {
+          "item": "nails",
+          "qty": 8
+        }
+      ]
+    },
+    "timber_rack": {
+      "seconds": 12,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 4
+        },
+        {
+          "item": "nails",
+          "qty": 8
+        }
+      ]
+    },
+    "pool_table": {
+      "seconds": 20,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 6
+        },
+        {
+          "item": "nails",
+          "qty": 12
+        }
+      ]
+    },
+    "stage": {
+      "seconds": 20,
+      "tool": "wood",
+      "gives": [
+        {
+          "item": "plank",
+          "qty": 8
+        },
+        {
+          "item": "nails",
+          "qty": 16
+        }
+      ]
+    },
+    "shop_shelf": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "shop_shelf_bare": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "tool_shelf": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "tool_shelf_bare": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "pharmacy_shelf": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "pharmacy_shelf_bare": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "dispensary_shelf": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "dispensary_shelf_bare": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "bottle_shelf": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "bottle_shelf_bare": {
+      "seconds": 10,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "filing_cabinet": {
+      "seconds": 8,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "locker_bank": {
+      "seconds": 8,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "medical_cabinet": {
+      "seconds": 8,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 1
+        }
+      ]
+    },
+    "skip_bin": {
+      "seconds": 12,
+      "tool": "metal",
+      "gives": [
+        {
+          "item": "sheet_metal",
+          "qty": 2
+        }
+      ]
+    }
+  }
+}

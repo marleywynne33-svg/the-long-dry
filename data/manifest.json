@@ -29,6 +29,8 @@
     "treatment": "data/treatment.json",
     "skills": "data/skills.json",
     "barricades": "data/barricades.json",
+    "dismantle": "data/dismantle.json",
+    "crafting": "data/crafting.json",
     "version": "data/version.json"
   },
   "buildings": [

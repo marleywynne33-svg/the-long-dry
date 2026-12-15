@@ -18,6 +18,9 @@ import { forceDoor, doorInReach as inReachOfDoor } from './interact.js';
 import { dropToNormalSpeed } from '../core/time.js';
 import { minutesLeft, trackReading, finishReading } from './books.js';
 import { barricadeSeconds, putUp, takeOff, workNoise, isBarricaded } from './barricade.js';
+import { dismantleSeconds, dismantleNoise, dismantle, furnitureById } from './dismantle.js';
+import { craftSeconds, craftNoise, craft, recipeById } from './crafting.js';
+import { setTrap } from './traps.js';
 
 /**
  * How long an action takes, in seconds.
@@ -60,6 +63,9 @@ export function actionSeconds(sim, a) {
     case 'read': { const it = carried(sim, a.uid); return it ? minutesLeft(sim, it) : 1; }
     case 'barricade': return barricadeSeconds(sim, a.what);
     case 'unbar': return barricadeSeconds(sim, 'remove');
+    case 'dismantle': { const f = furnitureById(sim, a.fid); return f ? dismantleSeconds(sim, f) : 1; }
+    case 'craft': { const r = recipeById(sim, a.id); return r ? craftSeconds(sim, r) : 1; }
+    case 'setTrap': return sim.data.files.crafting.trap.setSeconds;
     default: return 1;
   }
 }
@@ -96,6 +102,8 @@ function start(sim) {
   if (a.kind === 'read') { const it = carried(sim, a.uid); a.read0 = it ? Math.min(1, it.read || 0) : 0; a.total = sim.data.files.skills.reading.minutes * (p.mods ? p.mods.actions : 1); }
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
+  if (a.kind === 'craft') craftNoise(sim, a.id);
+  if (a.kind === 'dismantle') { const f = furnitureById(sim, a.fid); if (f) dismantleNoise(sim, f); }
   if (a.kind === 'barricade' || a.kind === 'unbar') { const b = barrierOf(sim, a); if (b) workNoise(sim, a.kind === 'unbar' ? 'remove' : a.what, b); }
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
@@ -190,6 +198,9 @@ function finish(sim, a) {
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'read': { const r = finishReading(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'barricade': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = putUp(sim, a.what, b); if (!r.ok) refuse(sim, r.why); return; }
+    case 'setTrap': { const r = setTrap(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'craft': { const r = craft(sim, a.id); if (!r.ok) refuse(sim, r.why); return; }
+    case 'dismantle': { const r = dismantle(sim, a.fid); if (!r.ok) refuse(sim, r.why); return; }
     case 'unbar': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = takeOff(sim, b); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }

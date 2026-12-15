@@ -14,6 +14,8 @@ import { bedById, sleepBlocked } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
 import { readBlocked } from './books.js';
 import { barricadeBlocked, removeBlocked, isBarricaded, plankCount, hasMetal, barricadeSeconds } from './barricade.js';
+import { dismantleBlocked, dismantleDef, dismantleSeconds, furnitureById } from './dismantle.js';
+import { setTrapBlocked } from './traps.js';
 
 /**
  * @typedef {Object} Choice
@@ -85,6 +87,7 @@ export function itemChoices(sim, where, it) {
     const why = pastimeBlocked(sim, it.uid);
     out.push(opt(d.id === 'newspaper' ? V.readPaper : V.playCards, !why, W[why], [{ do: 'pastime', uid: it.uid }], { primary: true }));
   }
+  if (d.tags.includes('trap') && mine) out.push(opt(V.setTrap, !setTrapBlocked(sim, it.uid), W.gone, [{ do: 'setTrap', uid: it.uid }], { primary: true }));
   if (d.book && mine) {
     const why = readBlocked(sim, it.uid), part = it.read > 0 && it.read < 1;
     const mins = sim.data.files.skills.reading.minutes;
@@ -136,6 +139,7 @@ export function containerChoices(sim, id) {
   out.push(opt(V.inspect, true, '', undefined, { say: c.searched ? (n ? T.holds.replace('{n}', String(n)) : W.empty) : T.notSearchedYet }));
   // A sink has a tap: water too.
   if (waterSource(sim, id)) out.push(...waterChoices(sim, id).options.map((o) => ({ ...o, primary: false })));
+  if (c.ref && c.ref.def && c.ref.id !== undefined && c.id.startsWith('f:')) out.push(...dismantleOptions(sim, c.ref));
   return { title: title + (c.searched ? ' · ' + T.searchedWord : ''), options: out };
 }
 
@@ -168,7 +172,10 @@ export function bedChoices(sim, id) {
   const S = sim.data.files.text.sleep, b = bedById(sim, id);
   if (!b) return { title: '', options: [] };
   const why = sleepBlocked(sim, id);
-  return { title: b.name, options: [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })] };
+  const out = [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })];
+  const f = b.furn !== undefined ? furnitureById(sim, b.furn) : null;
+  if (f) out.push(...dismantleOptions(sim, f));
+  return { title: b.name, options: out };
 }
 
 /**
@@ -229,4 +236,38 @@ function barricadeOptions(sim, b, t, i) {
   if (t === 'window') out.push(give('tarp', V.barTarp));
   if (isBarricaded(b)) { const why = removeBlocked(sim, b); out.push(opt(V.barOff + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, W[why], [{ do: 'unbar', t, i }])); }
   return out;
+}
+
+/** Take apart, with its time, greyed with the reason when it cannot be done now. Nothing for furniture that cannot be taken apart. */
+function dismantleOptions(sim, f) {
+  if (!f || f.removed || !dismantleDef(sim, f)) return [];
+  const why = dismantleBlocked(sim, f), W = texts(sim).why;
+  return [opt(texts(sim).verbs.dismantle + ' (' + dismantleSeconds(sim, f).toFixed(0) + ' s)', !why, W[why], [{ do: 'dismantle', fid: f.id }])];
+}
+
+/**
+ * Choices for a piece of furniture that is not a container or a bed: look at it, take it apart.
+ * @param {any} sim
+ * @param {number} fid
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function furnitureChoices(sim, fid) {
+  const f = furnitureById(sim, fid);
+  if (!f || f.removed) return { title: '', options: [] };
+  const out = dismantleOptions(sim, f);
+  out.push(opt(texts(sim).verbs.inspect, true, '', undefined, { say: f.def.name + '.', primary: out.length === 0 }));
+  return { title: f.def.name, options: out };
+}
+
+/**
+ * Choices for a tripwire lying across the way: take it up, or look.
+ * @param {any} sim
+ * @param {number} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function trapChoices(sim, id) {
+  const t = sim.traps.find((x) => x.id === id);
+  if (!t) return { title: '', options: [] };
+  const T = texts(sim), near = Math.hypot(t.x - sim.player.x, t.y - sim.player.y) <= 2;
+  return { title: T.trap, options: [opt(T.verbs.takeUp, near, T.why.outOfReach, [{ do: 'takeUpTrap', id }], { primary: true }), opt(T.verbs.inspect, true, '', undefined, { say: T.trapSay })] };
 }

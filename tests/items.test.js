@@ -20,11 +20,11 @@ const BRIEF = {
 };
 const BRANDS = /vegemite|coke|coca|pepsi|milo|arnott|tim ?tam|\bweet|bunnings|esky|bundaberg|vb\b|xxxx|cottee|sanitarium|maggi|nutri|band-?aid|panadol|zippo|bic\b|stanley|akubra|rm williams|bonds|holden|ford/i;
 
-test('the catalogue holds the 92 items of the Milestone 3 brief and the eight handbooks, with their weights and categories', async () => {
+test('the catalogue holds the 92 items of the Milestone 3 brief, the eight handbooks and the five things Milestone 6 lets you make', async () => {
   const data = await loadData();
   const items = data.files.items.items;
-  // Milestone 6 replaced the one generic skill book with eight handbooks (data/skills.json), so 92 + 8.
-  assert.equal(items.length, 92 + data.files.skills.books.length);
+  // Milestone 6 replaced the one generic skill book with eight handbooks (data/skills.json) and added what can be crafted: four weapons and a tripwire.
+  assert.equal(items.length, 92 + data.files.skills.books.length + 5);
   const byName = new Map(items.map((i) => [i.name, i]));
   let n = 0;
   for (const [cat, list] of Object.entries(BRIEF)) {
@@ -59,8 +59,8 @@ test('every item has valid data: fields, stack limits, uses, spoil, tags, sprite
     assert.ok(Array.isArray(it.tags), where + 'tags');
     assert.equal(it.sprite, 'icon:' + it.id, where + 'sprite');
     assert.ok(typeof it.about === 'string' && it.about.length > 3, where + 'description');
-    // Stack: nails 100, small food and medical 10, everything else 1.
-    const want = it.id === 'nails' ? 100 : (it.category === 'food' && it.weight <= 0.5) || it.category === 'medical' ? 10 : 1;
+    // Stack: nails 100, planks 10 (Milestone 6: you carry a stack of them), small food and medical 10, everything else 1.
+    const want = it.id === 'nails' ? 100 : it.id === 'plank' ? 10 : (it.category === 'food' && it.weight <= 0.5) || it.category === 'medical' ? 10 : 1;
     assert.equal(it.stack, want, where + 'stack limit');
     if (it.category === 'food' || it.category === 'drink') {
       // MILESTONE4.md: what one item (food) or one serve (drink) does to hunger and thirst.

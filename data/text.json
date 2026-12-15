@@ -236,7 +236,16 @@
       "needTarp": "You need a tarp.",
       "needTape": "You need duct tape.",
       "barNone": "There is nothing nailed up.",
-      "barricaded": "It is barricaded. Take it off first."
+      "barricaded": "It is barricaded. Take it off first.",
+      "dismNo": "That cannot be taken apart.",
+      "dismNotEmpty": "Search it and empty it first.",
+      "dismNeedSaw": "You need a saw, or a hammer and some patience.",
+      "dismNeedDriver": "You need a screwdriver or a wrench.",
+      "dismGone": "It is gone.",
+      "craftSkill": "You need more Carpentry.",
+      "craftTool": "You do not have the tool.",
+      "craftMaterials": "You are short of materials.",
+      "barNothingNear": "Stand beside a window or door first."
     },
     "you": "You",
     "floor": "Floor",
@@ -308,6 +317,8 @@
       "pastime": "Passing the time",
       "read": "Reading",
       "barricade": "Hammering",
+      "craft": "Making it",
+      "setTrap": "Setting the wire",
       "unbar": "Taking it off",
       "force": "Forcing the door"
     },
@@ -363,7 +374,10 @@
       "barPlank": "Nail up a plank",
       "barMetal": "Nail up sheet metal",
       "barTarp": "Hang a tarp",
-      "barOff": "Take a piece off"
+      "barOff": "Take a piece off",
+      "dismantle": "Take apart",
+      "setTrap": "Set it here (2 s)",
+      "takeUp": "Take it up"
     },
     "log": {
       "more": "{n} more",
@@ -447,7 +461,10 @@
       "tarp": "A tarp is taped over it.",
       "and": " ",
       "cracked": "Planks hang cracked."
-    }
+    },
+    "actions": {},
+    "trap": "Tripwire",
+    "trapSay": "A wire across the way with a tin at each end. It rattles when something walks into it."
   },
   "health": {
     "title": "Health",
@@ -687,5 +704,20 @@
     "bookDone": "You finish {name}. {skill} experience counts double until you are past level {to}.",
     "bookStopped": "You put the book down at {done} of {total} minutes.",
     "bookRead": "You have read this one all the way through."
+  },
+  "make": {
+    "plankName": "Plank",
+    "plankAbout": "Nail a plank across. A window takes up to 4 and a door up to 3, each +80 hit points. One plank you can still see through.",
+    "metalName": "Sheet metal",
+    "metalAbout": "One sheet over a window or door: +250 hit points and nothing can see through. Planks must come off first.",
+    "tarpName": "Tarp (windows)",
+    "tarpAbout": "Taped over a window: no strength, but it hides you and your light, and it goes up in silence. It can go with planks.",
+    "door": "door",
+    "window": "window",
+    "doIt": "Do it on the nearest {what}",
+    "standBy": "Stand by a window or door",
+    "noneNear": "no window or door near",
+    "notHere": "not here",
+    "needsHammer": "needs a hammer"
   }
 }
