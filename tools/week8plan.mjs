@@ -111,15 +111,21 @@ export const fight = (bot) => bot.fight();
 export async function nail(bot, S, b, planks) {
   const nx = b.side === 'N' ? 0 : 1, ny = b.side === 'N' ? 1 : 0;
   const cands = [];
-  for (const d of [0.75, 1.0, 1.3]) for (const sg of [1, -1]) cands.push([b.cx - nx * d * sg * 0 + nx * d * sg, b.cy + ny * d * sg]);
+  for (const d of [0.75, 1.0, 1.3, 0.55]) for (const sg of [1, -1]) for (const off of [0, 0.3, -0.3]) cands.push([b.cx + nx * d * sg + ny * off, b.cy + ny * d * sg + nx * off]);
+  const where = `${b.t} at ${b.cx.toFixed(1)},${b.cy.toFixed(1)}`;
   let used = 0;
   for (let k = 0; k < planks; k++) {
     const why = await S.ev(LOOK.why, [b.t, b.i]);
     if (why === 'barFull' || why === 'barMetalUp') break;
     if (why === 'outOfReach' || k === 0) {
       let ok = false;
-      for (const [x, y] of cands) { if (!(await S.ev(LOOK.free, [x, y]))) continue; if (await bot.go(x, y, { timeout: 9000 })) { ok = true; break; } }
-      if (!ok) return used;
+      for (const [x, y] of cands) {
+        if (!(await S.ev(LOOK.free, [x, y]))) continue;
+        await bot.go(x, y, { timeout: 9000 });
+        const st = await bot.status();
+        if (Math.hypot(st.x - b.cx, st.y - b.cy) <= 1.7) { ok = true; break; }
+      }
+      if (!ok) { await bot.note(`could not get next to the ${where}`); return used; }
     }
     // An open door cannot be nailed: shut it first.
     if (b.t === 'door' && (await S.ev(LOOK.doorOpen, b.i))) {
@@ -127,7 +133,7 @@ export async function nail(bot, S, b, planks) {
       if (await S.ev(LOOK.doorOpen, b.i)) { await bot.note('could not shut the ' + (b.name || 'door').toLowerCase()); return used; }
     }
     const t = await bot.rightClick(b.cx, b.cy, b.t === 'door' ? 1.0 : 1.4, /^Nail up a plank/);
-    if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); if (w2) { await bot.note(`no plank on the ${b.t}: ${w2}`); } return used; }
+    if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); await bot.note(`no plank on the ${where}: ${w2 || 'the menu had no such line'}`); return used; }
     await bot.idle(30000);
     used++;
   }
@@ -216,9 +222,10 @@ LOOK.roomBarriers = (box) => {
 /** Plank the bedroom: the door three times, each window twice (two planks hide the light), as far as the planks go. */
 export async function secureRoom(bot, S) {
   let used = 0, idleRounds = 0;
-  for (let round = 0; round < 30 && idleRounds < 3; round++) {
+  const failed = new Map();
+  for (let round = 0; round < 40 && idleRounds < 4; round++) {
     const want = (b) => (b.t === 'door' ? 3 : 2);
-    const list = (await S.ev(LOOK.roomBarriers, ROOM)).filter((b) => !b.broken && !b.metal && !b.tarp && b.pieces < want(b));
+    const list = (await S.ev(LOOK.roomBarriers, ROOM)).filter((b) => !b.broken && !b.metal && !b.tarp && b.pieces < want(b) && (failed.get(b.t + b.i) || 0) < 2);
     if (!list.length) break;
     let st = await bot.status();
     const needed = list.reduce((n, b) => n + want(b) - b.pieces, 0);
@@ -228,6 +235,7 @@ export async function secureRoom(bot, S) {
     const n = await nail(bot, S, list[0], Math.min(want(list[0]) - list[0].pieces, st.planks));
     used += n;
     idleRounds = n ? 0 : idleRounds + 1;
+    if (!n) failed.set(list[0].t + list[0].i, (failed.get(list[0].t + list[0].i) || 0) + 1);
   }
   const bars = await S.ev(LOOK.roomBarriers, ROOM), s = await bot.status();
   await bot.note(`the bedroom: ${bars.map((b) => b.t + ' ' + b.pieces).join(', ')}; ${s.planks} planks in the pack`);
