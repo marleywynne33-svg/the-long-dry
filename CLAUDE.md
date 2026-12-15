@@ -74,3 +74,10 @@ The owner is not a programmer: explain in plain language and never ask them to e
   game compares the two at start-up and refreshes a stale browser copy (`src/ui/fresh.js`).
   The hook lives in `.git/hooks`, which a fresh clone lacks: run `npm run hooks` once after cloning.
 - GitHub Pages serves from `main`, root folder; all paths must stay relative. `.nojekyll` must stay.
+
+## Tools (in `.claude/skills/`, loaded at session start)
+- **webapp-testing**: after gameplay changes, load the game, check the console for errors and take a screenshot.
+  Python Playwright is not installed here: use the Node Playwright the tools already use (`node tools/shots.mjs <scenario>`).
+- **frontend-design**: only for menus, the HUD and inventory screens. Keep the game's existing visual style (ignore its push for a new look).
+- **feature-dev**: only for big systems (saves, zombie AI, map). Ask the owner first, because it uses more tokens.
+- **ponytail**: use for code changes, but not for game feel (hit reactions, sound, screen shake, animation).
