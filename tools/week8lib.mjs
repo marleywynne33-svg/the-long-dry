@@ -19,6 +19,8 @@ export class Bot {
     this.shortest = {};
     this.lastClock = null;
     this.inFight = false;
+    this.inTend = false;
+    this.tendFn = null;
     this.tracking = false;
     // Whatever the bot is doing, it looks up from its walking when something is on it.
     S.onTick = async () => this.guard();
@@ -100,8 +102,13 @@ export class Bot {
   async guard() {
     if (this.inFight) return false;
     const th = (await this.threats(6)).filter((z) => z.state !== 'down');
-    if (!th.length) return false;
-    return this.fight();
+    if (th.length) return this.fight();
+    // Then what the body wants: a drink, a bite, a sleep (the plan says how).
+    if (this.tendFn && !this.inTend) {
+      this.inTend = true;
+      try { return await this.tendFn(); } finally { this.inTend = false; }
+    }
+    return false;
   }
 
   /** Fight whatever is close: face it, close in, swing. */

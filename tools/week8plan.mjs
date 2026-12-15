@@ -24,6 +24,8 @@ const LOOK = {
   threats: (r) => { const s = window.__longdry.game.sim, p = s.player; return s.zombies.filter((z) => z.state !== 'dead' && !z.dormant && Math.hypot(z.x - p.x, z.y - p.y) < r).map((z) => ({ id: z.id, x: z.x, y: z.y, d: Math.hypot(z.x - p.x, z.y - p.y), state: z.state })).sort((a, b) => a.d - b.d); },
   /** Is this spot free for standing? */
   free: async ([x, y]) => { const { isFree } = await import('/src/world/collision.js'); return isFree(window.__longdry.game.sim.world, x, y, 0.28); },
+  /** Is this door open? */
+  doorOpen: (i) => !!window.__longdry.game.sim.world.doors[i].open,
   /** Why a plank cannot go on this barrier now. */
   why: async ([t, i]) => { const { barricadeBlocked } = await import('/src/systems/barricade.js'); const s = window.__longdry.game.sim; return barricadeBlocked(s, 'plank', t === 'door' ? s.world.doors[i] : s.world.windows[i]); },
 };
@@ -119,6 +121,8 @@ export async function nail(bot, S, b, planks) {
       for (const [x, y] of cands) { if (!(await S.ev(LOOK.free, [x, y]))) continue; if (await bot.go(x, y, { timeout: 9000 })) { ok = true; break; } }
       if (!ok) return used;
     }
+    // An open door cannot be nailed: shut it first.
+    if (b.t === 'door' && (await S.ev(LOOK.doorOpen, b.i))) { await bot.openDoor(b.cx, b.cy, 1); await S.sleep(500); }
     const t = await bot.rightClick(b.cx, b.cy, b.t === 'door' ? 1.0 : 1.4, /^Nail up a plank/);
     if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); if (w2) { await bot.note(`no plank on the ${b.t}: ${w2}`); } return used; }
     await bot.idle(30000);
@@ -222,9 +226,21 @@ export async function waitUntil(bot, S, hour, day) {
 const HOUSE_ORDER = ['bedroom2', 'bedroom1', 'kitchen', 'hall', 'bathroom', 'laundry', 'lounge'];
 const PLANK_FURNITURE = [9, 10, 11, 12, 13, 16, 21, 19, 15, 31, 29, 33, 37, 38, 18, 17, 24, 25, 28];
 
+/** What the body asks for, whatever else is going on: wake up, drink, eat, sleep. True if it did something. */
+export async function tend(bot, S) {
+  let s = await bot.status();
+  if (s.dead) return false;
+  if (s.asleep) { while ((await bot.status()).asleep) { const r = await bot.skip(30, 'sleep'); if (r.stopped) break; } return true; }
+  if (s.needs.thirst >= 40 || s.needs.hunger >= 50) { const did = await feed(bot, S); if (did.length) return true; }
+  s = await bot.status();
+  if (s.needs.tiredness >= 75 && !s.chasing) { return sleepThrough(bot, S); }
+  return false;
+}
+
 /** One day of the week (07:00 to 07:00). Returns the status at the end. */
 export async function dayPlan(bot, S, day, lastDay) {
   await bot.setSpeed(2);
+  bot.tendFn = async () => tend(bot, S);
   let s = await bot.status();
   await bot.note(`--- day ${day}: condition ${s.condition.toFixed(0)}, blood ${s.blood.toFixed(0)}, thirst ${s.needs.thirst.toFixed(0)}, hunger ${s.needs.hunger.toFixed(0)}, tiredness ${s.needs.tiredness.toFixed(0)}; ${s.foodItems} food items, tank ${s.tank.toFixed(0)} L, ${s.planksUp} planks up`);
   if (day === 1) {
@@ -241,6 +257,7 @@ export async function dayPlan(bot, S, day, lastDay) {
     await dressAndArm(bot, S);
     bot.tracking = true;
     await bot.go(62.5, 243.2); await bot.go(62.6, 245.2);
+    await bot.openDoor(62.5, 244, 1);
     await S.shot('1_loot');
     await dropJunk(bot, S);
     await dismantleFor(bot, S, 999, PLANK_FURNITURE);
