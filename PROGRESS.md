@@ -92,17 +92,37 @@
   about 250 zombies by district with a dormant tier outside the 5 x 5 chunks; saving to IndexedDB (3 slots, backup, export and
   import, autosave, permadeath per game); the map screen (M) with fog, names, markers and a compass; a new main menu, New game
   options and pause Save and Save and quit; debug tools and six m5 scenarios.
-  Checks: `npm test` (306 tests), `node tools/playthrough5.mjs` (nine play-throughs, all pass), `node tools/m5shots.mjs`
+  Checks: `npm test` (312 tests), `node tools/playthrough5.mjs` (nine play-throughs, all pass), `node tools/m5shots.mjs`
   (pictures beside references 18, 19, 20), `node tools/perf5.mjs`, and the Milestone 1 to 4 checks again.
 
 ## Broken / known rough edges
 - Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
   12 hours (168 blood), so an unbandaged bite, or any neck wound, kills in hours. Bandage first.
 - The zombie infection ends in death but you do not rise again yet (see IDEAS.md).
-- Headless Chromium (software drawing) runs 20-35 fps; real Chrome with a graphics card should
-  hold 60. Frames that bake new ground chunks take 20-30 ms in headless runs.
+- Headless Chromium (software drawing) runs 20-35 fps in busy scenes; real Chrome with a graphics card should
+  hold 60. Frames that bake new ground chunks take 15-30 ms in headless runs. With 150 zombies all in view at once in the town it
+  drops to 36-40 fps here (see the Milestone 5 performance log).
+- Picture memory: the sprite bank may use up to 96 Mpx (about 380 MB) and the ground cache 48 Mpx (about 190 MB); a walk round the
+  town settles at about 63 Mpx and 48 Mpx.
+- The map reveals a disc of ground through walls (not line of sight).
 - The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
   `npm run hooks` once after cloning (noted in CLAUDE.md).
+
+## Performance log (Milestone 5, the town)
+`node tools/perf5.mjs [frames hitch load memory]` and `node tools/perf.mjs "<query>"` in headless Chromium (no graphics card, so
+drawing is done by the processor: treat as relative). Frames are 16.7 ms when it holds 60.
+| Check | Result |
+|---|---|
+| Town, 250 zombies from a new game (most dormant), `?scenario=m5_mainstreet&zombies=250` | 55.9 fps, median 17.0 ms, 95th 23.3, worst 35.5; drawing 6.6 ms, simulation 0.65 ms |
+| A lap of the map for 10 minutes, 250 zombies (`perf5 memory`) | 55.5 fps over the last 3,000 frames, 95th 33.3 ms, worst 50.1 ms |
+| Memory over those 10 minutes | JS heap 25.1 MB at the start, 26.3 MB at most, 26.1 MB at the end; sprite pictures settle at 63 Mpx after the second minute; the ground cache stays at its 48 Mpx limit; nothing grows after laps 1 and 2 |
+| 150 zombies packed round you in the town centre (66 in view), all awake | 36 to 40 fps: simulation 1.5 ms, drawing 8 to 14 ms of processor time; the rest is the browser painting 66 figures without a graphics card (the Milestone 4 150-zombie scene, with about 20 in view, holds 59 fps here) |
+| Walking 260 m of Main Street, zombies waking and sleeping, crossing six chunk lines | median 16.7 ms, 99th 33.5 ms, worst 66.7 ms (one frame); a new ground chunk bakes in about 15 ms without a graphics card |
+| Saving (250 zombies, 0.4 MB of state) | 4 ms to snapshot, 4 ms to turn into text on the main thread; the database write is asynchronous |
+| New game ready / load ready | 0.9 to 1.2 s (the brief wants under 3 s) |
+
+What was changed to get there: ground chunks bake one missing chunk a frame and one ahead of the view; wall pieces that look alike
+share one picture; a few wall, furniture and roof pictures a frame are painted just outside the view; far zombies are dormant.
 
 ## Performance log (Milestone 4, 150 zombies with every body system running)
 `node tools/perf.mjs "<query>" --seconds=6 [--keys=KeyH]` in headless Chromium (no graphics card):
@@ -366,4 +386,21 @@ which a graphics card does far faster.
   - Debug (`?debug=1`): chunk borders now also show the 5 x 5 simulated chunks in green; Reveal map; Zombies by district;
     Force a damaged save (the undamaged one becomes the backup); clicking the map teleports you while the panel's teleport
     switch is on.
+- Milestone 5, review fixes (an independent reviewer read the whole milestone against the brief, looking first for anything that
+  could lose a save):
+  - With permadeath off, Try again and New seed on the death screen used to start a new game straight into the slot and
+    drop the saved game and its backup. They now ask first ("Slot N still holds your last save"), and Load last save has the focus.
+  - A save whose newest record was damaged used to push the damaged record into the backup slot at the next save, losing the
+    good one. A damaged record is no longer rotated into the backup (the store has a third mode, `keep`).
+  - A save carries a fingerprint of the town's fixed layout (doors, windows, buildings). A save made against a different
+    town is refused with its own message, left in the slot and can still be exported, instead of putting locks and damage
+    on the wrong doors.
+  - A save carries a counter; a tab that loaded a game cannot overwrite what another tab has saved since (it says so).
+    Loading waits for saves already on their way. Quitting to the main menu saves first.
+  - The main menu comes up even when the browser has no storage at all (every slot empty, and it says so); an imported
+    file with no slot summary is refused.
+  - Every house now has the kitchen, lounge, bath and bed the brief lists (the furnishing tries every wall and falls back to a
+    single bed); no caravan door is locked and every building has a door that is not (a test checks).
+  - Not changed: the map reveals ground in a disc, through walls (not line of sight); the map screen and the debug panel call
+    the simulation directly for markers and teleporting rather than through commands.
 

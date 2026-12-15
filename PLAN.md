@@ -233,7 +233,7 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 - [x] Main menu (Continue, New game, Load, Import, Settings), new game options, pause Save and Save and quit
 
 ### H. Proof
-- [ ] Debug tools and m5 scenarios; tests; eight play-throughs; visual check against 18, 19, 20; speed and memory; review; report
+- [x] Debug tools and m5 scenarios; tests; eight play-throughs; visual check against 18, 19, 20; speed and memory; review; report
 
 ## Milestone 6: Holding out
 ## Milestone 7: The long haul
