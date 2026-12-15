@@ -67,7 +67,7 @@ test('stamina: running costs 6/s; rest recovers 8/s still, 4/s walking; under 20
   sim.bus.on('hit', (e) => { if (!e.head) dmg.push(e.damage); });
   for (const st of [100, 10]) {
     p.stamina = st;
-    for (let i = 0; i < 40; i++) { const z = addZombie(sim, p.x + 1, p.y, 0); z.health = 1e6; hitZombie(sim, z, 'bat', A.bat); sim.zombies.pop(); }
+    for (let i = 0; i < 40; i++) { const z = addZombie(sim, p.x + 1, p.y, 0); z.health = 1e6; sim.skills.xp = {}; hitZombie(sim, z, 'bat', A.bat); sim.zombies.pop(); }
   }
   const strong = dmg.slice(0, 20), weak = dmg.slice(-20);
   assert.ok(Math.max(...weak) <= 15 && Math.min(...strong) >= 22, 'half damage when tired');

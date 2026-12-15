@@ -216,7 +216,12 @@
       "doneLately": "You did that not long ago. Give it an hour.",
       "asleep": "You are asleep. Press Esc to wake.",
       "isLocked": "It is locked.",
-      "needCrowbar": "You need a crowbar."
+      "needCrowbar": "You need a crowbar.",
+      "readDark": "Too dark to read. You need daylight, a lit room or a torch.",
+      "readSeen": "Not with one of them in sight.",
+      "readAsleep": "Not while you are asleep.",
+      "readGone": "That book is not in your hands any more.",
+      "readDone": "You have read this one all the way through."
     },
     "you": "You",
     "floor": "Floor",
@@ -286,6 +291,7 @@
       "antibiotics": "Taking antibiotics",
       "tear": "Tearing into rags",
       "pastime": "Passing the time",
+      "read": "Reading",
       "force": "Forcing the door"
     },
     "lureChosen": "Next throw: the {name}.",
@@ -334,7 +340,9 @@
       "readPaper": "Read it",
       "playCards": "Play patience",
       "force": "Force with crowbar (8 s, loud)",
-      "locked": "Locked"
+      "locked": "Locked",
+      "read": "Read",
+      "readResume": "Keep reading ({done} of {total} min done)"
     },
     "log": {
       "more": "{n} more",
@@ -633,5 +641,21 @@
     "storageNote": "Games are kept in this browser. A private or Incognito window forgets them when it closes.",
     "importReplace": "Slot {slot} already holds a game. Importing into it replaces that game.",
     "deathReplace": "Slot {slot} still holds your last save. Starting again there replaces it."
+  },
+  "skills": {
+    "title": "Skills",
+    "levelUp": "{skill} is now level {level}.",
+    "level": "Level {level}",
+    "xp": "{xp} of {next} to the next level",
+    "top": "Top level",
+    "notInUse": "Not yet in use",
+    "now": "Now: {text}",
+    "gives": "Each level",
+    "earns": "Earns",
+    "book": "A handbook is doubling this until you are past level {to}.",
+    "footer": "Experience comes from doing. Handbooks double it for a while.",
+    "bookDone": "You finish {name}. {skill} experience counts double until you are past level {to}.",
+    "bookStopped": "You put the book down at {done} of {total} minutes.",
+    "bookRead": "You have read this one all the way through."
   }
 }

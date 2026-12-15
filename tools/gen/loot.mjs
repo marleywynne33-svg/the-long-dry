@@ -132,6 +132,9 @@ const GUARANTEES = [
   // The hardware has a crowbar and an axe.
   G({ room: 'shop', building: 'hardware', in: 'aisle', items: [{ item: 'crowbar', qty: 1 }] }),
   G({ room: 'shop', building: 'hardware', in: 'workbench', items: [{ item: 'axe', qty: 1 }] }),
+  // A Carpentry Book One in the hardware store and another in the school (Milestone 6).
+  G({ room: 'shop', building: 'hardware', in: 'aisle', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
+  G({ room: 'library', building: 'school', in: 'shelf', items: [{ item: 'book_carpentry_1', qty: 1 }] }),
   // Two bags to carry things in, somewhere in town.
   G({ room: 'staff', building: 'foodmart', in: 'locker', pick: ['backpack', 'duffel_bag'], qty: 1 }),
   G({ room: 'backroom', building: 'police', in: 'locker', pick: ['duffel_bag', 'backpack'], qty: 1 }),
@@ -142,6 +145,16 @@ const GUARANTEES = [
 
 const loot = JSON.parse(readFileSync(PATH, 'utf8'));
 for (const [k, v] of Object.entries(TABLES)) loot.tables[k] = v;
+// The generic skill book of Milestone 3 is now eight handbooks: the old chance is spread over them (Book One twice as likely as Book Two).
+const BOOKS = ['carpentry', 'blunt', 'firstaid', 'electrical'];
+for (const t of Object.values(loot.tables)) {
+  for (let i = t.length - 1; i >= 0; i--) {
+    const e = t[i];
+    if (e.item !== 'skill_book') continue;
+    const r = (x) => Math.round(x * 1000) / 1000;
+    t.splice(i, 1, ...BOOKS.flatMap((b) => [{ ...e, item: `book_${b}_1`, chance: r(e.chance / 4 * 0.67) }, { ...e, item: `book_${b}_2`, chance: r(e.chance / 4 * 0.33) }]));
+  }
+}
 Object.assign(loot.roomTables, ROOM_TABLES);
 // Keep the earlier (Pryor house) guarantees, replace ours.
 loot.guarantees = loot.guarantees.filter((g) => g.building === 'house').concat(GUARANTEES);

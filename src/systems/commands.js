@@ -21,6 +21,7 @@ import { waterBlocked, waterSource } from './water.js';
 import { treatBlocked, tearBlocked } from './firstaid.js';
 import { startSleep, wake } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
+import { readBlocked } from './books.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -106,6 +107,13 @@ export function applyCommands(sim, cmds) {
         break;
       }
       case 'health': sim.bus.emit('openHealth', {}); break;
+      case 'openBook': sim.bus.emit('openBook', { uid: c.uid }); break;
+      case 'stopRead': { const q0 = p.queue && p.queue[0]; if (q0 && q0.kind === 'read') cancelActions(sim, 'esc'); break; }
+      case 'read': {
+        const w3 = readBlocked(sim, c.uid);
+        if (w3) say(sim, why(sim, w3), 'warn'); else queueAction(sim, { kind: 'read', uid: c.uid });
+        break;
+      }
       case 'pastime': {
         const w2 = pastimeBlocked(sim, c.uid);
         if (w2) say(sim, why(sim, w2), 'warn'); else queueAction(sim, { kind: 'pastime', uid: c.uid });

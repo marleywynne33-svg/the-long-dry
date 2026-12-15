@@ -16,6 +16,7 @@ import { itemDef, unitWeight } from '../entities/items.js';
 import { emitNoise } from './noise.js';
 import { forceDoor, doorInReach as inReachOfDoor } from './interact.js';
 import { dropToNormalSpeed } from '../core/time.js';
+import { minutesLeft, trackReading, finishReading } from './books.js';
 
 /**
  * How long an action takes, in seconds.
@@ -55,6 +56,7 @@ export function actionSeconds(sim, a) {
     case 'treat': return treatSeconds(sim, a.how);
     case 'tear': return sim.data.files.treatment.tearRags.seconds;
     case 'pastime': return sim.data.files.needs.boredom.seconds;
+    case 'read': { const it = carried(sim, a.uid); return it ? minutesLeft(sim, it) : 1; }
     default: return 1;
   }
 }
@@ -87,6 +89,8 @@ function start(sim) {
   // Tiredness, pain and hurt arms make everything take longer (player.mods).
   const N = sim.data.files.actions.noise, p = sim.player;
   a.dur = actionSeconds(sim, a) * (p.mods ? p.mods.actions : 1);
+  // A book remembers how far you got; the action's own length is the part still to read.
+  if (a.kind === 'read') { const it = carried(sim, a.uid); a.read0 = it ? Math.min(1, it.read || 0) : 0; a.total = sim.data.files.skills.reading.minutes * (p.mods ? p.mods.actions : 1); }
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
@@ -103,6 +107,10 @@ export function cancelActions(sim, cause) {
   const q = sim.player.queue;
   if (!q || !q.length) return false;
   const kind = q[0].kind;
+  if (kind === 'read' && cause !== 'dead') {
+    const it = carried(sim, q[0].uid), T = sim.data.files.text.skills;
+    if (it && (it.read || 0) < 1) sim.bus.emit('message', { text: T.bookStopped.replace('{done}', String(Math.round((it.read || 0) * sim.data.files.skills.reading.minutes))).replace('{total}', String(sim.data.files.skills.reading.minutes)), tone: 'info' });
+  }
   q.length = 0;
   sim.bus.emit('actionsCancelled', { cause, kind });
   return true;
@@ -165,6 +173,7 @@ function finish(sim, a) {
     case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
     case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'read': { const r = finishReading(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     default: return undefined;
   }
 }
@@ -182,6 +191,11 @@ export function stepActions(sim, dt) {
   const a = q[0];
   if (!a.started) start(sim);
   a.t += dt;
+  if (a.kind === 'read') {
+    // The book's progress is written as the minutes pass; the light going or a zombie appearing puts it down.
+    const why = trackReading(sim, a);
+    if (why) { q.length = 0; refuse(sim, why); sim.bus.emit('actionsCancelled', { cause: 'read', kind: 'read' }); return; }
+  }
   if (a.t + 1e-9 < a.dur) return;
   q.shift();
   finish(sim, a);

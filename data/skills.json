@@ -1,0 +1,59 @@
+{
+  "_about": "Skills (Milestone 6, MILESTONE6.md section B). Level 0 to maxLevel; going from level n-1 to n costs xpPerLevel x n, so the totals are 100, 300, 600, 1000... Every number for what earns XP and what a level gives is here.",
+  "maxLevel": 10,
+  "xpPerLevel": 100,
+  "list": [
+    {"id": "carpentry", "short": "building 5% quicker per level", "name": "Carpentry", "inUse": true, "about": "Putting up planks and sheet metal, building, taking things apart.", "gives": "Work 5% quicker and barricades and structures 5% tougher for each level.", "earns": "Planks put up 15, items dismantled 10, materials used 10."},
+    {"id": "blunt", "short": "+4% damage, 2% less stamina per level", "name": "Blunt", "inUse": true, "about": "Bats, pipes, spades, hammers and other things you swing.", "gives": "4% more damage and 2% less stamina for each level.", "earns": "5 for each hit that lands."},
+    {"id": "blade", "short": "+4% damage, 2% less stamina per level", "name": "Blade", "inUse": true, "about": "Knives and axes.", "gives": "4% more damage and 2% less stamina for each level.", "earns": "5 for each hit that lands."},
+    {"id": "sneak", "short": "noticed 3% slower, 3% quieter per level", "name": "Sneak", "inUse": true, "about": "Moving quietly, unseen, near the dead.", "gives": "Zombies notice you 3% slower and your sneaking is 3% quieter for each level.", "earns": "1 for each second sneaking unseen within 12 m of a zombie (60 at most from any one)."},
+    {"id": "fitness", "short": "stamina returns 3% faster per level", "name": "Fitness", "inUse": true, "about": "Wind and legs.", "gives": "Stamina comes back 3% faster for each level.", "earns": "1 for every 5 seconds running."},
+    {"id": "strength", "short": "carry 0.5 kg more per level", "name": "Strength", "inUse": true, "about": "Carrying and heaving.", "gives": "Half a kilogram more you can carry in comfort for each level.", "earns": "1 for every 10 seconds walking while carrying over 75% of your limit."},
+    {"id": "firstaid", "short": "treatment 5% quicker per level", "name": "First Aid", "inUse": true, "about": "Bandages, splints and stitches.", "gives": "Treatment 5% quicker for each level.", "earns": "10 for each treatment that was needed."},
+    {"id": "electrical", "short": "generator uses 3% less fuel per level", "name": "Electrical", "inUse": true, "about": "Generators and wiring.", "gives": "The generator uses 3% less fuel for each level.", "earns": "20 for each time you connect or refuel a generator."},
+    {"id": "cooking", "name": "Cooking", "inUse": false},
+    {"id": "foraging", "name": "Foraging", "inUse": false},
+    {"id": "fishing", "name": "Fishing", "inUse": false},
+    {"id": "trapping", "name": "Trapping", "inUse": false},
+    {"id": "farming", "name": "Farming", "inUse": false},
+    {"id": "tailoring", "name": "Tailoring", "inUse": false},
+    {"id": "mechanics", "name": "Mechanics", "inUse": false},
+    {"id": "metalwork", "name": "Metalwork", "inUse": false}
+  ],
+  "xp": {
+    "plank": 15,
+    "dismantle": 10,
+    "material": 10,
+    "hit": 5,
+    "sneak": {"perSecond": 1, "radius": 12, "perZombieCap": 60},
+    "fitness": {"everySeconds": 5, "xp": 1},
+    "strength": {"everySeconds": 10, "xp": 1, "overFraction": 0.75},
+    "treatment": 10,
+    "generator": 20
+  },
+  "perLevel": {
+    "carpentry": {"speed": 0.05, "hp": 0.05},
+    "blunt": {"damage": 0.04, "stamina": 0.02},
+    "blade": {"damage": 0.04, "stamina": 0.02},
+    "sneak": {"detect": 0.03, "noise": 0.03},
+    "fitness": {"recover": 0.03},
+    "strength": {"carryKg": 0.5},
+    "firstaid": {"speed": 0.05},
+    "electrical": {"fuel": 0.03}
+  },
+  "reading": {
+    "minutes": 60,
+    "daylightAbove": 0.35,
+    "xpMultiplier": 2
+  },
+  "books": [
+    {"id": "book_carpentry_1", "skill": "carpentry", "from": 1, "to": 2, "name": "Carpentry, Book One"},
+    {"id": "book_carpentry_2", "skill": "carpentry", "from": 3, "to": 4, "name": "Carpentry, Book Two"},
+    {"id": "book_blunt_1", "skill": "blunt", "from": 1, "to": 2, "name": "Blunt Weapons, Book One"},
+    {"id": "book_blunt_2", "skill": "blunt", "from": 3, "to": 4, "name": "Blunt Weapons, Book Two"},
+    {"id": "book_firstaid_1", "skill": "firstaid", "from": 1, "to": 2, "name": "First Aid, Book One"},
+    {"id": "book_firstaid_2", "skill": "firstaid", "from": 3, "to": 4, "name": "First Aid, Book Two"},
+    {"id": "book_electrical_1", "skill": "electrical", "from": 1, "to": 2, "name": "Electrics at Home, Book One"},
+    {"id": "book_electrical_2", "skill": "electrical", "from": 3, "to": 4, "name": "Electrics at Home, Book Two"}
+  ]
+}

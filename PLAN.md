@@ -246,8 +246,8 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Menus fit and scroll at 1920x1080, 1366x768, 1093x614, 1024x600; Esc closes the New game and Load panels; log never covers Condition and Stamina; death screen fits
 
 ### B. Skills and books
-- [ ] Skills window (K), eight skills with XP and effects, log line and sound on a new level
-- [ ] Eight books, reading rules, XP doubling, old skill books migrate; Carpentry book guaranteed in hardware and school
+- [x] Skills window (K), eight skills with XP and effects, log line and sound on a new level (Carpentry and Electrical XP are earned by the later phases that add what earns it)
+- [x] Eight books, reading rules, XP doubling, old skill books migrate; Carpentry book guaranteed in hardware and school
 
 ### C. Barricades
 - [ ] Planks, sheet metal, tarp on windows and doors from either side; hit points; 2-attacker limit; removal; every state in 26 readable

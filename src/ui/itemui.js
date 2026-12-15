@@ -6,6 +6,7 @@
 import { ContextMenu } from './contextmenu.js';
 import { InventoryWindows } from './invwindow.js';
 import { HealthWindow } from './healthwin.js';
+import { SkillsWindow, BookWindow } from './skillswin.js';
 import { pickAt } from './picker.js';
 import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
@@ -28,6 +29,8 @@ export class ItemUI {
     this.inv.wire(this.inv.youBody);
     this.inv.wire(this.inv.boxBody);
     this.health = new HealthWindow(windows, files, getGame);
+    this.skills = new SkillsWindow(windows, files, getGame);
+    this.book = new BookWindow(windows, files, getGame);
     this.unsubs = [];
     this.hoverFrame = 0;
   }
@@ -44,6 +47,7 @@ export class ItemUI {
     const bus = game.sim.bus;
     this.unsubs.push(bus.on('openContainer', (e) => this.inv.open(e.id)));
     this.unsubs.push(bus.on('openHealth', () => this.health.open()));
+    this.unsubs.push(bus.on('openBook', (e) => this.book.open(e.uid)));
     this.unsubs.push(bus.on('containerSearched', (e) => {
       const c = getContainer(game.sim, e.id);
       if (e.first && c && inReach(game.sim, c)) this.inv.open(e.id);
@@ -61,6 +65,8 @@ export class ItemUI {
     if (o.say && this.hud) this.hud.log(o.say);
     for (const c of o.cmds || []) {
       if (c.do === 'open' && String(c.id).startsWith('floor:')) { this.inv.open(null); continue; }
+      // The book panel is only a window: it opens even while the game is paused.
+      if (c.do === 'openBook') { this.book.open(c.uid); continue; }
       game.command(c);
     }
   }
@@ -119,6 +125,8 @@ export class ItemUI {
     if (!game) return;
     this.inv.update();
     this.health.update();
+    this.skills.update();
+    this.book.update();
     if (++this.hoverFrame % 4 !== 0) return;
     if (!mouse) { game.useTarget = null; return; }
     const t = pickAt(game, mouse.x, mouse.y);
@@ -126,5 +134,5 @@ export class ItemUI {
   }
 
   /** Close everything (menus, death screen, new game). */
-  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); }
+  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); this.skills.close(); this.book.close(); }
 }

@@ -10,6 +10,7 @@ import { syncHands } from './inventory.js';
 import { antibioticDose, tooSoonForDose } from './illness.js';
 import { partDef, updatePain } from './wounds.js';
 import { int } from '../core/random.js';
+import { addXp, skillBonus } from './skills.js';
 
 /** Treatments that need a wound (the rest are taken by mouth). */
 const ON_WOUND = ['bandage', 'rag', 'change', 'strips', 'disinfect', 'stitch', 'splint', 'remove'];
@@ -130,9 +131,11 @@ export function treatBlocked(sim, how, woundId) {
  */
 export function treatSeconds(sim, how) {
   const T = sim.data.files.treatment;
-  if (how === 'change') return T.bandage.seconds;
-  if (how === 'remove') return T.removeBandage.seconds;
-  return (T[how] && T[how].seconds) || 1;
+  // First Aid: 5% quicker a level.
+  const k = 1 - skillBonus(sim, 'firstaid', 'speed');
+  if (how === 'change') return T.bandage.seconds * k;
+  if (how === 'remove') return T.removeBandage.seconds * k;
+  return ((T[how] && T[how].seconds) || 1) * k;
 }
 
 /**
@@ -175,6 +178,7 @@ export function applyTreatment(sim, how, woundId) {
     default: return { ok: false, why: 'gone' };
   }
   updatePain(sim);
+  if (how !== 'remove') addXp(sim, 'firstaid', sim.data.files.skills.xp.treatment);
   sim.bus.emit('treated', { how, detail, wound: woundId || 0, part: w ? w.part : null, partName: w ? partDef(sim, w.part).name : '' });
   return { ok: true };
 }

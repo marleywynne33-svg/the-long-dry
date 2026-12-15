@@ -12,6 +12,7 @@ import { waterSource, waterBlocked } from './water.js';
 import { treatBlocked } from './firstaid.js';
 import { bedById, sleepBlocked } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
+import { readBlocked } from './books.js';
 
 /**
  * @typedef {Object} Choice
@@ -82,6 +83,11 @@ export function itemChoices(sim, where, it) {
   if (mine && sim.data.files.treatment.boredomActivity.items.includes(d.id)) {
     const why = pastimeBlocked(sim, it.uid);
     out.push(opt(d.id === 'newspaper' ? V.readPaper : V.playCards, !why, W[why], [{ do: 'pastime', uid: it.uid }], { primary: true }));
+  }
+  if (d.book && mine) {
+    const why = readBlocked(sim, it.uid), part = it.read > 0 && it.read < 1;
+    const mins = sim.data.files.skills.reading.minutes;
+    out.push(opt(part ? V.readResume.replace('{done}', String(Math.round(it.read * mins))).replace('{total}', String(mins)) : V.read, !why, W[why], [{ do: 'openBook', uid: it.uid }], { primary: true }));
   }
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {

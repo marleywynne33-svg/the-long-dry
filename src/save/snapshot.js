@@ -15,9 +15,10 @@ import { encode, decode } from './encode.js';
 import { syncHands } from '../systems/inventory.js';
 import { getContainer } from '../systems/containers.js';
 import { setDoorOpen } from '../world/doors.js';
+import { newSkills } from '../systems/skills.js';
 
 /** The top-level state of sim that a save holds. */
-export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker'];
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills'];
 
 /** Saved keys that only exist once the game has first used them (a load must not invent them). */
 export const LAZY_KEYS = ['nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
@@ -87,6 +88,7 @@ export function snapshotSim(sim) {
     stats: encode({ ...sim.stats }, 'stats'),
     flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
     death: sim.death ? encode(sim.death, 'death') : null,
+    skills: encode(sim.skills, 'skills'),
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked })),
@@ -152,5 +154,7 @@ export function restoreSim(sim, st) {
   sim.known = Array.isArray(st.known) ? [...st.known] : [];
   sim.markers = st.markers ? decode(st.markers) : [];
   sim.nextMarker = st.nextMarker || 1 + sim.markers.reduce((n, m) => Math.max(n, m.id), 0);
+  // Milestone 6: what a game that has not learned or built anything yet holds. (Later phases add their parts here.)
+  refill(sim.skills, st.skills ? decode(st.skills) : newSkills());
   sim.focus = null;
 }

@@ -419,3 +419,16 @@ which a graphics card does far faster.
     (was 50 to 67).
   - Menu: the two columns shrink to the window (stack under 860 px wide), menu screens scroll, Esc closes New game, Load and Import,
     the message log is as wide as the room beside the Condition panel allows, the death card fits down to 440 px tall.
+- Milestone 6, Phase B (done): skills and books.
+  - `data/skills.json` holds every number; `src/systems/skills.js` (XP, levels, effects, time-based XP), `books.js` (reading rules and
+    progress), `lightcheck.js` (daylight, lit room or lit torch), `src/ui/skillswin.js` (K window and the book panel).
+  - Decision: a handbook's doubling lasts while the level is at or below the last level in its range ("until you pass the last level in
+    the range", so Book One doubles through level 2 and stops at level 3). It starts when the book is finished, not while it is half read.
+  - Decision: reading progress is written on the book copy every step (so saving mid-chapter keeps it); a zombie coming into view or
+    the light going puts the book down, keeping what was read.
+  - Save format is now 3 (`src/save/migrate3.js`): skills at 0, every generic skill book becomes one of the eight, chosen from the seed
+    and the item number. Later phases add their own parts to `restoreSim` with defaults, so one format bump covers the milestone.
+  - Existing loot tables: the old skill book chance is spread over the eight (Book One twice as likely as Two); a Carpentry Book One is
+    guaranteed in the hardware store and the school (tested over 200 seeds and three scarcities).
+  - Play-through 3 (`tools/playthrough6.mjs 3`) reads a book, stops, saves, closes the browser, reopens, finishes it.
+

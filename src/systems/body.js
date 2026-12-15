@@ -5,6 +5,7 @@
  * them off and you take 1.5 s to stand.
  */
 import { segmentBlocked } from '../world/lineofsight.js';
+import { skillBonus } from './skills.js';
 
 /**
  * Zombies touching the player (able to grab: not dead, down, stunned or climbing).
@@ -35,7 +36,7 @@ export function stepBody(sim, dt) {
   // Stamina.
   const before = p.stamina;
   if (p.moving && p.mode === 'run') p.stamina -= st.runCostPerSecond * (p.load ? p.load.stamina : 1) * dt;
-  else if (!p.action && !p.down) p.stamina += (p.moving ? st.recoverWalking : st.recoverStill) * (p.mods ? p.mods.staminaRecovery : 1) * dt;
+  else if (!p.action && !p.down) p.stamina += (p.moving ? st.recoverWalking : st.recoverStill) * (p.mods ? p.mods.staminaRecovery : 1) * (1 + skillBonus(sim, 'fitness', 'recover')) * dt;
   p.stamina = Math.max(0, Math.min(p.maxStamina, p.stamina));
   if (!p.winded && p.stamina < st.lockBelow) {
     p.winded = true;

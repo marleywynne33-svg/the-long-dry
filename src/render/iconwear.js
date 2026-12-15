@@ -20,6 +20,15 @@ function top(k, colour, sleeves, extra) {
 }
 
 /** @type {Object<string, (k:any) => void>} */
+/** A handbook: cover colour, darker spine, a mark on the front, and one or two bands for Book One or Two. */
+function book(k, cover, spine, vol, mark) {
+  k.poly([7, 6, 25, 4, 25, 26, 7, 28], cover);
+  k.poly([7, 6, 9.5, 5.6, 9.5, 27.6, 7, 28], spine, 0.9);
+  k.poly([9.5, 27.6, 25, 26, 25, 27.5, 9.5, 29.5], '#efe6d2', 0.8);
+  mark(k);
+  for (let n = 0; n < vol; n++) k.line(12 + n * 3, 24.6 - n * 0.3, 22 + n * 0.5, 23.8 - n * 0.3, '#efe6d2', 0.9);
+}
+
 export const WEAR_ICONS = {
   fanny_pack: (k) => {
     k.stick(2, 13, 30, 13, 2.4, '#2b2b2b', 'butt');
@@ -111,13 +120,14 @@ export const WEAR_ICONS = {
     for (const x of [14, 17.5, 21]) k.line(x, 6, x, 14, 'rgba(90,60,20,0.5)', 0.7);
     k.rect(8.6, 23, 14.8, 6, '#3a5a8a', 0, 0.9);
   },
-  skill_book: (k) => {
-    k.poly([7, 6, 25, 4, 25, 26, 7, 28], '#7d2a22');
-    k.poly([7, 6, 9.5, 5.6, 9.5, 27.6, 7, 28], '#5a1e18', 0.9);
-    k.poly([9.5, 27.6, 25, 26, 25, 27.5, 9.5, 29.5], '#efe6d2', 0.8);
-    k.stick(14, 21, 20.5, 12, 1.8, '#e2b93b'); k.circle(21, 11.2, 2.3, '#e2b93b', 0.9); k.dot(21.6, 10.4, 0.9, '#7d2a22');
-    k.line(12, 8.5, 22, 7.5, '#e2b93b', 0.7);
-  },
+  book_carpentry_1: (k) => book(k, '#8a5a2a', '#5e3b1b', 1, (q) => { q.stick(13, 22, 20, 12, 1.9, '#d8c9a0'); q.rect(16.5, 9, 7, 3.4, '#9aa3a8', 0.6, 1); }),
+  book_carpentry_2: (k) => book(k, '#8a5a2a', '#5e3b1b', 2, (q) => { q.stick(13, 22, 20, 12, 1.9, '#d8c9a0'); q.rect(16.5, 9, 7, 3.4, '#9aa3a8', 0.6, 1); }),
+  book_blunt_1: (k) => book(k, '#7d2a22', '#5a1e18', 1, (q) => { q.stick(13, 22, 21, 11, 2.2, '#d9b67a'); q.circle(21.4, 10.6, 2.1, '#d9b67a', 1); }),
+  book_blunt_2: (k) => book(k, '#7d2a22', '#5a1e18', 2, (q) => { q.stick(13, 22, 21, 11, 2.2, '#d9b67a'); q.circle(21.4, 10.6, 2.1, '#d9b67a', 1); }),
+  book_firstaid_1: (k) => book(k, '#e4e0d2', '#b9b4a2', 1, (q) => { q.rect(15, 9.5, 3, 10, '#c8332b', 0, 0.9); q.rect(11.5, 13, 10, 3, '#c8332b', 0, 0.9); }),
+  book_firstaid_2: (k) => book(k, '#e4e0d2', '#b9b4a2', 2, (q) => { q.rect(15, 9.5, 3, 10, '#c8332b', 0, 0.9); q.rect(11.5, 13, 10, 3, '#c8332b', 0, 0.9); }),
+  book_electrical_1: (k) => book(k, '#c99a28', '#8f6c18', 1, (q) => { q.poly([18.5, 8.5, 13, 16.5, 16.5, 16.5, 14.5, 23, 21, 14.5, 17.5, 14.5], '#2b2620', 0.6); }),
+  book_electrical_2: (k) => book(k, '#c99a28', '#8f6c18', 2, (q) => { q.poly([18.5, 8.5, 13, 16.5, 16.5, 16.5, 14.5, 23, 21, 14.5, 17.5, 14.5], '#2b2620', 0.6); }),
   newspaper: (k) => {
     k.poly([5, 8, 27, 6, 27, 27, 5, 28], '#e9e4d6');
     k.rect(7.5, 9, 17, 3.2, '#3a3632', 0, 0);
