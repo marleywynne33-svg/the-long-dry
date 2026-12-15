@@ -122,7 +122,10 @@ export async function nail(bot, S, b, planks) {
       if (!ok) return used;
     }
     // An open door cannot be nailed: shut it first.
-    if (b.t === 'door' && (await S.ev(LOOK.doorOpen, b.i))) { await bot.openDoor(b.cx, b.cy, 1); await S.sleep(500); }
+    if (b.t === 'door' && (await S.ev(LOOK.doorOpen, b.i))) {
+      await bot.rightClick(b.cx, b.cy, 1.0, /^Close/); await S.sleep(700);
+      if (await S.ev(LOOK.doorOpen, b.i)) { await bot.note('could not shut the ' + (b.name || 'door').toLowerCase()); return used; }
+    }
     const t = await bot.rightClick(b.cx, b.cy, b.t === 'door' ? 1.0 : 1.4, /^Nail up a plank/);
     if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); if (w2) { await bot.note(`no plank on the ${b.t}: ${w2}`); } return used; }
     await bot.idle(30000);
@@ -218,7 +221,8 @@ export async function secureRoom(bot, S) {
     const list = (await S.ev(LOOK.roomBarriers, ROOM)).filter((b) => !b.broken && !b.metal && !b.tarp && b.pieces < want(b));
     if (!list.length) break;
     let st = await bot.status();
-    if (st.planks < 2) { await gatherPlanks(bot, S, Math.min(10, list.reduce((n, b) => n + want(b) - b.pieces, 0))); st = await bot.status(); }
+    const needed = list.reduce((n, b) => n + want(b) - b.pieces, 0);
+    if (st.planks < Math.min(4, needed)) { await gatherPlanks(bot, S, Math.min(10, needed)); st = await bot.status(); }
     if (st.planks < 1) { await bot.note('no planks left with ' + list.length + ' bedroom barriers short'); break; }
     list.sort((a, b) => Math.hypot(a.cx - st.x, a.cy - st.y) - Math.hypot(b.cx - st.x, b.cy - st.y));
     const n = await nail(bot, S, list[0], Math.min(want(list[0]) - list[0].pieces, st.planks));
