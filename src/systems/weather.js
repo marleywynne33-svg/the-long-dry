@@ -14,10 +14,23 @@ const CACHE = new WeakMap();
  */
 export function stormToday(sim) {
   const u = sim.util, day = dayNumber(sim.clock);
+  // A storm started by hand (the debug panel) stands in for the day's own until it has passed.
+  if (u.storm) { if (u.storm.end + 40 > sim.clock.minutes) return u.storm; delete u.storm; }
   let c = CACHE.get(sim);
   // The cache lives outside the simulation (it is not game state), and is made again if the first storm day changes (a load).
   if (!c || c.day !== day || c.first !== u.stormFirst) CACHE.set(sim, c = { day, first: u.stormFirst, storm: stormOnDay(sim.seed, sim.data.files.utilities.storm, u.stormFirst, day) });
   return c.storm;
+}
+
+/**
+ * Start a storm now (a debug tool): it lasts two hours and fills collectors at 11 L an hour. It is part of the saved game.
+ * @param {any} sim
+ * @returns {void}
+ */
+export function startStorm(sim) {
+  if (!sim.util) return;
+  const m = sim.clock.minutes;
+  sim.util.storm = { start: m, end: m + 120, power: 11 };
 }
 
 /**

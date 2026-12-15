@@ -9,6 +9,7 @@ import { roomAtPoint } from '../world/world.js';
 import { findFreeSpot } from '../world/collision.js';
 import { lineOfSight } from '../ai/senses.js';
 import { investigate } from '../ai/brain.js';
+import { wake as wakeZombie } from '../ai/lod.js';
 import { campfires, centreOf } from './fire.js';
 import { blocksSight } from './barricade.js';
 import { compassWord } from './vision.js';
@@ -118,12 +119,14 @@ function sendVisitors(sim) {
     if (v.done || m < v.at) continue;
     v.done = true;
     // Zombies that are about, not busy, between a little way off and V.within metres; the one the seed picks goes.
-    const pool = sim.zombies.filter((z) => !z.dormant && CALM.has(z.state) && Math.hypot(z.x - p.x, z.y - p.y) <= V.within && Math.hypot(z.x - p.x, z.y - p.y) > V.farEnough);
+    // The ones beyond the simulated ground (dormant) count too: the one picked is woken.
+    const pool = sim.zombies.filter((z) => z.state !== 'dead' && (z.dormant || CALM.has(z.state)) && Math.hypot(z.x - p.x, z.y - p.y) <= V.within && Math.hypot(z.x - p.x, z.y - p.y) > V.farEnough);
     if (!pool.length) continue;
     pool.sort((a, b) => hashFloat(a.id, night * 7 + v.i, sim.seed) - hashFloat(b.id, night * 7 + v.i, sim.seed));
     const z = pool[0], ang = hashFloat(night, 420 + v.i, sim.seed) * Math.PI * 2, r = V.pass[0] + hashFloat(night, 430 + v.i, sim.seed) * (V.pass[1] - V.pass[0]);
     const spot = findFreeSpot(sim.world, p.x + Math.cos(ang) * r, p.y + Math.sin(ang) * r, z.r, z.z, 4);
     if (!spot) continue;
+    if (z.dormant) wakeZombie(sim, z);
     investigate(sim, z, spot.x, spot.y, 'pass');
     sim.bus.emit('visitorSent', { id: z.id, x: spot.x, y: spot.y });
   }

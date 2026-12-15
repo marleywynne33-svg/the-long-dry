@@ -10,7 +10,7 @@
  * ?load=<1-3>       load that save slot instead of showing the menu (for tests; Continue and Load game do the same)
  * ?map=<id>        which map to play on (data/maps): `homestead` is the old one-house test map (only present when given)
  * ?infection=<on|low|off> how likely the two infections are: low is a quarter, off none (only present when given)
- * ?power=<day> ?water=<day> the day the mains power or water fails (0 or 1: at once); a new game only (only present when given)
+ * ?power=<day> ?water=<day> the day the mains power or water fails, at its seeded hour (08:00 to 20:00): 1 is the first day, 0 is already off at the start; a new game only (only present when given)
  */
 
 /**

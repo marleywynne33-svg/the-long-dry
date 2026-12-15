@@ -16,6 +16,7 @@ import { screenToGround } from '../render/camera.js';
 import { itemTools } from './itemtools.js';
 import { bodyTools } from './bodytools.js';
 import { worldTools } from './worldtools.js';
+import { m6Tools, spawnGroup } from './m6tools.js';
 
 export class DebugPanel {
   /**
@@ -28,6 +29,8 @@ export class DebugPanel {
     this.flags = { grid: false, chunks: false, rooms: false, collision: false, boxes: false, order: false, doors: true, sight: true, detection: true, states: true, paths: false, noise: true };
     this.overlay = makeOverlay(this.flags);
     this.clickTeleport = false;
+    this.clickGroup = false;
+    this.m6hooks = { groupSize: () => 6, setGroupMode: (on) => { this.clickGroup = on; if (on) { tp.checked = false; sp.checked = false; this.clickTeleport = false; this.clickSpawn = false; } } };
     /** The SaveManager, set by main.js (for the damaged-save tool). */
     this.saves = null;
     this.stats = el('pre', { class: 'dbg-stats' });
@@ -42,8 +45,8 @@ export class DebugPanel {
     const g = () => this.getGame();
     const tp = el('input', { type: 'checkbox' });
     const sp = el('input', { type: 'checkbox' });
-    tp.addEventListener('change', () => { this.clickTeleport = tp.checked; if (tp.checked) { sp.checked = false; this.clickSpawn = false; } });
-    sp.addEventListener('change', () => { this.clickSpawn = sp.checked; if (sp.checked) { tp.checked = false; this.clickTeleport = false; } });
+    tp.addEventListener('change', () => { this.clickTeleport = tp.checked; if (tp.checked) { sp.checked = false; this.clickSpawn = false; this.clickGroup = false; } });
+    sp.addEventListener('change', () => { this.clickSpawn = sp.checked; if (sp.checked) { tp.checked = false; this.clickTeleport = false; this.clickGroup = false; } });
     const god = el('input', { type: 'checkbox' });
     god.addEventListener('change', () => { const game = g(); if (game) game.sim.god = god.checked; });
     this.godBox = god;
@@ -83,6 +86,7 @@ export class DebugPanel {
       itemTools(g, this.flags, (title, text) => this.showText(title, text)),
       bodyTools(g, files),
       worldTools(g, () => this.saves, (title, text) => this.showText(title, text)),
+      m6Tools(g, files, this.m6hooks),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
       el('div', { class: 'dbg-row' }, el('button', { class: 'btn btn-small', disabled: true }, 'Weather')));
     root.appendChild(this.root);
@@ -136,6 +140,7 @@ export class DebugPanel {
     if (!this.visible || !this.clickMode() || !game) return false;
     const p = screenToGround(game.renderer.camera, click.x, click.y);
     if (this.clickTeleport) { teleportPlayer(game.sim, p.x, p.y); return true; }
+    if (this.clickGroup) { spawnGroup(game.sim, p.x, p.y, this.m6hooks.groupSize()); return true; }
     const spot = findFreeSpot(game.sim.world, p.x, p.y, game.data.files.zombies.radius + 0.02, 0, 3);
     if (spot) addZombie(game.sim, spot.x, spot.y);
     return true;
@@ -146,7 +151,7 @@ export class DebugPanel {
    * @returns {boolean}
    */
   clickMode() {
-    return !!(this.clickTeleport || this.clickSpawn);
+    return !!(this.clickTeleport || this.clickSpawn || this.clickGroup);
   }
 
   /** Refresh the numbers (a few times a second). */

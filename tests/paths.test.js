@@ -53,7 +53,8 @@ test('with every door shut: no way in for a wanderer; a chaser plans to break a 
   assert.ok(route);
   const b = route.filter((p) => p.barrier);
   assert.equal(b.length, 1, 'one thing to break');
-  assert.ok(b[0].barrier.ref.kind === 'door' || b[0].barrier.ref.maxHp === 30);
+  const thing = edgeBarrier(w, b[0].barrier.side, b[0].barrier.ex, b[0].barrier.ey);
+  assert.ok(thing && (thing.kind === 'door' || thing.maxHp === 30));
 });
 
 test('routes go round furniture and never cut a corner, anywhere in the house', () => {

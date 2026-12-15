@@ -227,7 +227,8 @@ export function findPath(w, nav, sx, sy, gx, gy, o, pc) {
     if (ax === bx || ay === by) {
       const [side, ex, ey] = stepEdge(ax, ay, bx - ax, by - ay);
       const e = edgeBarrier(w, side, ex, ey);
-      if (e) barrier = { ref: e, side, ex, ey };
+      // Only where it is (the door or window is found again when the zombie gets there), so a route can be saved as plain numbers.
+      if (e) barrier = { side, ex, ey };
     }
     out.push({ x: bx + 0.5, y: by + 0.5, barrier });
   }

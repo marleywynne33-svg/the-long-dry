@@ -463,7 +463,8 @@ which a graphics card does far faster.
   - Decision: a built wall, fence or door has hit points (wall 200, fence 80, door 150, raised by Carpentry); zombies bash it like a
     barricade and it is removed when it breaks. Their paths treat it as expensive (`structureCost`), so they try the open way round first.
   - Decision: you cannot build on yourself, a body, a zombie, a door's tile, furniture or water and road ground, and a wall that would
-    close off a space bigger than 3,500 tiles is refused (`buildSeal`), so a whole farm cannot be fenced in by accident.
+    leave you in a closed space with no door, gate or opening to get out by is refused (`buildSeal`; a door, a gate, an opening and a barricaded door all count as ways out, and so does
+    any space as big as 3,500 tiles, which is open country).
   - Decision: taking something down gives back half the materials (rounded down), and a crate must be empty first.
   - A rebuild of the collision index after each build costs about 2 ms in the town (measured), so nothing hitches.
   - The Build tab fits at 1024x600 (bottom 547 of 600). Built things look the same after a save and load (checked in two pictures).
@@ -498,3 +499,14 @@ which a graphics card does far faster.
   - Decision: the older "Something is hammering to the north-east" line (an unseen bash you hear) stays; the new line only comes for a barricade or a wall of yours, so it means "your defences are being tested".
   - Death summary: days lasted (whole days), planks put up (planks and sheets), structures built. The card still fits down to 440 px tall (stats go two to a row in short windows).
   - Play-through 7 (night, lit window, tarp) passes.
+- Milestone 6, Phase H (in progress): debug tools and the first proof tests.
+  - Debug panel, "Holding out": Give materials, Set skill, Start a storm (a saved storm that stands in for the day's own, two hours), Jump to day (see below), spawn a group
+    of zombies where you click. `?power=N&water=N` fix the failure days of a new game (0: already off at the start). The generator's 30 m noise ring (and 15 m inside it)
+    stays on the Noise circles overlay while it runs (reference 30).
+  - Decision: "Jump to day" is not a shortcut through the rules: `src/debug/skip.js` runs the real simulation with nothing pressed, without drawing, in slices, and stops
+    at once when the condition drops or something awake is after you. Food ages, fires and fuel burn, failures and visitors happen. About 1 game day takes under a minute.
+  - Found by the new save test: a zombie's route kept a live reference to the door or window it meant to break, so a save made mid-route held a copy of it (and a loaded
+    game's copy drifted from the real one). Routes now keep only where the barrier is. Saves with the old copies still load.
+  - `tests/holdout.test.js`: a zombie breaks a built door and a built wall in the time their hit points give; a real 0.5.0 save loads as 0.6.0 (no barricades, skills 0, failure
+    days after its own day, 20 L can becomes 5 L, no visitors owed); the Pryor shed's items reach an unsearched shed and not a searched one; one save in the middle of everything
+    (half-read book, boost, damaged wall and barricade, crate, fire, running connected generator, tank and collector, wire, storm, visitors, a zombie mid-bash) matches for the next 1,000 steps.

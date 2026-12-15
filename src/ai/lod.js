@@ -50,8 +50,13 @@ function sleep(z) {
   z.homeX = z.x; z.homeY = z.y;
 }
 
-/** Wake one: it is where it was (on free ground, or the nearest free spot) and starts idle. */
-function wake(sim, z) {
+/**
+ * Wake one: it is where it was (on free ground, or the nearest free spot) and starts idle.
+ * @param {any} sim
+ * @param {any} z
+ * @returns {void}
+ */
+export function wake(sim, z) {
   z.dormant = false;
   if (!isFree(sim.world, z.x, z.y, z.r, z.z)) {
     const spot = findFreeSpot(sim.world, z.x, z.y, z.r, z.z, 3);
