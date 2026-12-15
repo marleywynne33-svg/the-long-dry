@@ -206,3 +206,43 @@ Every number is in `data/`: `zombies.json`, `combat.json`, `noise.json`, `player
 - Menus: `ui/mainmenu.js` (Continue, New game, Load, Import, Settings) builds the panels in `ui/menupanels.js`; the pause menu
   gains Save and Save and quit.
 
+
+## Holding out (Milestone 6)
+
+```
+ data/skills.json  barricades.json  dismantle.json  crafting.json  buildables.json  utilities.json  pressure.json   (every number)
+ systems/skills.js books.js            XP, levels, what a level gives (skillBonus), handbooks that double XP, reading as a timed action
+ world/bars.js  systems/barricade.js   what is nailed over a door or window: pieces take blows first, then the glass or the door
+ systems/dismantle.js crafting.js traps.js  furniture to planks and nails, six recipes, the can tripwire
+ systems/building.js  world/structs.js  fences, walls, built doors and furniture as real edges and objects; `sim.built` is the save
+ systems/schedule.js utilities.js weather.js radio.js   when the water and power fail (from the seed), storms, tanks, the radio
+ systems/fire.js generator.js fuelpump.js  campfire fuel and boiling, generator fuel/lead/fumes, servo pumps
+ systems/pressure.js                   lit windows and fires draw the zombies that see them; nightly visitors; wake-ups from your defences
+ systems/utilactions.js utilchoices.js the timed jobs and right-click lines for all of the above
+ ui/makewin.js placing.js skillswin.js the B window (Craft, Build, Barricade), the placing ghost, the K window and book panel
+ render/bardraw.js ghostdraw.js trapdraw.js firedraw.js   barricades, the ghost, wires, flames, the generator's lead, gloom and rain
+ debug/skip.js m6tools.js              a fast, real-simulation skip; materials, skill, storm, jump to day, group spawn
+```
+
+- **Barricades.** `door.bar` / `window.bar` = `{face, pieces:[{k, hp, max, slot}], tarp, fallen}`. A blow goes to the newest piece first and
+  only then to the glass or the door (`absorbBlow`). At most two zombies bash one barrier (checked when a bash starts); the others wait
+  beside it. Route finding counts a barricade's remaining hit points (`barricadePerHp`), so a heavily planked window makes another way in
+  the cheaper one. Two planks, sheet metal or a tarp stop sight (`blocksSight`), and the same rule keeps the light of a lit room in.
+- **Built things are changes.** `sim.built` is a list of records in the order they were made; a load replays it (`restoreBuilt`) before
+  anything else, so doors, furniture and containers get the same numbers they had. The map's fingerprint is taken when the world is
+  built (`world.layoutSignature`) and never again, so building cannot make a save look like it belongs to another map.
+  Walls and fences are edges with a wall type (`built_wall`, `built_fence`); a built door is a real door. Zombies with no way round bash the
+  nearest barrier (`path.js` prices a built edge at `structureCost` plus its hit points) and never pass through.
+- **Utilities.** Failure days and the storm calendar are pure functions of the world seed and the day (`schedule.js`), never drawn from
+  the game's random stream, so loot and zombies are what they always were. `sim.util` holds what has happened (`waterOut`, `powerOut`,
+  the failure minutes, fumes, the servo's fuel). A building's `wired` says whether it has mains at all; `power` is what it has now
+  (mains on, or a running generator connected to it); lights, window glow and fridges read `power`. `stepUtilities` ticks once a
+  game minute: failures, storm start and end, rain into collectors, fires, generators, the radio.
+- **Pressure.** Every 2 s at night `pressure.js` sends calm zombies that can see a lit window or campfire within 20 m to look. From the
+  second night a few that already exist (awake or dormant, 9 to 150 m away) are sent to a spot 10 to 20 m from you at seeded times.
+  A barricaded or built barrier being hit, or a tripwire rattling, within 45 m wakes you, names the compass direction and drops to 1x.
+- **Saving.** Format 3. `MIGRATIONS[2]` (`save/migrate3.js`) gives a 0.5.0 save skills at 0 and turns the generic skill book into one of
+  eight; everything else added in this milestone (`util`, `pressure`, `built`, `removed`, `traps`, barricades) has a default in `restoreSim`.
+  A route a zombie is following is saved as plain numbers (where the barrier is, not the barrier).
+- **Skipping time for tests.** `debug/skip.js` `fastForward` steps the real simulation with nothing pressed and without drawing; it
+  is what the debug panel's "Jump to day" and the scripted week use. It stops when the condition drops or something awake is after you.

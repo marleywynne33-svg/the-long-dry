@@ -1,0 +1,278 @@
+/**
+ * What the week-long bot does each day (see playthrough8.mjs): day 1 is for gathering and securing the Pryor house, the rest are a routine of
+ * eating, drinking, mending barricades, waiting indoors and sleeping, with a fight whenever something gets in.
+ */
+
+/** Page-side look-ups, written once. */
+const LOOK = {
+  /** Container ids of a building, with room names. */
+  boxes: (b) => { const s = window.__longdry.game.sim; return [...s.containers.values()].filter((c) => c.buildingId === b && c.kind !== 'body').map((c) => ({ id: c.id, room: c.roomLocal, kind: c.kind, x: c.x, y: c.y, searched: c.searched, n: c.items.length, furn: c.ref && c.ref.id, type: c.furnType })); },
+  /** Food in the pack with the names the window shows. */
+  foods: () => {
+    const s = window.__longdry.game.sim, defs = new Map(s.data.files.items.items.map((i) => [i.id, i]));
+    return s.player.inv.filter((i) => { const d = defs.get(i.id); return d && (d.category === 'food') && !(d.tags || []).includes('raw'); }).map((i) => ({ id: i.id, name: defs.get(i.id).name, hunger: defs.get(i.id).hunger, tin: (defs.get(i.id).tags || []).includes('tin'), open: !!i.open, spoil: i.age || 0 }));
+  },
+  /** Windows and doors of the Pryor house with their centres and what is nailed over them. */
+  barriers: () => {
+    const s = window.__longdry.game.sim, w = s.world, out = [];
+    const keep = (x, y) => x >= 55 && x <= 71 && y >= 243 && y <= 258;
+    w.windows.forEach((q, i) => { if (keep(q.x, q.y) && !q.broken) out.push({ t: 'window', i, side: q.side, cx: q.x + (q.side === 'N' ? 0.5 : 0), cy: q.y + (q.side === 'N' ? 0 : 0.5), pieces: q.bar ? q.bar.pieces.length : 0, metal: !!(q.bar && q.bar.pieces.some((p) => p.k === 'metal')), tarp: !!(q.bar && q.bar.tarp), hp: q.hp }); else if (keep(q.x, q.y)) out.push({ t: 'window', i, side: q.side, cx: q.x + (q.side === 'N' ? 0.5 : 0), cy: q.y + (q.side === 'N' ? 0 : 0.5), pieces: 0, broken: true }); });
+    w.doors.forEach((q, i) => { if (keep(q.x, q.y) && q.exterior) out.push({ t: 'door', i, name: q.name, side: q.side, cx: q.x + (q.side === 'N' ? 0.5 : 0), cy: q.y + (q.side === 'N' ? 0 : 0.5), pieces: q.bar ? q.bar.pieces.length : 0, broken: !!q.broken }); });
+    return out;
+  },
+  /** Zombies awake within r metres of you, nearest first. */
+  threats: (r) => { const s = window.__longdry.game.sim, p = s.player; return s.zombies.filter((z) => z.state !== 'dead' && !z.dormant && Math.hypot(z.x - p.x, z.y - p.y) < r).map((z) => ({ id: z.id, x: z.x, y: z.y, d: Math.hypot(z.x - p.x, z.y - p.y), state: z.state })).sort((a, b) => a.d - b.d); },
+  /** Is this spot free for standing? */
+  free: async ([x, y]) => { const { isFree } = await import('/src/world/collision.js'); return isFree(window.__longdry.game.sim.world, x, y, 0.28); },
+  /** Why a plank cannot go on this barrier now. */
+  why: async ([t, i]) => { const { barricadeBlocked } = await import('/src/systems/barricade.js'); const s = window.__longdry.game.sim; return barricadeBlocked(s, 'plank', t === 'door' ? s.world.doors[i] : s.world.windows[i]); },
+};
+
+/** Open the doors off the hall by walking up to each and pressing E. */
+export async function openHallDoors(bot, S) {
+  await bot.go(63.2, 252.8);
+  await bot.openDoor(62, 252.5);
+  await bot.openDoor(64, 252.5);
+  await bot.go(63.2, 248.8); await bot.openDoor(64, 248.5);
+  await bot.go(63.2, 245.8); await bot.openDoor(64, 245.5);
+  await bot.go(65.6, 245.8); await bot.openDoor(67, 245.5);
+  await bot.note('opened the doors off the hall');
+}
+
+/** Eat the most perishable thing if hungry; drink if thirsty. Returns what it did. */
+export async function feed(bot, S, { force = false } = {}) {
+  let s = await bot.status();
+  const did = [];
+  if (s.needs.thirst >= (force ? 15 : 35)) {
+    for (let k = 0; k < 4 && (await bot.status()).needs.thirst > 20; k++) {
+      const bottle = (await S.ev(() => window.__longdry.game.sim.player.inv.filter((i) => i.id === 'water_bottle').length)) > 0;
+      if (bottle) { await bot.useItem('Water bottle', /^Drink/); did.push('drank from a bottle'); continue; }
+      await bot.go(58.5, 245.4);
+      const t = await bot.rightClick(58.5, 244.5, 0.9, /^Drink/);
+      if (!t) break;
+      await bot.idle(20000); did.push('drank at the tap');
+    }
+  }
+  s = await bot.status();
+  if (s.needs.hunger >= (force ? 25 : 40)) {
+    const foods = await S.ev(LOOK.foods);
+    const rank = (f) => (/soft_drink|milk|muesli|chocolate|apple|biscuits|cheese|jam/.test(f.id) ? 0 : f.tin ? 2 : 1) + (f.spoil > 0 ? -0.1 : 0);
+    foods.sort((a, b) => rank(a) - rank(b));
+    if (foods[0]) {
+      const verb = foods[0].id === 'soft_drink' || /milk/.test(foods[0].id) ? /^Drink/ : /^(Open and eat|Eat)/;
+      const t = await bot.useItem(foods[0].name, verb);
+      if (t) did.push('ate ' + foods[0].name.toLowerCase());
+    }
+  }
+  if (did.length) await bot.note(did.join(', '));
+  return did;
+}
+
+/** Search every container in a building, in the order given, taking everything that fits. */
+export async function lootBuilding(bot, S, building, order) {
+  const boxes = await S.ev(LOOK.boxes, building);
+  const rank = (b) => { const i = order.indexOf(b.room); return i < 0 ? 99 : i; };
+  boxes.sort((a, b) => rank(a) - rank(b) || a.x - b.x);
+  let taken = 0;
+  for (const b of boxes) {
+    if (b.searched || b.type === 'counter_sink') continue;
+    const r = await bot.takeAll(b.id);
+    if (r.ok) taken++;
+    await bot.note(r.ok ? `searched the ${b.type} in the ${b.room} (took ${r.took.toFixed(1)} kg)` : `could not reach the ${b.type} in the ${b.room}`);
+  }
+  const s = await bot.status();
+  await bot.note(`searched ${taken} of ${boxes.length} containers in the ${building}; carrying ${s.load?.toFixed(1)} of ${s.limit?.toFixed(1)} kg; food: ${s.food.join(', ')}`);
+}
+
+/** Put on the best bag and hold the best weapon. */
+export async function dressAndArm(bot, S) {
+  const has = (id) => S.ev((id) => window.__longdry.game.sim.player.inv.some((i) => i.id === id), id);
+  if (await has('backpack')) { const t = await bot.useItem('Backpack', /^(Put on|Wear|Carry)/); if (t) await bot.note('put on the backpack'); }
+  for (const [id, name] of [['steel_pipe', 'Steel pipe'], ['kitchen_knife', 'Kitchen knife']]) {
+    if (await has(id)) { const t = await bot.useItem(name, /^Equip/); if (t) { await bot.note('took up the ' + name.toLowerCase()); break; } }
+  }
+}
+
+/** Fight whatever is close: face it, close in, swing. Returns true if there was a fight. */
+export async function fight(bot, S, { maxSeconds = 90 } = {}) {
+  let fought = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxSeconds * 1000) {
+    const st = await bot.status();
+    bot.track(st);
+    if (st.dead) return fought;
+    const th = (await S.ev(LOOK.threats, 7)).filter((z) => z.state !== 'down');
+    if (!th.length) { if (fought) await S.sleep(500); const again = (await S.ev(LOOK.threats, 7)).length; if (!again) break; continue; }
+    fought = true;
+    const z = th[0];
+    if (z.d > 1.6) { await S.steer(z.x, z.y, { near: 1.2, timeout: 350 }); }
+    await S.aim(z.x, z.y, 0.9);
+    const at = await S.screenOf(z.x, z.y, 0.9);
+    await S.page.mouse.click(at.x, at.y);
+    await S.sleep(180);
+    if (z.d < 1 && st.needs.stress > 80) { await S.page.keyboard.press('KeyF'); }
+  }
+  await S.ev(() => {});
+  if (fought) await bot.note('fought; ' + (await bot.status()).kills + ' put down so far');
+  return fought;
+}
+
+/** Walk up to a barrier on a side we can stand on, and put planks on it with the right-click menu. */
+export async function nail(bot, S, b, planks) {
+  const nx = b.side === 'N' ? 0 : 1, ny = b.side === 'N' ? 1 : 0;
+  const cands = [];
+  for (const d of [0.75, 1.0, 1.3]) for (const sg of [1, -1]) cands.push([b.cx - nx * d * sg * 0 + nx * d * sg, b.cy + ny * d * sg]);
+  let used = 0;
+  for (let k = 0; k < planks; k++) {
+    const why = await S.ev(LOOK.why, [b.t, b.i]);
+    if (why === 'barFull' || why === 'barMetalUp') break;
+    if (why === 'outOfReach' || k === 0) {
+      let ok = false;
+      for (const [x, y] of cands) { if (!(await S.ev(LOOK.free, [x, y]))) continue; if (await bot.go(x, y, { timeout: 9000 })) { ok = true; break; } }
+      if (!ok) return used;
+    }
+    const t = await bot.rightClick(b.cx, b.cy, b.t === 'door' ? 1.0 : 1.4, /^Nail up a plank/);
+    if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); if (w2) { await bot.note(`no plank on the ${b.t}: ${w2}`); } return used; }
+    await bot.idle(30000);
+    used++;
+  }
+  return used;
+}
+
+/** Plank every window and outer door of the house twice (two planks hide the light), as far as the planks go. */
+export async function secureHouse(bot, S, { want = 2 } = {}) {
+  const list = await S.ev(LOOK.barriers);
+  let used = 0;
+  // Doors first, then the windows of the long front and back, then the sides.
+  list.sort((a, b) => (a.t === 'door' ? 0 : 1) - (b.t === 'door' ? 0 : 1) || a.cy - b.cy || a.cx - b.cx);
+  for (const b of list) {
+    if (b.broken || b.metal || b.tarp) continue;
+    const need = want - b.pieces;
+    if (need <= 0) continue;
+    const have = (await bot.status()).planks;
+    if (have <= 0) { await bot.note('out of planks with ' + list.filter((q) => (q.pieces ?? 0) < want).length + ' barriers short'); break; }
+    used += await nail(bot, S, b, Math.min(need, have));
+  }
+  const s = await bot.status();
+  await bot.note(`nailed up ${used} planks; ${s.planksUp} planks are up, ${s.planks} left in the pack`);
+  return used;
+}
+
+/** Take furniture apart for planks until the pack has at least `want`, working through a list of furniture ids. */
+export async function dismantleFor(bot, S, want, ids) {
+  for (const id of ids) {
+    if ((await bot.status()).planks >= want) break;
+    const f = await S.ev((id) => { const s = window.__longdry.game.sim, f = s.world.furniture[id]; if (!f || f.removed) return null; const c = s.containers.get('f:' + id); return { x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2, full: !!(c && c.items.length), unsearched: !!(c && !c.searched) }; }, id);
+    if (!f || f.full || f.unsearched) continue;
+    const spots = [[f.x, f.y + 1.1], [f.x, f.y - 1.1], [f.x + 1.1, f.y], [f.x - 1.1, f.y], [f.x + 0.7, f.y + 0.7], [f.x - 0.7, f.y - 0.7]];
+    let there = false;
+    for (const [x, y] of spots) { if (!(await S.ev(LOOK.free, [x, y]))) continue; if (await bot.go(x, y, { timeout: 9000 })) { there = true; break; } }
+    if (!there) continue;
+    const t = await bot.rightClick(f.x, f.y, 0.5, /^Take apart/);
+    if (!t) continue;
+    await bot.idle(60000);
+    // Pick up what fell: right-click each thing on the floor nearby.
+    for (let n = 0; n < 8; n++) {
+      const item = await S.ev(() => { const s = window.__longdry.game.sim, p = s.player; return s.items.filter((i) => Math.hypot(i.x - p.x, i.y - p.y) < 2.2 && /^(plank|nails|rag)$/.test(i.id)).map((i) => ({ x: i.x, y: i.y })).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null; });
+      if (!item) break;
+      const got = await bot.rightClick(item.x, item.y, 0.05, /^Take\b/);
+      if (!got) break;
+      await bot.idle(20000);
+    }
+  }
+  const s = await bot.status();
+  await bot.note(`${s.planks} planks, ${s.nails} nails in the pack after taking furniture apart`);
+}
+
+/** Lie down on the double bed and sleep until the game wakes you, skipping the hours. */
+export async function sleepThrough(bot, S, { maxHours = 10 } = {}) {
+  const bed = await S.ev(() => { const s = window.__longdry.game.sim; const b = [...s.beds.values()].find((q) => q.where === 'bed' && /Double/i.test(q.name)) || [...s.beds.values()][0]; return { id: b.id, x: (b.box[0] + b.box[2]) / 2, y: (b.box[1] + b.box[3]) / 2, box: b.box }; });
+  await bot.go(bed.box[0] - 0.7, bed.y);
+  const t = await bot.rightClick(bed.x, bed.y, 0.4, /^Sleep/);
+  if (!t) { await bot.note('could not lie down'); return false; }
+  await S.sleep(500);
+  const s0 = await bot.status();
+  if (!s0.asleep) { await bot.note('the bed refused'); return false; }
+  await bot.note('lay down (tiredness ' + s0.needs.tiredness.toFixed(0) + ')');
+  let slept = 0;
+  while (slept < maxHours * 60) {
+    const r = await bot.skip(30, 'sleep');
+    slept += r.minutes;
+    const s = await bot.status();
+    if (!s.asleep || s.dead) break;
+    if (r.stopped) { await bot.note('something stopped the sleep: ' + r.stopped); break; }
+  }
+  const s1 = await bot.status();
+  await bot.note(`up after ${(slept / 60).toFixed(1)} h (tiredness ${s1.needs.tiredness.toFixed(0)}, condition ${s1.condition.toFixed(0)})`);
+  return true;
+}
+
+/** Wait indoors until a clock hour (or something goes wrong), by running the real simulation fast. Gives up early if barricades are being hit. */
+export async function waitUntil(bot, S, hour, day) {
+  for (;;) {
+    const s = await bot.status();
+    if (s.dead) return s;
+    const target = (day - 1) * 1440 + hour * 60;
+    if (s.minutes >= target) return s;
+    const r = await bot.skip(Math.min(45, target - s.minutes), 'idle');
+    const th = await S.ev(LOOK.threats, 9);
+    if (th.length || r.stopped) { await bot.note(`stopped waiting: ${r.stopped || 'a zombie within 9 m'}`); return await bot.status(); }
+  }
+}
+
+const HOUSE_ORDER = ['bedroom2', 'bedroom1', 'kitchen', 'hall', 'bathroom', 'laundry', 'lounge'];
+const PLANK_FURNITURE = [9, 10, 11, 12, 13, 16, 21, 19, 15, 31, 29, 33, 37, 38, 18, 17, 24, 25, 28];
+
+/** One day of the week (07:00 to 07:00). Returns the status at the end. */
+export async function dayPlan(bot, S, day, lastDay) {
+  await bot.setSpeed(2);
+  let s = await bot.status();
+  await bot.note(`--- day ${day}: condition ${s.condition.toFixed(0)}, blood ${s.blood.toFixed(0)}, thirst ${s.needs.thirst.toFixed(0)}, hunger ${s.needs.hunger.toFixed(0)}, tiredness ${s.needs.tiredness.toFixed(0)}; ${s.foodItems} food items, tank ${s.tank.toFixed(0)} L, ${s.planksUp} planks up`);
+  if (day === 1) {
+    await openHallDoors(bot, S);
+    await lootBuilding(bot, S, 'house', HOUSE_ORDER);
+    await dressAndArm(bot, S);
+    await feed(bot, S, { force: true });
+    // The shed behind the house: out of the back door and across the yard.
+    await bot.go(62.6, 245.6); await bot.openDoor(62.5, 244, 1);
+    await bot.go(62.5, 242.8); await bot.go(75.5, 240.6);
+    await bot.openDoor(75.5, 239, 1);
+    await bot.go(75.5, 238.2);
+    await lootBuilding(bot, S, 'shed', ['shed']);
+    await dressAndArm(bot, S);
+    await bot.go(62.5, 243.2); await bot.go(62.6, 245.2);
+    await S.shot('1_loot');
+    await dismantleFor(bot, S, 14, PLANK_FURNITURE);
+    await secureHouse(bot, S, { want: 2 });
+    for (let k = 0; k < 3 && (await bot.status()).planksUp < 20; k++) {
+      await dismantleFor(bot, S, 14, PLANK_FURNITURE);
+      await secureHouse(bot, S, { want: 2 });
+    }
+    await S.shot('1_secured');
+  } else {
+    await feed(bot, S);
+    const bars = await S.ev(LOOK.barriers);
+    const weak = bars.filter((b) => !b.metal && !b.tarp && (b.pieces < 2 || b.broken));
+    if (weak.length) { await bot.note(`${weak.length} barriers need mending`); await dismantleFor(bot, S, 6, PLANK_FURNITURE); await secureHouse(bot, S, { want: 2 }); }
+  }
+  // Waiting indoors until evening, feeding as needed.
+  for (let guard = 0; guard < 6; guard++) {
+    s = await waitUntil(bot, S, 19.5, day);
+    if (s.dead) return s;
+    if (await fight(bot, S)) { s = await bot.status(); if (s.dead) return s; }
+    await feed(bot, S);
+    s = await bot.status();
+    if (s.minutes >= (day - 1) * 1440 + 19.5 * 60) break;
+  }
+  await feed(bot, S, { force: true });
+  await S.shot(`${day}_evening`);
+  const bars2 = await S.ev(LOOK.barriers);
+  const weak2 = bars2.filter((b) => !b.metal && !b.tarp && (b.pieces < 2 || b.broken));
+  if (weak2.length && (await bot.status()).planks > 0) { await bot.note(`${weak2.length} barriers to mend before dark`); await secureHouse(bot, S, { want: 2 }); }
+  await sleepThrough(bot, S);
+  s = await bot.status();
+  if (!s.dead && (await S.ev(LOOK.threats, 9)).length) { await fight(bot, S); s = await bot.status(); }
+  // On to the morning of the next day.
+  if (!s.dead && s.minutes < day * 1440 + 6.5 * 60) s = await waitUntil(bot, S, 6.5, day + 1);
+  return await bot.status();
+}

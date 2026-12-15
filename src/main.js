@@ -49,10 +49,8 @@ const fail = (err) => {
 };
 installErrorPanel(() => versionText, (err) => { state.errors.push(String((err && err.stack) || err)); if (state.game) state.game.loop.stop(); });
 
-const LATER = {
-  crafting: 'Crafting arrives in Milestone 6.',
-  skills: 'Skills arrive in Milestone 6.',
-};
+/** Keys for things that arrive in a later milestone (none left: skills and crafting are in). */
+const LATER = {};
 
 async function main() {
   const data = await loadGameData(fetchJson);
@@ -92,6 +90,7 @@ async function main() {
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   debug.saves = saves;
+  state.debug = debug;
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
   const mapScreen = new MapScreen(windows, data.files, () => state.game, () => debug.visible && debug.clickTeleport);
   state.mapScreen = mapScreen;
