@@ -453,3 +453,18 @@ which a graphics card does far faster.
     `dismantle.json`; loose furniture loses to any item or door when you click on it.
   - A sprung tripwire drops its two cans and its wire; one you set and did not spring is saved and loads as it was.
 
+- Milestone 6, Phase E (done): building.
+  - `data/buildables.json` (seven structures: fence, wall, door and frame, crate, bed, rain collector, campfire), `src/systems/building.js`
+    (rules, timing, materials, take-down), `src/systems/sealcheck.js` (the "does this close a room" test), `src/world/structs.js`
+    (built walls, fences and doors are real edges and doors in the world), `src/ui/placing.js` + `src/render/ghostdraw.js` (the ghost:
+    green where it can go, red with the reason where it cannot; R turns it, Esc stops, click builds, you walk over first).
+  - Saved as a list of changes (`sim.built`); the layout fingerprint of the map is worked out once when the world is built, so a built
+    thing never makes a save look like it belongs to another map (a test checks). Saving and loading gives the same next 1,000 steps.
+  - Decision: a built wall, fence or door has hit points (wall 200, fence 80, door 150, raised by Carpentry); zombies bash it like a
+    barricade and it is removed when it breaks. Their paths treat it as expensive (`structureCost`), so they try the open way round first.
+  - Decision: you cannot build on yourself, a body, a zombie, a door's tile, furniture or water and road ground, and a wall that would
+    close off a space bigger than 3,500 tiles is refused (`buildSeal`), so a whole farm cannot be fenced in by accident.
+  - Decision: taking something down gives back half the materials (rounded down), and a crate must be empty first.
+  - A rebuild of the collision index after each build costs about 2 ms in the town (measured), so nothing hitches.
+  - The Build tab fits at 1024x600 (bottom 547 of 600). Built things look the same after a save and load (checked in two pictures).
+  - The rain collector and the campfire are placed here with their water and fire records; what they do (filling in rain, boiling) is Phase F.

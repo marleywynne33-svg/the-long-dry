@@ -245,7 +245,19 @@
       "craftSkill": "You need more Carpentry.",
       "craftTool": "You do not have the tool.",
       "craftMaterials": "You are short of materials.",
-      "barNothingNear": "Stand beside a window or door first."
+      "barNothingNear": "Stand beside a window or door first.",
+      "buildSpot": "That is not a place to build.",
+      "buildOff": "Not at the edge of the map.",
+      "buildTaken": "There is something on that edge already.",
+      "buildGround": "You cannot build on that ground.",
+      "buildDoor": "That would be in a door's way.",
+      "buildYou": "You are standing in the way.",
+      "buildBody": "Something is standing there.",
+      "buildFurniture": "Something is in the way.",
+      "buildOutdoors": "That goes outdoors.",
+      "buildSeal": "That would shut you in with no way out. Leave a door.",
+      "buildLight": "You need a lighter or matches.",
+      "buildWalking": "You walk over to it."
     },
     "you": "You",
     "floor": "Floor",
@@ -319,6 +331,8 @@
       "barricade": "Hammering",
       "craft": "Making it",
       "setTrap": "Setting the wire",
+      "build": "Building",
+      "takeDown": "Taking it down",
       "unbar": "Taking it off",
       "force": "Forcing the door"
     },
@@ -377,7 +391,8 @@
       "barOff": "Take a piece off",
       "dismantle": "Take apart",
       "setTrap": "Set it here (2 s)",
-      "takeUp": "Take it up"
+      "takeUp": "Take it up",
+      "takeDown": "Take down"
     },
     "log": {
       "more": "{n} more",

@@ -21,6 +21,7 @@ import { barricadeSeconds, putUp, takeOff, workNoise, isBarricaded } from './bar
 import { dismantleSeconds, dismantleNoise, dismantle, furnitureById } from './dismantle.js';
 import { craftSeconds, craftNoise, craft, recipeById } from './crafting.js';
 import { setTrap } from './traps.js';
+import { build, buildSeconds, buildNoise, structureDef, takeDown, builtRecord } from './building.js';
 
 /**
  * How long an action takes, in seconds.
@@ -66,6 +67,8 @@ export function actionSeconds(sim, a) {
     case 'dismantle': { const f = furnitureById(sim, a.fid); return f ? dismantleSeconds(sim, f) : 1; }
     case 'craft': { const r = recipeById(sim, a.id); return r ? craftSeconds(sim, r) : 1; }
     case 'setTrap': return sim.data.files.crafting.trap.setSeconds;
+    case 'build': { const d = structureDef(sim, a.sid); return d ? buildSeconds(sim, d) : 1; }
+    case 'takeDown': return barricadeSeconds(sim, 'remove');
     default: return 1;
   }
 }
@@ -103,6 +106,8 @@ function start(sim) {
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
   if (a.kind === 'craft') craftNoise(sim, a.id);
+  if (a.kind === 'build') buildNoise(sim, a.sid, a.spot);
+  if (a.kind === 'takeDown') emitNoise(sim, p.x, p.y, sim.data.files.barricades.remove.noise, 'hammer');
   if (a.kind === 'dismantle') { const f = furnitureById(sim, a.fid); if (f) dismantleNoise(sim, f); }
   if (a.kind === 'barricade' || a.kind === 'unbar') { const b = barrierOf(sim, a); if (b) workNoise(sim, a.kind === 'unbar' ? 'remove' : a.what, b); }
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
@@ -198,6 +203,8 @@ function finish(sim, a) {
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'read': { const r = finishReading(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'barricade': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = putUp(sim, a.what, b); if (!r.ok) refuse(sim, r.why); return; }
+    case 'build': { const r = build(sim, a.sid, a.spot); if (!r.ok) refuse(sim, r.why); return; }
+    case 'takeDown': { const rec = builtRecord(sim, a.what, a.ref); const r = takeDown(sim, rec); if (!r.ok) refuse(sim, r.why); return; }
     case 'setTrap': { const r = setTrap(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'craft': { const r = craft(sim, a.id); if (!r.ok) refuse(sim, r.why); return; }
     case 'dismantle': { const r = dismantle(sim, a.fid); if (!r.ok) refuse(sim, r.why); return; }

@@ -3,6 +3,7 @@
  *   1 take a table apart and use what it gave to barricade a window;
  *   2 two zombies break through a barricaded window;
  *   3 read a book, stop, save, reload, finish (and the skills window);
+ *   4 build a fence, a door and a crate with the ghost and real clicks, and store things in the crate;
  * Each saves shots/play6_<n>_<name>.png and prints pass or FAIL with the evidence.
  * Usage: node tools/playthrough6.mjs [numbers...]     (exit code 1 if any fail)
  */
@@ -124,6 +125,79 @@ if (want(2)) {
   await S.shot('2_broken_through');
   S.record(2, 'barricade a window, then two zombies break through it', menuLabels.some((l) => /Nail up a plank \(4 s\)/.test(l)) && seen.join() === '1,2,3,4' && hammered === 4 && blocked && broke && fell === 4 && took > 19 && took < 24,
     `menu offered "Nail up a plank (4 s)": ${menuLabels.some((l) => /Nail up a plank/.test(l))}; planks after each go: ${seen.join(', ')}; hammering heard ${hammered} times; nothing can be seen through 4 planks: ${blocked}; two zombies took ${took.toFixed(1)} s of game time (expected about 21); planks fell ${fell} times; window broken: ${broke}`);
+}
+
+// 4. Build a fence, a door and a crate (ghost, R, click), then put things in the crate.
+if (want(4)) {
+  await S.open(browser, 'scenario=yard&zombies=0&seed=play6-build');
+  await sim(async () => {
+    const { makeItem } = await import('/src/entities/items.js'); const g = window.__longdry.game, s = g.sim, p = s.player;
+    p.inv.push(makeItem(s, 'hammer'));
+    for (let i = 0; i < 20; i++) p.inv.push(makeItem(s, 'plank'));
+    for (let i = 0; i < 2; i++) p.inv.push(makeItem(s, 'nails', { qty: 100 }));
+    p.x = p.prevX = 77; p.y = p.prevY = 80.5; s.god = true; s.clock.minutes = 9 * 60;
+    const { setSkillLevel } = await import('/src/systems/skills.js'); setSkillLevel(s, 'carpentry', 2);
+    const c = g.renderer.camera; c.zoom = c.targetZoom = 1.5;
+  });
+  await S.sleep(600);
+  const built = () => sim(() => window.__longdry.game.sim.built.map((r) => r.kind));
+  const place = async (label, tx, ty, rotations = 0) => {
+    await S.page.keyboard.press('KeyB'); await S.sleep(300);
+    await S.page.locator('.make-tab', { hasText: 'Build' }).click(); await S.sleep(200);
+    await S.page.locator('.make-row', { hasText: label }).first().click(); await S.sleep(150);
+    await S.page.locator('.make-go').click(); await S.sleep(300);
+    for (let i = 0; i < rotations; i++) { await S.page.keyboard.press('KeyR'); await S.sleep(100); }
+    const at = await S.screenOf(tx, ty, 0);
+    await S.page.mouse.move(at.x, at.y); await S.sleep(350);
+    const tip = await S.page.locator('.ghost-tip').textContent();
+    return { at, tip };
+  };
+  // A fence along an edge: ghost first (green), then click.
+  let r = await place('Fence', 78.5, 83.0);
+  await S.shot('4_ghost_fence');
+  const greenTip = r.tip;
+  await S.page.mouse.click(r.at.x, r.at.y);
+  await until(() => window.__longdry.game.sim.built.length >= 1 && window.__longdry.game.sim.player.queue.length === 0, 30000);
+  await S.sleep(400);
+  // A red ghost on top of the player: refused with the reason.
+  const pp = await S.screenOf(77, 80.5, 0);
+  await S.page.mouse.move(pp.x, pp.y); await S.sleep(300);
+  await S.page.keyboard.press('KeyR'); await S.sleep(100); await S.page.keyboard.press('KeyR'); await S.sleep(100); await S.page.keyboard.press('KeyR'); await S.sleep(100);
+  const redTip = await S.page.locator('.ghost-tip').textContent();
+  await S.page.keyboard.press('Escape'); await S.sleep(200);
+  const ghostGone = await sim(() => !window.__longdry.game.renderer.ghost);
+  // A door, then a crate.
+  r = await place('Door and frame', 76.5, 83.0);
+  await S.page.mouse.click(r.at.x, r.at.y);
+  await until(() => window.__longdry.game.sim.built.length >= 2 && window.__longdry.game.sim.player.queue.length === 0, 40000);
+  await S.page.keyboard.press('Escape'); await S.sleep(300);
+  r = await place('Wooden crate', 76.0, 86.0);
+  await S.page.mouse.click(r.at.x, r.at.y);
+  await until(() => window.__longdry.game.sim.built.length >= 3 && window.__longdry.game.sim.player.queue.length === 0, 40000);
+  await S.page.keyboard.press('Escape'); await S.sleep(500);
+  await S.shot('4_built');
+  const kinds = await built();
+  // Store things in the crate: open it, move two planks in.
+  const crate = await sim(() => { const f = window.__longdry.game.sim.world.furniture.find((q) => q.built === 'crate'); return { id: f.id, x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2 }; });
+  await sim((c) => { const p = window.__longdry.game.sim.player; p.x = p.prevX = c.x; p.y = p.prevY = c.y - 1.2; }, crate);
+  await S.sleep(400);
+  const cs = await S.screenOf(crate.x, crate.y, 0.3);
+  await S.page.mouse.click(cs.x, cs.y, { button: 'right' }); await S.sleep(250);
+  const crateMenu = await S.page.locator('.ctx-item').allTextContents();
+  await S.page.locator('.ctx-item', { hasText: /^Open/ }).first().click(); await S.sleep(500);
+  await S.sleep(300);
+  const rowsBefore = await S.page.locator('.window[data-id="inv-you"] .inv-row', { hasText: 'Plank' }).count();
+  await S.page.locator('.window[data-id="inv-you"] .inv-row', { hasText: 'Plank' }).first().click({ button: 'right' }); await S.sleep(250);
+  const itemMenu = await S.page.locator('.ctx-item').allTextContents();
+  await S.page.keyboard.press('Escape'); await S.sleep(150);
+  // Double-click moves a stack across to the open crate.
+  await S.page.locator('.window[data-id="inv-you"] .inv-row', { hasText: 'Plank' }).first().dblclick(); await S.sleep(300);
+  await until((id) => (window.__longdry.game.sim.containers.get('f:' + id) || { items: [] }).items.length > 0, 15000, crate.id);
+  await S.sleep(300);
+  await S.shot('4_crate_open');
+  const stored = await sim((id) => window.__longdry.game.sim.containers.get('f:' + id).items.map((i) => i.id + ' x' + i.qty), crate.id);
+  S.record(4, 'build a fence, a door and a crate with the ghost and real clicks, and store things in the crate', /click to build/.test(greenTip) && redTip.length > 0 && !/click to build/.test(redTip) && ghostGone && kinds.join() === 'fence,door,crate' && stored.length > 0,
+    `ghost said "${greenTip}" on a good spot and "${redTip}" on the player; Esc stopped placing: ${ghostGone}; built in order: ${kinds.join(', ')}; crate menu: ${crateMenu.join(' / ')}; stored: ${stored.join(', ')}`);
 }
 
 // 3. Read a book, stop, save, reload, finish.

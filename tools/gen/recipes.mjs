@@ -126,6 +126,26 @@ T.caravan_bunk = recipe('Caravan bunk', [1, 2], [box(0.08, 0.05, 0.0, 0.92, 1.95
 T.bench = recipe('Bench', [2, 1], [box(0.1, 0.3, 0.0, 0.2, 0.7, 0.42, '#5e4128'), box(1.8, 0.3, 0.0, 1.9, 0.7, 0.42, '#5e4128'), box(0.05, 0.25, 0.42, 1.95, 0.75, 0.5, '#8a6440')], { collide: [0.05, 0.25, 1.95, 0.75] });
 
 // Recipes already in the file are kept as they are (it can be edited by hand), except the ones listed here, which this file owns.
+// ---- Milestone 6: things you build ----
+T.built_crate = recipe('Wooden crate', [1, 1], [
+  box(0.08, 0.08, 0, 0.92, 0.92, 0.62, '#b58a58', [faceLine('front', [0.08, 0.2], [0.92, 0.2], '#8a6638', 1.2), faceLine('front', [0.08, 0.4], [0.92, 0.4], '#8a6638', 1.2), faceLine('right', [0.08, 0.2], [0.92, 0.2], '#8a6638', 1.2), faceLine('right', [0.08, 0.4], [0.92, 0.4], '#8a6638', 1.2)]),
+  box(0.06, 0.06, 0.62, 0.94, 0.94, 0.68, '#c49a66'),
+], { container: 'crate', collide: [0.08, 0.08, 0.92, 0.92] });
+T.built_bed = recipe('Bed', [1, 2], [
+  box(0.05, 0.05, 0.1, 0.95, 1.95, 0.32, '#9a7448'),
+  box(0.05, 0.05, 0, 0.12, 0.12, 0.1, '#7a5534'), box(0.88, 0.05, 0, 0.95, 0.12, 0.1, '#7a5534'), box(0.05, 1.88, 0, 0.12, 1.95, 0.1, '#7a5534'), box(0.88, 1.88, 0, 0.95, 1.95, 0.1, '#7a5534'),
+  box(0.1, 0.1, 0.32, 0.9, 1.9, 0.46, '#d7d0bd', [faceLine('front', [0.1, 0.1], [0.9, 0.1], '#b9b19a', 1)]),
+  box(0.15, 0.12, 0.46, 0.85, 0.5, 0.54, '#e8e4d6'),
+], { collide: [0.05, 0.05, 0.95, 1.95] });
+T.rain_collector = recipe('Rain collector', [2, 2], [
+  box(0.15, 0.15, 0, 0.25, 0.25, 0.9, '#7a5534'), box(1.75, 0.15, 0, 1.85, 0.25, 0.9, '#7a5534'), box(0.15, 1.75, 0, 0.25, 1.85, 0.9, '#7a5534'), box(1.75, 1.75, 0, 1.85, 1.85, 0.9, '#7a5534'),
+  cyl(1.0, 1.0, 0.5, 0, 0.8, '#6b7f8c', { rings: [0.3, 0.55] }),
+  box(0.1, 0.1, 0.9, 1.9, 1.9, 0.96, '#4f739d'),
+], { collide: [0.1, 0.1, 1.9, 1.9] });
+T.campfire = recipe('Campfire', [1, 1], [
+  cyl(0.5, 0.5, 0.42, 0, 0.12, '#6a645c'), cyl(0.5, 0.5, 0.28, 0.12, 0.16, '#2b2620'),
+  box(0.25, 0.42, 0.16, 0.75, 0.52, 0.28, '#6b4a2e'), box(0.42, 0.25, 0.16, 0.52, 0.75, 0.3, '#7a5534'),
+], { solid: false, collide: [0.2, 0.2, 0.8, 0.8] });
 const REPLACE = new Set(['car_red', 'car_blue', 'car_white', 'car_green', 'car_ute', 'chair_row']);
 const added = [];
 for (const [k, v] of Object.entries(T)) { if (!file.types[k] || REPLACE.has(k)) { file.types[k] = v; added.push(k); } }

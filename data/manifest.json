@@ -31,6 +31,7 @@
     "barricades": "data/barricades.json",
     "dismantle": "data/dismantle.json",
     "crafting": "data/crafting.json",
+    "buildables": "data/buildables.json",
     "version": "data/version.json"
   },
   "buildings": [

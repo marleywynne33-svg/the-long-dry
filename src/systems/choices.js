@@ -16,6 +16,7 @@ import { readBlocked } from './books.js';
 import { barricadeBlocked, removeBlocked, isBarricaded, plankCount, hasMetal, barricadeSeconds } from './barricade.js';
 import { dismantleBlocked, dismantleDef, dismantleSeconds, furnitureById } from './dismantle.js';
 import { setTrapBlocked } from './traps.js';
+import { builtRecord, takeDownBlocked } from './building.js';
 
 /**
  * @typedef {Object} Choice
@@ -175,6 +176,8 @@ export function bedChoices(sim, id) {
   const out = [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })];
   const f = b.furn !== undefined ? furnitureById(sim, b.furn) : null;
   if (f) out.push(...dismantleOptions(sim, f));
+  const brec = f ? builtRecord(sim, 'furniture', f.id) : null;
+  if (brec) out.push(takeDownOption(sim, brec, 'furniture', f.id));
   return { title: b.name, options: out };
 }
 
@@ -196,6 +199,8 @@ export function doorChoices(sim, door, reach) {
     out.push(opt(V.force, reach && bar, reach ? W.needCrowbar : W.outOfReach, [{ do: 'force', index: idx }]));
   } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken && !isBarricaded(door), door.broken ? W.broken : isBarricaded(door) ? W.barricaded : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
   if (!door.broken) out.push(...barricadeOptions(sim, door, 'door', idx));
+  const brec = door.built ? builtRecord(sim, 'door', idx) : null;
+  if (brec) out.push(takeDownOption(sim, brec, 'door', idx));
   out.push(opt(V.inspect, true, '', undefined, { say: (door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut) + barState(sim, door) }));
   return { title: door.name, options: out };
 }
@@ -255,6 +260,8 @@ export function furnitureChoices(sim, fid) {
   const f = furnitureById(sim, fid);
   if (!f || f.removed) return { title: '', options: [] };
   const out = dismantleOptions(sim, f);
+  const built = builtRecord(sim, 'furniture', f.id);
+  if (built) out.push(takeDownOption(sim, built, 'furniture', f.id));
   out.push(opt(texts(sim).verbs.inspect, true, '', undefined, { say: f.def.name + '.', primary: out.length === 0 }));
   return { title: f.def.name, options: out };
 }
@@ -270,4 +277,23 @@ export function trapChoices(sim, id) {
   if (!t) return { title: '', options: [] };
   const T = texts(sim), near = Math.hypot(t.x - sim.player.x, t.y - sim.player.y) <= 2;
   return { title: T.trap, options: [opt(T.verbs.takeUp, near, T.why.outOfReach, [{ do: 'takeUpTrap', id }], { primary: true }), opt(T.verbs.inspect, true, '', undefined, { say: T.trapSay })] };
+}
+
+/** Take down something somebody built, with half the materials back. */
+function takeDownOption(sim, rec, what, ref) {
+  const why = takeDownBlocked(sim, rec);
+  return opt(texts(sim).verbs.takeDown + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, texts(sim).why[why], [{ do: 'takeDown', what, ref }]);
+}
+
+/**
+ * Choices for a wall or fence somebody built.
+ * @param {any} sim
+ * @param {number} index
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function structChoices(sim, index) {
+  const s = sim.world.structs[index], rec = s && !s.broken ? builtRecord(sim, 'struct', index) : null;
+  if (!rec) return { title: '', options: [] };
+  const T = texts(sim);
+  return { title: s.type === 'wall' ? 'Wooden wall' : 'Wooden fence', options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say: (s.type === 'wall' ? 'A wooden wall. ' : 'A wooden fence. ') + Math.round(s.hp) + ' of ' + s.maxHp + ' hit points left.', primary: false })] };
 }

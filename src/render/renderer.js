@@ -6,8 +6,9 @@
 import { createCamera, updateCamera, viewRect, snapCamera } from './camera.js';
 import { SpriteBank } from './sprites.js';
 import { drawTraps } from './trapdraw.js';
+import { drawGhost } from './ghostdraw.js';
 import { FloorCache } from './floor.js';
-import { buildScene } from './scene.js';
+import { buildScene, addFurniture, rebuildEdges } from './scene.js';
 import { DepthSorter } from './depthsort.js';
 import { updateFades, playerPlace } from './fade.js';
 import { Lighting } from './lighting.js';
@@ -91,8 +92,26 @@ export class Renderer {
     const feel = this.files.combat.feel;
     sim.bus.on('hit', (e) => { addBloodMark(this.fx, e, feel.bloodMarks); addImpact(this.fx, e, this.time); });
     sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });
+    // Things built or taken down while you play are drawn at once: edges (walls, fences, doors) are made again for their patch of ground, furniture gets a drawable.
+    const onBuilt = (e) => this.builtChanged(e);
+    sim.bus.on('built', onBuilt); sim.bus.on('builtGone', onBuilt);
     const zoom = sim.scenario && sim.scenario.zoom;
     snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
+  }
+
+  /**
+   * Something was built or taken down: show it.
+   * @param {any} e {box, edge, furniture}
+   * @returns {void}
+   */
+  builtChanged(e) {
+    if (!e.box) { this.lastGone = true; return; }
+    if (e.edge) {
+      const r = [Math.floor(e.box[0]) - 1, Math.floor(e.box[1]) - 1, Math.ceil(e.box[2]) + 1, Math.ceil(e.box[3]) + 1];
+      this.drawables = rebuildEdges(this.drawables, this.sim.world, this.files, this.sprites, this.rc, r);
+    } else if (e.furniture !== undefined) {
+      addFurniture(this.sim.world.furniture[e.furniture], this.files, this.sprites, this.rc, this.cfg.fade, this.drawables, this.flats);
+    }
   }
 
   /** Snap the camera onto the player (after a teleport). */
@@ -214,6 +233,7 @@ export class Renderer {
 
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawProjectiles(ctx, sim, this.icons, cam.scale);
+    if (this.ghost) drawGhost(ctx, this.ghost);
     const lit = darkness > 0.01 ? torchBrightness(sim, this.time) : 0;
     const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing), strength: lit } : null;
     this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside);

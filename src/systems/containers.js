@@ -62,6 +62,26 @@ export function initContainers(sim) {
 }
 
 /**
+ * A container for a piece of furniture someone built (a crate): created already searched and empty, so it never rolls loot.
+ * @param {any} sim
+ * @param {any} f furniture record
+ * @returns {any}
+ */
+export function addBuiltContainer(sim, f) {
+  const w = sim.world, L = sim.data.files.loot, tx = Math.floor((f.collide[0] + f.collide[2]) / 2), ty = Math.floor((f.collide[1] + f.collide[3]) / 2);
+  const ri = tx >= 0 && ty >= 0 && tx < w.width && ty < w.height ? w.levels[0].room[ty * w.width + tx] : -1, room = ri >= 0 ? w.rooms[ri] : null;
+  const c = {
+    id: 'f:' + f.id, kind: f.def.container, name: f.def.name, box: f.collide.slice(), furnType: f.type, ref: f,
+    x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2, capacity: L.kinds[f.def.container].capacity,
+    buildingId: room && room.building >= 0 ? w.buildings[room.building].id : null, roomId: room ? room.id : null, roomLocal: room ? room.id.split(':').pop() : null,
+    roomType: room ? (room.outdoor ? 'outdoors' : room.type) : 'outdoors', roomName: room ? room.name : null,
+    items: [], rolled: true, searched: true, cold: false, built: true,
+  };
+  sim.containers.set(c.id, c);
+  return c;
+}
+
+/**
  * The container for an id, creating a body's or a floor tile's on demand. Null if there is none
  * (for example a body id for a zombie that is not dead).
  * @param {any} sim

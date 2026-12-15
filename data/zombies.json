@@ -21,7 +21,7 @@
   "alertCryCooldown": 30,
   "groanSeconds": [6, 18],
   "hit": { "staggerSeconds": 0.5, "knockdownSeconds": [2.5, 4], "getUpSeconds": 0.9, "flashSeconds": 0.12 },
-  "path": { "searchesPerStep": 4, "maxNodes": 6000, "chaseRepathSeconds": 0.5, "retrySeconds": 1, "stuckSeconds": 2, "stuckDistance": 0.25, "giveUpAfter": 1, "straightMax": 12, "closedDoorCost": 10, "windowCost": 14, "brokenWindowCost": 3, "barricadePerHp": 0.04 },
+  "path": { "searchesPerStep": 4, "maxNodes": 6000, "chaseRepathSeconds": 0.5, "retrySeconds": 1, "stuckSeconds": 2, "stuckDistance": 0.25, "giveUpAfter": 1, "straightMax": 12, "closedDoorCost": 10, "windowCost": 14, "brokenWindowCost": 3, "barricadePerHp": 0.04, "structureCost": 12 },
   "separation": { "push": 0.8, "playerShare": 0.15 },
   "bash": { "damage": 10, "everySeconds": 1.2, "climbSeconds": 2 },
   "feed": { "radius": 6, "reach": 0.9 },

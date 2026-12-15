@@ -8,8 +8,9 @@ import { InventoryWindows } from './invwindow.js';
 import { HealthWindow } from './healthwin.js';
 import { SkillsWindow, BookWindow } from './skillswin.js';
 import { MakeWindow } from './makewin.js';
+import { Placing } from './placing.js';
 import { pickAt } from './picker.js';
-import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices, furnitureChoices, trapChoices } from '../systems/choices.js';
+import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices, furnitureChoices, trapChoices, structChoices } from '../systems/choices.js';
 import { getContainer, inReach } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
@@ -32,9 +33,8 @@ export class ItemUI {
     this.health = new HealthWindow(windows, files, getGame);
     this.skills = new SkillsWindow(windows, files, getGame);
     this.book = new BookWindow(windows, files, getGame);
-    /** Set by main.js: start placing a structure from the Build tab. */
-    this.onBuild = (entry) => { void entry; };
-    this.make = new MakeWindow(windows, files, getGame, (e) => this.onBuild(e));
+    this.placing = new Placing(getGame, root, files);
+    this.make = new MakeWindow(windows, files, getGame, (e) => { this.make.close(); this.placing.start(e.id); });
     this.unsubs = [];
     this.hoverFrame = 0;
   }
@@ -95,6 +95,7 @@ export class ItemUI {
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
     else if (t.kind === 'furniture') ch = furnitureChoices(sim, t.id);
     else if (t.kind === 'trap') ch = trapChoices(sim, t.id);
+    else if (t.kind === 'struct') ch = structChoices(sim, t.index);
     else if (t.kind === 'water') ch = waterChoices(sim, t.id);
     else if (t.kind === 'bed') ch = bedChoices(sim, t.id);
     else if (t.kind === 'floor') {
@@ -110,6 +111,7 @@ export class ItemUI {
    */
   escape() {
     const game = this.getGame();
+    if (this.placing.active) { this.placing.cancel(); return true; }
     // While paused nothing can be stopped (nothing is happening): Esc goes on to windows and the menu.
     if (game && !game.paused && game.sim.player.queue && game.sim.player.queue.length) { game.command({ do: 'cancel' }); return true; }
     return this.menu.close();
@@ -134,12 +136,13 @@ export class ItemUI {
     this.skills.update();
     this.book.update();
     this.make.update();
+    this.placing.update();
     if (++this.hoverFrame % 4 !== 0) return;
     if (!mouse) { game.useTarget = null; return; }
     const t = pickAt(game, mouse.x, mouse.y);
-    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' && t.kind !== 'furniture' && t.kind !== 'trap' ? t : null;
+    game.useTarget = t && t.kind !== 'floor' && t.kind !== 'window' && t.kind !== 'bed' && t.kind !== 'furniture' && t.kind !== 'trap' && t.kind !== 'struct' ? t : null;
   }
 
   /** Close everything (menus, death screen, new game). */
-  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); this.skills.close(); this.book.close(); this.make.close(); }
+  closeAll() { this.menu.close(); this.inv.close(); this.health.close(); this.skills.close(); this.book.close(); this.make.close(); this.placing.cancel(); }
 }

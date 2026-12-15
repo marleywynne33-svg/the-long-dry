@@ -5,6 +5,7 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW, roomAt } from './world.js';
 import { setDoorOpen } from './doors.js';
+import { removeStructEdge } from './structs.js';
 import { absorbBlow, clearOnBreak } from './bars.js';
 
 function outdoors(w, x, y, z) {
@@ -32,10 +33,14 @@ export function initBarriers(w, cfg) {
     d.splinters = 0;
   }
   w.windows = [];
+  // Walls and fences people build (Milestone 6) have hit points of their own: structN / structW say which one is on an edge.
+  w.structs = [];
   for (const key of Object.keys(w.levels)) {
     const L = w.levels[key], z = Number(key);
     L.winN = new Int32Array(L.featN.length);
     L.winW = new Int32Array(L.featW.length);
+    L.structN = new Int32Array(L.featN.length);
+    L.structW = new Int32Array(L.featW.length);
     for (let y = 0; y <= w.height; y++) {
       for (let x = 0; x < w.width; x++) {
         const i = edgeIndexN(w, x, y);
@@ -94,6 +99,7 @@ export function damageBarrier(w, b, damage, shakeSeconds) {
   if (b.hp > 0) return false;
   b.broken = true;
   clearOnBreak(b);
+  if (b.struct) { removeStructEdge(w, b); return true; }
   if (b.kind) {
     // A door or gate: off its hinges and open for good. The leaf no longer collides.
     setDoorOpen(w, b, true, b.swing || 1);

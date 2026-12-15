@@ -17,9 +17,10 @@ import { getContainer } from '../systems/containers.js';
 import { setDoorOpen } from '../world/doors.js';
 import { newSkills } from '../systems/skills.js';
 import { takeAway } from '../systems/dismantle.js';
+import { snapshotBuilt, restoreBuilt } from '../systems/building.js';
 
 /** The top-level state of sim that a save holds. */
-export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap'];
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap', 'built'];
 
 /** Saved keys that only exist once the game has first used them (a load must not invent them). */
 export const LAZY_KEYS = ['nextTrap', 'nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
@@ -89,7 +90,7 @@ export function snapshotSim(sim) {
     stats: encode({ ...sim.stats }, 'stats'),
     flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
     death: sim.death ? encode(sim.death, 'death') : null,
-    skills: encode(sim.skills, 'skills'), removed: [...sim.removed], traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
+    skills: encode(sim.skills, 'skills'), removed: [...sim.removed], built: snapshotBuilt(sim), traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar || null, spl: d.splinters || 0 })),
@@ -105,6 +106,8 @@ export function snapshotSim(sim) {
  */
 export function restoreSim(sim, st) {
   const w = sim.world;
+  // What people built goes back first, in the order it was made: it adds doors, furniture and containers that the rest of the save refers to by number.
+  restoreBuilt(sim, st.built);
   if (st.doors.length !== w.doors.length || st.windows.length !== w.windows.length) throw new Error('This save does not fit the map (' + st.doors.length + ' doors, the map has ' + w.doors.length + ').');
   setState(sim.rng, st.rng);
   refill(sim.clock, decode(st.clock));

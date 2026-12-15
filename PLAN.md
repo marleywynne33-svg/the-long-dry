@@ -257,7 +257,7 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Craft tab with six recipes and the new weapons
 
 ### E. Building
-- [ ] Build tab with ghost placement; seven structures; built edges block movement, sight and paths; saved as changes
+- [x] Build tab with ghost placement; seven structures; built edges block movement, sight and paths; saved as changes
 
 ### F. Power and water fail
 - [ ] Seeded failure days, radio warnings, tanks with volume, storms, rain collectors, campfire boiling, generator and fuel, hand pump

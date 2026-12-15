@@ -72,7 +72,7 @@ export function findReachableDoor(w, px, py, facing, reach, z = 0) {
   const x0 = Math.floor(px - reach) - 1, x1 = Math.floor(px + reach) + 1;
   const y0 = Math.floor(py - reach) - 1, y1 = Math.floor(py + reach) + 1;
   for (const d of w.doors) {
-    if (d.z !== z || d.x < x0 || d.x > x1 || d.y < y0 || d.y > y1) continue;
+    if (d.removed || d.z !== z || d.x < x0 || d.x > x1 || d.y < y0 || d.y > y1) continue;
     const c = doorCentre(d);
     const dist = Math.hypot(c.x - px, c.y - py);
     if (dist > reach) continue;

@@ -317,6 +317,27 @@
       "thickness": 0.08,
       "blocksMove": true,
       "blocksSight": false
+    },
+    {
+      "id": "built_wall",
+      "name": "Wooden wall",
+      "kind": "wall",
+      "height": 2.4,
+      "thickness": 0.12,
+      "blocksMove": true,
+      "blocksSight": true,
+      "ext": "planks",
+      "int": "planks"
+    },
+    {
+      "id": "built_fence",
+      "name": "Wooden fence",
+      "kind": "fence",
+      "style": "rail",
+      "height": 1.2,
+      "thickness": 0.1,
+      "blocksMove": true,
+      "blocksSight": false
     }
   ],
   "features": [
@@ -473,6 +494,12 @@
       "line": "#d1bf95",
       "board": 0,
       "seam": "#6a5f42"
+    },
+    "planks": {
+      "color": "#b58a58",
+      "line": "#9c7646",
+      "board": 0.2,
+      "seam": "#5a4630"
     }
   },
   "fenceStyles": {

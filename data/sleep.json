@@ -14,7 +14,8 @@
   "wakeNoise": 5,
   "beds": [
     "bed_double",
-    "bed_single"
+    "bed_single",
+    "built_bed"
   ],
   "couches": [
     "couch_3"

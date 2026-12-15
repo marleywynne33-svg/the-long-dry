@@ -69,6 +69,7 @@ export function edgeCost(w, side, ex, ey, o, pc) {
   if (!o.bash) return Infinity;
   // Pieces fixed over it make it worth going round.
   const extra = b.bar ? barHp(b) * (pc.barricadePerHp || 0) : 0;
+  if (b.struct) return (pc.structureCost || 12) + b.hp * (pc.barricadePerHp || 0);
   if (b.kind) return pc.closedDoorCost + extra;
   return (b.broken ? pc.brokenWindowCost : pc.windowCost) + extra;
 }
@@ -89,6 +90,9 @@ export function edgeBarrier(w, side, ex, ey) {
   const i = isN ? edgeIndexN(w, ex, ey) : edgeIndexW(w, ex, ey);
   const type = isN ? L.edgeN[i] : L.edgeW[i];
   if (!type || !w.wallTypes[type].blocksMove) return null;
+  // A wall or fence somebody built: a barrier with hit points (zombies break it; nothing walks through).
+  const sk = L.structN ? (isN ? L.structN[i] : L.structW[i]) : 0;
+  if (sk) return w.structs[sk - 1];
   const feat = isN ? L.featN[i] : L.featW[i];
   if (feat === FEATURE.opening) return null;
   if (feat === FEATURE.door || feat === FEATURE.gate) {

@@ -310,6 +310,11 @@ async function main() {
     // click that only closes a menu does not swing either.
     if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (action === 'attack' && items.takeSwallow()) return true;
+    // Placing a structure: the click starts the work, R turns the ghost.
+    if (items.placing.active) {
+      if (action === 'attack') { items.placing.confirm(); return true; }
+      if (action === 'rotate') { items.placing.rotate(); return true; }
+    }
     if (action === 'inventory') { items.inv.toggle(); return true; }
     if (action === 'health') { items.health.toggle(); return true; }
     if (action === 'skills') { items.skills.toggle(); return true; }

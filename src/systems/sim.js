@@ -47,6 +47,8 @@ import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
 import { stepSkills, skillBonus, newSkills } from './skills.js';
 import { stepTraps } from './traps.js';
+import { worldSignature } from '../save/signature.js';
+import { followWalkTo } from './walkto.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -92,6 +94,8 @@ export function createSim(data, opts = {}) {
   initBarriers(world, data.files.walls.barriers);
   world.barrierCfg = data.files.walls.barriers;
   world.barricadeCfg = data.files.barricades;
+  // The fixed layout's fingerprint is taken now, before anything is built: what people build later must not change it.
+  world.layoutSignature = worldSignature(world);
   world.sightBlockers = buildSightBlockers(world);
   world.cover = world.props.filter((p) => p.def.cover).map((p) => ({ x: p.x, y: p.y, r: p.collide ? p.collide.circle || 0.3 : 0.3 }));
   world.nav = buildNavGrid(world);
@@ -100,7 +104,7 @@ export function createSim(data, opts = {}) {
   const sim = {
     data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
-    god: false, death: null, hitPause: 0, skills: newSkills(), removed: [], traps: [],
+    god: false, death: null, hitPause: 0, skills: newSkills(), removed: [], traps: [], built: [],
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
     opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
   };
@@ -194,6 +198,7 @@ export function stepSim(sim, input, dt) {
       if (cause) cancelActions(sim, cause);
     }
   } else if (p.queue.length) cancelActions(sim, 'dead');
+  if (p.walkTo) input = followWalkTo(sim, input, dt);
   // What you carry slows you, tires you and can stop you running (MILESTONE3.md load stages).
   p.load = loadInfo(sim);
   p.mods = bodyModifiers(sim);

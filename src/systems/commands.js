@@ -27,6 +27,7 @@ import { barrierOf } from './actions.js';
 import { dismantleBlocked, furnitureById } from './dismantle.js';
 import { craftBlocked } from './crafting.js';
 import { setTrapBlocked, takeUpTrap } from './traps.js';
+import { buildBlocked, structureDef, builtRecord, takeDownBlocked } from './building.js';
 
 /** Say something in the log. */
 function say(sim, text, tone = 'info') { sim.bus.emit('message', { text, tone }); }
@@ -138,6 +139,19 @@ export function applyCommands(sim, cmds) {
         break;
       }
       case 'takeUpTrap': { const r = takeUpTrap(sim, c.id); if (!r.ok) say(sim, why(sim, r.why), 'warn'); break; }
+      case 'build': {
+        const spot = { x: c.x, y: c.y, side: c.side, face: c.face }, w9 = buildBlocked(sim, c.sid, spot);
+        if (w9) { say(sim, why(sim, w9), 'warn'); break; }
+        const R = sim.data.files.buildables.reach;
+        if (Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y) <= R) { p.walkTo = null; queueAction(sim, { kind: 'build', sid: c.sid, spot }); }
+        else p.walkTo = { x: c.x + 0.5, y: c.y + 0.5, sid: c.sid, spot, t: 0 };
+        break;
+      }
+      case 'takeDown': {
+        const rec = builtRecord(sim, c.what, c.ref), w10 = takeDownBlocked(sim, rec);
+        if (w10) say(sim, why(sim, w10), 'warn'); else queueAction(sim, { kind: 'takeDown', what: c.what, ref: c.ref });
+        break;
+      }
       case 'openBook': sim.bus.emit('openBook', { uid: c.uid }); break;
       case 'stopRead': { const q0 = p.queue && p.queue[0]; if (q0 && q0.kind === 'read') cancelActions(sim, 'esc'); break; }
       case 'read': {

@@ -113,13 +113,18 @@ export function pickAt(game, mx, my) {
     if (sim.containers.has('f:' + f.id) || (sim.beds && sim.beds.has('b:' + f.id))) continue;
     hit({ kind: 'furniture', id: f.id, x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2 }, rayBoxFront(u, v, f.collide, 0, Math.min(2.2, f.height || 1)) - 3);
   }
+  for (const s of w.structs || []) {
+    if (s.broken || !near(s.x, s.y)) continue;
+    const b = s.side === 'N' ? [s.x, s.y - 0.06, s.x + 1, s.y + 0.06] : [s.x - 0.06, s.y, s.x + 0.06, s.y + 1];
+    hit({ kind: 'struct', index: s.index, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, rayBoxFront(u, v, b, 0, s.type === 'wall' ? 2.4 : 1.2) - 0.3);
+  }
   for (const t of sim.traps || []) {
     if (!near(t.x, t.y) || !visible(t.x, t.y)) continue;
     const s = worldToScreen(cam, t.x, t.y, 0.05);
     if (Math.hypot(s.sx - mx, s.sy - my) < Math.max(14, (24 * cam.scale) / cam.dpr)) hit({ kind: 'trap', id: t.id, x: t.x, y: t.y }, t.x + t.y + 0.5);
   }
   w.doors.forEach((d, i) => {
-    if (!near(d.x, d.y)) return;
+    if (d.removed || !near(d.x, d.y)) return;
     const b = d.side === 'N' ? [d.x, d.y - 0.12, d.x + (d.width || 1), d.y + 0.12] : [d.x - 0.12, d.y, d.x + 0.12, d.y + (d.width || 1)];
     hit({ kind: 'door', index: i, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, rayBoxFront(u, v, b, 0, d.kind === 'gate' ? 1.2 : 2.1));
   });

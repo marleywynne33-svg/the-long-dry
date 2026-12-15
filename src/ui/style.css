@@ -416,3 +416,7 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .make-go { font-weight: 700; padding: 9px 18px; border: 2px solid var(--edge); }
 .make-hint { font-size: 14px; color: var(--ink-dim); }
 @media (max-width: 760px) { .make-body { grid-template-columns: 1fr; } .make-list { border-right: 0; border-bottom: 1px solid var(--edge-dim); } }
+
+/* Placing a structure: the reason or the word beside the mouse */
+.ghost-tip { position: absolute; z-index: 60; pointer-events: none; padding: 5px 10px; font-size: 14px; background: rgba(27, 24, 20, 0.92); border: 1px solid #5f8a4f; color: var(--ink); white-space: nowrap; }
+.ghost-tip.bad { border-color: #a0473a; color: #ffb4a3; }
