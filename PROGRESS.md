@@ -488,3 +488,13 @@ which a graphics card does far faster.
   - Decision: the generator is part of `sim.built` (a record with its fuel, switch and connection), so it is saved and restored in order like a crate.
   - Guarantees added at the end of the list: a generator (empty) in the hardware shop's tool shelving, 4 full cans at the servo (two drums/crates),
     1 full can in a drum in every farm shed.
+- Milestone 6, Phase G (done): pressure.
+  - `data/pressure.json`, `src/systems/pressure.js`. Every 2 s at night (daylight under 0.5) a calm zombie within 20 m that can see a lit window or a lit campfire goes to look
+    (`investigate`, kind `light`). A window shows light when the room behind it is lit and powered and nothing over it blocks sight (a tarp, sheet metal or a second plank; the
+    same rule `blocksSight` that stops zombies seeing through). The lighting layer uses the same rule, so a covered window no longer glows (reference 29, "Tarp: hides light").
+  - Nightly visitors: night 1 (the evening of day 1) has none; each later night 1 to 4 (seeded) calm, active zombies that already exist and are between 9 and 150 m away are each sent to a
+    spot 10 to 20 m from you, at a seeded time in the first 7 hours after 20:30. No zombie is ever made for this. A save keeps the night's schedule; an old save is treated as if tonight's had been sent.
+  - A barricaded or built barrier being hit (`zombieBash` with `bar` or `built`) or a tripwire rattling within 45 m wakes you, says which way (compass words), and drops 5x or 20x to 1x. The same line comes at most every 20 s.
+  - Decision: the older "Something is hammering to the north-east" line (an unseen bash you hear) stays; the new line only comes for a barricade or a wall of yours, so it means "your defences are being tested".
+  - Death summary: days lasted (whole days), planks put up (planks and sheets), structures built. The card still fits down to 440 px tall (stats go two to a row in short windows).
+  - Play-through 7 (night, lit window, tarp) passes.

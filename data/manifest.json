@@ -33,6 +33,7 @@
     "crafting": "data/crafting.json",
     "buildables": "data/buildables.json",
     "utilities": "data/utilities.json",
+    "pressure": "data/pressure.json",
     "version": "data/version.json"
   },
   "buildings": [

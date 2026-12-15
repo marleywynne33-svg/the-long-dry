@@ -1,0 +1,6 @@
+{
+  "_about": "Pressure (Milestone 6, section G). light: at night, zombies within `radius` metres that can see a lit window (one with no tarp, fewer than 2 planks and no sheet metal over it) or a lit campfire come to look; checked every `everySeconds`; it is night while daylight is under `nightBelow` (0 to 1). visitors: from night number `firstNight` on (night 1 is the evening of day 1: none), each night 1 to 4 zombies that already exist within `within` metres, and are about but not busy, are sent to a point 10 to 20 m from you at a seeded time in the first `spreadHours` after `nightFrom`; nothing new is made. alerts: a barricaded or built barrier being bashed, or a tripwire rattling, within `hearMetres` of you wakes you, says which way, and drops the speed to 1x (the same line at most every `everySeconds`).",
+  "light": { "radius": 20, "everySeconds": 2, "nightBelow": 0.5, "window": 0.7, "reachMetres": 60 },
+  "visitors": { "firstNight": 2, "perNight": [1, 4], "nightFrom": 20.5, "nightTo": 6, "spreadHours": 7, "within": 150, "pass": [10, 20], "farEnough": 9 },
+  "alerts": { "hearMetres": 45, "everySeconds": 20 }
+}

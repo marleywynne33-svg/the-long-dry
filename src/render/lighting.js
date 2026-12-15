@@ -7,6 +7,7 @@
 import { makeCanvas } from './sprites.js';
 import { rgba } from './color.js';
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
+import { blocksSight } from '../world/bars.js';
 
 const HW = 32, HH = 16, ZP = 32, SQ2 = Math.SQRT2;
 
@@ -24,14 +25,14 @@ export function collectLights(world) {
     for (let x = 0; x < world.width; x++) {
       if (L.featN[edgeIndexN(world, x, y)] !== FEATURE.window) continue;
       const a = roomAt(x, y - 1), b = roomAt(x, y);
-      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1 });
+      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1, ref: world.windows.find((q) => q.side === 'N' && q.x === x && q.y === y) });
     }
   }
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x <= world.width; x++) {
       if (L.featW[edgeIndexW(world, x, y)] !== FEATURE.window) continue;
       const a = roomAt(x - 1, y), b = roomAt(x, y);
-      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0 });
+      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0, ref: world.windows.find((q) => q.side === 'W' && q.x === x && q.y === y) });
     }
   }
   return { rooms, windows };
@@ -141,6 +142,8 @@ export class Lighting {
     for (const wdw of this.lights.windows) {
       wdw.shown = false;
       if (!this.roomLit(wdw.rooms[0]) && !this.roomLit(wdw.rooms[1])) continue;
+      // A tarp, sheet metal or a second plank keeps the light in (reference 29: "Tarp: hides light").
+      if (wdw.ref && blocksSight(this.world.barricadeCfg, wdw.ref)) continue;
       // Light thrown out of a window on the far side of a roofed house would show on the roof.
       const own = this.world.rooms[this.roomLit(wdw.rooms[0]) ? wdw.rooms[0] : wdw.rooms[1]].building;
       if (wdw.dx + wdw.dy < 0 && own !== inside) continue;

@@ -6,6 +6,7 @@
  *   4 build a fence, a door and a crate with the ghost and real clicks, and store things in the crate;
  *   5 the power and water fail; set down, fuel, connect and start a generator;
  *   6 build a campfire, fill a bottle at the creek, boil it beside the fire, drink it;
+ *   7 a night with a lit window draws a zombie; a tarp over it does not;
  * Each saves shots/play6_<n>_<name>.png and prints pass or FAIL with the evidence.
  * Usage: node tools/playthrough6.mjs [numbers...]     (exit code 1 if any fail)
  */
@@ -365,6 +366,56 @@ if (want(6)) {
   await S.shot('6_night_fire');
   S.record(6, 'a campfire is built, creek water is boiled beside it, and drunk', fire.lit && fire.fuel > 170 && fire.fuel <= 180 && creekMenu.some((t) => /Fill an empty bottle/.test(t)) && unsafeBefore && fireMenu.some((t) => /Boil a bottle/.test(t)) && took > 9.5 && took < 12 && safeNow,
     `the fire was lit with ${fire.fuel} minutes of wood; the creek offered "${creekMenu.filter((t) => /Fill/.test(t)).join('')}"; the bottle was unsafe: ${unsafeBefore}; the fire's menu: ${fireMenu.map((t) => t.replace(/\s+/g, ' ')).join(' / ')}; boiling took ${took.toFixed(1)} s; the bottle is safe now: ${safeNow}; thirst ${Math.round(thirst0)} then ${Math.round(thirst1)}`);
+}
+
+// 7. A night with a lit window: a zombie that can see it comes to look; hang a tarp over it and the next one does not.
+if (want(7)) {
+  await S.open(browser, 'scenario=yard&zombies=0&seed=play6-light');
+  const spot = await sim(async () => {
+    const { makeItem } = await import('/src/entities/items.js'); const { roomAtPoint } = await import('/src/world/world.js'); const { lineOfSight } = await import('/src/ai/senses.js');
+    const { addZombie } = await import('/src/systems/spawn.js');
+    const g = window.__longdry.game, s = g.sim, p = s.player, w = s.world;
+    p.inv.push(makeItem(s, 'tarp'), makeItem(s, 'duct_tape'));
+    let f = null;
+    for (const win of w.windows) {
+      const n = win.side === 'N';
+      const a = roomAtPoint(w, win.x + (n ? 0.5 : -0.5), win.y + (n ? -0.5 : 0.5)), b = roomAtPoint(w, win.x + 0.5, win.y + 0.5);
+      const lit = [a, b].findIndex((ri) => ri >= 0 && w.rooms[ri].lit && !w.rooms[ri].outdoor);
+      if (lit < 0) continue;
+      const other = [a, b][1 - lit]; if (other >= 0 && !w.rooms[other].outdoor) continue;
+      const sg = lit === 0 ? 1 : -1, cx = win.x + (n ? 0.5 : 0), cy = win.y + (n ? 0 : 0.5);
+      const nx = n ? 0 : sg, ny = n ? sg : 0, ox = cx + nx * 6, oy = cy + ny * 6;
+      if (!lineOfSight(w, ox, oy, cx + nx * 0.7, cy + ny * 0.7)) continue;
+      f = { index: win.index, cx, cy, nx, ny, ox, oy }; break;
+    }
+    window.__spot = f;
+    // Lit rooms are "inside" the window's other side: stand 1 m in from it.
+    p.x = p.prevX = f.cx - f.nx * 4.0; p.y = p.prevY = f.cy - f.ny * 4.0; s.god = true; s.clock.minutes = 22 * 60;
+    for (const q of [...w.windows]) if (q.index !== f.index) q.bar = { face: 'S', pieces: [{ k: 'plank', hp: 80, max: 80, slot: 0 }, { k: 'plank', hp: 80, max: 80, slot: 1 }], tarp: false, fallen: 0 };
+    w.windowLights = null;
+    const z = addZombie(s, f.ox, f.oy, 0); z.state = 'idle'; z.timer = 999; window.__zid = z.id;
+    const c = g.renderer.camera; c.zoom = c.targetZoom = 1.8;
+    return f;
+  });
+  await S.sleep(3000);
+  const probe = () => sim(() => { const s = window.__longdry.game.sim, z = s.zombies.find((q) => q.id === window.__zid); return { state: z.state, kind: z.goalKind, d: Math.hypot(z.x - window.__spot.cx - window.__spot.nx * 0.7, z.y - window.__spot.cy - window.__spot.ny * 0.7) }; });
+  const lit1 = await probe();
+  await S.shot('7_lit_window');
+  // Hang a tarp over the window with a real right-click, then put the zombie back where it was.
+  await sim(() => { const p = window.__longdry.game.sim.player, f = window.__spot; p.x = p.prevX = f.cx - f.nx * 1.0; p.y = p.prevY = f.cy - f.ny * 1.0; });
+  await S.sleep(500);
+  const wa = await S.screenOf(spot.cx, spot.cy, 1.4);
+  await S.page.mouse.click(wa.x, wa.y, { button: 'right' }); await S.sleep(300);
+  const menu = await S.page.locator('.ctx-item').allTextContents();
+  if (!menu.some((t) => /Hang a tarp/.test(t))) { await S.shot('7_menu_debug'); console.log('menu was:', menu.join(' / ')); }
+  await S.page.locator('.ctx-item', { hasText: 'Hang a tarp' }).first().click();
+  await until(() => { const w = window.__longdry.game.sim.world.windows[window.__spot.index]; return !!(w.bar && w.bar.tarp); }, 15000);
+  await sim(() => { const s = window.__longdry.game.sim, z = s.zombies.find((q) => q.id === window.__zid), p = s.player, f = window.__spot; p.x = p.prevX = f.cx - f.nx * 4.0; p.y = p.prevY = f.cy - f.ny * 4.0; z.state = 'idle'; z.goal = null; z.goalKind = null; z.timer = 999; z.x = z.prevX = f.ox; z.y = z.prevY = f.oy; });
+  await S.sleep(3500);
+  const dark1 = await probe();
+  await S.shot('7_tarped');
+  S.record(7, 'a night with a lit window draws a zombie; a tarp over it does not', lit1.state === 'investigate' && lit1.kind === 'light' && menu.some((t) => /Hang a tarp/.test(t)) && dark1.state === 'idle',
+    `with the window lit the zombie 6 m out was ${lit1.state} (${lit1.kind}), ${lit1.d.toFixed(1)} m from the glass; the window menu offered "${menu.filter((t) => /tarp/.test(t)).join('')}"; with the tarp up it stayed ${dark1.state}`);
 }
 
 await browser.close(); server.close();

@@ -50,6 +50,7 @@ import { stepTraps } from './traps.js';
 import { worldSignature } from '../save/signature.js';
 import { followWalkTo } from './walkto.js';
 import { attachUtilities, initUtilities, stepUtilities } from './utilities.js';
+import { attachPressure, initPressure, stepPressure } from './pressure.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -121,6 +122,8 @@ export function createSim(data, opts = {}) {
   initWater(sim);
   attachUtilities(sim);
   initUtilities(sim);
+  initPressure(sim);
+  attachPressure(sim);
   initExplore(sim);
   attachActions(sim);
   attachNoiseSources(sim);
@@ -225,6 +228,7 @@ export function stepSim(sim, input, dt) {
   stepSleep(sim);
   stepSpoil(sim, dt);
   stepUtilities(sim, dt);
+  stepPressure(sim, dt);
   stepExplore(sim);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();

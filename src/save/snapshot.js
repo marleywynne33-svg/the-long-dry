@@ -19,9 +19,10 @@ import { newSkills } from '../systems/skills.js';
 import { takeAway } from '../systems/dismantle.js';
 import { snapshotBuilt, restoreBuilt } from '../systems/building.js';
 import { snapshotUtil, restoreUtil } from '../systems/utilities.js';
+import { restorePressure } from '../systems/pressure.js';
 
 /** The top-level state of sim that a save holds. */
-export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap', 'built', 'util'];
+export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap', 'built', 'util', 'pressure'];
 
 /** Saved keys that only exist once the game has first used them (a load must not invent them). */
 export const LAZY_KEYS = ['nextTrap', 'nextWound', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'flags', 'projectiles'];
@@ -91,7 +92,7 @@ export function snapshotSim(sim) {
     stats: encode({ ...sim.stats }, 'stats'),
     flags: sim.flags ? encode({ ...sim.flags }, 'flags') : undefined,
     death: sim.death ? encode(sim.death, 'death') : null,
-    skills: encode(sim.skills, 'skills'), removed: [...sim.removed], built: snapshotBuilt(sim), util: snapshotUtil(sim), traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
+    skills: encode(sim.skills, 'skills'), removed: [...sim.removed], built: snapshotBuilt(sim), util: snapshotUtil(sim), pressure: { t: sim.pressure.t, night: sim.pressure.night, visits: sim.pressure.visits.map((v) => ({ ...v })) }, traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar || null, spl: d.splinters || 0 })),
@@ -165,6 +166,7 @@ export function restoreSim(sim, st) {
   // Milestone 6: what a game that has not learned or built anything yet holds. (Later phases add their parts here.)
   refill(sim.skills, st.skills ? decode(st.skills) : newSkills());
   restoreUtil(sim, st.util);
+  restorePressure(sim, st.pressure);
   sim.traps = (st.traps || []).map((t) => ({ ...t }));
   sim.focus = null;
 }

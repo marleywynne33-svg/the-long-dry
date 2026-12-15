@@ -78,7 +78,10 @@
       "distance": "Distance walked",
       "kills": "Zombies put down",
       "hits": "Hits taken",
-      "happened": "What happened"
+      "happened": "What happened",
+      "days": "Days lasted",
+      "planks": "Planks put up",
+      "built": "Structures built"
     },
     "buttons": {
       "again": "Try again",
@@ -662,7 +665,8 @@
         "sickness": "You wake shaking and ill.",
         "fumes": "You wake with a pounding head. Something is wrong with the air."
       },
-      "weak": "You wake cold and weak. Something is wrong."
+      "weak": "You wake cold and weak. Something is wrong.",
+      "alert": ""
     },
     "hours": "{n} hours",
     "oneHour": "an hour",
@@ -830,5 +834,10 @@
     "drinkHintTap": "Drink from the {name}",
     "tapOffSay": "The tap is dry. The mains are off."
   },
-  "weatherStorm": "Storm"
+  "weatherStorm": "Storm",
+  "pressure": {
+    "alertBash": "Something is hitting your barricade to the {dir}.",
+    "alertBashSoft": "Wood splits to the {dir}.",
+    "alertWire": "Tins rattle to the {dir}. Something has crossed your wire."
+  }
 }

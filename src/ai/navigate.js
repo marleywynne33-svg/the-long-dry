@@ -186,7 +186,7 @@ function stepBash(sim, z, dt) {
   z.bashT -= zd.bash.everySeconds;
   const b = bash.ref;
   const broke = damageBarrier(w, b, zd.bash.damage, w.barrierCfg.shakeSeconds);
-  sim.bus.emit('zombieBash', { id: z.id, x: m.x, y: m.y, kind: b.kind || 'window', hp: b.hp, maxHp: b.maxHp, bar: !!b.bar });
+  sim.bus.emit('zombieBash', { id: z.id, x: m.x, y: m.y, kind: b.kind || 'window', hp: b.hp, maxHp: b.maxHp, bar: !!b.bar, built: !!(b.struct || b.built) });
   if (b.fell) sim.bus.emit('plankFell', { x: m.x, y: m.y, n: b.fell, kind: b.kind || 'window', door: !!b.kind });
   emitNoise(sim, m.x, m.y, sim.data.files.noise.radius.zombieBash, 'zombieBash', z);
   if (broke) {

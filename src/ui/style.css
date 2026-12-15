@@ -331,6 +331,17 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
   .death-events { min-height: 0; }
   .death-buttons { margin-top: 18px; }
 }
+/* Very short windows: the seven figures sit two to a row, so the card still fits (Milestone 6 added three). */
+@media (max-height: 620px) {
+  .death-card { padding: 12px 30px 14px; }
+  .death-title { font-size: 34px; }
+  .death-cause { font-size: 16px; margin: 4px 0 8px; }
+  .death-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0 10px; }
+  .death-row { font-size: 15px; padding: 2px 0; }
+  .death-happened { margin: 10px 10px 4px; font-size: 16px; }
+  .death-event { font-size: 14px; }
+  .death-buttons { margin-top: 10px; }
+}
 .menu-version { position: absolute; left: 40px; bottom: 26px; font-size: 14px; }
 .menu-panel { background: rgba(23, 21, 18, 0.96); border: 2px solid var(--edge); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); text-align: left; }
 .menu-panel-bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px 7px 14px; background: #3a2f22; font-weight: 700; font-size: 17px; letter-spacing: 0.03em; }

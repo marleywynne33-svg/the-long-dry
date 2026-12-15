@@ -263,7 +263,7 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] Seeded failure days, radio warnings, tanks with volume, storms, rain collectors, campfire boiling, generator and fuel, hand pump
 
 ### G. Pressure
-- [ ] Lit windows and campfires draw zombies at night; nightly passers-by from existing zombies; wake-ups with direction; death summary additions
+- [x] Lit windows and campfires draw zombies at night; nightly passers-by from existing zombies; wake-ups with direction; death summary additions
 
 ### H. Proof
 - [ ] `?power=N&water=N`, debug tools, tests, eight play-throughs including a scripted week, performance with 150 zombies against a barricaded house, review, 0.5.0 fixture and migration
