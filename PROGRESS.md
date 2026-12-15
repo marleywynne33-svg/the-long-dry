@@ -403,4 +403,10 @@ which a graphics card does far faster.
     single bed); no caravan door is locked and every building has a door that is not (a test checks).
   - Not changed: the map reveals ground in a disc, through walls (not line of sight); the map screen and the debug panel call
     the simulation directly for markers and teleporting rather than through commands.
+- Milestone 6 brief (MILESTONE6.md) wins over SPEC.md. SPEC.md section 26 updated: upper floors moved to a new Milestone 6B "Upstairs";
+  failure days, skills, storms, generators and boiling follow the brief. Tools: ponytail and feature-dev are not used in this milestone.
+- Milestone 6 keeps 0.5.0 saves loadable. `tests/fixtures/containers_v2.json` (made once from 0.5.0 by `tools/make-container-fixture.mjs`)
+  lists every container, door and window of the town for four seeds, and a test fails if any later change moves or renumbers one. So
+  furniture in the four interiors compared with reference 25 is edited in place, and anything new is added at the very end of the
+  map's scenery list; windows and doors are not added or moved.
 

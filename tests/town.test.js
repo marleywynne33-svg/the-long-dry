@@ -255,3 +255,21 @@ test('the same seed gives the same town and the same loot; another seed gives a 
   assert.notEqual(a[1], c[1], 'the loot differs');
   assert.notEqual(a[0], c[0], 'the clutter differs');
 });
+
+// ---- A 0.5.0 save names containers, doors and windows by number: later versions must keep every one where it was ----
+import { readFileSync } from 'node:fs';
+
+test('every container, door and window of the 0.5.0 town is still the same thing in the same place (4 seeds)', () => {
+  const old = JSON.parse(readFileSync(new URL('./fixtures/containers_v2.json', import.meta.url), 'utf8'));
+  for (const [seed, rows] of Object.entries(old.seeds)) {
+    const sim = createSim(data, { seed, scenario: 'new_town', zombies: 0 });
+    for (const [id, kind, type, x, y] of rows) {
+      const c = sim.containers.get(id);
+      assert.ok(c, seed + ': ' + id + ' (' + type + ') is gone');
+      assert.deepEqual([c.kind, c.furnType, +c.x.toFixed(2), +c.y.toFixed(2)], [kind, type, x, y], seed + ': ' + id + ' moved or changed');
+    }
+    const w = sim.world;
+    assert.deepEqual(w.doors.slice(0, old.doors.length).map((d) => [d.x, d.y, d.side, d.name, d.kind]), old.doors, 'doors keep their numbers');
+    assert.deepEqual(w.windows.slice(0, old.windows.length).map((d) => [d.x, d.y, d.side]), old.windows, 'windows keep their numbers');
+  }
+});

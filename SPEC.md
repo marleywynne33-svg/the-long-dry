@@ -280,7 +280,8 @@ Each ends with a playable build. Stop after each and wait for me to say "continu
 3. **Scavenger.** Inventory, containers, loot, context menu, timed actions, eating and drinking. *Accept:* I can search the house, carry loot in a bag and feel the weight limit.
 4. **Staying alive.** All needs, body-part wounds, infection, treatment, sleep, spoilage. *Accept:* I can get hurt, patch myself up and die of neglect.
 5. **The town.** Full map, chunks, map screen, save and load, export. *Accept:* save, close Chrome, reload, and everything is as I left it.
-6. **Holding out.** Barricades, building, crafting, skills, books, power and water failure, upper floors. *Accept:* I can secure a house and survive a week.
+6. **Holding out.** Barricades, building, crafting, skills, books, power and water failure. *Accept:* I can secure a house and survive a week. (MILESTONE6.md wins where it differs: upper floors moved to 6B; skills 0 to 10 with the XP table there; mains water fails on a seeded day 3 to 15 and power on day 5 to 20; storms, generators and boiling arrive here, full weather stays in Milestone 7.)
+6B. **Upstairs.** Upper floors and stairs: houses with a second storey, roofs and ceilings that fade, windows to climb, zombies on stairs, barricading and building upstairs. (Decided in MILESTONE6.md; not started.)
 7. **The long haul.** Weather, heat, farming, fishing, foraging, cooking, migration.
 8. **Who you are.** Character creation, occupations, traits, settings, rebinding, tutorial, accessibility.
 9. **Wheels.** Vehicles.
