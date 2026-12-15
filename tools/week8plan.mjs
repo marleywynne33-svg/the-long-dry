@@ -111,7 +111,8 @@ export const fight = (bot) => bot.fight();
 export async function nail(bot, S, b, planks) {
   const nx = b.side === 'N' ? 0 : 1, ny = b.side === 'N' ? 1 : 0;
   const cands = [];
-  for (const d of [0.75, 1.0, 1.3, 0.55]) for (const sg of [1, -1]) for (const off of [0, 0.3, -0.3]) cands.push([b.cx + nx * d * sg + ny * off, b.cy + ny * d * sg + nx * off]);
+  // A door swings a metre either way and will not shut on you: stand clear of it.
+  for (const d of b.t === 'door' ? [1.4, 1.55, 1.25, 1.7] : [0.75, 1.0, 1.3, 0.55]) for (const sg of [1, -1]) for (const off of [0, 0.3, -0.3]) cands.push([b.cx + nx * d * sg + ny * off, b.cy + ny * d * sg + nx * off]);
   const where = `${b.t} at ${b.cx.toFixed(1)},${b.cy.toFixed(1)}`;
   let used = 0;
   for (let k = 0; k < planks; k++) {
