@@ -2,7 +2,7 @@
   "version": "0.5.0",
   "milestone": 5,
   "milestoneName": "The town",
-  "updated": "2026-12-15T01:17:33Z",
+  "updated": "2026-12-15T01:35:45Z",
   "files": [
     "data/actions.json",
     "data/audio.json",
@@ -98,6 +98,7 @@
     "src/render/bodyfx.js",
     "src/render/boundsctx.js",
     "src/render/camera.js",
+    "src/render/cardraw.js",
     "src/render/character.js",
     "src/render/color.js",
     "src/render/depthsort.js",

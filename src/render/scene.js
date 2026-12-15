@@ -129,7 +129,7 @@ export function buildScene(world, files, sprites, rc) {
       continue;
     }
     const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
-      occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f,
+      occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f, fadeTo: f.def.fadeTo,
     });
     const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
     if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }

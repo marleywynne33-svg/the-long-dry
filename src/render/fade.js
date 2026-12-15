@@ -72,7 +72,7 @@ export function fadeTarget(d, place, px, py, pbox, prect, cfg) {
   if (!d.occluder) return 1;
   const r = d.rect;
   if (r[2] < prect[0] || r[0] > prect[2] || r[3] < prect[1] || r[1] > prect[3]) return 1;
-  return boxInFront(d.box, pbox) ? cfg.alpha : 1;
+  return boxInFront(d.box, pbox) ? (d.fadeTo ?? cfg.alpha) : 1;
 }
 
 /**

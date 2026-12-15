@@ -138,7 +138,8 @@ export class SpriteBank {
       return;
     }
     const c = rec.baked[bi] || this.bake(rec, bi, b, w, h);
-    ctx.drawImage(c, u + b[0] - 1 / s, v + b[1] - 1 / s, w / s, h / s);
+    // Land the picture on a whole device pixel: a copy with no fractional shift is much cheaper than a filtered one.
+    ctx.drawImage(c, Math.round((u + b[0] - 1 / s) * scale) / scale, Math.round((v + b[1] - 1 / s) * scale) / scale, w / s, h / s);
   }
 
   /** Paint a sprite into its own canvas at a scale bucket. */

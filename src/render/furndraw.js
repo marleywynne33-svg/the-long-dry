@@ -7,6 +7,7 @@ import { orientBox, orientPoint, orientFace } from '../world/orient.js';
 import { drawBox, drawCylinder, strokeBox } from './shapes.js';
 import { DepthSorter } from './depthsort.js';
 import { boxRect } from './iso.js';
+import { carDrawFn } from './cardraw.js';
 
 const HW = 32, HH = 16, ZP = 32;
 const sorter = new DepthSorter(32);
@@ -143,6 +144,7 @@ function drawDecal(ctx, def, face, box, dc, rc) {
  * @returns {(ctx: CanvasRenderingContext2D) => void}
  */
 export function furnitureDrawFn(def, face, rc) {
+  if (def.car) return carDrawFn(def, face, rc);
   const [w, d] = def.tiles;
   const boxes = def.parts.map((p) => {
     if (p.box) return orientBox(p.box, w, d, face);

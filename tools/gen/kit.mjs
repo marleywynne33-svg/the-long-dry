@@ -65,10 +65,12 @@ export function flushRecipes() {
  * A sign board on two posts along the front of an awning: lettering on the south face (the one the
  * camera sees), whichever side of the street the building is on.
  */
-export function sign(id, text, len, bg, fg, size = 0.4) {
+export function sign(id, text, len, bg, fg, size = 0.55) {
+  // A board 0.95 m tall high on two posts, clear of the building's own roof, with the awning's front edge below it.
   // The _s variant stands on the south edge of its tile (for buildings on the north side of a street).
-  registerRecipe('sign_' + id + '_s', recipe('Sign', [len, 1], [box(0.05, 0.9, 2.55, len - 0.05, 0.98, 3.3, bg, [faceText('front', len / 2, 2.92, text, size, fg, 8)]), box(0.06, 0.89, 0, 0.16, 0.97, 2.55, '#4a4a4a'), box(len - 0.16, 0.89, 0, len - 0.06, 0.97, 2.55, '#4a4a4a')], { solid: false }));
-  registerRecipe('sign_' + id, recipe('Sign', [len, 1], [box(0.05, 0.02, 2.55, len - 0.05, 0.1, 3.3, bg, [faceText('front', len / 2, 2.92, text, size, fg, 8)]), box(0.06, 0.03, 0, 0.16, 0.11, 2.55, '#4a4a4a'), box(len - 0.16, 0.03, 0, len - 0.06, 0.11, 2.55, '#4a4a4a')], { solid: false }));
+  const z0 = 3.05, z1 = 4.0, post = (x0, y0, x1, y1) => box(x0, y0, 0, x1, y1, z0, '#4a4a4a');
+  registerRecipe('sign_' + id + '_s', recipe('Sign', [len, 1], [box(0.05, 0.9, z0, len - 0.05, 0.98, z1, bg, [faceText('front', len / 2, (z0 + z1) / 2, text, size, fg, 8)]), post(0.06, 0.89, 0.16, 0.97), post(len - 0.16, 0.89, len - 0.06, 0.97)], { solid: false, fadeTo: 0.7 }));
+  registerRecipe('sign_' + id, recipe('Sign', [len, 1], [box(0.05, 0.02, z0, len - 0.05, 0.1, z1, bg, [faceText('front', len / 2, (z0 + z1) / 2, text, size, fg, 8)]), post(0.06, 0.03, 0.16, 0.11), post(len - 0.16, 0.03, len - 0.06, 0.11)], { solid: false, fadeTo: 0.7 }));
   return 'sign_' + id;
 }
 
