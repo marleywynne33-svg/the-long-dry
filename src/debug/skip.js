@@ -29,7 +29,7 @@ export function dangerNow(sim, condition0) {
  * Run the simulation forward by game minutes with nothing pressed.
  * @param {any} sim
  * @param {number} minutes
- * @param {{stopOnDanger?: boolean}} [opts]
+ * @param {{stopOnDanger?: boolean|'hurt'}} [opts]
  * @returns {{minutes: number, stopped: string|null}} how many game minutes passed, and why it stopped early (null: it did not)
  */
 export function fastForward(sim, minutes, opts = {}) {
@@ -38,8 +38,9 @@ export function fastForward(sim, minutes, opts = {}) {
   for (let i = 0; i < total; i++) {
     stepSim(sim, input, 1 / 30);
     if (opts.stopOnDanger !== false && i % 15 === 0) {
+      // 'hurt' stops only for being hurt or dying (a night spent behind planks, with them being hit, is the point of a night).
       const why = dangerNow(sim, c0);
-      if (why) return { minutes: sim.clock.minutes - t0, stopped: why };
+      if (why && (opts.stopOnDanger !== 'hurt' || why === 'hurt' || why === 'dead')) return { minutes: sim.clock.minutes - t0, stopped: why };
     }
     if (sim.player.dead) return { minutes: sim.clock.minutes - t0, stopped: 'dead' };
   }

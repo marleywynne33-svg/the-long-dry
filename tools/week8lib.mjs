@@ -207,11 +207,11 @@ export class Bot {
   }
 
   /** Run the real simulation forward without drawing (the debug tool), with the game paused meanwhile. Returns {minutes, stopped}. */
-  async skip(minutes, kind = 'idle') {
+  async skip(minutes, kind = 'idle', danger = true) {
     await this.S.ev(() => window.__longdry.game.setPaused(true));
     let done = 0, stopped = null;
     while (done < minutes - 0.01 && !stopped) {
-      const r = await this.S.ev(async (n) => { const m = await import('/src/debug/skip.js'); return m.fastForward(window.__longdry.game.sim, n); }, Math.min(60, minutes - done));
+      const r = await this.S.ev(async ([n, d]) => { const m = await import('/src/debug/skip.js'); return m.fastForward(window.__longdry.game.sim, n, { stopOnDanger: d }); }, [Math.min(60, minutes - done), danger]);
       done += r.minutes; stopped = r.stopped;
       this.track(await this.status());
     }
