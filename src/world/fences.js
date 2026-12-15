@@ -121,7 +121,7 @@ export function placeOpening(w, o, z = 0) {
     anim: 0,
     wallType: typeIdx,
     building: o.building ?? -1,
-    locked: false,
+    locked: !!o.locked,
   };
   w.doors.push(door);
   if (o.side === 'N') L.doorN[i] = door.id + 1; else L.doorW[i] = door.id + 1;

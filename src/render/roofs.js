@@ -108,6 +108,8 @@ export function roofDrawFn(r, cfg, wallMat, rc, ax, ay) {
   const eaves = g.eaves.map((l) => l.map(rel));
   const gables = g.gables.map((pl) => pl.map(rel)).filter((pl) => pl.length >= 3);
   const step = cfg.corrugation || 0.2;
+  // A roof may have its own colour (data: roofs[].color); its ridge and gutter follow it.
+  const iron = r.color || cfg.iron, ridgeCol = r.color ? shade(r.color, 0.2) : cfg.ridge, gutterCol = r.color ? shade(r.color, -0.3) : cfg.gutter;
   return (ctx) => {
     for (const gb of gables) {
       polyPath(ctx, gb);
@@ -118,7 +120,7 @@ export function roofDrawFn(r, cfg, wallMat, rc, ax, ay) {
     for (const pl of planes) {
       const n = normalOf(pl);
       if (n[0] + n[1] + n[2] <= 0) continue;
-      const col = shade(cfg.iron, planeShade(n[0], n[1], n[2]) + 0.05);
+      const col = shade(iron, planeShade(n[0], n[1], n[2]) + 0.05);
       polyPath(ctx, pl);
       ctx.fillStyle = col;
       ctx.fill();
@@ -153,7 +155,7 @@ export function roofDrawFn(r, cfg, wallMat, rc, ax, ay) {
       ctx.strokeStyle = rc.outline; ctx.lineWidth = rc.lw; ctx.stroke();
     }
     ctx.lineCap = 'round';
-    for (const [list, col, wdt] of [[eaves, cfg.gutter, 3.2], [ridges, cfg.ridge, 3]]) {
+    for (const [list, col, wdt] of [[eaves, gutterCol, 3.2], [ridges, ridgeCol, 3]]) {
       for (const pass of [0, 1]) {
         ctx.strokeStyle = pass ? col : rc.outline;
         ctx.lineWidth = pass ? wdt : wdt + rc.lw * 1.6;

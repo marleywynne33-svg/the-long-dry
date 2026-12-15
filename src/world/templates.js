@@ -6,6 +6,7 @@
 import { ensureLevel, tileIndex, edgeIndexN, edgeIndexW, inBounds } from './world.js';
 import { layFence, placeOpening } from './fences.js';
 import { placeFurniture, placeProp } from './objects.js';
+import { hashFloat } from '../core/random.js';
 
 /**
  * @param {import('./world.js').World} w
@@ -77,12 +78,22 @@ export function stampBuilding(w, t, ox, oy, instanceId, defs, z = 0) {
 
   for (const f of t.fences || []) layFence(w, f.type, f.path.map(([x, y]) => [ox + x, oy + y]), z);
   for (const o of t.openings || []) {
-    placeOpening(w, { side: o.edge, x: ox + o.at[0], y: oy + o.at[1], kind: o.kind, hinge: o.hinge, name: o.name, building: bIdx }, z);
+    placeOpening(w, { side: o.edge, x: ox + o.at[0], y: oy + o.at[1], kind: o.kind, hinge: o.hinge, name: o.name, building: bIdx, locked: !!o.locked }, z);
   }
-  for (const f of t.furniture || []) {
+  // `face` may be a list (a chair pushed out one way or another): the seed picks, so the same seed always
+  // builds the same house. `optional` pieces (a mug, rubbish, a knocked-over drum) turn up by chance.
+  const choose = (i, tag, list) => list[Math.floor(hashFloat(bIdx * 977 + i, tag, w.seed) * list.length) % list.length];
+  (t.furniture || []).forEach((f, i) => {
     const fx = ox + f.at[0], fy = oy + f.at[1];
-    placeFurniture(w, defs.furniture, f.type, fx, fy, f.face || 'S', { building: bIdx, room: L.room[tileIndex(w, fx, fy)] });
-  }
+    const face = Array.isArray(f.face) ? choose(i, 31, f.face) : f.face || 'S';
+    placeFurniture(w, defs.furniture, f.type, fx, fy, face, { building: bIdx, room: L.room[tileIndex(w, fx, fy)] });
+  });
+  (t.optional || []).forEach((o, i) => {
+    if (hashFloat(bIdx * 977 + i, 53, w.seed) >= (o.chance ?? 0.5)) return;
+    const fx = ox + o.at[0], fy = oy + o.at[1];
+    if (o.prop) placeProp(w, defs.props, o.type, fx, fy, o.rot || 0, { building: bIdx });
+    else placeFurniture(w, defs.furniture, o.type, fx, fy, Array.isArray(o.face) ? choose(i, 59, o.face) : o.face || 'S', { building: bIdx, room: L.room[tileIndex(w, Math.floor(fx), Math.floor(fy))] });
+  });
   for (const p of t.props || []) placeProp(w, defs.props, p.type, ox + p.at[0], oy + p.at[1], p.rot || 0, { building: bIdx });
 
   for (const r of t.roofs || []) {

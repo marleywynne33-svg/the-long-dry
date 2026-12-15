@@ -39,6 +39,8 @@ export function createZombie(id, x, y, facing, zd, rng) {
     lastCry: -1e9, nextGroan: range(rng, zd.groanSeconds[0], zd.groanSeconds[1]),
     flash: 0, getUp: 0, killedBy: null,
     seenByPlayer: false,
+    /** Far from the player the zombie is dormant (src/ai/lod.js): it keeps its place and drifts within a leash of home. */
+    dormant: false, homeX: x, homeY: y,
     look: {
       skin: pick(rng, L.skin), hair: pick(rng, L.hair), shirt: pick(rng, L.shirt), pants: pick(rng, L.pants),
       boots: pick(rng, L.boots), blood: L.blood, hat: null,

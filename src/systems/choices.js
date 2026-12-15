@@ -173,8 +173,15 @@ export function bedChoices(sim, id) {
  */
 export function doorChoices(sim, door, reach) {
   const T = texts(sim), V = T.verbs, W = T.why;
-  const out = [opt(door.open ? V.close : V.openDoor, reach && !door.broken, door.broken ? W.broken : W.outOfReach, [{ do: 'door', index: sim.world.doors.indexOf(door) }], { primary: true })];
-  out.push(opt(V.inspect, true, '', undefined, { say: door.broken ? T.doorBroken : door.open ? T.doorOpen : T.doorShut }));
+  const idx = sim.world.doors.indexOf(door);
+  const out = [];
+  if (door.locked) {
+    // Locked (Milestone 5): greyed "Locked", and a crowbar can force it.
+    out.push(opt(V.locked, false, reach ? W.isLocked : W.outOfReach, undefined, { primary: true }));
+    const bar = sim.player.inv.some((i) => i.id === 'crowbar');
+    out.push(opt(V.force, reach && bar, reach ? W.needCrowbar : W.outOfReach, [{ do: 'force', index: idx }]));
+  } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken, door.broken ? W.broken : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
+  out.push(opt(V.inspect, true, '', undefined, { say: door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut }));
   return { title: door.name, options: out };
 }
 

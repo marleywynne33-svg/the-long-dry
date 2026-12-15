@@ -14,6 +14,7 @@ import { moveItem, moveBlocked } from './inventory.js';
 import { openTin, eat, drink, equip, unequip, refillTorch, carried, tinTool } from './useitems.js';
 import { itemDef, unitWeight } from '../entities/items.js';
 import { emitNoise } from './noise.js';
+import { forceDoor, doorInReach as inReachOfDoor } from './interact.js';
 import { dropToNormalSpeed } from '../core/time.js';
 
 /**
@@ -50,6 +51,7 @@ export function actionSeconds(sim, a) {
     case 'eat': return S.eat;
     case 'drink': return S.drink;
     case 'refill': return S.refill;
+    case 'force': return S.force;
     case 'treat': return treatSeconds(sim, a.how);
     case 'tear': return sim.data.files.treatment.tearRags.seconds;
     case 'pastime': return sim.data.files.needs.boredom.seconds;
@@ -86,6 +88,7 @@ function start(sim) {
   const N = sim.data.files.actions.noise, p = sim.player;
   a.dur = actionSeconds(sim, a) * (p.mods ? p.mods.actions : 1);
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
+  if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
 }
@@ -151,6 +154,14 @@ function finish(sim, a) {
       return;
     }
     case 'refill': { const r = refillTorch(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'force': {
+      const d = sim.world.doors[a.index];
+      if (!d || !d.locked) return refuse(sim, 'gone');
+      if (!inReachOfDoor(sim, d)) return refuse(sim, 'outOfReach');
+      if (!sim.player.inv.some((i) => i.id === 'crowbar')) return refuse(sim, 'needCrowbar');
+      forceDoor(sim, d);
+      return;
+    }
     case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
     case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }

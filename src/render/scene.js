@@ -24,6 +24,11 @@ export function drawSprite(ctx, d, rc) {
   rc.sprites.drawRec(ctx, d.rec, d.u, d.v, rc.scale);
 }
 
+/** Draw a piece of furniture; shelving and fridges that have been searched empty use their bare picture. */
+function drawFurnitureSprite(ctx, d, rc) {
+  rc.sprites.drawRec(ctx, d.alt && rc.bare && rc.bare(d.ref) ? d.alt : d.rec, d.u, d.v, rc.scale);
+}
+
 function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
   const rec = sprites.register(id, fn);
   const u = isoU(ax, ay), v = isoV(ax, ay, 0);
@@ -39,10 +44,25 @@ function spriteDrawable(sprites, kind, id, fn, ax, ay, box, extra) {
 const DAY_RC = { night: 0, roomLit: () => false };
 const LIT_RC = { night: 1, roomLit: () => true };
 
+/**
+ * The key a wall, post, lintel or fence piece's picture is shared under. Two pieces share one picture when they
+ * look the same: the same shape, materials and colours, and a position that differs by a whole number of
+ * 3 m steps (every board and groove pattern repeats within 3 m). A town has thousands of wall pieces but only a
+ * few hundred distinct pictures; one canvas per piece made drawing them cost far more than it should.
+ * @param {any} d
+ * @returns {string}
+ */
+export function edgeSpriteKey(d) {
+  const b = d.box, sx = 3 * Math.floor(d.x / 3), sy = 3 * Math.floor(d.y / 3);
+  const rel = [b[0] - sx, b[1] - sy, b[2], b[3] - sx, b[4] - sy, b[5]].map((v) => Math.round(v * 1000) / 1000);
+  const look = JSON.stringify([d.type && d.type.id, d.mat, d.colors, d.heights, d.style, d.c, d.t, d.type && d.type.height, d.type && d.type.thickness]);
+  return 'edge:' + d.side + ':' + (d.x - sx) + ':' + (d.y - sy) + ':' + (d.part || d.kind) + ':' + (d.postEnd || '') + ':' + (d.gate ? 'g' : '') + (d.endPost ? 'e' : '') + (d.window ? 'w' : '') + ':' + rel.join(',') + ':' + look;
+}
+
 function cacheEdge(sprites, d, rc, world) {
   const paint = d.draw, b = d.box;
   const u = isoU(b[0], b[1]), v = isoV(b[0], b[1], 0);
-  const id = 'edge:' + d.side + ':' + d.x + ':' + d.y + ':' + (d.part || d.kind) + ':' + (d.postEnd || '') + ':' + b.join(',');
+  const id = edgeSpriteKey(d);
   const variant = (name, base, winState) => sprites.register(id + ':' + name, (g) => {
     g.translate(-u, -v);
     paint(g, d, { ...base, outline: rc.outline, lw: rc.lw, winState });
@@ -108,11 +128,15 @@ export function buildScene(world, files, sprites, rc) {
       flats.push({ rec, u: isoU(f.x, f.y), v: isoV(f.x, f.y, 0), x: f.x, y: f.y });
       continue;
     }
-    drawables.push(spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
+    const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
       occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f,
-    }));
+    });
+    const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
+    if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }
+    drawables.push(d);
   }
   for (const p of world.props) {
+    if (p.hidden) continue;
     const kind = p.def.draw, occl = !!p.def.occluder || p.height >= fade.occluderMinHeight;
     const base = 'prop:' + p.type + ':' + p.variant + ':' + p.rot;
     if (kind === 'steps' || kind === 'rubbish') {

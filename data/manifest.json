@@ -14,6 +14,8 @@
     "controls": "data/controls.json",
     "audio": "data/audio.json",
     "scenarios": "data/scenarios.json",
+    "saves": "data/saves.json",
+    "mapscreen": "data/mapscreen.json",
     "text": "data/text.json",
     "items": "data/items.json",
     "loot": "data/loot.json",
@@ -29,9 +31,37 @@
   },
   "buildings": [
     "data/buildings/farmhouse_weatherboard.json",
-    "data/buildings/shed_iron.json"
+    "data/buildings/shed_iron.json",
+    "data/buildings/foodmart.json",
+    "data/buildings/house_a.json",
+    "data/buildings/house_b.json",
+    "data/buildings/house_c.json",
+    "data/buildings/house_d.json",
+    "data/buildings/house_e.json",
+    "data/buildings/house_f.json",
+    "data/buildings/pub.json",
+    "data/buildings/servo.json",
+    "data/buildings/chemist.json",
+    "data/buildings/clinic.json",
+    "data/buildings/police.json",
+    "data/buildings/hardware.json",
+    "data/buildings/hall.json",
+    "data/buildings/school.json",
+    "data/buildings/rural.json",
+    "data/buildings/farmhouse_b.json",
+    "data/buildings/farm_shed.json",
+    "data/buildings/siding_shed.json",
+    "data/buildings/grain_office.json",
+    "data/buildings/caravan_a.json",
+    "data/buildings/caravan_b.json",
+    "data/buildings/caravan_c.json",
+    "data/buildings/park_office.json",
+    "data/buildings/amenities.json",
+    "data/buildings/clubrooms.json",
+    "data/buildings/tip_shed.json"
   ],
   "maps": [
-    "data/maps/homestead.json"
+    "data/maps/homestead.json",
+    "data/maps/carrow.json"
   ]
 }

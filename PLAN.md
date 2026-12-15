@@ -199,6 +199,42 @@ Details and numbers: MILESTONE4.md (wins over SPEC.md). "Per hour" is per game h
 - [x] Frame time with 150 zombies and all needs running; fresh subagent review; IDEAS.md; report
 
 ## Milestone 5: The town
+
+Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 24 (25 did not arrive).
+
+### A. World in chunks
+- [x] Map composed of blocks: the town map stamps the Pryor place at (0,192) unchanged (tile-for-tile test against the homestead map)
+- [x] Chunk buckets (drawables, containers, lights, zombie tiers); speed and memory measured on a full-size dummy map before any art
+- [x] Pryor link road meets Carrow Creek Road with a bend outside the block
+
+### B. Saving and loading
+- [x] Everything saved; load = rebuild from seed, then overlay; identical next 1,000 steps (test written first)
+- [x] IndexedDB, 3 slots, versioned with migration, checksum, full write before replace, backup used if damaged
+- [x] Autosave (3 game hours, sleep and wake, tab hidden or closed), "Saved" note, export and import, storage messages
+- [x] Permadeath per game (F6, F9, death)
+
+### C. Building templates and roads
+- [x] Templates for every building kind, six or more house designs (mirrored, recoloured), signs, roofs, new furniture
+- [x] Locked exterior doors, "Locked" in the menu, crowbar 8 s with 12 m noise
+- [x] Roads (sealed and dirt), footpaths, railway
+
+### D. The town
+- [x] Ten town-centre buildings and 30 houses on the brief's coordinates, no overlaps, every door reachable
+
+### E. Farms, outskirts and bush
+- [x] Seven farms, silos, rail siding, caravan park, footy oval, cemetery, tip, dry creek with waterholes, yards, trees, bushland
+
+### F. Loot and zombies across the map
+- [x] Sixteen loot tables; guarantees over 200 seeds; food ages from the start of the game
+- [x] About 250 zombies by district; full simulation in 5 x 5 chunks, cheap drift outside; none lost, copied or in a wall
+
+### G. Map screen and menus
+- [x] Map (M): turned to the view, compass, fog, names when near, no zombies, drag and zoom, markers
+- [x] Main menu (Continue, New game, Load, Import, Settings), new game options, pause Save and Save and quit
+
+### H. Proof
+- [x] Debug tools and m5 scenarios; tests; eight play-throughs; visual check against 18, 19, 20; speed and memory; review; report
+
 ## Milestone 6: Holding out
 ## Milestone 7: The long haul
 ## Milestone 8: Who you are

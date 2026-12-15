@@ -6,7 +6,7 @@
  *   equip {uid, slot?, from?} · unequip {uid} · eat {uid, from?} · drink {uid, from?} · openTin {uid}
  *   drop {uid, qty?} · refill {uid} · cancel · lure {id} · inspect {where, uid}
  *   water {id, kind} · treat {how, wound?} · tear {uid} · health (open the health window)
- *   sleep {id} · wake (asleep, only wake is taken) · pastime {uid} (newspaper, cards)
+ *   force {index} (a locked door, with a crowbar) · sleep {id} · wake (asleep, only wake is taken) · pastime {uid} (newspaper, cards)
  */
 import { getContainer, inReach } from './containers.js';
 import { moveBlocked, floorHere } from './inventory.js';
@@ -112,6 +112,15 @@ export function applyCommands(sim, cmds) {
         break;
       }
       case 'sleep': { const r = startSleep(sim, c.id); if (!r.ok) say(sim, sim.data.files.text.sleep.why[r.why] || r.why, 'warn'); break; }
+      case 'force': {
+        const d = sim.world.doors[c.index];
+        if (!d || !d.locked) break;
+        if (!doorInReach(sim, d)) { say(sim, why(sim, 'outOfReach'), 'warn'); break; }
+        if (!p.inv.some((i) => i.id === 'crowbar')) { say(sim, why(sim, 'needCrowbar'), 'warn'); break; }
+        if ((p.queue || []).some((a) => a.kind === 'force')) break;
+        queueAction(sim, { kind: 'force', index: c.index });
+        break;
+      }
       case 'door': {
         const d = sim.world.doors[c.index];
         if (d && doorInReach(sim, d)) useDoor(sim, d); else say(sim, why(sim, 'outOfReach'), 'warn');

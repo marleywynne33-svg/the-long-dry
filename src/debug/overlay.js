@@ -7,6 +7,7 @@ import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { SHAPE_RECT } from '../world/colliders.js';
 import { drawZombieDebug } from './zoverlay.js';
 import { drawLootLabels } from './itemtools.js';
+import { activeWindow } from '../ai/lod.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -47,6 +48,20 @@ export function makeOverlay(flags) {
       for (let y = Math.ceil(y0 / C) * C; y <= y1; y += C) { P(ctx, x0, y, 0, true); P(ctx, x1, y, 0); }
       for (let x = Math.ceil(x0 / C) * C; x <= x1; x += C) { P(ctx, x, y0, 0, true); P(ctx, x, y1, 0); }
       ctx.stroke();
+    }
+    if (flags.chunks) {
+      // The world's 32 m chunks, and the 5 x 5 round you that are simulated in full (green); zombies outside are dormant.
+      const S = w.chunkSize, [wx0, wy0, wx1, wy1] = activeWindow(sim), cx0 = Math.max(0, wx0), cy0 = Math.max(0, wy0), cx1 = Math.min(w.width, wx1), cy1 = Math.min(w.height, wy1);
+      ctx.fillStyle = 'rgba(80,220,120,0.07)';
+      ctx.beginPath(); rect(ctx, cx0, cy0, cx1, cy1); ctx.fill();
+      ctx.strokeStyle = 'rgba(80,220,120,0.95)'; ctx.lineWidth = 3 / Math.max(0.5, renderer.camera.zoom);
+      ctx.beginPath(); rect(ctx, cx0, cy0, cx1, cy1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(90,200,255,0.9)'; ctx.lineWidth = 1.5 / Math.max(0.5, renderer.camera.zoom);
+      ctx.beginPath();
+      for (let y = Math.max(0, Math.ceil((py - 40) / S)) * S; y <= Math.min(w.height, py + 40); y += S) { P(ctx, Math.max(0, px - 40), y, 0, true); P(ctx, Math.min(w.width, px + 40), y, 0); }
+      for (let x = Math.max(0, Math.ceil((px - 40) / S)) * S; x <= Math.min(w.width, px + 40); x += S) { P(ctx, x, Math.max(0, py - 40), 0, true); P(ctx, x, Math.min(w.height, py + 40), 0); }
+      ctx.stroke();
+      ctx.lineWidth = 1 / Math.max(0.5, renderer.camera.zoom);
     }
     if (flags.rooms) {
       ctx.font = 'bold 11px sans-serif';

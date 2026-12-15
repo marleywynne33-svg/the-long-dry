@@ -17,14 +17,23 @@ import { IconBank } from '../render/icons.js';
 export class Game {
   /**
    * @param {any} data game data
-   * @param {{seed:string|null, scenario:string|null, zombies?:number|null, loot?:string|null}} opts
+   * @param {{seed:string|null, scenario:string|null, zombies?:number|null, loot?:string|null, sim?:any, slot?:number|null, permadeath?:boolean, id?:string, owns?:boolean}} opts
    * @param {{canvas: HTMLCanvasElement, input: import('./input.js').Input, hud?: any, audio?: any, settings?: any, overrides?: any[], onError: (e: unknown) => void, onFrame?: () => void}} ui
    */
   constructor(data, opts, ui) {
     this.data = data;
     this.ui = ui;
     this.opts = opts;
-    this.sim = createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || 'start', zombies: opts.zombies ?? null, loot: opts.loot || null, infection: opts.infection || null });
+    // A loaded game brings its own simulation (opts.sim); a slot of 1 to 3 means it saves itself there.
+    this.slot = opts.slot ?? null;
+    this.permadeath = opts.permadeath ?? true;
+    /** Who this game is, so one game never takes another's backup. */
+    this.id = opts.id || 'game-' + (opts.seed || 'x') + '-' + Date.now().toString(36);
+    /** True once this game has written its own save into its slot. */
+    this.owns = !!opts.owns;
+    /** The save number this game last wrote or loaded (src/save/saves.js uses it to notice another tab saving the same game). */
+    this.saveSeq = opts.saveSeq;
+    this.sim = opts.sim || createSim(data, { seed: opts.seed || undefined, scenario: opts.scenario || (opts.mapId === 'homestead' ? 'start' : 'new_town'), zombies: opts.zombies ?? null, loot: opts.loot || null, infection: opts.infection || null, mapId: opts.mapId || undefined });
     this.renderer = new Renderer(ui.canvas, data.files);
     this.renderer.overrides = ui.overrides || [];
     this.renderer.setSim(this.sim);

@@ -15,6 +15,7 @@ import { findFreeSpot } from '../world/collision.js';
 import { screenToGround } from '../render/camera.js';
 import { itemTools } from './itemtools.js';
 import { bodyTools } from './bodytools.js';
+import { worldTools } from './worldtools.js';
 
 export class DebugPanel {
   /**
@@ -27,6 +28,8 @@ export class DebugPanel {
     this.flags = { grid: false, chunks: false, rooms: false, collision: false, boxes: false, order: false, doors: true, sight: true, detection: true, states: true, paths: false, noise: true };
     this.overlay = makeOverlay(this.flags);
     this.clickTeleport = false;
+    /** The SaveManager, set by main.js (for the damaged-save tool). */
+    this.saves = null;
     this.stats = el('pre', { class: 'dbg-stats' });
     const check = (key, label) => {
       const i = el('input', { type: 'checkbox', checked: this.flags[key] });
@@ -79,8 +82,9 @@ export class DebugPanel {
       check('sight', 'Sight cones'), check('detection', 'Detection meters'), check('states', 'Zombie states'), check('paths', 'Zombie routes'), check('noise', 'Noise circles'),
       itemTools(g, this.flags, (title, text) => this.showText(title, text)),
       bodyTools(g, files),
+      worldTools(g, () => this.saves, (title, text) => this.showText(title, text)),
       el('div', { class: 'dbg-sub' }, 'Later milestones'),
-      el('div', { class: 'dbg-row' }, ...['Weather', 'Reveal map'].map((t) => el('button', { class: 'btn btn-small', disabled: true }, t))));
+      el('div', { class: 'dbg-row' }, el('button', { class: 'btn btn-small', disabled: true }, 'Weather')));
     root.appendChild(this.root);
     this.last = 0;
   }

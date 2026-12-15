@@ -6,6 +6,7 @@
  * takes it. Both only within reach with no wall or glass between. A weapon wears with
  * every hit and breaks after its number of hits (data/combat.json breaksAfter).
  */
+import { mapItems } from '../world/mapbuild.js';
 import { makeItem, itemDef, itemIndex, addToList, takeFromList } from '../entities/items.js';
 import { putOnFloor, itemReachable, besideYou } from './containers.js';
 import { syncHands, carryRoomFor, loadInfo } from './inventory.js';
@@ -43,8 +44,7 @@ export function floorItems(sim) {
 export function placeWorldItems(sim, inHand) {
   for (const c of sim.floor.values()) c.items.length = 0;
   const skip = inHand ? itemIdFor(sim, inHand) : null;
-  const map = sim.data.maps[sim.world.mapId] || {};
-  for (const it of map.items || []) {
+  for (const it of mapItems(sim.data, sim.world.mapId)) {
     const id = itemIdFor(sim, it.type);
     if (id === skip) continue;
     putOnFloor(sim, makeItem(sim, id, { qty: it.qty || 1 }), it.at[0], it.at[1], it.rot || 0);

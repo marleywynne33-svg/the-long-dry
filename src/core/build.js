@@ -2,4 +2,4 @@
  * When this code was committed. Written by tools/stamp-version.mjs on every commit and compared
  * with data/version.json at start-up, so a browser still holding older code can notice.
  */
-export const BUILD = '2026-12-14T09:14:50Z';
+export const BUILD = '2026-12-15T00:35:39Z';

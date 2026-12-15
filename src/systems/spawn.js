@@ -9,6 +9,7 @@ import { isFree } from '../world/collision.js';
 import { roomAt } from '../world/world.js';
 import { createZombie } from '../entities/zombie.js';
 import { reachableFrom } from '../ai/path.js';
+import { spawnTown } from './spawntown.js';
 
 /**
  * Add one zombie at a point (the nearest free spot is not searched for: the caller checks).
@@ -35,6 +36,7 @@ export function addZombie(sim, x, y, facing) {
  * @returns {number}
  */
 export function spawnZombies(sim, n, area = null) {
+  if (sim.world.districts && !area) return spawnTown(sim, n);
   const zd = sim.data.files.zombies, s = zd.spawn, w = sim.world, p = sim.player;
   const minD = area ? area.minDistance : s.minDistance;
   const reach = reachableFrom(w, w.nav, p.x, p.y, zd.path);

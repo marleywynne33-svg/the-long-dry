@@ -49,7 +49,7 @@ test('furniture recipes are well formed', () => {
       }
       assert.match(p.c, /^#[0-9a-f]{6}$/i, id);
       for (const dc of p.decals || []) {
-        assert.ok(['faceRect', 'faceLine', 'faceCircle', 'topRect', 'topEllipse'].includes(dc.type), id + ' decal ' + dc.type);
+        assert.ok(['faceRect', 'faceLine', 'faceCircle', 'topRect', 'topEllipse', 'faceText'].includes(dc.type), id + ' decal ' + dc.type);
         if (dc.face) assert.ok(['front', 'back', 'left', 'right'].includes(dc.face), id);
       }
     }

@@ -20,6 +20,8 @@ import { separate } from '../ai/crowd.js';
 import { emitNoise, pruneNoises } from './noise.js';
 import { updateVision, unseenSound } from './vision.js';
 import { spawnZombies } from './spawn.js';
+import { townCount } from './spawntown.js';
+import { updateTiers } from '../ai/lod.js';
 import { stepCombat } from './combat.js';
 import { stepBody } from './body.js';
 import { attachEventLog } from './eventlog.js';
@@ -33,6 +35,7 @@ import { initIllness, stepIllness, isIll } from './illness.js';
 import { initWounds, stepWounds, isBleeding } from './wounds.js';
 import { initSleep, stepSleep } from './sleep.js';
 import { stepSpoil } from './spoil.js';
+import { initExplore, stepExplore } from './explore.js';
 import { initWater } from './water.js';
 import { bodyModifiers } from './modifiers.js';
 import { attachActions, stepActions, cancelActions } from './actions.js';
@@ -81,7 +84,9 @@ export function createSim(data, opts = {}) {
   const seed = seedToU32(seedText);
   const rng = createRng(seedText);
   const bus = createBus();
-  const world = buildWorld(data, opts.mapId || 'homestead', seed, rng);
+  // The map: asked for, else the scenario's, else the old one-house test map (older tests and scenarios use its coordinates).
+  const mapId = opts.mapId || (opts.scenario && data.files.scenarios[opts.scenario] && data.files.scenarios[opts.scenario].map) || 'homestead';
+  const world = buildWorld(data, mapId, seed, rng);
   initBarriers(world, data.files.walls.barriers);
   world.barrierCfg = data.files.walls.barriers;
   world.sightBlockers = buildSightBlockers(world);
@@ -94,7 +99,7 @@ export function createSim(data, opts = {}) {
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
     god: false, death: null, hitPause: 0,
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId: opts.mapId || 'homestead', loot: opts.loot || null, infection: opts.infection || null },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
   };
   // Everything lying on the ground, as one list (it lives in the floor containers).
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
@@ -106,6 +111,7 @@ export function createSim(data, opts = {}) {
   initWounds(sim);
   initSleep(sim);
   initWater(sim);
+  initExplore(sim);
   attachActions(sim);
   attachNoiseSources(sim);
   attachEventLog(sim);
@@ -115,9 +121,11 @@ export function createSim(data, opts = {}) {
   if (opts.scenario) sim.scenario = applyScenario(sim, opts.scenario);
   else placeWorldItems(sim, null);
   const sc = sim.scenario;
-  if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : data.files.zombies.spawn.count), sc && sc.spawnArea);
+  if (!sc || !sc.zombies) spawnZombies(sim, opts.zombies ?? (sc && sc.zombieCount !== undefined ? sc.zombieCount : world.districts ? townCount(world) : data.files.zombies.spawn.count), sc && sc.spawnArea);
   else if (opts.zombies !== null && opts.zombies !== undefined) spawnZombies(sim, Math.max(0, opts.zombies - sim.zombies.length));
   sim.stats.startMinutes = clock.minutes;
+  updateTiers(sim);
+  stepExplore(sim);
   // Where everyone started, so a restart can be checked against the first run.
   sim.startState = sim.zombies.map((z) => [z.x, z.y, z.health, z.state]);
   updateVision(sim);
@@ -201,6 +209,7 @@ export function stepSim(sim, input, dt) {
   stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
   stepSleep(sim);
   stepSpoil(sim, dt);
+  stepExplore(sim);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();
 }

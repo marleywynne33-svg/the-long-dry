@@ -1,0 +1,4857 @@
+{
+ "id": "carrow",
+ "name": "Carrow Creek",
+ "_about": "Milestone 5: the whole town, 320 x 320 m in 32 x 32 chunks (x east, y south from the north-west corner). The Pryor place is the homestead map stamped in whole at (0,192) and kept exactly as it was (a test checks). Terrain ops apply in order after the blocks. Phase A: the block and the Pryor link road with its bend; the town follows.",
+ "size": [
+  320,
+  320
+ ],
+ "chunkSize": 32,
+ "levels": [
+  0
+ ],
+ "defaultTerrain": "grass",
+ "blocks": [
+  {
+   "id": "pryor",
+   "title": "Pryor place",
+   "map": "homestead",
+   "at": [
+    0,
+    192
+   ],
+   "hide": [
+    {
+     "type": "barrier",
+     "rect": [
+      100,
+      74,
+      108,
+      86
+     ]
+    }
+   ]
+  }
+ ],
+ "terrain": [
+  {
+   "op": "noise",
+   "t": "scrub",
+   "rect": [
+    0,
+    0,
+    320,
+    192
+   ],
+   "scale": 0.06,
+   "threshold": 0.5
+  },
+  {
+   "op": "noise",
+   "t": "dirt",
+   "rect": [
+    0,
+    0,
+    320,
+    192
+   ],
+   "scale": 0.11,
+   "threshold": 0.82
+  },
+  {
+   "op": "noise",
+   "t": "scrub",
+   "rect": [
+    128,
+    192,
+    192,
+    128
+   ],
+   "scale": 0.06,
+   "threshold": 0.5
+  },
+  {
+   "op": "noise",
+   "t": "dirt",
+   "rect": [
+    128,
+    192,
+    192,
+    128
+   ],
+   "scale": 0.11,
+   "threshold": 0.84
+  },
+  {
+   "op": "rect",
+   "t": "ballast",
+   "rect": [
+    0,
+    34,
+    320,
+    6
+   ]
+  },
+  {
+   "op": "line",
+   "t": "creekbed",
+   "width": 3,
+   "points": [
+    [
+     150,
+     319
+    ],
+    [
+     165,
+     285
+    ],
+    [
+     200,
+     268
+    ],
+    [
+     235,
+     262
+    ],
+    [
+     265,
+     240
+    ],
+    [
+     290,
+     232
+    ],
+    [
+     319,
+     205
+    ]
+   ]
+  },
+  {
+   "op": "ellipse",
+   "t": "water",
+   "at": [
+    165.5,
+    285.5
+   ],
+   "r": [
+    2.4,
+    1.5
+   ]
+  },
+  {
+   "op": "ellipse",
+   "t": "water",
+   "at": [
+    200.5,
+    268.5
+   ],
+   "r": [
+    2,
+    1.3
+   ]
+  },
+  {
+   "op": "ellipse",
+   "t": "water",
+   "at": [
+    235.5,
+    262.5
+   ],
+   "r": [
+    2.6,
+    1.6
+   ]
+  },
+  {
+   "op": "ellipse",
+   "t": "water",
+   "at": [
+    290.5,
+    232.5
+   ],
+   "r": [
+    2.2,
+    1.4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    60,
+    128,
+    8,
+    56
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    60,
+    184,
+    76,
+    8
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    192,
+    8,
+    84
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    268,
+    8,
+    2
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    128,
+    270,
+    8,
+    4
+   ],
+   "roadLine": 272
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    128,
+    274,
+    8,
+    2
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    204,
+    56,
+    100,
+    6
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    20,
+    120,
+    300,
+    8
+   ],
+   "roadLine": 124
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    196,
+    44,
+    8,
+    206
+   ],
+   "roadLineX": 200
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    92,
+    75,
+    104,
+    6
+   ],
+   "roadLine": 78
+  },
+  {
+   "op": "rect",
+   "t": "bitumen",
+   "rect": [
+    92,
+    170,
+    104,
+    6
+   ],
+   "roadLine": 173
+  },
+  {
+   "op": "rect",
+   "t": "concrete",
+   "rect": [
+    110,
+    116,
+    176,
+    4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "concrete",
+   "rect": [
+    110,
+    128,
+    176,
+    4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    196,
+    28,
+    8,
+    16
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    204,
+    250,
+    7,
+    22
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    205,
+    272,
+    69,
+    4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    222,
+    275,
+    4,
+    1
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    48,
+    147,
+    12,
+    4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    100,
+    28,
+    100,
+    5
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    186,
+    28,
+    18,
+    5
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    296,
+    128,
+    4,
+    8
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    136,
+    209,
+    4,
+    4
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "gravel",
+   "rect": [
+    266,
+    40,
+    30,
+    16
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "gravel",
+   "rect": [
+    226,
+    40,
+    26,
+    14
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    28,
+    105,
+    38,
+    2
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    30,
+    107,
+    2,
+    9
+   ]
+  },
+  {
+   "op": "ellipse",
+   "t": "oval",
+   "at": [
+    260,
+    207
+   ],
+   "r": [
+    26,
+    15
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    40,
+    56,
+    2,
+    14
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    28,
+    56,
+    28,
+    2
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    282,
+    66,
+    30,
+    28
+   ]
+  },
+  {
+   "op": "rect",
+   "t": "dirt",
+   "rect": [
+    292,
+    62,
+    4,
+    4
+   ]
+  }
+ ],
+ "buildings": [
+  {
+   "template": "pub",
+   "at": [
+    150,
+    98
+   ],
+   "id": "pub",
+   "mirror": "y",
+   "roof": "#8a3b2e"
+  },
+  {
+   "template": "servo",
+   "at": [
+    228,
+    98
+   ],
+   "id": "servo",
+   "mirror": "y",
+   "roof": "#b8453b"
+  },
+  {
+   "template": "police",
+   "at": [
+    208,
+    98
+   ],
+   "id": "police",
+   "mirror": "y",
+   "roof": "#3f5a86"
+  },
+  {
+   "template": "hall",
+   "at": [
+    122,
+    98
+   ],
+   "id": "hall",
+   "mirror": "y",
+   "roof": "#4a6a52"
+  },
+  {
+   "template": "rural",
+   "at": [
+    254,
+    98
+   ],
+   "id": "rural",
+   "mirror": "y",
+   "roof": "#7a8a5a"
+  },
+  {
+   "template": "foodmart",
+   "at": [
+    150,
+    132
+   ],
+   "id": "foodmart",
+   "roof": "#8b956f"
+  },
+  {
+   "template": "chemist",
+   "at": [
+    182,
+    132
+   ],
+   "id": "chemist",
+   "roof": "#aeb6b4"
+  },
+  {
+   "template": "clinic",
+   "at": [
+    208,
+    132
+   ],
+   "id": "clinic",
+   "roof": "#a9b0b2"
+  },
+  {
+   "template": "hardware",
+   "at": [
+    120,
+    132
+   ],
+   "id": "hardware",
+   "roof": "#9b6a3a"
+  },
+  {
+   "template": "school",
+   "at": [
+    232,
+    134
+   ],
+   "id": "school",
+   "roof": "#8c9396"
+  },
+  {
+   "template": "house_b",
+   "at": [
+    92,
+    62
+   ],
+   "id": "house_1",
+   "wall": "wb_blue",
+   "roof": "#6a7d8c"
+  },
+  {
+   "template": "house_f",
+   "at": [
+    106,
+    63
+   ],
+   "id": "house_2",
+   "mirror": "x",
+   "wall": "wb_white",
+   "roof": "#a0a6a8"
+  },
+  {
+   "template": "house_e",
+   "at": [
+    121,
+    62
+   ],
+   "id": "house_3",
+   "mirror": "x",
+   "wall": "weatherboard",
+   "roof": "#a0a6a8",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_e",
+   "at": [
+    135,
+    62
+   ],
+   "id": "house_4",
+   "wall": "brick_brown",
+   "roof": "#a0a6a8",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_d",
+   "at": [
+    148,
+    62
+   ],
+   "id": "house_5",
+   "wall": "brick_brown",
+   "roof": "#6a7d8c"
+  },
+  {
+   "template": "house_d",
+   "at": [
+    162,
+    62
+   ],
+   "id": "house_6",
+   "mirror": "x",
+   "wall": "wb_white",
+   "roof": "#8c5a3a"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    176,
+    62
+   ],
+   "id": "house_7",
+   "mirror": "x",
+   "wall": "wb_green",
+   "roof": "#a0a6a8"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    92,
+    83
+   ],
+   "id": "house_8",
+   "mirror": "yx",
+   "wall": "wb_green",
+   "roof": "#7b6a58"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    106,
+    83
+   ],
+   "id": "house_9",
+   "mirror": "y",
+   "wall": "fibro_pale",
+   "roof": "#8a8f92",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_f",
+   "at": [
+    120,
+    83
+   ],
+   "id": "house_10",
+   "mirror": "yx",
+   "wall": "wb_white",
+   "roof": "#8a8f92"
+  },
+  {
+   "template": "house_e",
+   "at": [
+    135,
+    83
+   ],
+   "id": "house_11",
+   "mirror": "y",
+   "wall": "wb_white",
+   "roof": "#4f6a54",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_c",
+   "at": [
+    149,
+    83
+   ],
+   "id": "house_12",
+   "mirror": "y",
+   "wall": "brick_cream",
+   "roof": "#a0a6a8"
+  },
+  {
+   "template": "house_b",
+   "at": [
+    162,
+    83
+   ],
+   "id": "house_13",
+   "mirror": "yx",
+   "wall": "wb_blue",
+   "roof": "#a0a6a8",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_b",
+   "at": [
+    176,
+    83
+   ],
+   "id": "house_14",
+   "mirror": "yx",
+   "wall": "weatherboard",
+   "roof": "#7b6a58"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    92,
+    158
+   ],
+   "id": "house_15",
+   "wall": "wb_green",
+   "roof": "#8a8f92",
+   "lock": [
+    "Front door"
+   ]
+  },
+  {
+   "template": "house_f",
+   "at": [
+    106,
+    159
+   ],
+   "id": "house_16",
+   "mirror": "x",
+   "wall": "wb_blue",
+   "roof": "#7b6a58",
+   "lock": [
+    "Front door"
+   ]
+  },
+  {
+   "template": "house_c",
+   "at": [
+    121,
+    158
+   ],
+   "id": "house_17",
+   "wall": "wb_white",
+   "roof": "#9a4a3a",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_d",
+   "at": [
+    134,
+    158
+   ],
+   "id": "house_18",
+   "mirror": "x",
+   "wall": "brick_red",
+   "roof": "#8c5a3a"
+  },
+  {
+   "template": "house_b",
+   "at": [
+    148,
+    158
+   ],
+   "id": "house_19",
+   "wall": "wb_blue",
+   "roof": "#6a7d8c",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_b",
+   "at": [
+    162,
+    158
+   ],
+   "id": "house_20",
+   "mirror": "x",
+   "wall": "weatherboard",
+   "roof": "#4f6a54"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    176,
+    158
+   ],
+   "id": "house_21",
+   "wall": "brick_brown",
+   "roof": "#8c5a3a"
+  },
+  {
+   "template": "house_d",
+   "at": [
+    92,
+    177
+   ],
+   "id": "house_22",
+   "mirror": "y",
+   "wall": "brick_brown",
+   "roof": "#4f6a54"
+  },
+  {
+   "template": "house_c",
+   "at": [
+    107,
+    177
+   ],
+   "id": "house_23",
+   "mirror": "yx",
+   "wall": "fibro_pale",
+   "roof": "#7b6a58",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "house_d",
+   "at": [
+    120,
+    177
+   ],
+   "id": "house_24",
+   "mirror": "y",
+   "wall": "fibro_pale",
+   "roof": "#4f6a54"
+  },
+  {
+   "template": "house_b",
+   "at": [
+    134,
+    177
+   ],
+   "id": "house_25",
+   "mirror": "y",
+   "wall": "brick_red",
+   "roof": "#9a4a3a"
+  },
+  {
+   "template": "house_b",
+   "at": [
+    148,
+    177
+   ],
+   "id": "house_26",
+   "mirror": "y",
+   "wall": "brick_cream",
+   "roof": "#8c5a3a"
+  },
+  {
+   "template": "house_a",
+   "at": [
+    162,
+    177
+   ],
+   "id": "house_27",
+   "mirror": "yx",
+   "wall": "wb_blue",
+   "roof": "#9a4a3a",
+   "lock": [
+    "Front door"
+   ]
+  },
+  {
+   "template": "house_f",
+   "at": [
+    176,
+    177
+   ],
+   "id": "house_28",
+   "mirror": "yx",
+   "wall": "wb_yellow",
+   "roof": "#a0a6a8"
+  },
+  {
+   "template": "house_e",
+   "at": [
+    75,
+    96
+   ],
+   "id": "house_29",
+   "mirror": "x",
+   "wall": "fibro_pale",
+   "roof": "#a0a6a8"
+  },
+  {
+   "template": "house_d",
+   "at": [
+    74,
+    135
+   ],
+   "id": "house_30",
+   "mirror": "y",
+   "wall": "brick_red",
+   "roof": "#4f6a54"
+  },
+  {
+   "template": "farmhouse_weatherboard",
+   "at": [
+    15,
+    139
+   ],
+   "id": "kerrigan_house",
+   "wall": "wb_white",
+   "roof": "#9a4a3a",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    34,
+    139
+   ],
+   "id": "kerrigan_shed",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d"
+  },
+  {
+   "template": "farmhouse_b",
+   "at": [
+    114,
+    11
+   ],
+   "id": "osei_house",
+   "wall": "wb_green",
+   "roof": "#8a8f92",
+   "mirror": "x"
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    98,
+    11
+   ],
+   "id": "osei_shed",
+   "mirror": "x",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d",
+   "lock": [
+    "Side door"
+   ]
+  },
+  {
+   "template": "farmhouse_weatherboard",
+   "at": [
+    167,
+    11
+   ],
+   "id": "delaney_house",
+   "wall": "wb_yellow",
+   "roof": "#6a7d8c",
+   "lock": [
+    "Front door",
+    "Back door"
+   ]
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    186,
+    11
+   ],
+   "id": "delaney_shed",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d"
+  },
+  {
+   "template": "farmhouse_b",
+   "at": [
+    298,
+    139
+   ],
+   "id": "vukovic_house",
+   "wall": "brick_red",
+   "roof": "#7b6a58",
+   "mirror": "x",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    282,
+    139
+   ],
+   "id": "vukovic_shed",
+   "mirror": "x",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d",
+   "lock": [
+    "Side door"
+   ]
+  },
+  {
+   "template": "farmhouse_weatherboard",
+   "at": [
+    163,
+    197
+   ],
+   "id": "nguyen_house",
+   "wall": "fibro_pale",
+   "roof": "#8c5a3a",
+   "mirror": "x"
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    146,
+    197
+   ],
+   "id": "nguyen_shed",
+   "mirror": "x",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d",
+   "lock": [
+    "Side door"
+   ]
+  },
+  {
+   "template": "farmhouse_b",
+   "at": [
+    217,
+    279
+   ],
+   "id": "amaro_house",
+   "wall": "wb_blue",
+   "roof": "#a0a6a8",
+   "lock": [
+    "Back door"
+   ]
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    236,
+    279
+   ],
+   "id": "amaro_shed",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d",
+   "lock": [
+    "Side door"
+   ]
+  },
+  {
+   "template": "farmhouse_weatherboard",
+   "at": [
+    297,
+    265
+   ],
+   "id": "whitlock_house",
+   "wall": "brick_brown",
+   "roof": "#4f6a54",
+   "mirror": "x",
+   "lock": [
+    "Front door"
+   ]
+  },
+  {
+   "template": "farm_shed",
+   "at": [
+    280,
+    265
+   ],
+   "id": "whitlock_shed",
+   "mirror": "x",
+   "wall": "iron_cream",
+   "roof": "#7f8a8d"
+  },
+  {
+   "template": "grain_office",
+   "at": [
+    284,
+    44
+   ],
+   "id": "silo_office",
+   "roof": "#7f8a8d"
+  },
+  {
+   "template": "siding_shed",
+   "at": [
+    228,
+    42
+   ],
+   "id": "siding_shed",
+   "roof": "#5f7a64",
+   "lock": [
+    "Side door"
+   ]
+  },
+  {
+   "template": "park_office",
+   "at": [
+    38,
+    108
+   ],
+   "id": "park_office",
+   "wall": "wb_green",
+   "roof": "#6a7d8c"
+  },
+  {
+   "template": "amenities",
+   "at": [
+    56,
+    94
+   ],
+   "id": "amenities",
+   "roof": "#8a8f92"
+  },
+  {
+   "template": "caravan_a",
+   "at": [
+    26,
+    96
+   ],
+   "id": "caravan_1"
+  },
+  {
+   "template": "caravan_b",
+   "at": [
+    32,
+    96
+   ],
+   "id": "caravan_2",
+   "mirror": "x"
+  },
+  {
+   "template": "caravan_c",
+   "at": [
+    38,
+    96
+   ],
+   "id": "caravan_3"
+  },
+  {
+   "template": "caravan_a",
+   "at": [
+    44,
+    96
+   ],
+   "id": "caravan_4",
+   "mirror": "x"
+  },
+  {
+   "template": "caravan_b",
+   "at": [
+    26,
+    106
+   ],
+   "id": "caravan_5"
+  },
+  {
+   "template": "caravan_c",
+   "at": [
+    48,
+    107
+   ],
+   "id": "caravan_6",
+   "mirror": "x"
+  },
+  {
+   "template": "caravan_a",
+   "at": [
+    54,
+    107
+   ],
+   "id": "caravan_7"
+  },
+  {
+   "template": "caravan_b",
+   "at": [
+    60,
+    107
+   ],
+   "id": "caravan_8",
+   "mirror": "x"
+  },
+  {
+   "template": "caravan_c",
+   "at": [
+    50,
+    96
+   ],
+   "id": "caravan_9",
+   "mirror": "x"
+  },
+  {
+   "template": "clubrooms",
+   "at": [
+    236,
+    185
+   ],
+   "id": "clubrooms",
+   "roof": "#9a4a3a"
+  },
+  {
+   "template": "tip_shed",
+   "at": [
+    285,
+    69
+   ],
+   "id": "tip_shed",
+   "roof": "#7f8a8d"
+  }
+ ],
+ "fences": [
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     12,
+     136
+    ],
+    [
+     48,
+     136
+    ],
+    [
+     48,
+     168
+    ],
+    [
+     12,
+     168
+    ],
+    [
+     12,
+     136
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "W",
+     "at": [
+      48,
+      148
+     ],
+     "hinge": "start",
+     "name": "Kerrigan gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      48,
+      149
+     ],
+     "hinge": "end",
+     "name": "Kerrigan gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     13,
+     137
+    ],
+    [
+     32,
+     137
+    ],
+    [
+     32,
+     154
+    ],
+    [
+     13,
+     154
+    ],
+    [
+     13,
+     137
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      21,
+      154
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      22,
+      154
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      32,
+      145
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     13,
+     160
+    ],
+    [
+     47,
+     160
+    ]
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     96,
+     8
+    ],
+    [
+     132,
+     8
+    ],
+    [
+     132,
+     28
+    ],
+    [
+     96,
+     28
+    ],
+    [
+     96,
+     8
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      110,
+      28
+     ],
+     "hinge": "start",
+     "name": "Osei gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      111,
+      28
+     ],
+     "hinge": "end",
+     "name": "Osei gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     112,
+     9
+    ],
+    [
+     131,
+     9
+    ],
+    [
+     131,
+     26
+    ],
+    [
+     112,
+     26
+    ],
+    [
+     112,
+     9
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      121,
+      26
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      122,
+      26
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      112,
+      17
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     164,
+     8
+    ],
+    [
+     200,
+     8
+    ],
+    [
+     200,
+     28
+    ],
+    [
+     164,
+     28
+    ],
+    [
+     164,
+     8
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      186,
+      28
+     ],
+     "hinge": "start",
+     "name": "Delaney gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      187,
+      28
+     ],
+     "hinge": "end",
+     "name": "Delaney gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     165,
+     9
+    ],
+    [
+     184,
+     9
+    ],
+    [
+     184,
+     26
+    ],
+    [
+     165,
+     26
+    ],
+    [
+     165,
+     9
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      173,
+      26
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      174,
+      26
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      184,
+      17
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     280,
+     136
+    ],
+    [
+     316,
+     136
+    ],
+    [
+     316,
+     168
+    ],
+    [
+     280,
+     168
+    ],
+    [
+     280,
+     136
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      296,
+      136
+     ],
+     "hinge": "start",
+     "name": "Vukovic gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      297,
+      136
+     ],
+     "hinge": "end",
+     "name": "Vukovic gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     296,
+     137
+    ],
+    [
+     315,
+     137
+    ],
+    [
+     315,
+     154
+    ],
+    [
+     296,
+     154
+    ],
+    [
+     296,
+     137
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      305,
+      154
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      306,
+      154
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      296,
+      145
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     281,
+     160
+    ],
+    [
+     315,
+     160
+    ]
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     140,
+     194
+    ],
+    [
+     180,
+     194
+    ],
+    [
+     180,
+     230
+    ],
+    [
+     140,
+     230
+    ],
+    [
+     140,
+     194
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "W",
+     "at": [
+      140,
+      210
+     ],
+     "hinge": "start",
+     "name": "Nguyen gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      140,
+      211
+     ],
+     "hinge": "end",
+     "name": "Nguyen gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     160,
+     195
+    ],
+    [
+     179,
+     195
+    ],
+    [
+     179,
+     212
+    ],
+    [
+     160,
+     212
+    ],
+    [
+     160,
+     195
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      169,
+      212
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      170,
+      212
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      160,
+      203
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     141,
+     222
+    ],
+    [
+     179,
+     222
+    ]
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     214,
+     276
+    ],
+    [
+     258,
+     276
+    ],
+    [
+     258,
+     312
+    ],
+    [
+     214,
+     312
+    ],
+    [
+     214,
+     276
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      222,
+      276
+     ],
+     "hinge": "start",
+     "name": "Amaro gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      223,
+      276
+     ],
+     "hinge": "end",
+     "name": "Amaro gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     215,
+     277
+    ],
+    [
+     234,
+     277
+    ],
+    [
+     234,
+     294
+    ],
+    [
+     215,
+     294
+    ],
+    [
+     215,
+     277
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      223,
+      294
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      224,
+      294
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      234,
+      285
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     215,
+     304
+    ],
+    [
+     257,
+     304
+    ]
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     274,
+     262
+    ],
+    [
+     314,
+     262
+    ],
+    [
+     314,
+     298
+    ],
+    [
+     274,
+     298
+    ],
+    [
+     274,
+     262
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "W",
+     "at": [
+      274,
+      273
+     ],
+     "hinge": "start",
+     "name": "Whitlock gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      274,
+      274
+     ],
+     "hinge": "end",
+     "name": "Whitlock gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     294,
+     263
+    ],
+    [
+     313,
+     263
+    ],
+    [
+     313,
+     280
+    ],
+    [
+     294,
+     280
+    ],
+    [
+     294,
+     263
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      303,
+      280
+     ],
+     "hinge": "start",
+     "name": "Front gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      304,
+      280
+     ],
+     "hinge": "end",
+     "name": "Front gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      294,
+      271
+     ],
+     "hinge": "start",
+     "name": "Side gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     275,
+     290
+    ],
+    [
+     313,
+     290
+    ]
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     266,
+     40
+    ],
+    [
+     296,
+     40
+    ],
+    [
+     296,
+     56
+    ],
+    [
+     266,
+     56
+    ],
+    [
+     266,
+     40
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      280,
+      56
+     ],
+     "hinge": "start",
+     "name": "Silo gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      281,
+      56
+     ],
+     "hinge": "end",
+     "name": "Silo gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     24,
+     92
+    ],
+    [
+     68,
+     92
+    ],
+    [
+     68,
+     116
+    ],
+    [
+     24,
+     116
+    ],
+    [
+     24,
+     92
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      30,
+      116
+     ],
+     "hinge": "start",
+     "name": "Park gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      31,
+      116
+     ],
+     "hinge": "end",
+     "name": "Park gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_rail",
+   "path": [
+    [
+     232,
+     184
+    ],
+    [
+     288,
+     184
+    ],
+    [
+     288,
+     224
+    ],
+    [
+     232,
+     224
+    ],
+    [
+     232,
+     184
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "W",
+     "at": [
+      232,
+      200
+     ],
+     "hinge": "start",
+     "name": "Oval gate"
+    },
+    {
+     "edge": "W",
+     "at": [
+      232,
+      201
+     ],
+     "hinge": "end",
+     "name": "Oval gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_picket",
+   "path": [
+    [
+     24,
+     44
+    ],
+    [
+     60,
+     44
+    ],
+    [
+     60,
+     70
+    ],
+    [
+     24,
+     70
+    ],
+    [
+     24,
+     44
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      40,
+      70
+     ],
+     "hinge": "start",
+     "name": "Cemetery gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      41,
+      70
+     ],
+     "hinge": "end",
+     "name": "Cemetery gate"
+    }
+   ]
+  },
+  {
+   "type": "fence_wire",
+   "path": [
+    [
+     282,
+     66
+    ],
+    [
+     312,
+     66
+    ],
+    [
+     312,
+     94
+    ],
+    [
+     282,
+     94
+    ],
+    [
+     282,
+     66
+    ]
+   ],
+   "gates": [
+    {
+     "edge": "N",
+     "at": [
+      292,
+      66
+     ],
+     "hinge": "start",
+     "name": "Tip gate"
+    },
+    {
+     "edge": "N",
+     "at": [
+      293,
+      66
+     ],
+     "hinge": "end",
+     "name": "Tip gate"
+    }
+   ]
+  }
+ ],
+ "props": [
+  {
+   "type": "letterbox",
+   "at": [
+    93.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    93.75603772094473,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    113.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    110.7,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    123.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    124.04444363480434,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    140.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    140.23925901157781,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    153.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    151.84358148416504,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    166.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    163.3,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    177.5,
+    73.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    182.3,
+    61.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    99.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    93.94352082861587,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    113.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    109.7,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    121.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    127.09123343555257,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    141.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    139.76513395970687,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    152.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    152.7,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    169.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    166.6382359280251,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    183.5,
+    82.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    183.18621132848784,
+    94.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    96.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    96.70262708282098,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    110.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    115.04085576487705,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    124.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    124.7,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    137.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    143.1143696489744,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    151.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    151.94757431512699,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    168.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    162.5,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    179.5,
+    169.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    184.77867360552773,
+    157.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    99.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    97.3,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    108.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    110.72714850818738,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    123.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    122.3002581144683,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    138.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    140.3,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    155.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    151.1289189788513,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    167.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    163.09664751356468,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    177.5,
+    176.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    180.7,
+    188.8
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    80.5,
+    107.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    83.7,
+    95.2
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    81.5,
+    134.6
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    77.36496819136664,
+    146.8
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    30.7,
+    144
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    30.7,
+    139.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    30.7,
+    149
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    48.6,
+    147.2
+   ]
+  },
+  {
+   "type": "windmill",
+   "at": [
+    45,
+    151.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    43,
+    153.6
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    42,
+    164
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    24,
+    163.5
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    33.5,
+    147
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    16,
+    153.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    113.3,
+    16
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    113.3,
+    11.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    113.3,
+    21
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    109.2,
+    28.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    99,
+    23.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    101,
+    25.6
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    110.5,
+    19
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    128,
+    25.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    182.7,
+    16
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    182.7,
+    11.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    182.7,
+    21
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    185.2,
+    28.4
+   ]
+  },
+  {
+   "type": "windmill",
+   "at": [
+    197,
+    23.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    195,
+    25.6
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    185.5,
+    19
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    168,
+    25.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    297.3,
+    144
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    297.3,
+    139.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    297.3,
+    149
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    295.2,
+    135.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    283,
+    151.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    285,
+    153.6
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    286,
+    164
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    304,
+    163.5
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    294.5,
+    147
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    312,
+    153.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    161.3,
+    202
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    161.3,
+    197.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    161.3,
+    207
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    139.4,
+    209.2
+   ]
+  },
+  {
+   "type": "windmill",
+   "at": [
+    147,
+    209.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    149,
+    211.6
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    150,
+    226
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    168,
+    225.5
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    158.5,
+    205
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    176,
+    211.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    232.7,
+    284
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    232.7,
+    279.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    232.7,
+    289
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    221.2,
+    275.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    247,
+    291.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    245,
+    293.6
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    244,
+    308
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    226,
+    307.5
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    235.5,
+    287
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    218,
+    293.4
+   ]
+  },
+  {
+   "type": "water_tank",
+   "at": [
+    295.3,
+    270
+   ]
+  },
+  {
+   "type": "clothesline",
+   "at": [
+    295.3,
+    265.8
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    295.3,
+    275
+   ]
+  },
+  {
+   "type": "letterbox",
+   "at": [
+    273.4,
+    272.2
+   ]
+  },
+  {
+   "type": "windmill",
+   "at": [
+    281,
+    277.5
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    283,
+    279.6
+   ]
+  },
+  {
+   "type": "trough",
+   "at": [
+    284,
+    294
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    302,
+    293.5
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    292.5,
+    273
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    310,
+    279.4
+   ]
+  },
+  {
+   "type": "wheelie_bin",
+   "at": [
+    51.5,
+    106
+   ]
+  },
+  {
+   "type": "woodpile",
+   "at": [
+    66.5,
+    112
+   ]
+  },
+  {
+   "type": "rubbish",
+   "at": [
+    47.5,
+    112.5
+   ]
+  },
+  {
+   "type": "gum_tree",
+   "at": [
+    66,
+    100
+   ]
+  },
+  {
+   "type": "gum_tree",
+   "at": [
+    48,
+    94.5
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    27.5,
+    67.5
+   ]
+  },
+  {
+   "type": "dead_tree",
+   "at": [
+    56.5,
+    46.5
+   ]
+  },
+  {
+   "type": "gum_tree",
+   "at": [
+    56.5,
+    67
+   ]
+  },
+  {
+   "type": "gum_tree",
+   "at": [
+    27,
+    46.5
+   ]
+  },
+  {
+   "type": "shrub",
+   "at": [
+    44,
+    69
+   ]
+  },
+  {
+   "type": "shrub",
+   "at": [
+    36,
+    69
+   ]
+  }
+ ],
+ "scatter": [
+  {
+   "type": "gum_tree",
+   "count": 150,
+   "rect": [
+    20,
+    20,
+    280,
+    170
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 3
+  },
+  {
+   "type": "shrub",
+   "count": 260,
+   "rect": [
+    20,
+    20,
+    280,
+    170
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.6
+  },
+  {
+   "type": "rock",
+   "count": 40,
+   "rect": [
+    20,
+    20,
+    280,
+    170
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.8
+  },
+  {
+   "type": "gum_tree",
+   "count": 70,
+   "rect": [
+    136,
+    192,
+    184,
+    128
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 3
+  },
+  {
+   "type": "shrub",
+   "count": 130,
+   "rect": [
+    136,
+    192,
+    184,
+    128
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.6
+  },
+  {
+   "type": "gum_tree",
+   "count": 9,
+   "rect": [
+    13,
+    137,
+    34,
+    30
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 14,
+   "rect": [
+    13,
+    137,
+    34,
+    30
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 4,
+   "rect": [
+    97,
+    9,
+    34,
+    18
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 7,
+   "rect": [
+    97,
+    9,
+    34,
+    18
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 4,
+   "rect": [
+    165,
+    9,
+    34,
+    18
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 7,
+   "rect": [
+    165,
+    9,
+    34,
+    18
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 9,
+   "rect": [
+    281,
+    137,
+    34,
+    30
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 14,
+   "rect": [
+    281,
+    137,
+    34,
+    30
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 9,
+   "rect": [
+    141,
+    195,
+    38,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 14,
+   "rect": [
+    141,
+    195,
+    38,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 9,
+   "rect": [
+    215,
+    277,
+    42,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 14,
+   "rect": [
+    215,
+    277,
+    42,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 9,
+   "rect": [
+    275,
+    263,
+    38,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.5
+  },
+  {
+   "type": "shrub",
+   "count": 14,
+   "rect": [
+    275,
+    263,
+    38,
+    34
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.4
+  },
+  {
+   "type": "rubbish",
+   "count": 40,
+   "rect": [
+    283,
+    67,
+    28,
+    26
+   ],
+   "on": [
+    "dirt"
+   ],
+   "clearance": 1
+  },
+  {
+   "type": "rock",
+   "count": 8,
+   "rect": [
+    283,
+    67,
+    28,
+    26
+   ],
+   "on": [
+    "dirt"
+   ],
+   "clearance": 1.2
+  },
+  {
+   "type": "gum_tree",
+   "count": 90,
+   "rect": [
+    136,
+    232,
+    184,
+    88
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.4
+  },
+  {
+   "type": "dead_tree",
+   "count": 18,
+   "rect": [
+    0,
+    0,
+    320,
+    320
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 3
+  },
+  {
+   "type": "gum_tree",
+   "count": 80,
+   "rect": [
+    0,
+    0,
+    20,
+    320
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 60,
+   "rect": [
+    300,
+    0,
+    20,
+    320
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.4
+  },
+  {
+   "type": "gum_tree",
+   "count": 40,
+   "rect": [
+    20,
+    0,
+    280,
+    8
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.4
+  },
+  {
+   "type": "shrub",
+   "count": 140,
+   "rect": [
+    0,
+    232,
+    136,
+    88
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 1.6
+  },
+  {
+   "type": "gum_tree",
+   "count": 40,
+   "rect": [
+    0,
+    232,
+    136,
+    88
+   ],
+   "on": [
+    "grass",
+    "scrub"
+   ],
+   "clearance": 2.4
+  },
+  {
+   "type": "rock",
+   "count": 30,
+   "rect": [
+    0,
+    190,
+    320,
+    130
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.8
+  },
+  {
+   "type": "rubbish",
+   "count": 16,
+   "rect": [
+    20,
+    20,
+    280,
+    170
+   ],
+   "on": [
+    "grass",
+    "scrub",
+    "dirt"
+   ],
+   "clearance": 1.6
+  }
+ ],
+ "items": [],
+ "start": {
+  "at": [
+   63.5,
+   252.5
+  ],
+  "face": "S"
+ },
+ "furniture": [
+  {
+   "type": "rail_x",
+   "at": [
+    0,
+    36
+   ],
+   "repeat": {
+    "n": 320,
+    "dx": 1,
+    "dy": 0
+   }
+  },
+  {
+   "type": "sign_dry_paddock_s",
+   "at": [
+    155,
+    115
+   ]
+  },
+  {
+   "type": "sign_brigalow_s",
+   "at": [
+    232,
+    113
+   ]
+  },
+  {
+   "type": "sign_police_s",
+   "at": [
+    213,
+    113
+   ]
+  },
+  {
+   "type": "sign_hall_s",
+   "at": [
+    127,
+    113
+   ]
+  },
+  {
+   "type": "sign_rural_s",
+   "at": [
+    258,
+    113
+   ]
+  },
+  {
+   "type": "sign_foodmart",
+   "at": [
+    157,
+    132
+   ]
+  },
+  {
+   "type": "sign_chemist",
+   "at": [
+    183,
+    132
+   ]
+  },
+  {
+   "type": "sign_clinic",
+   "at": [
+    211,
+    132
+   ]
+  },
+  {
+   "type": "sign_mulga",
+   "at": [
+    126,
+    132
+   ]
+  },
+  {
+   "type": "sign_school",
+   "at": [
+    246,
+    134
+   ]
+  },
+  {
+   "type": "car_white",
+   "at": [
+    126,
+    121
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_green",
+   "at": [
+    158,
+    121
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_green",
+   "at": [
+    188,
+    125
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_blue",
+   "at": [
+    233,
+    125
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_ute",
+   "at": [
+    262,
+    121
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_red",
+   "at": [
+    145,
+    124
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_blue",
+   "at": [
+    200,
+    150
+   ],
+   "face": "E"
+  },
+  {
+   "type": "car_green",
+   "at": [
+    200,
+    196
+   ],
+   "face": "E"
+  },
+  {
+   "type": "car_red",
+   "at": [
+    118,
+    76
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_red",
+   "at": [
+    150,
+    171
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_green",
+   "at": [
+    66,
+    150
+   ],
+   "face": "E"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    35,
+    150
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    36,
+    150
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    35,
+    151
+   ]
+  },
+  {
+   "type": "car_white",
+   "at": [
+    38,
+    153
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tractor",
+   "at": [
+    20,
+    160
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    108,
+    22
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    107,
+    22
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    108,
+    23
+   ]
+  },
+  {
+   "type": "car_green",
+   "at": [
+    102,
+    25
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    187,
+    22
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    188,
+    22
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    187,
+    23
+   ]
+  },
+  {
+   "type": "car_white",
+   "at": [
+    190,
+    25
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    292,
+    150
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    291,
+    150
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    292,
+    151
+   ]
+  },
+  {
+   "type": "car_green",
+   "at": [
+    286,
+    153
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tractor",
+   "at": [
+    305,
+    160
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    156,
+    208
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    155,
+    208
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    156,
+    209
+   ]
+  },
+  {
+   "type": "car_ute",
+   "at": [
+    150,
+    211
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tractor",
+   "at": [
+    169,
+    218
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    237,
+    290
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    238,
+    290
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    237,
+    291
+   ]
+  },
+  {
+   "type": "car_ute",
+   "at": [
+    240,
+    293
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tractor",
+   "at": [
+    222,
+    300
+   ],
+   "face": "S"
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    290,
+    276
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    289,
+    276
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    290,
+    277
+   ]
+  },
+  {
+   "type": "car_ute",
+   "at": [
+    284,
+    279
+   ],
+   "face": "S"
+  },
+  {
+   "type": "tractor",
+   "at": [
+    303,
+    286
+   ],
+   "face": "S"
+  },
+  {
+   "type": "silo",
+   "at": [
+    268,
+    42
+   ]
+  },
+  {
+   "type": "silo",
+   "at": [
+    273,
+    42
+   ]
+  },
+  {
+   "type": "silo",
+   "at": [
+    278,
+    42
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    270,
+    49
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    271,
+    49
+   ]
+  },
+  {
+   "type": "hay_bale",
+   "at": [
+    270,
+    50
+   ]
+  },
+  {
+   "type": "crate_stack",
+   "at": [
+    276,
+    49
+   ]
+  },
+  {
+   "type": "drum",
+   "at": [
+    277,
+    49
+   ]
+  },
+  {
+   "type": "drum",
+   "at": [
+    279,
+    50
+   ]
+  },
+  {
+   "type": "crate_stack",
+   "at": [
+    230,
+    53
+   ]
+  },
+  {
+   "type": "crate_stack",
+   "at": [
+    231,
+    53
+   ]
+  },
+  {
+   "type": "drum",
+   "at": [
+    245,
+    53
+   ]
+  },
+  {
+   "type": "car_white",
+   "at": [
+    57,
+    102
+   ],
+   "face": "S"
+  },
+  {
+   "type": "car_blue",
+   "at": [
+    34,
+    111
+   ],
+   "face": "S"
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    236,
+    204
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    236,
+    206
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    236,
+    208
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    236,
+    210
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    283,
+    204
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    283,
+    206
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    283,
+    208
+   ]
+  },
+  {
+   "type": "goalpost",
+   "at": [
+    283,
+    210
+   ]
+  },
+  {
+   "type": "bench",
+   "at": [
+    250,
+    196
+   ]
+  },
+  {
+   "type": "bench",
+   "at": [
+    262,
+    196
+   ]
+  },
+  {
+   "type": "bench",
+   "at": [
+    274,
+    196
+   ]
+  },
+  {
+   "type": "headstone",
+   "at": [
+    28,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    31,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    34,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    37,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    43,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    46,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    49,
+    47
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    52,
+    47
+   ],
+   "face": "E"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    28,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    31,
+    50
+   ],
+   "face": "E"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    34,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    37,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    43,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    46,
+    50
+   ],
+   "face": "E"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    49,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    52,
+    50
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    28,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    31,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    34,
+    57
+   ],
+   "face": "E"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    37,
+    57
+   ],
+   "face": "E"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    43,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    46,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    49,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    52,
+    57
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    28,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    31,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    34,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    37,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    43,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    46,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    49,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "headstone",
+   "at": [
+    52,
+    60
+   ],
+   "face": "S"
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    287,
+    76
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    293,
+    77
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    299,
+    77
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    304,
+    77
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    287,
+    82
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    292,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    298,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    304,
+    83
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    286,
+    88
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    292,
+    89
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    299,
+    89
+   ]
+  },
+  {
+   "type": "rubbish_heap",
+   "at": [
+    304,
+    88
+   ]
+  },
+  {
+   "type": "skip_bin",
+   "at": [
+    296,
+    70
+   ]
+  },
+  {
+   "type": "skip_bin",
+   "at": [
+    300,
+    70
+   ]
+  },
+  {
+   "type": "skip_bin",
+   "at": [
+    304,
+    70
+   ]
+  },
+  {
+   "type": "skip_bin",
+   "at": [
+    290,
+    90
+   ]
+  }
+ ],
+ "districts": [
+  {
+   "id": "centre",
+   "name": "Town centre",
+   "zombies": 100,
+   "inside": 0.25,
+   "rects": [
+    [
+     110,
+     92,
+     180,
+     74
+    ]
+   ]
+  },
+  {
+   "id": "residential",
+   "name": "Residential streets",
+   "zombies": 90,
+   "inside": 0.3,
+   "rects": [
+    [
+     72,
+     60,
+     128,
+     36
+    ],
+    [
+     72,
+     96,
+     14,
+     54
+    ],
+    [
+     72,
+     156,
+     128,
+     34
+    ]
+   ]
+  },
+  {
+   "id": "outskirts",
+   "name": "The outskirts",
+   "zombies": 30,
+   "inside": 0.15,
+   "rects": [
+    [
+     266,
+     40,
+     30,
+     16
+    ],
+    [
+     226,
+     40,
+     26,
+     14
+    ],
+    [
+     24,
+     92,
+     44,
+     24
+    ],
+    [
+     232,
+     184,
+     56,
+     40
+    ],
+    [
+     24,
+     44,
+     36,
+     26
+    ],
+    [
+     282,
+     66,
+     30,
+     28
+    ]
+   ]
+  },
+  {
+   "id": "rural",
+   "name": "Farms and bush",
+   "zombies": 30,
+   "inside": 0.1,
+   "rects": [
+    [
+     12,
+     136,
+     36,
+     32
+    ],
+    [
+     96,
+     8,
+     36,
+     20
+    ],
+    [
+     164,
+     8,
+     36,
+     20
+    ],
+    [
+     280,
+     136,
+     36,
+     32
+    ],
+    [
+     140,
+     194,
+     40,
+     36
+    ],
+    [
+     214,
+     276,
+     44,
+     36
+    ],
+    [
+     274,
+     262,
+     40,
+     36
+    ],
+    [
+     0,
+     192,
+     128,
+     128
+    ]
+   ]
+  }
+ ],
+ "spawn": {
+  "nearStart": {
+   "district": "rural",
+   "count": 6,
+   "min": 25,
+   "max": 45
+  },
+  "keepClear": {
+   "distance": 20,
+   "buildings": [
+    "house"
+   ]
+  }
+ },
+ "streets": [
+  {
+   "name": "Main Street",
+   "rect": [
+    20,
+    120,
+    300,
+    8
+   ]
+  },
+  {
+   "name": "Station Road",
+   "rect": [
+    196,
+    28,
+    8,
+    222
+   ]
+  },
+  {
+   "name": "Wattle Street",
+   "rect": [
+    92,
+    75,
+    104,
+    6
+   ]
+  },
+  {
+   "name": "Kurrajong Street",
+   "rect": [
+    92,
+    170,
+    104,
+    6
+   ]
+  },
+  {
+   "name": "Silo Road",
+   "rect": [
+    204,
+    56,
+    100,
+    6
+   ]
+  },
+  {
+   "name": "Pryor link road",
+   "rect": [
+    60,
+    128,
+    8,
+    64
+   ]
+  },
+  {
+   "name": "Carrow Creek Road",
+   "rect": [
+    128,
+    184,
+    8,
+    92
+   ]
+  }
+ ]
+}

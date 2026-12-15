@@ -2,7 +2,7 @@
   "title": "THE LONG DRY",
   "tagline": "Carrow Creek. The fourth year of the drought.",
   "intro": "14 January. The power is still on. Nobody is coming.",
-  "milestoneNote": "This build is Milestone 4: keep yourself alive. Drink, eat, sleep, stay out of the sun, and treat your wounds before they turn. Press H for your health.",
+  "milestoneNote": "This build is Milestone 5: the town of Carrow Creek. Walk in from the Pryor place, search the shops, and press M for the map. Your game is saved as you go.",
   "messages": {
     "blocked": "Something is in the way.",
     "inDoorway": "You're standing in the doorway.",
@@ -25,7 +25,10 @@
     "grabbed": "{count} of them have hold of you.",
     "pulledDown": "You're pulled to the ground.",
     "shovedOff": "You shove them off and get up.",
-    "zombieHit": "One gets a hand on you."
+    "zombieHit": "One gets a hand on you.",
+    "locked": "Locked.",
+    "lockedCrowbar": "Locked. A crowbar would do it.",
+    "forced": "You force the door. It gives with a crack."
   },
   "hints": {
     "open": "Open",
@@ -211,7 +214,9 @@
       "nothingToTreat": "Nothing needs treating.",
       "noDressing": "You have no bandage or rag.",
       "doneLately": "You did that not long ago. Give it an hour.",
-      "asleep": "You are asleep. Press Esc to wake."
+      "asleep": "You are asleep. Press Esc to wake.",
+      "isLocked": "It is locked.",
+      "needCrowbar": "You need a crowbar."
     },
     "you": "You",
     "floor": "Floor",
@@ -280,7 +285,8 @@
       "painkillers": "Taking painkillers",
       "antibiotics": "Taking antibiotics",
       "tear": "Tearing into rags",
-      "pastime": "Passing the time"
+      "pastime": "Passing the time",
+      "force": "Forcing the door"
     },
     "lureChosen": "Next throw: the {name}.",
     "doorOpen": "It's open.",
@@ -326,7 +332,9 @@
       "takeAntibiotics": "Take a dose",
       "tearRags": "Tear into rags",
       "readPaper": "Read it",
-      "playCards": "Play patience"
+      "playCards": "Play patience",
+      "force": "Force with crowbar (8 s, loud)",
+      "locked": "Locked"
     },
     "log": {
       "more": "{n} more",
@@ -400,7 +408,8 @@
     "leftBehind": "Too heavy to take it all. Left behind: {list}.",
     "paused": "The game is paused. Press Space to carry on.",
     "howToStop": "Moving or being hit will stop you.",
-    "creekWater": "Muddy water in a waterhole. It could make you sick."
+    "creekWater": "Muddy water in a waterhole. It could make you sick.",
+    "doorLocked": "The door is locked. A crowbar would force it, noisily."
   },
   "health": {
     "title": "Health",
@@ -555,5 +564,74 @@
       "You are badly hurt.",
       "You are in a critical way."
     ]
+  },
+  "saves": {
+    "saved": "Saved",
+    "quickSaved": "Game saved.",
+    "loaded": "Game loaded.",
+    "notSaveable": "This is a test situation, so it is not saved.",
+    "permadeathNoLoad": "Permadeath is on. There is no going back.",
+    "noSaveToLoad": "There is no save to load for this game.",
+    "usedBackup": "Your newest save was damaged, so this is the one before it.",
+    "bothDamaged": "Both saves in that slot are damaged and cannot be loaded.",
+    "loadMapMissing": "That save is for a map this version of the game does not have ({map}).",
+    "unavailable": "Your browser will not let the game keep saves here, so nothing is being saved.",
+    "denied": "Your browser has blocked the game from keeping saves. Nothing is being saved.",
+    "full": "Your browser has no room left for saves. Free up some space, or export this game to a file, then save again.",
+    "write": "That save did not work ({why}). Your earlier save is untouched.",
+    "incognito": "Games played in a Private or Incognito window are not kept when it closes.",
+    "loadLast": "Load last save",
+    "conflict": "This game has been saved from another tab since you opened it, so this save was not made. Close the other tab, or load the slot again.",
+    "version": "That save was made with a different version of the town, so this version cannot load it. It is still in the slot: you can export it."
+  },
+  "menus": {
+    "continue": "Continue",
+    "newGame": "New game",
+    "loadGame": "Load game",
+    "importSave": "Import save",
+    "settings": "Settings",
+    "loadTitle": "Load game",
+    "newTitle": "New game",
+    "importTitle": "Import save",
+    "slot": "Slot",
+    "empty": "Empty",
+    "nothingHere": "Nothing saved here",
+    "permaOn": "Permadeath on",
+    "permaOff": "Permadeath off",
+    "load": "Load",
+    "export": "Export",
+    "delete": "Delete",
+    "deleteSure": "Delete for good?",
+    "yesDelete": "Yes, delete",
+    "cancel": "Cancel",
+    "damaged": "This save cannot be read.",
+    "usingBackup": "The newest save was damaged; this is the one before it.",
+    "ngSlot": "Save into",
+    "ngPerma": "Permadeath",
+    "ngPermaNote": "When you die, the save is deleted. Turn it off to load your last save instead.",
+    "ngSeed": "Seed",
+    "ngSeedHint": "Leave empty for a new town every time",
+    "ngZombies": "Zombies",
+    "ngLoot": "Loot",
+    "ngInfection": "Infection",
+    "ngStart": "Start",
+    "ngReplace": "Slot {slot} already holds a game (day {day}, {place}). Starting a new game there deletes it.",
+    "ngReplaceYes": "Replace it",
+    "ngBack": "Back",
+    "importHelp": "Choose a save file you exported earlier. It goes into the slot you pick; a slot that already has a game is replaced.",
+    "importChoose": "Choose a file",
+    "importInto": "Into",
+    "importDone": "Imported into slot {slot}.",
+    "importBad": "That file is not a save this game can use. Nothing was changed.",
+    "importNewer": "That save is from a newer version of the game. Nothing was changed.",
+    "importMap": "That save is for a map this version of the game does not have. Nothing was changed.",
+    "importDamaged": "That save file is damaged. Nothing was changed.",
+    "exported": "Saved to a file.",
+    "pauseSave": "Save",
+    "pauseSaveQuit": "Save and quit to menu",
+    "saveQuitFailed": "The save did not work, so the game has not been closed.",
+    "storageNote": "Games are kept in this browser. A private or Incognito window forgets them when it closes.",
+    "importReplace": "Slot {slot} already holds a game. Importing into it replaces that game.",
+    "deathReplace": "Slot {slot} still holds your last save. Starting again there replaces it."
   }
 }
