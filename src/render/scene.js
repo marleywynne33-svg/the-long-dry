@@ -12,6 +12,7 @@ import { drawGumTrunk, drawGumCanopy, drawDeadTree, drawSaltbush, drawRock, gumC
 import { roofGeometry, roofDrawFn } from './roofs.js';
 import { BoundsContext } from './boundsctx.js';
 import { windowOnEdge } from '../world/barriers.js';
+import { drawBar } from './bardraw.js';
 
 /**
  * Draw a drawable through the sprite bank.
@@ -21,11 +22,13 @@ import { windowOnEdge } from '../world/barriers.js';
  * @returns {void}
  */
 export function drawSprite(ctx, d, rc) {
+  if (d.ref && d.ref.removed) return;
   rc.sprites.drawRec(ctx, d.rec, d.u, d.v, rc.scale);
 }
 
 /** Draw a piece of furniture; shelving and fridges that have been searched empty use their bare picture. */
 function drawFurnitureSprite(ctx, d, rc) {
+  if (d.ref.removed) return;
   rc.sprites.drawRec(ctx, d.alt && rc.bare && rc.bare(d.ref) ? d.alt : d.rec, d.u, d.v, rc.scale);
 }
 
@@ -98,6 +101,58 @@ export function drawEdgeSprite(ctx, d, rc) {
     if (w && w.shake > 0) du = Math.sin(rc.time * 70) * 1.5;
   }
   rc.sprites.drawRec(ctx, rec, d.u + du, d.v, rc.scale);
+  if (d.win && (d.win.bar || d.win.splinters)) {
+    if (du) { ctx.save(); ctx.translate(du, 0); }
+    drawBar(ctx, d.win, rc, { sill: d.heights.windowSill, head: d.heights.windowHead, wall: d.t });
+    if (du) ctx.restore();
+  }
+}
+
+
+/**
+ * Make the drawable (or flat picture) for one piece of furniture and add it to the lists. Used for the whole world when a scene is
+ * built, and again for each piece somebody builds.
+ * @param {any} f furniture record
+ * @param {any} files
+ * @param {import('./sprites.js').SpriteBank} sprites
+ * @param {any} rc
+ * @param {any} fade data/render.json fade
+ * @param {any[]} drawables
+ * @param {any[]} flats
+ * @returns {any|null} the drawable, if it has one
+ */
+export function addFurniture(f, files, sprites, rc, fade, drawables, flats) {
+  const id = furnitureSpriteId(f);
+  const fn = furnitureDrawFn(f.def, f.face, rc);
+  if (f.flat) {
+    const rec = sprites.register(id, fn);
+    flats.push({ rec, u: isoU(f.x, f.y), v: isoV(f.x, f.y, 0), x: f.x, y: f.y });
+    return null;
+  }
+  const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
+    occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f, fadeTo: f.def.fadeTo,
+  });
+  const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
+  if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }
+  drawables.push(d);
+  return d;
+}
+
+/**
+ * The drawables after something is built or taken down on a patch of edges: those walls, fences and doors are made again.
+ * @param {any[]} drawables the current list
+ * @param {any} world
+ * @param {any} files
+ * @param {import('./sprites.js').SpriteBank} sprites
+ * @param {any} rc
+ * @param {number[]} region tile box [x0, y0, x1, y1]
+ * @returns {any[]} the new list
+ */
+export function rebuildEdges(drawables, world, files, sprites, rc, region) {
+  const keep = drawables.filter((d) => !((d.kind === 'wall' || d.kind === 'fence' || d.kind === 'door') && d.x >= region[0] && d.x <= region[2] && d.y >= region[1] && d.y <= region[3]));
+  const fresh = buildEdgeDrawables(world, files.walls, region);
+  for (const d of fresh) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
+  return keep.concat(fresh);
 }
 
 function propBox(p, z1, circleFactor) {
@@ -120,21 +175,7 @@ export function buildScene(world, files, sprites, rc) {
   const drawables = buildEdgeDrawables(world, files.walls);
   for (const d of drawables) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
   const flats = [];
-  for (const f of world.furniture) {
-    const id = furnitureSpriteId(f);
-    const fn = furnitureDrawFn(f.def, f.face, rc);
-    if (f.flat) {
-      const rec = sprites.register(id, fn);
-      flats.push({ rec, u: isoU(f.x, f.y), v: isoV(f.x, f.y, 0), x: f.x, y: f.y });
-      continue;
-    }
-    const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
-      occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f,
-    });
-    const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
-    if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }
-    drawables.push(d);
-  }
+  for (const f of world.furniture) addFurniture(f, files, sprites, rc, fade, drawables, flats);
   for (const p of world.props) {
     if (p.hidden) continue;
     const kind = p.def.draw, occl = !!p.def.occluder || p.height >= fade.occluderMinHeight;

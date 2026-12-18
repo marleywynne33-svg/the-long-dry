@@ -16,6 +16,13 @@ import { itemDef, unitWeight } from '../entities/items.js';
 import { emitNoise } from './noise.js';
 import { forceDoor, doorInReach as inReachOfDoor } from './interact.js';
 import { dropToNormalSpeed } from '../core/time.js';
+import { minutesLeft, trackReading, finishReading } from './books.js';
+import { barricadeSeconds, putUp, takeOff, workNoise, isBarricaded } from './barricade.js';
+import { dismantleSeconds, dismantleNoise, dismantle, furnitureById } from './dismantle.js';
+import { craftSeconds, craftNoise, craft, recipeById } from './crafting.js';
+import { setTrap } from './traps.js';
+import { build, buildSeconds, buildNoise, structureDef, takeDown, builtRecord } from './building.js';
+import { isUtilKind, utilSeconds, utilStart, utilFinish } from './utilactions.js';
 
 /**
  * How long an action takes, in seconds.
@@ -55,7 +62,15 @@ export function actionSeconds(sim, a) {
     case 'treat': return treatSeconds(sim, a.how);
     case 'tear': return sim.data.files.treatment.tearRags.seconds;
     case 'pastime': return sim.data.files.needs.boredom.seconds;
-    default: return 1;
+    case 'read': { const it = carried(sim, a.uid); return it ? minutesLeft(sim, it) : 1; }
+    case 'barricade': return barricadeSeconds(sim, a.what);
+    case 'unbar': return barricadeSeconds(sim, 'remove');
+    case 'dismantle': { const f = furnitureById(sim, a.fid); return f ? dismantleSeconds(sim, f) : 1; }
+    case 'craft': { const r = recipeById(sim, a.id); return r ? craftSeconds(sim, r) : 1; }
+    case 'setTrap': return sim.data.files.crafting.trap.setSeconds;
+    case 'build': { const d = structureDef(sim, a.sid); return d ? buildSeconds(sim, d) : 1; }
+    case 'takeDown': { const rec = builtRecord(sim, a.what, a.ref); return rec && rec.kind === 'generator' ? sim.data.files.utilities.generator.pickUpSeconds : barricadeSeconds(sim, 'remove'); }
+    default: return isUtilKind(a.kind) ? utilSeconds(sim, a) : 1;
   }
 }
 
@@ -87,8 +102,16 @@ function start(sim) {
   // Tiredness, pain and hurt arms make everything take longer (player.mods).
   const N = sim.data.files.actions.noise, p = sim.player;
   a.dur = actionSeconds(sim, a) * (p.mods ? p.mods.actions : 1);
+  // A book remembers how far you got; the action's own length is the part still to read.
+  if (a.kind === 'read') { const it = carried(sim, a.uid); a.read0 = it ? Math.min(1, it.read || 0) : 0; a.total = sim.data.files.skills.reading.minutes * (p.mods ? p.mods.actions : 1); }
   if (a.kind === 'search') emitNoise(sim, p.x, p.y, N.search, 'search');
   if (a.kind === 'force') emitNoise(sim, p.x, p.y, N.forceDoor, 'forceDoor');
+  if (a.kind === 'craft') craftNoise(sim, a.id);
+  if (a.kind === 'build') buildNoise(sim, a.sid, a.spot);
+  if (a.kind === 'takeDown') { const rec = builtRecord(sim, a.what, a.ref); if (!rec || rec.kind !== 'generator') emitNoise(sim, p.x, p.y, sim.data.files.barricades.remove.noise, 'hammer'); }
+  if (isUtilKind(a.kind)) utilStart(sim, a);
+  if (a.kind === 'dismantle') { const f = furnitureById(sim, a.fid); if (f) dismantleNoise(sim, f); }
+  if (a.kind === 'barricade' || a.kind === 'unbar') { const b = barrierOf(sim, a); if (b) workNoise(sim, a.kind === 'unbar' ? 'remove' : a.what, b); }
   if (a.kind === 'openTin' && tinTool(sim) === 'knife') emitNoise(sim, p.x, p.y, N.openTinKnife, 'tinKnife');
   sim.bus.emit('actionStart', { kind: a.kind, dur: a.dur });
 }
@@ -103,9 +126,23 @@ export function cancelActions(sim, cause) {
   const q = sim.player.queue;
   if (!q || !q.length) return false;
   const kind = q[0].kind;
+  if (kind === 'read' && cause !== 'dead') {
+    const it = carried(sim, q[0].uid), T = sim.data.files.text.skills;
+    if (it && (it.read || 0) < 1) sim.bus.emit('message', { text: T.bookStopped.replace('{done}', String(Math.round((it.read || 0) * sim.data.files.skills.reading.minutes))).replace('{total}', String(sim.data.files.skills.reading.minutes)), tone: 'info' });
+  }
   q.length = 0;
   sim.bus.emit('actionsCancelled', { cause, kind });
   return true;
+}
+
+/**
+ * The door or window an action points at ({bt: 'door'|'window', i: index}). (Not `t`: an action's own `t` is how long it has run.)
+ * @param {any} sim
+ * @param {any} a
+ * @returns {any|null}
+ */
+export function barrierOf(sim, a) {
+  return (a.bt === 'door' ? sim.world.doors[a.i] : sim.world.windows[a.i]) || null;
 }
 
 /** Say why an action could not finish. */
@@ -158,6 +195,7 @@ function finish(sim, a) {
       const d = sim.world.doors[a.index];
       if (!d || !d.locked) return refuse(sim, 'gone');
       if (!inReachOfDoor(sim, d)) return refuse(sim, 'outOfReach');
+      if (isBarricaded(d)) return refuse(sim, 'barricaded');
       if (!sim.player.inv.some((i) => i.id === 'crowbar')) return refuse(sim, 'needCrowbar');
       forceDoor(sim, d);
       return;
@@ -165,7 +203,15 @@ function finish(sim, a) {
     case 'treat': { const r = applyTreatment(sim, a.how, a.wound); if (!r.ok) refuse(sim, r.why); return; }
     case 'tear': { const r = tearIntoRags(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
     case 'pastime': { const r = passTime(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
-    default: return undefined;
+    case 'read': { const r = finishReading(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'barricade': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = putUp(sim, a.what, b); if (!r.ok) refuse(sim, r.why); return; }
+    case 'build': { const r = build(sim, a.sid, a.spot); if (!r.ok) refuse(sim, r.why); return; }
+    case 'takeDown': { const rec = builtRecord(sim, a.what, a.ref); const r = takeDown(sim, rec); if (!r.ok) refuse(sim, r.why); return; }
+    case 'setTrap': { const r = setTrap(sim, a.uid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'craft': { const r = craft(sim, a.id); if (!r.ok) refuse(sim, r.why); return; }
+    case 'dismantle': { const r = dismantle(sim, a.fid); if (!r.ok) refuse(sim, r.why); return; }
+    case 'unbar': { const b = barrierOf(sim, a); if (!b) return refuse(sim, 'gone'); const r = takeOff(sim, b); if (!r.ok) refuse(sim, r.why); return; }
+    default: if (isUtilKind(a.kind)) { const r = utilFinish(sim, a); if (!r.ok) refuse(sim, r.why); } return undefined;
   }
 }
 
@@ -182,6 +228,11 @@ export function stepActions(sim, dt) {
   const a = q[0];
   if (!a.started) start(sim);
   a.t += dt;
+  if (a.kind === 'read') {
+    // The book's progress is written as the minutes pass; the light going or a zombie appearing puts it down.
+    const why = trackReading(sim, a);
+    if (why) { q.length = 0; refuse(sim, why); sim.bus.emit('actionsCancelled', { cause: 'read', kind: 'read' }); return; }
+  }
   if (a.t + 1e-9 < a.dur) return;
   q.shift();
   finish(sim, a);

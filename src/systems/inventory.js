@@ -7,6 +7,7 @@
  */
 import { makeItem, itemDef, stackWeight, unitWeight, addToList, takeFromList } from '../entities/items.js';
 import { getContainer, inReach, roomFor, putOnFloor, floorAt, itemReachable } from './containers.js';
+import { skillBonus } from './skills.js';
 
 /**
  * Give the player the starting clothes (work shirt, jeans, boots) and nothing else.
@@ -51,7 +52,8 @@ export function syncHands(sim) {
  */
 export function carryLimit(sim) {
   const C = sim.data.files.player.carry;
-  let kg = C.comfortable;
+  // Strength adds half a kilogram of comfortable carrying a level.
+  let kg = C.comfortable + skillBonus(sim, 'strength', 'carryKg');
   for (const it of sim.player.inv) if (it.slot && C.bagSlots.includes(it.slot)) kg += itemDef(sim.data, it.id).bag || 0;
   return kg;
 }

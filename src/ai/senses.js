@@ -7,6 +7,7 @@
 import { zombieSightRange } from '../systems/torch.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 import { daylight, hourOfDay } from '../core/time.js';
+import { skillBonus } from '../systems/skills.js';
 
 /**
  * Collect sight-blocking prop circles once per world (x, y, r triples).
@@ -114,9 +115,11 @@ export function detectionRate(d, range, mult, det) {
  */
 export function playerMultiplier(sim, z) {
   const p = sim.player, det = sim.data.files.zombies.detection, m = det.multipliers;
-  if (p.mode === 'sneak') return m.sneak * (behindCover(sim, z.x, z.y) ? det.sneakCover : 1);
-  if (!p.moving) return m.still;
-  return p.mode === 'run' ? m.run : m.walk;
+  // Sneak skill: detection builds 3% slower a level.
+  const k = 1 - skillBonus(sim, 'sneak', 'detect');
+  if (p.mode === 'sneak') return k * m.sneak * (behindCover(sim, z.x, z.y) ? det.sneakCover : 1);
+  if (!p.moving) return k * m.still;
+  return k * (p.mode === 'run' ? m.run : m.walk);
 }
 
 /**

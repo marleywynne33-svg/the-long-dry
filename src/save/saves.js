@@ -11,6 +11,8 @@
 import { createSim } from '../systems/sim.js';
 import { snapshotSim, restoreSim } from './snapshot.js';
 import { FORMAT, GAME_ID, SaveError, packRecord, openRecord, validatePayload } from './format.js';
+import { worldSignature } from './signature.js';
+export { worldSignature };
 import { checksum } from './encode.js';
 import { conditionWord } from '../systems/condition.js';
 import { summaryPlace } from '../systems/places.js';
@@ -18,15 +20,6 @@ import { dayNumber, formatClock } from '../core/time.js';
 
 export const SLOTS = 3;
 
-/**
- * A fingerprint of the town's fixed layout (every door and window, every building), kept in a save's header.
- * A save is only put back onto a town with the same fingerprint.
- * @param {any} w world
- * @returns {string}
- */
-export function worldSignature(w) {
-  return checksum(JSON.stringify([w.doors.map((d) => [d.x, d.y, d.side, d.name, d.kind]), w.windows.map((x) => [x.x, x.y, x.side]), w.buildings.map((b) => [b.id, b.x, b.y, b.w, b.h])]));
-}
 const key = (slot) => 'slot' + slot;
 const backupKey = (slot) => 'slot' + slot + '.backup';
 

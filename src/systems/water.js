@@ -1,6 +1,6 @@
 /**
- * Water (MILESTONE4.md): the kitchen, bathroom and laundry taps (mains stays on until Milestone 6),
- * the rainwater tank, the stock trough and the creek's waterholes. At a tap, the tank or a
+ * Water (MILESTONE4.md): the kitchen, bathroom and laundry taps (on the mains, which fail on a seeded day: Milestone 6),
+ * the rainwater tank (a real amount, 40 to 80 L from the seed), rain collectors, the stock trough and the creek's waterholes. At a tap, the tank or a
  * waterhole you can drink (-25 thirst a drink, 2 s) or fill an Empty bottle (3 s); at any of them,
  * and the trough, you can splash yourself to cool down. Taps and the tank are safe; creek water can
  * make you sick, and so can a bottle filled there.
@@ -12,6 +12,7 @@ import { catchStomachBug } from './illness.js';
 import { splash } from './heat.js';
 import { makeItem, takeFromList, addToList } from '../entities/items.js';
 import { chance } from '../core/random.js';
+import { tankLitres } from './schedule.js';
 
 /**
  * Find the water sources in the world: sim.water by id ('f:<furniture>', 'w:<prop>', 'creek:x,y').
@@ -24,13 +25,14 @@ export function initWater(sim) {
   const all = new Map();
   for (const f of w.furniture) {
     const name = W.taps[f.type];
-    if (name) all.set('f:' + f.id, { id: 'f:' + f.id, kind: 'tap', name, box: f.collide.slice(), drink: true, safe: true });
+    if (name) all.set('f:' + f.id, { id: 'f:' + f.id, kind: 'tap', name, box: f.collide.slice(), drink: true, safe: true, main: true });
   }
   for (const p of w.props) {
     const k = W.props[p.type];
     if (!k) continue;
     const r = p.collide && p.collide.rect ? p.collide.rect : [p.x - 1.15, p.y - 1.15, p.x + 1.15, p.y + 1.15];
-    all.set('w:' + p.id, { id: 'w:' + p.id, kind: p.type === 'water_tank' ? 'tank' : 'trough', name: k.name, box: r.slice(), drink: k.drink, safe: true });
+    const tank = p.type === 'water_tank', T = sim.data.files.utilities.tank;
+    all.set('w:' + p.id, { id: 'w:' + p.id, kind: tank ? 'tank' : 'trough', name: k.name, box: r.slice(), drink: k.drink, safe: true, ...(tank ? { litres: tankLitres(sim.seed, T, p.id), capacity: T.capacity } : {}) });
   }
   const nav = w.nav;
   for (let i = 0; i < nav.water.length; i++) {
@@ -92,8 +94,21 @@ export function waterBlocked(sim, src, kind) {
   if (!waterInReach(sim, src)) return 'outOfReach';
   if ((kind === 'drinkWater' || kind === 'fillBottle') && !src.drink) return 'notDrinking';
   if (kind === 'fillBottle' && !sim.player.inv.some((i) => i.id === 'empty_bottle' && !i.slot)) return 'noBottle';
+  if (src.main && sim.util && sim.util.waterOut) return 'tapDry';
+  if (src.litres !== undefined && src.litres + 1e-9 < litresFor(sim, kind)) return 'sourceEmpty';
   if (kind === 'splash' && sim.clock.minutes - (sim.player.splashedAt ?? -1e9) < sim.data.files.needs.heat.splashEveryMinutes) return 'splashedLately';
   return null;
+}
+
+/**
+ * How many litres one go at a tank or collector takes: a drink, a bottle, a splash.
+ * @param {any} sim
+ * @param {'drinkWater'|'fillBottle'|'splash'} kind
+ * @returns {number}
+ */
+export function litresFor(sim, kind) {
+  const T = sim.data.files.utilities.tank;
+  return kind === 'drinkWater' ? T.drink : kind === 'fillBottle' ? T.bottle : T.splash;
 }
 
 /**
@@ -107,6 +122,7 @@ export function useWater(sim, id, kind) {
   const src = waterSource(sim, id), why = waterBlocked(sim, src, kind);
   if (why) return { ok: false, why };
   const W = sim.data.files.water;
+  if (src.litres !== undefined) src.litres = Math.max(0, src.litres - litresFor(sim, kind));
   if (kind === 'drinkWater') {
     addNeed(sim, 'thirst', W.drink);
     if (!src.safe && chance(sim.rng, W.unsafeChance)) catchStomachBug(sim, 'water');

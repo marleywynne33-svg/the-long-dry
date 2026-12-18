@@ -42,6 +42,18 @@ export function makeCanvas(w, h) {
   return c;
 }
 
+let probe = null;
+/**
+ * Make the browser paint a baked canvas now (copying it to a 1 x 1 canvas needs the whole picture), so the cost
+ * lands in a frame that has time to spare instead of the first frame that shows it.
+ * @param {any} c
+ * @returns {void}
+ */
+function flush(c) {
+  if (!probe) probe = makeCanvas(1, 1).getContext('2d');
+  probe.drawImage(c, 0, 0, 1, 1);
+}
+
 export class SpriteBank {
   /**
    * @param {{spriteMaxScale:number, spriteMaxPixels:number}} cfg
@@ -49,6 +61,10 @@ export class SpriteBank {
   constructor(cfg) {
     this.maxScale = cfg.spriteMaxScale;
     this.maxPixels = cfg.spriteMaxPixels;
+    /** A picture bigger than this is baked in vertical strips of about this size, one strip at a time. */
+    this.stripPixels = cfg.spriteStripPixels || 600000;
+    /** Where the camera is looking, world px [u0, v0, u1, v1] (set by the renderer each frame; strips outside it are not baked). */
+    this.view = null;
     /** @type {Map<string, any>} */
     this.recs = new Map();
     this.frame = 0;
@@ -67,7 +83,7 @@ export class SpriteBank {
   register(id, draw) {
     let r = this.recs.get(id);
     if (!r) {
-      r = { id, draw, bounds: null, baked: new Array(BUCKETS.length).fill(null), image: null, used: 0 };
+      r = { id, draw, bounds: null, baked: new Array(BUCKETS.length).fill(null), strips: new Array(BUCKETS.length).fill(null), image: null, used: 0 };
       this.recs.set(id, r);
     }
     return r;
@@ -87,7 +103,7 @@ export class SpriteBank {
     const r = this.register(id, () => {});
     r.image = { img, ax, ay, k: pxPerWorldPx };
     r.bounds = null;
-    r.baked.fill(null);
+    r.baked.fill(null); r.strips.fill(null);
   }
 
   /**
@@ -137,8 +153,40 @@ export class SpriteBank {
       ctx.restore();
       return;
     }
+    if (w * h > this.stripPixels) { this.drawStrips(ctx, rec, bi, b, w, h, u, v, scale); return; }
     const c = rec.baked[bi] || this.bake(rec, bi, b, w, h);
-    ctx.drawImage(c, u + b[0] - 1 / s, v + b[1] - 1 / s, w / s, h / s);
+    // Land the picture on a whole device pixel: a copy with no fractional shift is much cheaper than a filtered one.
+    ctx.drawImage(c, Math.round((u + b[0] - 1 / s) * scale) / scale, Math.round((v + b[1] - 1 / s) * scale) / scale, w / s, h / s);
+  }
+
+  /**
+   * Draw a big picture (a long roof) from vertical strips, baking only the strips in view. Strips overlap
+   * by two pixels so no seam shows between them.
+   */
+  drawStrips(ctx, rec, bi, b, w, h, u, v, scale) {
+    const s = BUCKETS[bi], n = Math.ceil((w * h) / this.stripPixels), sw = Math.ceil(w / n);
+    const st = rec.strips[bi] || (rec.strips[bi] = new Array(n).fill(null));
+    const y = Math.round((v + b[1] - 1 / s) * scale) / scale, vw = this.view;
+    for (let k = 0; k < n; k++) {
+      const x0 = k * sw, wk = Math.min(sw + 2, w - x0), wx = u + b[0] - 1 / s + x0 / s;
+      if (vw && (wx > vw[2] || wx + wk / s < vw[0])) continue;
+      const c = st[k] || this.bakeStrip(rec, bi, b, w, h, k, sw, st);
+      ctx.drawImage(c, Math.round(wx * scale) / scale, y, wk / s, h / s);
+    }
+  }
+
+  /** Paint one strip of a big picture. */
+  bakeStrip(rec, bi, b, w, h, k, sw, st) {
+    const s = BUCKETS[bi], x0 = k * sw, wk = Math.min(sw + 2, w - x0);
+    const c = makeCanvas(wk, h);
+    const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+    g.setTransform(s, 0, 0, s, 1 - b[0] * s - x0, 1 - b[1] * s);
+    rec.draw(g);
+    st[k] = c;
+    this.bakes++;
+    this.pixels += wk * h;
+    if (this.pixels > this.budgetPixels) this.evict();
+    return c;
   }
 
   /** Paint a sprite into its own canvas at a scale bucket. */
@@ -165,12 +213,23 @@ export class SpriteBank {
   warm(rec, scale) {
     if (rec.image) return false;
     const bi = bucketIndex(scale, this.maxScale);
-    if (rec.baked[bi]) return false;
     const b = this.bounds(rec), s = BUCKETS[bi];
     const w = Math.ceil((b[2] - b[0]) * s) + 2, h = Math.ceil((b[3] - b[1]) * s) + 2;
     if (w * h > this.maxPixels || w <= 2 || h <= 2) return false;
     rec.used = this.frame;
-    this.bake(rec, bi, b, w, h);
+    if (w * h > this.stripPixels) {
+      const n = Math.ceil((w * h) / this.stripPixels), sw = Math.ceil(w / n), vw = this.view, m = 700;
+      const st = rec.strips[bi] || (rec.strips[bi] = new Array(n).fill(null));
+      for (let k = 0; k < n; k++) {
+        const wx = b[0] + (k * sw) / s;
+        if (st[k] || (vw && (wx > vw[2] + m || wx + sw / s < vw[0] - m))) continue;
+        flush(this.bakeStrip(rec, bi, b, w, h, k, sw, st));
+        return true;
+      }
+      return false;
+    }
+    if (rec.baked[bi]) return false;
+    flush(this.bake(rec, bi, b, w, h));
     return true;
   }
 
@@ -182,13 +241,15 @@ export class SpriteBank {
       for (let i = 0; i < r.baked.length; i++) {
         const c = r.baked[i];
         if (c) { this.pixels -= c.width * c.height; r.baked[i] = null; }
+        const st = r.strips[i];
+        if (st) { for (const q of st) if (q) this.pixels -= q.width * q.height; r.strips[i] = null; }
       }
     }
   }
 
   /** Forget every baked canvas (for example after the device pixel ratio changes). */
   clear() {
-    for (const r of this.recs.values()) r.baked.fill(null);
+    for (const r of this.recs.values()) { r.baked.fill(null); r.strips.fill(null); }
     this.pixels = 0;
   }
 

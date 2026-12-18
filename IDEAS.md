@@ -80,3 +80,22 @@ each notes where it would fit.
 - **A real image for the school, hall, servo and farm shed interiors** (reference 25 never arrived); the layouts follow the
   brief's table and can be tuned when the picture turns up.
 
+
+## From Milestone 6
+
+- **Light switches**: lamps you can turn off room by room, so a lit house does not have to be a lit window. Right now every room of a
+  powered house is lit at night, and the only answer is to cover the windows. Small; Milestone 7.
+- **Hurricane lamps and candles** that burn out, for light when the power is gone and the generator is not worth its noise.
+- **A boiling pot on the generator's stove**, and a camp oven on the fire: cooking (the Cooking skill is listed but not in use). Milestone 7.
+- **Rain barrels at the corners of the verandah** fed by the gutters: a second way to a rain collector that needs no tarp.
+- **Sandbags and a ditch** for the outer line, so a fence is not the only thing between a crowd and the house. Milestone 8.
+- **A crowbar to take planks off faster**, and a nail bag that does not weigh a plank's worth. Balance.
+- **A watch** (or a wind-up alarm clock) so you do not have to open the panel to know the time. Small.
+- **A visitor you can hear coming**: the nightly passers-by could shuffle and groan on the way, so the log line is not the only warning.
+- **Repairing a damaged wall or fence** with one plank, back up to full hit points, instead of taking it down and building again.
+- **The upstairs** (Milestone 6B): a barricade on the stairs, and a window to watch from that the zombies cannot reach.
+- **Real-time letters from the radio** (a recorded voice that changes over the week, ending on a day of its own).
+- **A "do nothing for a while" button** that is the 5x/20x skip but stops for the same things the debug skip does, so a player can wait out a night without watching it.
+- **Bed sheets and curtains torn into rags** as well as clothes, so a house always has something to bind a wound with.
+- **Pulling furniture across a door** (a wardrobe or a table) as a barricade that costs no nails, for the first night before you have planks.
+- **A line at first light** saying what the night did: which barrier was hit, which held, how many came. A week of nights is easy to lose track of.

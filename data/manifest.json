@@ -27,6 +27,13 @@
     "water": "data/water.json",
     "illness": "data/illness.json",
     "treatment": "data/treatment.json",
+    "skills": "data/skills.json",
+    "barricades": "data/barricades.json",
+    "dismantle": "data/dismantle.json",
+    "crafting": "data/crafting.json",
+    "buildables": "data/buildables.json",
+    "utilities": "data/utilities.json",
+    "pressure": "data/pressure.json",
     "version": "data/version.json"
   },
   "buildings": [

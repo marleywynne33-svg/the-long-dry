@@ -45,7 +45,7 @@ test('guarantees hold at every scarcity over 200 seeds', () => {
   const farmhouses = sim.world.buildings.filter((b) => /^[a-z]+_house$/.test(b.id)).map((b) => b.id);
   assert.equal(houses.length, 30);
   assert.equal(farmhouses.length, 7);
-  const groups = new Map([...houses, ...farmhouses, 'chemist', 'clinic', 'hardware', 'foodmart', 'police'].map((b) => [b, inBuilding(sim, b)]));
+  const groups = new Map([...houses, ...farmhouses, 'chemist', 'clinic', 'hardware', 'foodmart', 'police', 'school'].map((b) => [b, inBuilding(sim, b)]));
   for (let s = 0; s < 200; s++) {
     for (const level of ['scarce', 'normal', 'plentiful']) {
       sim.seedText = 'seed' + s; sim.opts.loot = level;
@@ -55,6 +55,9 @@ test('guarantees hold at every scarcity over 200 seeds', () => {
       assert.ok(count(med, 'bandage') >= 5, `seed ${s} ${level}: bandages ${count(med, 'bandage')}`);
       const hw = all(['hardware']);
       assert.ok(count(hw, 'crowbar') >= 1 && count(hw, 'axe') >= 1, `seed ${s} ${level}: crowbar and axe`);
+      // Milestone 6: a Carpentry Book One in the hardware store and another in the school.
+      assert.ok(count(hw, 'book_carpentry_1') >= 1, `seed ${s} ${level}: Carpentry book in the hardware store`);
+      assert.ok(count(all(['school']), 'book_carpentry_1') >= 1, `seed ${s} ${level}: Carpentry book in the school`);
       const bags = all(['foodmart', 'police']);
       assert.ok(count(bags, 'backpack') + count(bags, 'duffel_bag') >= 2, `seed ${s} ${level}: bags`);
       for (const list of [houses, farmhouses]) {

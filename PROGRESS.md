@@ -95,7 +95,22 @@
   Checks: `npm test` (312 tests), `node tools/playthrough5.mjs` (nine play-throughs, all pass), `node tools/m5shots.mjs`
   (pictures beside references 18, 19, 20), `node tools/perf5.mjs`, and the Milestone 1 to 4 checks again.
 
+- Milestone 6 "Holding out" (version 0.6.0): a skills window (K) with eight skills and eight books; planks, sheet metal and a tarp on any window or door from either
+  side, with hit points and room for two attackers; taking furniture apart for planks, nails and more; a Make window (B) with Craft and Build tabs and a green or red ghost;
+  fences, walls, doors, crates, beds, rain collectors and campfires you build, saved as changes; the mains water and power fail on days from the world seed with warnings on the
+  radio, storms that fill collectors, boiling, a petrol generator you carry fuel to and the servo's pumps; lit windows and campfires that draw zombies at night, nightly
+  passers-by from zombies already on the map, wake-ups with a compass word when your defences are tested; a death summary with days lasted, planks put up and things built;
+  and a tidy-up of signs, cars, four interiors, menu sizes and the crowd frame rate. 0.5.0 saves load. Debug: Give materials, Set skill, Start a storm, Jump to day, group spawns,
+  `?power=N&water=N`.
+  Checks: `npm test` (399 tests), `node tools/playthrough6.mjs` (seven play-throughs), `node tools/playthrough8.mjs` (the scripted week, alive on day 8), `node tools/m6shots.mjs`
+  (pictures beside references 26 to 30), `node tools/siegeperf.mjs`, and the Milestone 2 to 5 play-throughs and every scenario screenshot again.
+  Independent review by a fresh agent done; its findings are fixed (see Phase H below).
+
 ## Broken / known rough edges
+- Milestone 6: fences do not block sight (a fence is a wall for zombies' feet only; noted in `data/buildables.json`); the "does this wall close a room" check ignores
+  furniture you have already built; the power and water failure days, the storm calendar and the visitors are unproven over a long game beyond the tests and play-throughs 5 to 7
+  (the scripted week's seed did not meet them); a collapse from tiredness at 100 ignores the generator-fumes refusal (the sleeper is woken every minute); play-through 3's
+  first pass is timing-sensitive on a busy machine (also on 0.5.0); `tools/playthrough6.mjs` is over 400 lines.
 - Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
   12 hours (168 blood), so an unbandaged bite, or any neck wound, kills in hours. Bandage first.
 - The zombie infection ends in death but you do not rise again yet (see IDEAS.md).
@@ -107,6 +122,12 @@
 - The map reveals a disc of ground through walls (not line of sight).
 - The git pre-commit hook lives in `.git/hooks`, so a fresh clone does not have it: run
   `npm run hooks` once after cloning (noted in CLAUDE.md).
+
+## Performance log (Milestone 6, holding out)
+Same tools and the same caveats as below (`node tools/siegeperf.mjs`, `node tools/crowdperf.mjs`; headless Chromium draws without a graphics card).
+Against the 0.5.0 files, three runs each: 150 zombies wandering 55 to 57 fps (0.5.0: 43 to 49), chasing 49 to 56 fps (0.5.0: 38 to 42), drawing 18 to 21 ms a frame when 150 stand about
+(0.5.0: 25 to 30 ms). 150 zombies against a barricaded house: 54 to 60 fps, simulation step 0.7 to 0.8 ms mean and 2.5 to 2.6 ms worst, 35 path searches per game second. The slow
+frame when walking into new ground fell from 50 to 67 ms to 26 to 29 ms in Phase A.
 
 ## Performance log (Milestone 5, the town)
 `node tools/perf5.mjs [frames hitch load memory]` and `node tools/perf.mjs "<query>"` in headless Chromium (no graphics card, so
@@ -183,7 +204,7 @@ stretched every frame (stretching cost about 16 ms a frame without a graphics ca
 which a graphics card does far faster.
 
 ## Next
-- Milestone 6 "Holding out" (barricades, crafting, skills). Waiting for the owner's go-ahead and any play-test notes on Milestone 5.
+- Milestone 6 "Holding out" (0.6.0) is built and proved; waiting for the owner to merge it and play it. Then Milestone 6B (upper floors and stairs) when asked. Do not start it before.
 - Image 25_more_interiors.png (school, hall, servo, farm shed interiors) never arrived: those four were built from the brief's table. If it turns up, compare and tune.
 
 ## Decisions made
@@ -403,4 +424,152 @@ which a graphics card does far faster.
     single bed); no caravan door is locked and every building has a door that is not (a test checks).
   - Not changed: the map reveals ground in a disc, through walls (not line of sight); the map screen and the debug panel call
     the simulation directly for markers and teleporting rather than through commands.
+- Milestone 6 brief (MILESTONE6.md) wins over SPEC.md. SPEC.md section 26 updated: upper floors moved to a new Milestone 6B "Upstairs";
+  failure days, skills, storms, generators and boiling follow the brief. Tools: ponytail and feature-dev are not used in this milestone.
+- Milestone 6 keeps 0.5.0 saves loadable. `tests/fixtures/containers_v2.json` (made once from 0.5.0 by `tools/make-container-fixture.mjs`)
+  lists every container, door and window of the town for four seeds, and a test fails if any later change moves or renumbers one. So
+  furniture in the four interiors compared with reference 25 is edited in place, and anything new is added at the very end of the
+  map's scenery list; windows and doors are not added or moved.
+- Milestone 6, Phase A (done): signs, cars, speed, four interiors, menu sizes.
+  - Baked pictures now land on whole device pixels (`SpriteBank.drawRec`, zombie-free scene cost fell from about 11 ms to 3 ms of
+    drawing in the headless test). Crowd of 150 zombies: 40 to 46 fps before, 54 to 59 after (headless, software drawing).
+  - A zombie picture cache was tried (one copy per zombie instead of thirty canvas calls) and dropped: no gain once the pixel
+    snapping was in, and it would have quantised the walk.
+  - Big pictures (long roofs) are baked in strips of about 600,000 pixels, only the strips in view, and a warm-ahead picture is
+    painted straight away within a 5 ms budget per frame. Walking 260 m along Main Street: slowest frame 26 to 29 ms in three runs
+    (was 50 to 67).
+  - Menu: the two columns shrink to the window (stack under 860 px wide), menu screens scroll, Esc closes New game, Load and Import,
+    the message log is as wide as the room beside the Condition panel allows, the death card fits down to 440 px tall.
+- Milestone 6, Phase B (done): skills and books.
+  - `data/skills.json` holds every number; `src/systems/skills.js` (XP, levels, effects, time-based XP), `books.js` (reading rules and
+    progress), `lightcheck.js` (daylight, lit room or lit torch), `src/ui/skillswin.js` (K window and the book panel).
+  - Decision: a handbook's doubling lasts while the level is at or below the last level in its range ("until you pass the last level in
+    the range", so Book One doubles through level 2 and stops at level 3). It starts when the book is finished, not while it is half read.
+  - Decision: reading progress is written on the book copy every step (so saving mid-chapter keeps it); a zombie coming into view or
+    the light going puts the book down, keeping what was read.
+  - Save format is now 3 (`src/save/migrate3.js`): skills at 0, every generic skill book becomes one of the eight, chosen from the seed
+    and the item number. Later phases add their own parts to `restoreSim` with defaults, so one format bump covers the milestone.
+  - Existing loot tables: the old skill book chance is spread over the eight (Book One twice as likely as Two); a Carpentry Book One is
+    guaranteed in the hardware store and the school (tested over 200 seeds and three scarcities).
+  - Play-through 3 (`tools/playthrough6.mjs 3`) reads a book, stops, saves, closes the browser, reopens, finishes it.
+- Milestone 6, Phase C (done): barricades.
+  - `data/barricades.json` (numbers), `src/world/bars.js` (what a barricade is made of and how a blow is taken), `src/systems/barricade.js`
+    (rules, materials, timed work), `src/systems/materials.js` (counts from your pack and what lies or sits within 2 m), `src/render/bardraw.js`
+    (planks, sheet metal, tarp, splinters), `src/audio/building.js`.
+  - Decision: the pieces are separate objects on the door or window (each with its own hit points) and take the blows first, newest first,
+    then the glass or door; so planks visibly fall one by one and a full window (350 in all) lasts 42 s against one zombie, 21 against two.
+  - Decision: sheet metal and planks do not go on together: planks come off first (the brief says metal replaces planks). A tarp goes with either.
+  - Decision: a zombie waiting for its turn at a barrier stands beside it; the zombies' path cost counts a barricade's remaining hit points
+    (`barricadePerHp`), so a fully barricaded window makes the door or another window the cheaper way in.
+  - Planks on the far face of a wall are drawn through the opening only, and drawn brighter when the wall is faded, so they stay readable.
+  - A barricade, the damage on it and the splinters are saved with the door or window.
+- Milestone 6, Phase D (done): dismantling, materials, crafting.
+  - `data/dismantle.json`, `src/systems/dismantle.js` (rules, time, yields), `src/world/removal.js` (out of collision and paths; saved as the
+    list `sim.removed`), `data/crafting.json` + `src/systems/crafting.js`, `src/systems/traps.js` (can tripwire), `src/ui/makewin.js` (B).
+  - Decision: planks now stack 10 (still 1.5 kg each) so 24 of them are 3 stacks; the guarantees for the hardware store are spread over
+    containers that no other guarantee uses, and all the new guarantees are added at the END of the list so the numbers of the older ones
+    (and what a 0.5.0 save rolls in a container it has not opened) do not change.
+  - Decision: "10 Carpentry for each material used" is 10 for each kind of material in a recipe (a bat and nails earn 20), not for each nail.
+  - Decision: furniture that cannot be taken apart (sinks, stoves, toilets, baths, fridges, washing machines, vehicles and so on) is simply not in
+    `dismantle.json`; loose furniture loses to any item or door when you click on it.
+  - A sprung tripwire drops its two cans and its wire; one you set and did not spring is saved and loads as it was.
 
+- Milestone 6, Phase E (done): building.
+  - `data/buildables.json` (seven structures: fence, wall, door and frame, crate, bed, rain collector, campfire), `src/systems/building.js`
+    (rules, timing, materials, take-down), `src/systems/sealcheck.js` (the "does this close a room" test), `src/world/structs.js`
+    (built walls, fences and doors are real edges and doors in the world), `src/ui/placing.js` + `src/render/ghostdraw.js` (the ghost:
+    green where it can go, red with the reason where it cannot; R turns it, Esc stops, click builds, you walk over first).
+  - Saved as a list of changes (`sim.built`); the layout fingerprint of the map is worked out once when the world is built, so a built
+    thing never makes a save look like it belongs to another map (a test checks). Saving and loading gives the same next 1,000 steps.
+  - Decision: a built wall, fence or door has hit points (wall 200, fence 80, door 150, raised by Carpentry); zombies bash it like a
+    barricade and it is removed when it breaks. Their paths treat it as expensive (`structureCost`), so they try the open way round first.
+  - Decision: you cannot build on yourself, a body, a zombie, a door's tile, furniture or water and road ground, and a wall that would
+    leave you in a closed space with no door, gate or opening to get out by is refused (`buildSeal`; a door, a gate, an opening and a barricaded door all count as ways out, and so does
+    any space as big as 3,500 tiles, which is open country).
+  - Decision: taking something down gives back half the materials (rounded down), and a crate must be empty first.
+  - A rebuild of the collision index after each build costs about 2 ms in the town (measured), so nothing hitches.
+  - The Build tab fits at 1024x600 (bottom 547 of 600). Built things look the same after a save and load (checked in two pictures).
+  - The rain collector and the campfire are placed here with their water and fire records; what they do (filling in rain, boiling) is Phase F.
+- Milestone 6, Phase F (done): power and water fail, storms, fire, generator, fuel.
+  - `data/utilities.json` holds every number. `src/systems/schedule.js` (failure days and the storm calendar, pure functions of the world seed),
+    `utilities.js` (state in `sim.util`, one tick a game minute, which buildings have power), `weather.js`, `radio.js`, `fire.js`, `generator.js`,
+    `fuelpump.js`, `utilactions.js` and `utilchoices.js` (the jobs and the menus), `src/render/firedraw.js` (flames, exhaust, the lead, gloom and
+    rain), `src/audio/utilities.js` (rain, thunder, engine, crackle).
+  - Decision: failure days are rolled from the world seed with a stateless hash, never from the game's random stream, so loot and zombies are
+    exactly what they were. The water goes on a day from 3 to 15 and the power from 5 to 20, each at an hour from 08:00 to 20:00 (so you see it).
+    A 0.5.0 save rolls them from its seed too, but always after the day it is already on.
+  - Decision: `building.wired` is what a building has (a template with power), `building.power` is what it has now (mains on, or a running
+    generator connected to it). Lights, window glow and fridges all read `power`, so one switch does all three.
+  - Decision: a fridge keeps food five times longer only while it has power. Things first found in a fridge after the mains failed have aged a fifth
+    as fast only up to the failure (a generator keeping a never-opened fridge cold is not counted back in time).
+  - Decision: a fuel can now holds 5 L (it was 20; the item is migrated), a generator comes with an empty tank, and its `uses` is the litres in it.
+    The servo's tanks hold 200 L under the forecourt; every fill draws them down. With the power off the same pumps work by hand (14 s, 12 m noise).
+  - Decision: a storm lasts 1.5 to 3 hours from 12:00 to 19:00 and fills a collector at 8 to 14 L an hour; the first is on a seeded day from 5 to 10, then
+    about a day in six. It dulls every noise to 70%, darkens the sky a little and draws rain. Tanks are not filled by rain (only collectors).
+  - Decision: a campfire is lit as it is built, burns 180 minutes, takes 90 more a plank (6 hours at most), and needs a lighter or matches to relight.
+  - Decision: the generator is part of `sim.built` (a record with its fuel, switch and connection), so it is saved and restored in order like a crate.
+  - Guarantees added at the end of the list: a generator (empty) in the hardware shop's tool shelving, 4 full cans at the servo (two drums/crates),
+    1 full can in a drum in every farm shed.
+- Milestone 6, Phase G (done): pressure.
+  - `data/pressure.json`, `src/systems/pressure.js`. Every 2 s at night (daylight under 0.5) a calm zombie within 20 m that can see a lit window or a lit campfire goes to look
+    (`investigate`, kind `light`). A window shows light when the room behind it is lit and powered and nothing over it blocks sight (a tarp, sheet metal or a second plank; the
+    same rule `blocksSight` that stops zombies seeing through). The lighting layer uses the same rule, so a covered window no longer glows (reference 29, "Tarp: hides light").
+  - Nightly visitors: night 1 (the evening of day 1) has none; each later night 1 to 4 (seeded) calm, active zombies that already exist and are between 9 and 150 m away are each sent to a
+    spot 10 to 20 m from you, at a seeded time in the first 7 hours after 20:30. No zombie is ever made for this. A save keeps the night's schedule; an old save is treated as if tonight's had been sent.
+  - A barricaded or built barrier being hit (`zombieBash` with `bar` or `built`) or a tripwire rattling within 45 m wakes you, says which way (compass words), and drops 5x or 20x to 1x. The same line comes at most every 20 s.
+  - Decision: the older "Something is hammering to the north-east" line (an unseen bash you hear) stays; the new line only comes for a barricade or a wall of yours, so it means "your defences are being tested".
+  - Death summary: days lasted (whole days), planks put up (planks and sheets), structures built. The card still fits down to 440 px tall (stats go two to a row in short windows).
+  - Play-through 7 (night, lit window, tarp) passes.
+- Milestone 6, Phase H (done): debug tools, tests, play-throughs, the scripted week, performance, review.
+  - Debug panel, "Holding out": Give materials, Set skill, Start a storm (a saved storm that stands in for the day's own, two hours), Jump to day (see below), spawn a group
+    of zombies where you click. `?power=N&water=N` fix the failure days of a new game (0: already off at the start). The generator's 30 m noise ring (and 15 m inside it)
+    stays on the Noise circles overlay while it runs (reference 30).
+  - Decision: "Jump to day" is not a shortcut through the rules: `src/debug/skip.js` runs the real simulation with nothing pressed, without drawing, in slices, and stops
+    at once when the condition drops or something awake is after you. Food ages, fires and fuel burn, failures and visitors happen. About 1 game day takes under a minute.
+  - Found by the new save test: a zombie's route kept a live reference to the door or window it meant to break, so a save made mid-route held a copy of it (and a loaded
+    game's copy drifted from the real one). Routes now keep only where the barrier is. Saves with the old copies still load.
+  - `tests/holdout.test.js`: a zombie breaks a built door and a built wall in the time their hit points give; a real 0.5.0 save loads as 0.6.0 (no barricades, skills 0, failure
+    days after its own day, 20 L can becomes 5 L, no visitors owed); the Pryor shed's items reach an unsearched shed and not a searched one; one save in the middle of everything
+    (half-read book, boost, damaged wall and barricade, crate, fire, running connected generator, tank and collector, wire, storm, visitors, a zombie mid-bash) matches for the next 1,000 steps.
+  - Play-throughs (real keys and clicks in Chromium): `node tools/playthrough6.mjs` has seven (take furniture apart and barricade; two zombies break a window in a
+    measured time; read a book; build a fence, wall, crate and bed; the mains power and water fail and a generator, campfire and boiling carry on; a night with a lit
+    window and a tarp), all pass with a clean console. The eighth is `node tools/playthrough8.mjs [seed] [lastDay]` (below).
+  - Review by a fresh agent (109 tool uses) against MILESTONE6.md. It found the barricade menu was broken for doors and windows (the action's `t` was overwritten by the
+    timer: fixed, renamed `bt`, with a test that goes through the menu commands), far visitors that fell asleep on the way (they now stay awake for 360 minutes and walk in
+    28 m legs), a broken wall that came back after a save, a damaged wall that kept its damage as its maximum, a generator that lost a hundredth of a litre in a save, and
+    smaller things (floor items through walls counted as materials, strings that belong in `data/text.json`). All fixed, each with a test; 399 tests now.
+  - Decision: with no hammer or crowbar you can still take planks off by hand, three times as slowly (`remove.bareHandsFactor`), so you can never nail yourself into a room.
+    Putting a plank up still needs a hammer.
+  - Decision: you will not fall asleep while the generator's fumes are at the warning level in your building (reason: "The air is bad round here..."), and a sleeper is woken
+    every minute they are still there.
+  - Decision: a built wall that has been broken is `gone` in the save, and a damaged one saves its current hit points apart from its maximum.
+  - Play-through 3 failed in two places when it ran at the same time as the week bot, and I first put it down to the loot tables (eight books where there was one). That was wrong:
+    the Pryor kitchen and fridge hold exactly what they held on 0.5.0 for that seed (checked by rolling them in both versions). Pass 3 waited a fixed 1.8 s for a search that takes
+    1.5 s of game time plus the start-up, which is only just enough, so it now waits for the search to finish (the check itself is as strict as before). Pass 5 found no can opener on one run and
+    found it on the next: the same timing. Pass 1 (walk to 22 containers) misses one now and then on 0.5.0 as well. Run alone, all eight pass.
+  - Performance (headless Chromium, no graphics card, so relative; `node tools/siegeperf.mjs`, `node tools/crowdperf.mjs`; the 0.5.0 numbers are the same script run on the
+    0.5.0 files in a second checkout, three runs each, back to back):
+    | Check | 0.5.0 | 0.6.0 |
+    |---|---|---|
+    | 150 zombies wandering, about 38 in view, frames per second | 42.9, 44.9, 49.4 | 55.2, 57.1, 57.1 |
+    | 150 zombies chasing, about 85 in view | 38.1, 40.5, 41.7 | 48.5, 50.8, 56.0 |
+    | 150 zombies standing, drawing and painting per frame | 24.8, 25.1, 29.7 ms | 17.9, 20.4, 20.7 ms |
+    150 zombies against a house with two planks on all 21 of its windows and doors (siegeperf: the crowd on the house for about 24 seconds of real time in three stretches, then the simulation
+    stepped by hand for 30 game seconds), two runs: 54 to 60 frames a second, 95th percentile 16.8 to 33 ms, worst 33 to 50 ms; a simulation step costs 0.7 to 0.8 ms on average, 1.3 to 1.4 ms at the 95th
+    percentile and 2.5 to 2.6 ms at worst; the zombies ask for 35 path searches per game second (the budget is 4 a step). The planks came off 3 of the 42 and one door of the house went down, and six zombies
+    were inside at the end; four doors or windows of other buildings nearby went down as well (the tool now counts the house's openings and the rest apart).
+  - The scripted week, `node tools/playthrough8.mjs week-run 8` (seed `week-run`). A bot plays from a new game on the Pryor place. It walks, fights, opens and nails by real key presses and mouse clicks, and presses the first-aid buttons with in-page clicks; it reads the game's state to decide what
+    to do and where things are, sets the game speed through the page (the 1x, 5x and 20x a player has keys for), and uses debug only to skip idle time and sleep, with the real simulation running and the skip
+    stopping the moment something is after it or it is hurt. It took ten attempts to get a bot that was not simply stupid; each death came from something the bot did or failed to do, and taught
+    it something (drink, eat, sleep when the body asks; fight when something is within 6 m; keep to one room; stand clear of a door's swing to shut and nail it; bandage; keep the
+    bandages when it puts the junk down). It secures one room, the main bedroom, not the whole house: the brief says "secure the house", and this is the part of it the bot does. The tenth (the same script with the bandage fixes) reached the morning of day 8 (06:49), 6.99 game days from a new game.
+    What it found: the first day is a lot of work (looting the house and shed, then taking furniture apart for planks: about 8 game hours before the save at 15:01); in the last run only one of
+    the four pieces came apart (the bot could not reach the others), so it had 5 planks and used them all on day 1; after that it lived by fighting at the bedroom door with a steel pipe (17 down,
+    12 hits taken). What nearly killed it: on day 4 a fight left five wounds with no bandages left and blood fell from 92 to 9 over eight hours before the wounds closed on their own.
+    What ran short: planks (none after day 1, only 2 up at the end), then bandages and adhesive strips (the game lets you tear clothes into rags, as play-through 4 shows, but the bot put its spare clothes down with the junk and never tore any, so this is the bot's limit, not a shortage in the game), then food (2 items left at 02:38 on day 8, so it had about two more days),
+    never water (it filled bottles at the tap while the mains were on). Players would need about 63 real minutes for the week (2,773 game minutes of active play at 1x, 4,161 waiting
+    indoors at 5x, 3,473 asleep at 20x); the bot took 32 minutes of wall-clock time. The bot was often refused the bed ("could not lie down"). The rules that do that are a zombie in view, stress or pain at their limit, or a need at its worst; I did not log which applied each time.
+    The limits of this proof: on this seed the mains water fails on day 12, the power on day 8 (after the run ended) and the first storm is on day 9, so the week did not meet any
+    failure (play-through 5 of `playthrough6.mjs` covers them separately); the bot does not use the Build tab, a campfire, a collector or the generator.
+  - Older checks after Milestone 6: `npm test` 399 pass; `playthrough.mjs` 7 of 7; `playthrough3.mjs` 8 of 8 run alone (see above); `playthrough4.mjs` 8 of 8;
+    `playthrough5.mjs` 9 of 9; `shots.mjs` 45 scenarios, clean console; `m6shots.mjs` clean, pictures beside references 26 to 30 looked at.

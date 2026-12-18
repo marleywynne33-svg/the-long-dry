@@ -45,6 +45,12 @@ import { attachBodyLog } from './bodylog.js';
 import { attachDeathLog } from './deathlog.js';
 import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
+import { stepSkills, skillBonus, newSkills } from './skills.js';
+import { stepTraps } from './traps.js';
+import { worldSignature } from '../save/signature.js';
+import { followWalkTo } from './walkto.js';
+import { attachUtilities, initUtilities, stepUtilities } from './utilities.js';
+import { attachPressure, initPressure, stepPressure } from './pressure.js';
 
 export { teleportPlayer, setAllDoors, applyScenario } from './scenario.js';
 
@@ -76,7 +82,7 @@ export function emptyInput() {
 /**
  * Create a simulation.
  * @param {import('../core/data.js').GameData} data
- * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null, infection?: string|null}} [opts]
+ * @param {{seed?: string, mapId?: string, scenario?: string|null, zombies?: number|null, loot?: string|null, infection?: string|null, power?: number|null, water?: number|null}} [opts]
  * @returns {any}
  */
 export function createSim(data, opts = {}) {
@@ -89,6 +95,9 @@ export function createSim(data, opts = {}) {
   const world = buildWorld(data, mapId, seed, rng);
   initBarriers(world, data.files.walls.barriers);
   world.barrierCfg = data.files.walls.barriers;
+  world.barricadeCfg = data.files.barricades;
+  // The fixed layout's fingerprint is taken now, before anything is built: what people build later must not change it.
+  world.layoutSignature = worldSignature(world);
   world.sightBlockers = buildSightBlockers(world);
   world.cover = world.props.filter((p) => p.def.cover).map((p) => ({ x: p.x, y: p.y, r: p.collide ? p.collide.circle || 0.3 : 0.3 }));
   world.nav = buildNavGrid(world);
@@ -97,9 +106,9 @@ export function createSim(data, opts = {}) {
   const sim = {
     data, seedText, seed, rng, bus, world, clock, player, tick: 0, time: 0, focus: null, scenario: null,
     zombies: [], nextZombieId: 0, nextUid: 0, projectiles: [], noises: [], ripples: [], log: [], pathBudget: 0,
-    god: false, death: null, hitPause: 0,
+    god: false, death: null, hitPause: 0, skills: newSkills(), removed: [], traps: [], built: [],
     stats: { kills: 0, hitsTaken: 0, startMinutes: clock.minutes, shouts: 0 },
-    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null },
+    opts: { seed: seedText, scenario: opts.scenario || null, zombies: opts.zombies ?? null, mapId, loot: opts.loot || null, infection: opts.infection || null, power: opts.power ?? null, water: opts.water ?? null },
   };
   // Everything lying on the ground, as one list (it lives in the floor containers).
   Object.defineProperty(sim, 'items', { get: () => floorItems(sim), enumerable: false });
@@ -111,6 +120,10 @@ export function createSim(data, opts = {}) {
   initWounds(sim);
   initSleep(sim);
   initWater(sim);
+  attachUtilities(sim);
+  initUtilities(sim);
+  initPressure(sim);
+  attachPressure(sim);
   initExplore(sim);
   attachActions(sim);
   attachNoiseSources(sim);
@@ -137,7 +150,9 @@ function attachNoiseSources(sim) {
   const nr = sim.data.files.noise.radius;
   sim.bus.on('footstep', (e) => {
     if (e.who !== 'player') return;
-    emitNoise(sim, e.x, e.y, e.mode === 'run' ? nr.runStep : e.mode === 'sneak' ? nr.sneakStep : nr.walkStep, e.mode + 'Step');
+    // Sneak skill: sneaking is 3% quieter a level.
+    const r = e.mode === 'run' ? nr.runStep : e.mode === 'sneak' ? nr.sneakStep * (1 - skillBonus(sim, 'sneak', 'noise')) : nr.walkStep;
+    emitNoise(sim, e.x, e.y, r, e.mode + 'Step');
   });
   sim.bus.on('door', (e) => { if (e.action === 'open' || e.action === 'close') emitNoise(sim, e.x, e.y, nr.door, 'door'); });
   const byId = (id) => sim.zombies.find((z) => z.id === id);
@@ -189,6 +204,7 @@ export function stepSim(sim, input, dt) {
       if (cause) cancelActions(sim, cause);
     }
   } else if (p.queue.length) cancelActions(sim, 'dead');
+  if (p.walkTo) input = followWalkTo(sim, input, dt);
   // What you carry slows you, tires you and can stop you running (MILESTONE3.md load stages).
   p.load = loadInfo(sim);
   p.mods = bodyModifiers(sim);
@@ -202,6 +218,8 @@ export function stepSim(sim, input, dt) {
   separate(sim);
   stepCombat(sim, input, dt);
   stepBody(sim, dt);
+  stepSkills(sim, dt);
+  stepTraps(sim);
   updateVision(sim);
   stepNeeds(sim, dt);
   stepWounds(sim, dt);
@@ -209,6 +227,8 @@ export function stepSim(sim, input, dt) {
   stepRecovery(sim, dt, isBleeding(sim), isIll(sim));
   stepSleep(sim);
   stepSpoil(sim, dt);
+  stepUtilities(sim, dt);
+  stepPressure(sim, dt);
   stepExplore(sim);
   pruneNoises(sim);
   if (sim.ripples.length && sim.time - sim.ripples[0].t > sim.data.files.noise.ripple.keepSeconds) sim.ripples.shift();

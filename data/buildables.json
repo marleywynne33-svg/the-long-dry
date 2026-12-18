@@ -1,0 +1,233 @@
+{
+  "_about": "What can be built (Milestone 6, MILESTONE6.md section E). kind: edge (a wall or fence on one edge of a tile, 1 m), door (a wall edge with a door in it), furniture (a footprint on the ground). inputs are used when the work is done; seconds are game minutes at 1x; noise is the radius in metres; hp is what a zombie has to break. Built things are changes kept in the save; taking one down gives half the materials back.",
+  "structures": [
+    {
+      "id": "fence",
+      "name": "Fence (1 m)",
+      "about": "A wooden fence along one edge. It stops walking but not sight. 80 hit points.",
+      "kind": "edge",
+      "wall": "built_fence",
+      "hp": 80,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 2
+        },
+        {
+          "item": "nails",
+          "qty": 4
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 0,
+      "seconds": 6,
+      "noise": 25
+    },
+    {
+      "id": "wall",
+      "name": "Wooden wall (1 m)",
+      "about": "A solid wooden wall along one edge. It stops walking and sight. 200 hit points.",
+      "kind": "edge",
+      "wall": "built_wall",
+      "hp": 200,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 4
+        },
+        {
+          "item": "nails",
+          "qty": 8
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 1,
+      "seconds": 12,
+      "noise": 25
+    },
+    {
+      "id": "door",
+      "name": "Door and frame",
+      "about": "A wooden wall edge with a door in it. You can open and shut it, lock nothing, and barricade it. 150 hit points.",
+      "kind": "door",
+      "wall": "built_wall",
+      "hp": 150,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 6
+        },
+        {
+          "item": "nails",
+          "qty": 12
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 2,
+      "seconds": 18,
+      "noise": 25
+    },
+    {
+      "id": "crate",
+      "name": "Wooden crate",
+      "about": "Somewhere to keep things: it holds 40 kg. Search it like any container.",
+      "kind": "furniture",
+      "furniture": "built_crate",
+      "size": [
+        1,
+        1
+      ],
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 0,
+      "seconds": 8,
+      "noise": 25,
+      "capacity": 40
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "about": "A bed to sleep in, the same as any other.",
+      "kind": "furniture",
+      "furniture": "built_bed",
+      "size": [
+        1,
+        2
+      ],
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 5
+        },
+        {
+          "item": "nails",
+          "qty": 10
+        },
+        {
+          "item": "rag",
+          "qty": 4
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 1,
+      "seconds": 15,
+      "noise": 25
+    },
+    {
+      "id": "collector",
+      "name": "Rain collector",
+      "about": "Catches rain for drinking. Holds 20 L. Outdoors only, on a clear 2 x 2 m space.",
+      "kind": "furniture",
+      "furniture": "rain_collector",
+      "size": [
+        2,
+        2
+      ],
+      "outdoors": true,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 4
+        },
+        {
+          "item": "nails",
+          "qty": 8
+        },
+        {
+          "item": "tarp",
+          "qty": 1
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 2,
+      "seconds": 20,
+      "noise": 25,
+      "litres": 20
+    },
+    {
+      "id": "campfire",
+      "name": "Campfire",
+      "about": "A fire you can cook and boil water on. It burns three hours on two planks and can be fed. Outdoors only. It draws attention at night.",
+      "kind": "furniture",
+      "furniture": "campfire",
+      "size": [
+        1,
+        1
+      ],
+      "outdoors": true,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 2
+        }
+      ],
+      "light": [
+        "lighter",
+        "matches"
+      ],
+      "tools": [],
+      "toolName": "",
+      "carpentry": 0,
+      "seconds": 5,
+      "noise": 0
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "about": "A generator you carry, set down.",
+      "kind": "furniture",
+      "furniture": "generator",
+      "size": [
+        1,
+        1
+      ],
+      "hidden": true,
+      "item": "generator",
+      "inputs": [],
+      "tools": [],
+      "toolName": "",
+      "carpentry": 0,
+      "seconds": 4,
+      "noise": 20
+    }
+  ],
+  "reach": 2.2,
+  "minGap": 0.45,
+  "noBuild": [
+    "bitumen",
+    "ballast",
+    "water",
+    "creekbed",
+    "void"
+  ],
+  "seal": {
+    "limit": 3500
+  }
+}

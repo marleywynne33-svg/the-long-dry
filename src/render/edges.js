@@ -38,9 +38,10 @@ function isInside(w, r) {
  * Build drawables for every wall, fence, door and gate on level 0.
  * @param {any} w world
  * @param {any} wallsCfg data/walls.json
+ * @param {number[]|null} [region] only the edges and doors in this tile box [x0, y0, x1, y1] (after something is built there)
  * @returns {any[]}
  */
-export function buildEdgeDrawables(w, wallsCfg) {
+export function buildEdgeDrawables(w, wallsCfg, region = null) {
   const L = w.levels[0];
   const out = [];
   const fw = wallsCfg.frameWidth;
@@ -48,8 +49,9 @@ export function buildEdgeDrawables(w, wallsCfg) {
   for (let side = 0; side < 2; side++) {
     const isN = side === 0;
     const nx = isN ? w.width : w.width + 1, ny = isN ? w.height + 1 : w.height;
-    for (let y = 0; y < ny; y++) {
-      for (let x = 0; x < nx; x++) {
+    const ya = region ? Math.max(0, region[1]) : 0, yb = region ? Math.min(ny, region[3] + 1) : ny, xa = region ? Math.max(0, region[0]) : 0, xb = region ? Math.min(nx, region[2] + 1) : nx;
+    for (let y = ya; y < yb; y++) {
+      for (let x = xa; x < xb; x++) {
         const i = isN ? edgeIndexN(w, x, y) : edgeIndexW(w, x, y);
         const ti = isN ? L.edgeN[i] : L.edgeW[i];
         if (!ti) continue;
@@ -107,6 +109,7 @@ export function buildEdgeDrawables(w, wallsCfg) {
     }
   }
   for (const door of w.doors) {
+    if (door.removed || (region && (door.x < region[0] || door.x > region[2] || door.y < region[1] || door.y > region[3]))) continue;
     const type = w.wallTypes[door.wallType];
     const front = door.side === 'N' ? roomAtTile(w, L, door.x, door.y) : roomAtTile(w, L, door.x, door.y);
     const back = door.side === 'N' ? roomAtTile(w, L, door.x, door.y - 1) : roomAtTile(w, L, door.x - 1, door.y);

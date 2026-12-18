@@ -77,7 +77,7 @@ function bearsOn(line, cause) {
  * illness you had), time survived, distance walked, zombies put down, hits taken, and the last five
  * things that led there with their clock times.
  * @param {any} sim
- * @returns {{cause:string, note:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}}
+ * @returns {{cause:string, note:string, survived:string, distance:string, kills:number, hits:number, days:number, planks:number, built:number, events:{clock:string, text:string}[]}}
  */
 export function deathSummary(sim) {
   const p = sim.player, d = sim.death || { minutes: sim.clock.minutes, x: p.x, y: p.y, down: false };
@@ -103,5 +103,7 @@ export function deathSummary(sim) {
   const distance = m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
   let lines = sim.log.filter((l) => bearsOn(l, why));
   if (lines.length < 2) lines = sim.log;
-  return { cause, note, survived, distance, kills: sim.stats.kills, hits: sim.stats.hitsTaken, events: lines.slice(-5).map((l) => ({ clock: l.clock, text: l.text })) };
+  // Milestone 6: how it went for the house: whole days lasted, planks and sheets put up, things built.
+  const days = Math.floor(mins / 1440), planks = sim.stats.planksUp || 0, built = sim.stats.built || 0;
+  return { cause, note, survived, distance, kills: sim.stats.kills, hits: sim.stats.hitsTaken, days, planks, built, events: lines.slice(-5).map((l) => ({ clock: l.clock, text: l.text })) };
 }

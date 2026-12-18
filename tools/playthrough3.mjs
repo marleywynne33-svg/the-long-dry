@@ -253,7 +253,9 @@ if (want(3)) {
   // Deal with it, then search again: the same fridge, decided only now.
   await ev(async () => { const { killZombie } = await import('/src/systems/combat.js'); const s = window.__longdry.game.sim; killZombie(s, s.zombies[0], true); });
   await aim(f[0], f[1], 1); await sleep(100);
-  await page.keyboard.press('KeyE'); await sleep(1800);
+  await page.keyboard.press('KeyE');
+  // The search takes 1.5 s of game time and starts a little after the key press: wait for it (up to 4 s) instead of a fixed 1.8 s that is only just enough.
+  for (let k = 0; k < 40 && !(await count()).searched; k++) await sleep(100);
   const done = await count();
   record(3, 'a zombie hit interrupts a search and nothing is lost', !!during && !after.searched && after.q === 0 && after.mine === before.mine && after.box === 0 && done.searched && done.box > 0 && lines.some((l) => l.includes('stops what you were doing')),
     `hit during the search (health ${before.hp} -> ${after.hp}); the search stopped and changed nothing: fridge still unsearched, what you carry unchanged; log: "${lines.filter((l) => l.includes('stop')).pop() || ''}"; searched again afterwards: ${done.box} things inside`);

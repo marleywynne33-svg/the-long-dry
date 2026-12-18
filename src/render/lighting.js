@@ -7,6 +7,7 @@
 import { makeCanvas } from './sprites.js';
 import { rgba } from './color.js';
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
+import { blocksSight } from '../world/bars.js';
 
 const HW = 32, HH = 16, ZP = 32, SQ2 = Math.SQRT2;
 
@@ -24,14 +25,14 @@ export function collectLights(world) {
     for (let x = 0; x < world.width; x++) {
       if (L.featN[edgeIndexN(world, x, y)] !== FEATURE.window) continue;
       const a = roomAt(x, y - 1), b = roomAt(x, y);
-      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1 });
+      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1, ref: world.windows.find((q) => q.side === 'N' && q.x === x && q.y === y) });
     }
   }
   for (let y = 0; y < world.height; y++) {
     for (let x = 0; x <= world.width; x++) {
       if (L.featW[edgeIndexW(world, x, y)] !== FEATURE.window) continue;
       const a = roomAt(x - 1, y), b = roomAt(x, y);
-      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0 });
+      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0, ref: world.windows.find((q) => q.side === 'W' && q.x === x && q.y === y) });
     }
   }
   return { rooms, windows };
@@ -103,9 +104,10 @@ export class Lighting {
    * @param {{x:number, y:number, torch?: any}} player interpolated position, and the torch beam
    *   ({cone, beam} polygons in world px and its strength 0..1) when it is on
    * @param {number} inside building the player is inside (its roof is off, so its rooms show), or -1
+   * @param {{x:number, y:number, r:number}[]|null} [fires] lit campfires: warm round lights of radius r metres
    * @returns {void}
    */
-  draw(ctx, cam, darkness, dusk, player, inside) {
+  draw(ctx, cam, darkness, dusk, player, inside, fires = null) {
     const c = this.cfg;
     const W = cam.viewW * cam.dpr, H = cam.viewH * cam.dpr;
     if (dusk > 0.01) {
@@ -140,6 +142,8 @@ export class Lighting {
     for (const wdw of this.lights.windows) {
       wdw.shown = false;
       if (!this.roomLit(wdw.rooms[0]) && !this.roomLit(wdw.rooms[1])) continue;
+      // A tarp, sheet metal or a second plank keeps the light in (reference 29: "Tarp: hides light").
+      if (wdw.ref && blocksSight(this.world.barricadeCfg, wdw.ref)) continue;
       // Light thrown out of a window on the far side of a roofed house would show on the roof.
       const own = this.world.rooms[this.roomLit(wdw.rooms[0]) ? wdw.rooms[0] : wdw.rooms[1]].building;
       if (wdw.dx + wdw.dy < 0 && own !== inside) continue;
@@ -151,6 +155,7 @@ export class Lighting {
     }
     const pg = c.playerGlow;
     this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
+    if (fires) for (const f of fires) this.glow(g, f.x, f.y, 0.4, f.r, pg.bands);
     const tc = player.torch, T = this.torchCfg;
     if (tc && T) {
       // The torch: the whole view cone lit a little, the beam in the middle lit well.
@@ -174,6 +179,15 @@ export class Lighting {
     if (tc && T) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       this.poly(ctx, tc.beam, rgba(T.warm, T.warmAlpha * darkness * tc.strength));
+    }
+    if (fires && fires.length) {
+      const Rf = fires[0].r * HW * SQ2, fg = this.warm(ctx, 2, Rf * 0.8, '#ffb25a', pg.warmAlpha * 1.3 * darkness);
+      for (const f of fires) {
+        const fu = (f.x - f.y) * HW, fv = (f.x + f.y) * HH - 0.4 * ZP, k = f.r / fires[0].r;
+        ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + fu * cam.scale, cam.ty + fv * cam.scale);
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.ellipse(0, 0, Rf * k, Rf * k * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
     const R2 = c.windowSpill.radius * HW * SQ2;
     const wg = this.warm(ctx, 1, R2, c.roomLight.warm, c.windowSpill.warmAlpha * darkness);

@@ -143,7 +143,7 @@ export function settingsBody(settings, controls, changed) {
  * The death screen (reference 08): the cause, how long you lasted and what you did, the last five
  * things that happened, and Try again (same seed), New seed or Main menu.
  * @param {any} text data/text.json death
- * @param {{cause:string, survived:string, distance:string, kills:number, hits:number, events:{clock:string, text:string}[]}} s
+ * @param {{cause:string, survived:string, distance:string, kills:number, hits:number, days?:number, planks?:number, built?:number, events:{clock:string, text:string}[]}} s
  * @param {{onAgain: () => void, onNewSeed: () => void, onMenu: () => void}} cb
  * @returns {HTMLElement}
  */
@@ -155,7 +155,7 @@ export function deathScreen(text, s, cb) {
       el('h1', { class: 'death-title' }, text.title),
       el('p', { class: 'death-cause' }, s.cause),
       s.note ? el('p', { class: 'death-note' }, s.note) : null,
-      el('div', { class: 'death-stats' }, row(L.survived, s.survived), row(L.distance, s.distance), row(L.kills, s.kills), row(L.hits, s.hits)),
+      el('div', { class: 'death-stats' }, row(L.survived, s.survived), row(L.days, s.days ?? 0), row(L.distance, s.distance), row(L.kills, s.kills), row(L.hits, s.hits), row(L.planks, s.planks ?? 0), row(L.built, s.built ?? 0)),
       el('h2', { class: 'death-happened' }, L.happened),
       el('div', { class: 'death-events' }, ...s.events.map((e) => el('div', { class: 'death-event' }, el('span', { class: 'death-time' }, e.clock), el('span', {}, e.text)))),
       el('div', { class: 'death-buttons' },

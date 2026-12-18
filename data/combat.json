@@ -8,18 +8,22 @@
   "headHitChance": 0.1, "headHitMultiplier": 2,
   "moveWhileAttacking": 0.5,
   "attacks": {
-    "bat":    { "name": "Cricket bat",  "damage": [22, 30], "reach": 1.4, "arc": 90,  "windup": 0.25, "recover": 0.45, "stamina": 9,  "knockback": 0.6,  "knockdown": 0.25, "targets": 2, "breaksAfter": 40, "noise": 8, "impact": "wood" },
-    "picket": { "name": "Fence picket", "damage": [12, 18], "reach": 1.3, "arc": 70,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.35, "knockdown": 0.1,  "targets": 1, "breaksAfter": 15, "noise": 8, "impact": "picket" },
+    "bat":    { "skill": "blunt", "name": "Cricket bat",  "damage": [22, 30], "reach": 1.4, "arc": 90,  "windup": 0.25, "recover": 0.45, "stamina": 9,  "knockback": 0.6,  "knockdown": 0.25, "targets": 2, "breaksAfter": 40, "noise": 8, "impact": "wood" },
+    "picket": { "skill": "blunt", "name": "Fence picket", "damage": [12, 18], "reach": 1.3, "arc": 70,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.35, "knockdown": 0.1,  "targets": 1, "breaksAfter": 15, "noise": 8, "impact": "picket" },
     "punch":  { "name": "Bare hands",   "damage": [4, 6],   "reach": 0.8, "arc": 45,  "windup": 0.15, "recover": 0.35, "stamina": 4,  "knockback": 0.1,  "knockdown": 0,    "targets": 1, "breaksAfter": 0,  "noise": 8, "impact": "fist" },
     "shove":  { "name": "Shove",        "damage": [0, 0],   "reach": 1.0, "arc": 120, "windup": 0.1,  "recover": 0.4,  "stamina": 8,  "knockback": 1.0,  "knockdown": 0.3,  "targets": 3, "breaksAfter": 0,  "noise": 0, "impact": "shove" },
     "stomp":  { "name": "Stomp",        "damage": [35, 35], "reach": 0.8, "arc": 70,  "windup": 0.35, "recover": 0.5,  "stamina": 10, "knockback": 0,    "knockdown": 0,    "targets": 1, "breaksAfter": 0,  "noise": 8, "impact": "stomp" },
-    "hammer":  { "name": "Hammer",        "damage": [14, 20], "reach": 1.0, "arc": 60,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.3, "knockdown": 0.15, "targets": 1, "breaksAfter": 80,  "noise": 8, "impact": "metal" },
-    "crowbar": { "name": "Crowbar",       "damage": [20, 28], "reach": 1.3, "arc": 80,  "windup": 0.3,  "recover": 0.5,  "stamina": 11, "knockback": 0.6, "knockdown": 0.25, "targets": 2, "breaksAfter": 200, "noise": 8, "impact": "metal" },
-    "axe":     { "name": "Axe",           "damage": [32, 45], "reach": 1.4, "arc": 80,  "windup": 0.45, "recover": 0.65, "stamina": 14, "knockback": 0.5, "knockdown": 0.3,  "targets": 2, "breaksAfter": 70,  "noise": 8, "impact": "blade" },
-    "shovel":  { "name": "Shovel",        "damage": [18, 26], "reach": 1.6, "arc": 100, "windup": 0.35, "recover": 0.55, "stamina": 12, "knockback": 0.9, "knockdown": 0.35, "targets": 3, "breaksAfter": 60,  "noise": 8, "impact": "metal" },
-    "pipe":    { "name": "Steel pipe",    "damage": [16, 24], "reach": 1.4, "arc": 90,  "windup": 0.25, "recover": 0.45, "stamina": 9,  "knockback": 0.5, "knockdown": 0.2,  "targets": 2, "breaksAfter": 90,  "noise": 8, "impact": "metal" },
-    "knife":   { "name": "Kitchen knife", "damage": [10, 16], "reach": 0.8, "arc": 40,  "windup": 0.12, "recover": 0.25, "stamina": 3,  "knockback": 0,   "knockdown": 0,    "targets": 1, "breaksAfter": 25,  "noise": 8, "impact": "blade" },
-    "machete": { "name": "Machete",       "damage": [24, 34], "reach": 1.1, "arc": 70,  "windup": 0.2,  "recover": 0.4,  "stamina": 8,  "knockback": 0.2, "knockdown": 0.1,  "targets": 1, "breaksAfter": 60,  "noise": 8, "impact": "blade" }
+    "hammer":  { "skill": "blunt", "name": "Hammer",        "damage": [14, 20], "reach": 1.0, "arc": 60,  "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.3, "knockdown": 0.15, "targets": 1, "breaksAfter": 80,  "noise": 8, "impact": "metal" },
+    "crowbar": { "skill": "blunt", "name": "Crowbar",       "damage": [20, 28], "reach": 1.3, "arc": 80,  "windup": 0.3,  "recover": 0.5,  "stamina": 11, "knockback": 0.6, "knockdown": 0.25, "targets": 2, "breaksAfter": 200, "noise": 8, "impact": "metal" },
+    "axe":     { "skill": "blade", "name": "Axe",           "damage": [32, 45], "reach": 1.4, "arc": 80,  "windup": 0.45, "recover": 0.65, "stamina": 14, "knockback": 0.5, "knockdown": 0.3,  "targets": 2, "breaksAfter": 70,  "noise": 8, "impact": "blade" },
+    "shovel":  { "skill": "blunt", "name": "Shovel",        "damage": [18, 26], "reach": 1.6, "arc": 100, "windup": 0.35, "recover": 0.55, "stamina": 12, "knockback": 0.9, "knockdown": 0.35, "targets": 3, "breaksAfter": 60,  "noise": 8, "impact": "metal" },
+    "pipe":    { "skill": "blunt", "name": "Steel pipe",    "damage": [16, 24], "reach": 1.4, "arc": 90,  "windup": 0.25, "recover": 0.45, "stamina": 9,  "knockback": 0.5, "knockdown": 0.2,  "targets": 2, "breaksAfter": 90,  "noise": 8, "impact": "metal" },
+    "knife":   { "skill": "blade", "name": "Kitchen knife", "damage": [10, 16], "reach": 0.8, "arc": 40,  "windup": 0.12, "recover": 0.25, "stamina": 3,  "knockback": 0,   "knockdown": 0,    "targets": 1, "breaksAfter": 25,  "noise": 8, "impact": "blade" },
+    "machete": { "skill": "blade", "name": "Machete",       "damage": [24, 34], "reach": 1.1, "arc": 70,  "windup": 0.2,  "recover": 0.4,  "stamina": 8,  "knockback": 0.2, "knockdown": 0.1,  "targets": 1, "breaksAfter": 60,  "noise": 8, "impact": "blade" }
+    ,"spear":        { "skill": "blade", "name": "Wooden spear",       "damage": [9, 14],  "reach": 1.9, "arc": 30, "windup": 0.3,  "recover": 0.45, "stamina": 7,  "knockback": 0.2, "knockdown": 0.05, "targets": 1, "breaksAfter": 20, "noise": 8, "impact": "wood" }
+    ,"sharp_picket": { "skill": "blunt", "name": "Sharpened picket",   "damage": [17, 24], "reach": 1.3, "arc": 55, "windup": 0.2,  "recover": 0.35, "stamina": 6,  "knockback": 0.2, "knockdown": 0.05, "targets": 1, "breaksAfter": 12, "noise": 8, "impact": "picket" }
+    ,"nailed_bat":   { "skill": "blunt", "name": "Nailed cricket bat", "damage": [28, 38], "reach": 1.4, "arc": 90, "windup": 0.28, "recover": 0.5,  "stamina": 10, "knockback": 0.4, "knockdown": 0.15, "targets": 2, "breaksAfter": 40, "noise": 8, "impact": "wood" }
+    ,"spear_knife":  { "skill": "blade", "name": "Knife on a spear",   "damage": [20, 28], "reach": 1.9, "arc": 30, "windup": 0.3,  "recover": 0.45, "stamina": 7,  "knockback": 0.1, "knockdown": 0.0,  "targets": 1, "breaksAfter": 30, "noise": 8, "impact": "blade" }
   },
   "activeSeconds": 0.1,
   "knockSeconds": 0.15,
@@ -33,6 +37,10 @@
     "pipe":    { "attack": "pipe",    "name": "Steel pipe",    "length": 0.85, "colour": "#8a9096", "grip": "#6f767c" },
     "knife":   { "attack": "knife",   "name": "Kitchen knife", "length": 0.32, "colour": "#d4dae0", "grip": "#2a2a2a", "head": { "shape": "blade",   "colour": "#d4dae0" } },
     "machete": { "attack": "machete", "name": "Machete",       "length": 0.62, "colour": "#c3cad1", "grip": "#3a2a1e", "head": { "shape": "blade",   "colour": "#c3cad1" } }
+    ,"spear":        { "attack": "spear",        "name": "Wooden spear",       "length": 1.55, "colour": "#b99a66", "grip": "#6b4a2e", "head": { "shape": "blade", "colour": "#b99a66" } }
+    ,"sharp_picket": { "attack": "sharp_picket", "name": "Sharpened picket",   "length": 1.0,  "colour": "#9c7a52", "grip": "#7a5534", "head": { "shape": "blade", "colour": "#cdb384" } }
+    ,"nailed_bat":   { "attack": "nailed_bat",   "name": "Nailed cricket bat", "length": 0.85, "colour": "#d9b67a", "grip": "#6b4a2e" }
+    ,"spear_knife":  { "attack": "spear_knife",  "name": "Knife on a spear",   "length": 1.55, "colour": "#b99a66", "grip": "#6b4a2e", "head": { "shape": "blade", "colour": "#d4dae0" } }
   },
   "dragDown": { "contacts": 3, "seconds": 1.5, "damageMultiplier": 1.5, "standSeconds": 1.5, "contactSlack": 0.12 },
   "death": { "fadeSeconds": 2, "feedSeconds": 1, "fadeMax": 0.8 },

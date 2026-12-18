@@ -28,6 +28,7 @@ import { ensureFresh } from './ui/fresh.js';
 import { BUILD } from './core/build.js';
 import { ItemUI } from './ui/itemui.js';
 import { MapScreen } from './ui/mapscreen.js';
+import { utilityLoop } from './audio/utilities.js';
 
 const params = parseParams(location.search);
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
@@ -48,10 +49,8 @@ const fail = (err) => {
 };
 installErrorPanel(() => versionText, (err) => { state.errors.push(String((err && err.stack) || err)); if (state.game) state.game.loop.stop(); });
 
-const LATER = {
-  crafting: 'Crafting arrives in Milestone 6.',
-  skills: 'Skills arrive in Milestone 6.',
-};
+/** Keys for things that arrive in a later milestone (none left: skills and crafting are in). */
+const LATER = {};
 
 async function main() {
   const data = await loadGameData(fetchJson);
@@ -91,6 +90,7 @@ async function main() {
   const windows = new WindowManager(uiRoot, settings, save);
   const debug = new DebugPanel(uiRoot, () => state.game, data.files);
   debug.saves = saves;
+  state.debug = debug;
   const items = new ItemUI(uiRoot, windows, data.files, () => state.game, hud);
   const mapScreen = new MapScreen(windows, data.files, () => state.game, () => debug.visible && debug.clickTeleport);
   state.mapScreen = mapScreen;
@@ -125,6 +125,9 @@ async function main() {
     hud.clearLog();
     // The URL (?zombies=, ?loot=, ?infection=) wins over the New game screen: it is for testing.
     const choice = { zombies: params.zombies ?? extra.zombies, loot: params.loot || extra.loot || null, infection: params.infection || extra.infection || null };
+    // ?power=N and ?water=N fix the failure days of a new game (a loaded game keeps its own).
+    if (!extra.sim && params.power !== undefined) choice.power = params.power;
+    if (!extra.sim && params.water !== undefined) choice.water = params.water;
     game = new Game(data, { seed, scenario, mapId: params.map || null, ...extra, ...choice }, { canvas, input, hud, audio, settings, overrides, onError: fail, onFrame });
     lastChoice = { zombies: extra.zombies, loot: extra.loot || null, infection: extra.infection || null };
     game.onDeath = showDeath;
@@ -310,8 +313,15 @@ async function main() {
     // click that only closes a menu does not swing either.
     if (action === 'attack' && debug.visible && debug.clickMode()) return true;
     if (action === 'attack' && items.takeSwallow()) return true;
+    // Placing a structure: the click starts the work, R turns the ghost.
+    if (items.placing.active) {
+      if (action === 'attack') { items.placing.confirm(); return true; }
+      if (action === 'rotate') { items.placing.rotate(); return true; }
+    }
     if (action === 'inventory') { items.inv.toggle(); return true; }
     if (action === 'health') { items.health.toggle(); return true; }
+    if (action === 'skills') { items.skills.toggle(); return true; }
+    if (action === 'crafting') { items.make.toggle(); return true; }
     if (action === 'map') { mapScreen.toggle(); return true; }
     if (action === 'quicksave') { quickSave(); return true; }
     if (action === 'quickload') { quickLoad(); return true; }
@@ -327,7 +337,9 @@ async function main() {
     if (game) {
       const sim = game.sim, p = sim.player;
       const dark = 1 - daylight(hourOfDay(sim.clock), data.files.time);
-      audio.update(dark, playerPlace(sim.world, p.x, p.y).inside >= 0, state.screen === 'game' && !game.paused);
+      const inside = playerPlace(sim.world, p.x, p.y).inside >= 0, playing = state.screen === 'game' && !game.paused;
+      audio.update(dark, inside, playing);
+      utilityLoop(audio, sim, playing, inside);
     }
   }
 

@@ -56,6 +56,8 @@ export class Session {
       const p = await this.P();
       const dx = x - p.x, dy = y - p.y;
       if (Math.hypot(dx, dy) < near || p.dead || Date.now() - t0 > timeout) break;
+      // A caller may want to look up from the walking now and then (the week bot fights whatever catches it): true means stop.
+      if (this.onTick && tick % 8 === 0 && (await this.onTick())) break;
       let a = Math.atan2((dx + dy) / 2, dx - dy);
       if (a < 0) a += Math.PI * 2;
       const f = a / (Math.PI / 4), i0 = Math.floor(f) % 8, frac = f - Math.floor(f);

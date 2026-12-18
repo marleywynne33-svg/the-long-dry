@@ -192,7 +192,8 @@ if (want(2)) {
   await open('scenario=m4_hurt');
   await page.keyboard.press('KeyI'); await sleep(300);
   const off = await rowPick('Work shirt', 'Take off');
-  await until(() => !window.__longdry.game.sim.player.queue.length, 6000);
+  // Wait for the shirt itself to come off (the click is turned into an action on the next simulation step, so an empty queue is not enough).
+  await until(() => { const s = window.__longdry.game.sim.player.inv.find((i) => i.id === 'work_shirt'); return !!s && !s.slot && !window.__longdry.game.sim.player.queue.length; }, 8000);
   const tore = await rowPick('Work shirt', 'Tear into rags');
   await until(() => window.__longdry.events.some((x) => x.k === 'tore'), 8000);
   const t = (await events('tore'))[0];

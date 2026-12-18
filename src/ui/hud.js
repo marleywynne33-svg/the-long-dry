@@ -18,6 +18,9 @@ import { conditionWord } from '../systems/condition.js';
 import { currentAction } from '../systems/actions.js';
 import { lureItem } from '../systems/throw.js';
 import { readyTorch } from '../systems/torch.js';
+import { nearestPoint } from '../systems/containers.js';
+import { drinkHint } from '../systems/utilchoices.js';
+import { raining } from '../systems/weather.js';
 
 const SPEED_TEXT = ['Paused', '1×', '5×', '20×'];
 const SPEED_ICON = ['❚❚', '▶', '▶▶', '▶▶▶'];
@@ -77,10 +80,13 @@ export class Hud {
     this.flashUntil = 0;
     this.autoPaused = false;
     this.showFps = false;
+    // The log's position depends on the window and interface size: check again when either changes.
+    window.addEventListener('resize', this.onResize = () => this.fitLog());
+    this.fitTimer = setInterval(() => this.fitLog(), 600);
   }
 
   /** Remove from the page. */
-  destroy() { this.root.remove(); this.busyLayer.remove(); }
+  destroy() { this.root.remove(); this.busyLayer.remove(); window.removeEventListener('resize', this.onResize); clearInterval(this.fitTimer); }
 
   /**
    * Add a line to the message log (newest at the bottom, last four kept).
@@ -95,6 +101,7 @@ export class Hud {
     this.logBox.appendChild(node);
     this.lines.push({ text, node, t: performance.now() });
     while (this.lines.length > 4) this.lines.shift().node.remove();
+    this.fitLog();
   }
 
   /**
@@ -109,10 +116,24 @@ export class Hud {
     this.savedUntil = performance.now() + seconds * 1000;
   }
 
+  /**
+   * Keep the message log clear of the Condition and Stamina panel: if the two would share any of the same screen columns
+   * (a narrow window, or a large interface size), the log sits just above the panel instead of beside it.
+   * @returns {void}
+   */
+  fitLog() {
+    const box = this.logBox, vit = this.vitals;
+    if (!this.lines.length) { box.style.bottom = ''; return; }
+    box.style.bottom = '';
+    const a = box.getBoundingClientRect(), v = vit.getBoundingClientRect();
+    if (a.left < v.right + 6 && a.right > v.left - 6) box.style.bottom = (15 + Math.ceil(v.height) + 8) + 'px';
+  }
+
   /** Empty the message log (a new game or Try again). */
   clearLog() {
     for (const l of this.lines) l.node.remove();
     this.lines = [];
+    this.fitLog();
   }
 
   /** Briefly highlight the speed indicator (after Space or 1/2/3). */
@@ -126,7 +147,7 @@ export class Hud {
   update(game) {
     const sim = game.sim, c = sim.clock, t = this.files.time;
     setText(this.clockMain, 'Day ' + dayNumber(c) + '  ·  ' + formatClock(c));
-    setText(this.clockSub, Math.round(airTemperature(c, t, sim.seed)) + ' °C  ·  ' + this.text.weather);
+    setText(this.clockSub, Math.round(airTemperature(c, t, sim.seed)) + ' °C  ·  ' + (raining(sim) ? this.files.text.weatherStorm : this.text.weather));
     const si = c.speedIndex;
     setText(this.speed, SPEED_ICON[si] + '  ' + SPEED_TEXT[si]);
     this.speed.classList.toggle('flash', performance.now() < this.flashUntil);
@@ -150,6 +171,9 @@ export class Hud {
     } else if (f && f.item && !paused) {
       const s = worldToScreen(game.renderer.camera, f.item.x, f.item.y, 0.5);
       this.placeHint(s, this.files.text.hud.pickUp + ' ' + itemDef(sim.data, f.item.id).name.toLowerCase());
+    } else if (f && f.kind === 'water' && f.src && !paused) {
+      const n = nearestPoint(f.src, sim.player.x, sim.player.y);
+      this.placeHint(worldToScreen(game.renderer.camera, n.x, n.y, f.src.kind === 'tank' ? 1.6 : 0.9), drinkHint(sim, f.src));
     } else if (f && f.c && !paused) {
       const I = this.text.inventory, s = worldToScreen(game.renderer.camera, f.c.x, f.c.y, f.kind === 'body' ? 0.6 : 1.3);
       const what = (f.kind === 'body' ? I.body : f.c.name).toLowerCase();

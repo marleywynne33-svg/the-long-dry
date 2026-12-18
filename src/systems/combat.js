@@ -12,6 +12,7 @@ import { segmentBlocked } from '../world/lineofsight.js';
 import { emitNoise } from './noise.js';
 import { setState } from '../ai/brain.js';
 import { stopNavigating } from '../ai/navigate.js';
+import { addXp, skillBonus } from './skills.js';
 
 /**
  * Begin an attack of the given kind (bat, picket, punch, shove, stomp).
@@ -24,7 +25,7 @@ export function startAttack(sim, kind, facing) {
   const p = sim.player, c = sim.data.files.combat, a = c.attacks[kind];
   if (!a || p.dead || p.action) return false;
   // A heavy load makes every swing cost more (MILESTONE3.md load stages).
-  const cost = a.stamina * (p.load ? p.load.stamina : 1);
+  const cost = a.stamina * (p.load ? p.load.stamina : 1) * (a.skill ? 1 - skillBonus(sim, a.skill, 'stamina') : 1);
   const short = p.stamina < cost;
   const weak = p.stamina < c.stamina.weakBelow;
   const k = short ? c.stamina.overdraftTime : 1;
@@ -131,6 +132,8 @@ export function hitZombie(sim, z, kind, a) {
   if (weak) dmg *= c.stamina.weakDamage;
   // Hunger, stress and hurt arms weaken your blows (player.mods).
   if (sim.player.mods) dmg *= sim.player.mods.damage;
+  // Blunt and Blade: 4% more damage a level, and 5 experience for every blow that lands.
+  if (a.skill) { dmg *= 1 + skillBonus(sim, a.skill, 'damage'); addXp(sim, a.skill, sim.data.files.skills.xp.hit); }
   dmg = Math.round(dmg);
   const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 1;
   z.health -= dmg;

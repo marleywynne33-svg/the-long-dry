@@ -5,9 +5,10 @@
  * wipes a game. A save from a newer game than this one is refused, not guessed at.
  */
 import { checksum } from './encode.js';
+import { migrateTo3 } from './migrate3.js';
 
-/** The format this game writes. 1: the first (Milestone 5). 2: the map screen's explored ground, known buildings and markers. */
-export const FORMAT = 2;
+/** The format this game writes. 1: the first (Milestone 5). 2: the map screen's explored ground, known buildings and markers. 3: Milestone 6 (skills, books, barricades, structures, utilities, fuel and fires). */
+export const FORMAT = 3;
 
 /** The marker every save file carries. */
 export const GAME_ID = 'the-long-dry';
@@ -20,6 +21,8 @@ export const GAME_ID = 'the-long-dry';
 export const MIGRATIONS = {
   // 1 -> 2: the map screen. An older game has explored nothing, known no names and made no markers.
   1: (payload) => { Object.assign(payload.state, { explored: null, known: [], markers: [], nextMarker: 1 }); },
+  // 2 -> 3: Milestone 6. Skills at 0, the generic skill book becomes one of eight (src/save/migrate3.js).
+  2: migrateTo3,
 };
 
 /** Something wrong with a save, with a kind for the interface to act on. */

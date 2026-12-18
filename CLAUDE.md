@@ -11,7 +11,7 @@ The owner is not a programmer: explain in plain language and never ask them to e
   `?scenario=<id>` skips the menu and loads a situation from `data/scenarios.json`,
   `?mute=1` silences audio (used by automated screenshots), `?infection=off|low` turns the two
   infections off or makes them a quarter as likely, `?map=homestead` plays the old one-house test map,
-  `?load=1` loads that save slot.
+  `?load=1` loads that save slot, `?power=N` and `?water=N` fix the day the mains power or water fails in a new game (0: already off).
 
 ## Test
 - `npm test` runs `node --test "tests/*.test.js"` with no packages.
@@ -26,6 +26,11 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - Play-throughs: `node tools/playthrough.mjs` (Milestone 2), `node tools/playthrough3.mjs` (Milestone 3,
   about 15 minutes) and `node tools/playthrough4.mjs` (Milestone 4, about 4 minutes);
   `node tools/m3shots.mjs` (references 09, 10, 12), `node tools/m4shots.mjs` (14, 15, 16); `node tools/lootreport.mjs`.
+- Milestone 6: `node tools/playthrough6.mjs` (seven play-throughs: dismantle and barricade, two zombies break a window, read a book,
+  build, the power and water fail with a generator, a campfire and boiling, a night with a lit window), `node tools/playthrough8.mjs [seed] [lastDay]`
+  (the scripted week: a bot plays by keys and clicks from a new game, skipping only idle time with the real-simulation skip in
+  `src/debug/skip.js`; writes `shots/week8_report.txt`), `node tools/m6shots.mjs` (pictures beside references 26 to 30),
+  `node tools/siegeperf.mjs` (150 zombies against a barricaded house), `node tools/crowdperf.mjs`.
 - A task is done only when tests pass, the game loads with a clean console, and you have looked at a screenshot.
 
 ## Folder map
@@ -47,6 +52,9 @@ The owner is not a programmer: explain in plain language and never ask them to e
 - `src/world/chunks.js`: the 32 x 32 chunk grid, the 5 x 5 simulation window and per-chunk buckets.
 - Milestone 5 also: `src/ai/lod.js` (dormant zombies), `src/systems/{explore,spawntown}.js`, `src/world/{mirror,names}.js`,
   `src/render/mapdraw.js`, `src/ui/{mapscreen,mainmenu,menupanels}.js`, `src/debug/worldtools.js`, `tools/gen/*.mjs`.
+- Milestone 6 (see ARCHITECTURE.md, Holding out): `src/systems/{skills,books,barricade,dismantle,crafting,traps,building,utilities,schedule,weather,radio,fire,generator,fuelpump,pressure}.js`,
+  `src/world/{bars,structs,removal}.js`, `src/ui/{skillswin,makewin,placing}.js`, `src/render/{bardraw,ghostdraw,trapdraw,firedraw}.js`,
+  `src/debug/{skip,m6tools}.js`, `data/{skills,barricades,dismantle,crafting,buildables,utilities,pressure}.json`.
 - `data/`: every balance number and definition (JSON). `data/manifest.json` lists what the browser loads.
 - `tests/`: node:test files. `tools/`: dev server, screenshots, compare, version stamp.
 - `reference/`: concept images. Direction only, never loaded by the game.

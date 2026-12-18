@@ -5,6 +5,8 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW, roomAt } from './world.js';
 import { setDoorOpen } from './doors.js';
+import { removeStructEdge } from './structs.js';
+import { absorbBlow, clearOnBreak } from './bars.js';
 
 function outdoors(w, x, y, z) {
   const r = roomAt(w, x, y, z);
@@ -26,12 +28,19 @@ export function initBarriers(w, cfg) {
     d.hp = d.maxHp;
     d.broken = false;
     d.shake = 0;
+    d.baseHp = d.maxHp;
+    d.bar = null;
+    d.splinters = 0;
   }
   w.windows = [];
+  // Walls and fences people build (Milestone 6) have hit points of their own: structN / structW say which one is on an edge.
+  w.structs = [];
   for (const key of Object.keys(w.levels)) {
     const L = w.levels[key], z = Number(key);
     L.winN = new Int32Array(L.featN.length);
     L.winW = new Int32Array(L.featW.length);
+    L.structN = new Int32Array(L.featN.length);
+    L.structW = new Int32Array(L.featW.length);
     for (let y = 0; y <= w.height; y++) {
       for (let x = 0; x < w.width; x++) {
         const i = edgeIndexN(w, x, y);
@@ -48,7 +57,7 @@ export function initBarriers(w, cfg) {
 }
 
 function addWindow(w, side, x, y, z, cfg) {
-  w.windows.push({ index: w.windows.length, side, x, y, z, hp: cfg.window, maxHp: cfg.window, broken: false, shake: 0 });
+  w.windows.push({ index: w.windows.length, side, x, y, z, hp: cfg.window, maxHp: cfg.window, baseHp: cfg.window, broken: false, shake: 0, bar: null, splinters: 0 });
   return w.windows.length;
 }
 
@@ -81,10 +90,16 @@ export function windowOnEdge(w, side, x, y, z = 0) {
  */
 export function damageBarrier(w, b, damage, shakeSeconds) {
   if (b.broken) return false;
-  b.hp = Math.max(0, b.hp - damage);
   b.shake = shakeSeconds;
+  // Whatever is fixed over it takes the blow first, piece by piece; only what is left reaches the glass or the door.
+  const r = absorbBlow(b, damage);
+  b.fell = r.fell;
+  if (r.left <= 0) return false;
+  b.hp = Math.max(0, b.hp - r.left);
   if (b.hp > 0) return false;
   b.broken = true;
+  clearOnBreak(b);
+  if (b.struct) { removeStructEdge(w, b); return true; }
   if (b.kind) {
     // A door or gate: off its hinges and open for good. The leaf no longer collides.
     setDoorOpen(w, b, true, b.swing || 1);

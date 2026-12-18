@@ -5,8 +5,11 @@
  */
 import { createCamera, updateCamera, viewRect, snapCamera } from './camera.js';
 import { SpriteBank } from './sprites.js';
+import { drawTraps } from './trapdraw.js';
+import { drawFlames, drawLeads, drawGloom, drawRain, fireLights } from './firedraw.js';
+import { drawGhost } from './ghostdraw.js';
 import { FloorCache } from './floor.js';
-import { buildScene } from './scene.js';
+import { buildScene, addFurniture, rebuildEdges } from './scene.js';
 import { DepthSorter } from './depthsort.js';
 import { updateFades, playerPlace } from './fade.js';
 import { Lighting } from './lighting.js';
@@ -61,7 +64,7 @@ export class Renderer {
     this.prect = [0, 0, 0, 0];
     this.rc = {
       outline: this.cfg.outline, lw: 1.1, scale: 1, night: 0, alphaT: 0, time: 0,
-      sprites: this.sprites, roomLit: (r) => (this.lighting ? this.lighting.roomLit(r) : false), focusDoor: null,
+      sprites: this.sprites, barricadeCfg: files.barricades, roomLit: (r) => (this.lighting ? this.lighting.roomLit(r) : false), focusDoor: null,
       // A shelf or fridge that has been searched and emptied is drawn bare (its emptyVariant recipe).
       bare: (f) => { const c = this.sim && this.sim.containers.get('f:' + f.id); return !!c && c.searched && c.items.length === 0; },
     };
@@ -90,8 +93,26 @@ export class Renderer {
     const feel = this.files.combat.feel;
     sim.bus.on('hit', (e) => { addBloodMark(this.fx, e, feel.bloodMarks); addImpact(this.fx, e, this.time); });
     sim.bus.on('playerHit', (e) => { if (!e.god) addBloodMark(this.fx, { x: sim.player.x, y: sim.player.y, dx: 0, dy: 0, kind: 'zombie' }, feel.bloodMarks); });
+    // Things built or taken down while you play are drawn at once: edges (walls, fences, doors) are made again for their patch of ground, furniture gets a drawable.
+    const onBuilt = (e) => this.builtChanged(e);
+    sim.bus.on('built', onBuilt); sim.bus.on('builtGone', onBuilt);
     const zoom = sim.scenario && sim.scenario.zoom;
     snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
+  }
+
+  /**
+   * Something was built or taken down: show it.
+   * @param {any} e {box, edge, furniture}
+   * @returns {void}
+   */
+  builtChanged(e) {
+    if (!e.box) { this.lastGone = true; return; }
+    if (e.edge) {
+      const r = [Math.floor(e.box[0]) - 1, Math.floor(e.box[1]) - 1, Math.ceil(e.box[2]) + 1, Math.ceil(e.box[3]) + 1];
+      this.drawables = rebuildEdges(this.drawables, this.sim.world, this.files, this.sprites, this.rc, r);
+    } else if (e.furniture !== undefined) {
+      addFurniture(this.sim.world.furniture[e.furniture], this.files, this.sprites, this.rc, this.cfg.fade, this.drawables, this.flats);
+    }
   }
 
   /** Snap the camera onto the player (after a teleport). */
@@ -150,6 +171,7 @@ export class Renderer {
     ctx.imageSmoothingEnabled = true;
     viewRect(cam, 8, this.view);
     const view = this.view;
+    this.sprites.view = view;
     this.stats.chunks = this.floor.draw(ctx, cam, view, Math.abs(cam.zoom - cam.targetZoom) < 1e-4, dt < 0.03);
 
     for (const f of this.flats) {
@@ -159,6 +181,8 @@ export class Renderer {
     dripBlood(this.fx, sim);
     drawGround(ctx, this.fx, sim, rc);
     drawDrips(ctx, this.fx);
+    drawTraps(ctx, sim, view);
+    drawLeads(ctx, sim, view);
     dimOutsideView(ctx, sim, px, py, pv.facing, view);
     syncZombies(this, sim, alphaT, dt);
     if (!p.sleep) this.shadow(ctx, cam, px, py, 1);
@@ -211,9 +235,14 @@ export class Renderer {
 
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawProjectiles(ctx, sim, this.icons, cam.scale);
+    drawFlames(ctx, sim, view, this.time);
+    if (this.ghost) drawGhost(ctx, this.ghost);
     const lit = darkness > 0.01 ? torchBrightness(sim, this.time) : 0;
     const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing), strength: lit } : null;
-    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const storm = drawGloom(ctx, sim, this.canvas.width, this.canvas.height);
+    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside, darkness > 0.01 ? fireLights(sim, this.files.utilities.campfire, this.time) : null);
+    drawRain(ctx, storm, this.time, this.canvas.width, this.canvas.height, this.dpr);
     if (this.throwAim) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
       drawThrowAim(ctx, sim, this.throwAim, px, py, cam.scale);
@@ -238,12 +267,13 @@ export class Renderer {
   warmAhead(view, scale) {
     const m = this.cfg.warmMarginPx;
     let left = this.cfg.warmBakesPerFrame;
-    const ds = this.drawables;
+    const ds = this.drawables, t0 = performance.now(), budget = this.cfg.warmBudgetMs;
     const n = ds.length, start = this.warmCursor % n;
     for (let k = 0; k < n && left > 0; k++) {
       const d = ds[(start + k) % n], q = d.rect;
       if (!d.rec || q[2] < view[0] - m || q[0] > view[2] + m || q[3] < view[1] - m || q[1] > view[3] + m) continue;
-      if (this.sprites.warm(d.rec, scale)) left--;
+      // A big picture comes in strips: keep going on it until it is all painted or the frame's time is spent.
+      while (left > 0 && this.sprites.warm(d.rec, scale)) { left--; if (performance.now() - t0 > budget) { left = 0; break; } }
       this.warmCursor = start + k + 1;
     }
     if (left === this.cfg.warmBakesPerFrame) this.warmCursor = 0;

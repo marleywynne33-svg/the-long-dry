@@ -3,6 +3,8 @@
  * meters, state names and routes, noise circles, and the player's view cone. Only reads state.
  */
 import { rangeNow } from '../ai/senses.js';
+import { generators } from '../systems/generator.js';
+import { centreOf } from '../systems/fire.js';
 
 const HW = 32, HH = 16, ZP = 32;
 const STATE_COLOUR = {
@@ -63,6 +65,17 @@ export function drawZombieDebug(ctx, renderer, flags) {
     ctx.setLineDash([]);
   }
   if (flags.noise) {
+    // A running generator's 30 m ring stays on (reference 30), with 15 m inside it.
+    for (const { f } of generators(sim)) {
+      if (!f.gen.on) continue;
+      const c = centreOf(f), [u, v] = pt(c.x, c.y), R = sim.data.files.utilities.generator.noise;
+      ctx.strokeStyle = 'rgba(255, 150, 70, 0.85)'; ctx.setLineDash([8, 5]);
+      for (const k of [1, 0.5]) { ctx.beginPath(); ctx.ellipse(u, v, R * k * HW * Math.SQRT2, R * k * HH * Math.SQRT2, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.setLineDash([]);
+      const label = 'generator ' + R + ' m'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(u - label.length * 3.1, v + R * HH * Math.SQRT2 - 7, label.length * 6.2, 13);
+      ctx.fillStyle = '#ffd9a8'; ctx.fillText(label, u, v + R * HH * Math.SQRT2 + 3);
+    }
     for (const n of sim.noises) {
       const age = sim.time - n.t, k = Math.max(0, 1 - age / 1.5);
       if (k <= 0) continue;

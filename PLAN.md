@@ -236,6 +236,41 @@ Details and numbers: MILESTONE5.md (wins over SPEC.md). Reference images 17 to 2
 - [x] Debug tools and m5 scenarios; tests; eight play-throughs; visual check against 18, 19, 20; speed and memory; review; report
 
 ## Milestone 6: Holding out
+
+Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 30. Upper floors are NOT in this milestone (see 6B).
+
+### A. Tidy up
+- [x] Shop signs readable from the street; parked cars with wheels, bonnet, boot, windscreen, lights, shadow; ute with a tray
+- [x] Crowd frame rate (150 zombies in view) profiled, aim 55 fps; walking into new ground under 35 ms
+- [x] School, hall, servo and farm shed compared with 25 and improved
+- [x] Menus fit and scroll at 1920x1080, 1366x768, 1093x614, 1024x600; Esc closes the New game and Load panels; log never covers Condition and Stamina; death screen fits
+
+### B. Skills and books
+- [x] Skills window (K), eight skills with XP and effects, log line and sound on a new level (Carpentry and Electrical XP are earned by the later phases that add what earns it)
+- [x] Eight books, reading rules, XP doubling, old skill books migrate; Carpentry book guaranteed in hardware and school
+
+### C. Barricades
+- [x] Planks, sheet metal, tarp on windows and doors from either side; hit points; 2-attacker limit; removal; every state in 26 readable
+
+### D. Dismantling, materials and crafting
+- [x] Dismantle furniture; materials counted from hands, bags and the floor within 2 m; guarantees in hardware, farm sheds, Pryor shed
+- [x] Craft tab with six recipes and the new weapons
+
+### E. Building
+- [x] Build tab with ghost placement; seven structures; built edges block movement, sight and paths; saved as changes
+
+### F. Power and water fail
+- [x] Seeded failure days, radio warnings, tanks with volume, storms, rain collectors, campfire boiling, generator and fuel, hand pump
+
+### G. Pressure
+- [x] Lit windows and campfires draw zombies at night; nightly passers-by from existing zombies; wake-ups with direction; death summary additions
+
+### H. Proof
+- [x] `?power=N&water=N`, debug tools, tests, eight play-throughs including a scripted week (reached day 8 on the tenth try), performance with 150 zombies against a barricaded house, review, 0.5.0 fixture and migration
+
+## Milestone 6B: Upstairs
+Upper floors and stairs (moved here from Milestone 6; not started).
+
 ## Milestone 7: The long haul
 ## Milestone 8: Who you are
 ## Milestone 9: Wheels

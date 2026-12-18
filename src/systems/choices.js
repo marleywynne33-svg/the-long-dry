@@ -12,6 +12,12 @@ import { waterSource, waterBlocked } from './water.js';
 import { treatBlocked } from './firstaid.js';
 import { bedById, sleepBlocked } from './sleep.js';
 import { pastimeBlocked } from './pastime.js';
+import { readBlocked } from './books.js';
+import { barricadeBlocked, removeBlocked, isBarricaded, plankCount, hasMetal, barricadeSeconds } from './barricade.js';
+import { dismantleBlocked, dismantleDef, dismantleSeconds, furnitureById } from './dismantle.js';
+import { setTrapBlocked } from './traps.js';
+import { builtRecord, takeDownBlocked } from './building.js';
+import { utilItemOptions, utilFurnitureOptions, waterSay } from './utilchoices.js';
 
 /**
  * @typedef {Object} Choice
@@ -83,6 +89,13 @@ export function itemChoices(sim, where, it) {
     const why = pastimeBlocked(sim, it.uid);
     out.push(opt(d.id === 'newspaper' ? V.readPaper : V.playCards, !why, W[why], [{ do: 'pastime', uid: it.uid }], { primary: true }));
   }
+  if (d.tags.includes('trap') && mine) out.push(opt(V.setTrap, !setTrapBlocked(sim, it.uid), W.gone, [{ do: 'setTrap', uid: it.uid }], { primary: true }));
+  if (d.book && mine) {
+    const why = readBlocked(sim, it.uid), part = it.read > 0 && it.read < 1;
+    const mins = sim.data.files.skills.reading.minutes;
+    out.push(opt(part ? V.readResume.replace('{done}', String(Math.round(it.read * mins))).replace('{total}', String(mins)) : V.read, !why, W[why], [{ do: 'openBook', uid: it.uid }], { primary: true }));
+  }
+  if (mine) out.push(...utilItemOptions(sim, it, d));
   if (d.throw && mine) out.push(opt(V.throwThis, true, '', [{ do: 'lure', uid: it.uid }], { primary: !out.some((o) => o.primary) }));
   if (mine) {
     // As in inventory.moveBlocked: clothes and bags come off first; held or clipped things can go.
@@ -129,6 +142,7 @@ export function containerChoices(sim, id) {
   out.push(opt(V.inspect, true, '', undefined, { say: c.searched ? (n ? T.holds.replace('{n}', String(n)) : W.empty) : T.notSearchedYet }));
   // A sink has a tap: water too.
   if (waterSource(sim, id)) out.push(...waterChoices(sim, id).options.map((o) => ({ ...o, primary: false })));
+  if (c.ref && c.ref.def && c.ref.id !== undefined && c.id.startsWith('f:')) out.push(...dismantleOptions(sim, c.ref));
   return { title: title + (c.searched ? ' · ' + T.searchedWord : ''), options: out };
 }
 
@@ -148,6 +162,7 @@ export function waterChoices(sim, id) {
     out.push(opt(label, !why, W[why], [{ do: 'water', id, kind }], { primary: kind === 'drinkWater' }));
   }
   if (src.kind === 'creek') out.push(opt(V.inspect, true, '', undefined, { say: T.creekWater }));
+  else if (waterSay(sim, src)) out.push(opt(V.inspect, true, '', undefined, { say: waterSay(sim, src) }));
   return { title: src.name, options: out };
 }
 
@@ -161,7 +176,12 @@ export function bedChoices(sim, id) {
   const S = sim.data.files.text.sleep, b = bedById(sim, id);
   if (!b) return { title: '', options: [] };
   const why = sleepBlocked(sim, id);
-  return { title: b.name, options: [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })] };
+  const out = [opt(S.verb, !why, S.why[why], [{ do: 'sleep', id }], { primary: true })];
+  const f = b.furn !== undefined ? furnitureById(sim, b.furn) : null;
+  if (f) out.push(...dismantleOptions(sim, f));
+  const brec = f ? builtRecord(sim, 'furniture', f.id) : null;
+  if (brec) out.push(takeDownOption(sim, brec, 'furniture', f.id));
+  return { title: b.name, options: out };
 }
 
 /**
@@ -180,8 +200,11 @@ export function doorChoices(sim, door, reach) {
     out.push(opt(V.locked, false, reach ? W.isLocked : W.outOfReach, undefined, { primary: true }));
     const bar = sim.player.inv.some((i) => i.id === 'crowbar');
     out.push(opt(V.force, reach && bar, reach ? W.needCrowbar : W.outOfReach, [{ do: 'force', index: idx }]));
-  } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken, door.broken ? W.broken : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
-  out.push(opt(V.inspect, true, '', undefined, { say: door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut }));
+  } else out.push(opt(door.open ? V.close : V.openDoor, reach && !door.broken && !isBarricaded(door), door.broken ? W.broken : isBarricaded(door) ? W.barricaded : W.outOfReach, [{ do: 'door', index: idx }], { primary: true }));
+  if (!door.broken) out.push(...barricadeOptions(sim, door, 'door', idx));
+  const brec = door.built ? builtRecord(sim, 'door', idx) : null;
+  if (brec) out.push(takeDownOption(sim, brec, 'door', idx));
+  out.push(opt(V.inspect, true, '', undefined, { say: (door.broken ? T.doorBroken : door.locked ? T.doorLocked : door.open ? T.doorOpen : T.doorShut) + barState(sim, door) }));
   return { title: door.name, options: out };
 }
 
@@ -193,6 +216,91 @@ export function doorChoices(sim, door, reach) {
  */
 export function windowChoices(sim, win) {
   const T = texts(sim);
-  const say = win.broken ? T.windowBroken : win.hp < win.maxHp ? T.windowCracked : T.windowIntact;
-  return { title: T.window, options: [opt(T.verbs.inspect, true, '', undefined, { say, primary: true })] };
+  const say = (win.broken ? T.windowBroken : win.hp < win.maxHp ? T.windowCracked : T.windowIntact) + barState(sim, win);
+  const out = win.broken ? [] : barricadeOptions(sim, win, 'window', win.index);
+  out.push(opt(T.verbs.inspect, true, '', undefined, { say, primary: out.length === 0 }));
+  return { title: T.window, options: out };
+}
+
+/** What is nailed over a door or window, in a sentence to add to what Inspect says. */
+function barState(sim, b) {
+  const S = texts(sim).barState, n = plankCount(b), max = sim.data.files.barricades.plank.max[b.kind ? 'door' : 'window'];
+  const parts = [];
+  if (hasMetal(b)) parts.push(S.metal);
+  else if (n === 1) parts.push(S.plank);
+  else if (n > 1) parts.push(S.planks.replace('{n}', String(n)).replace('{max}', String(max)));
+  if (b.bar && b.bar.tarp) parts.push(S.tarp);
+  return parts.length ? ' ' + parts.join(' ') : '';
+}
+
+/** The barricade choices for a door or window: a plank, sheet metal, a tarp (windows) or taking a piece off. */
+function barricadeOptions(sim, b, t, i) {
+  const V = texts(sim).verbs, W = texts(sim).why;
+  const give = (what, verb) => {
+    const why = barricadeBlocked(sim, what, b), secs = barricadeSeconds(sim, what).toFixed(0);
+    return opt(verb + ' (' + secs + ' s)', !why, W[why], [{ do: 'barricade', what, bt: t, i }]);
+  };
+  const out = [give('plank', V.barPlank), give('metal', V.barMetal)];
+  if (t === 'window') out.push(give('tarp', V.barTarp));
+  if (isBarricaded(b)) { const why = removeBlocked(sim, b); out.push(opt(V.barOff + ' (' + barricadeSeconds(sim, 'remove').toFixed(0) + ' s)', !why, W[why], [{ do: 'unbar', bt: t, i }])); }
+  return out;
+}
+
+/** Take apart, with its time, greyed with the reason when it cannot be done now. Nothing for furniture that cannot be taken apart. */
+function dismantleOptions(sim, f) {
+  if (!f || f.removed || !dismantleDef(sim, f)) return [];
+  const why = dismantleBlocked(sim, f), W = texts(sim).why;
+  return [opt(texts(sim).verbs.dismantle + ' (' + dismantleSeconds(sim, f).toFixed(0) + ' s)', !why, W[why], [{ do: 'dismantle', fid: f.id }])];
+}
+
+/**
+ * Choices for a piece of furniture that is not a container or a bed: look at it, take it apart.
+ * @param {any} sim
+ * @param {number} fid
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function furnitureChoices(sim, fid) {
+  const f = furnitureById(sim, fid);
+  if (!f || f.removed) return { title: '', options: [] };
+  const out = dismantleOptions(sim, f);
+  const built = builtRecord(sim, 'furniture', f.id), util = utilFurnitureOptions(sim, f);
+  if (util) out.unshift(...util.options);
+  else if (built) out.push(takeDownOption(sim, built, 'furniture', f.id));
+  if (util && built && !f.gen) out.push(takeDownOption(sim, built, 'furniture', f.id));
+  out.push(opt(texts(sim).verbs.inspect, true, '', undefined, { say: util ? util.say : f.def.name + '.', primary: out.length === 0 }));
+  return { title: f.def.name, options: out };
+}
+
+/**
+ * Choices for a tripwire lying across the way: take it up, or look.
+ * @param {any} sim
+ * @param {number} id
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function trapChoices(sim, id) {
+  const t = sim.traps.find((x) => x.id === id);
+  if (!t) return { title: '', options: [] };
+  const T = texts(sim), near = Math.hypot(t.x - sim.player.x, t.y - sim.player.y) <= 2;
+  return { title: T.trap, options: [opt(T.verbs.takeUp, near, T.why.outOfReach, [{ do: 'takeUpTrap', id }], { primary: true }), opt(T.verbs.inspect, true, '', undefined, { say: T.trapSay })] };
+}
+
+/** Take down something somebody built, with half the materials back. */
+function takeDownOption(sim, rec, what, ref) {
+  const why = takeDownBlocked(sim, rec);
+  const secs = rec.kind === 'generator' ? sim.data.files.utilities.generator.pickUpSeconds : barricadeSeconds(sim, 'remove');
+  return opt(texts(sim).verbs.takeDown + ' (' + secs.toFixed(0) + ' s)', !why, texts(sim).why[why], [{ do: 'takeDown', what, ref }]);
+}
+
+/**
+ * Choices for a wall or fence somebody built.
+ * @param {any} sim
+ * @param {number} index
+ * @returns {{title:string, options:Choice[]}}
+ */
+export function structChoices(sim, index) {
+  const s = sim.world.structs[index], rec = s && !s.broken ? builtRecord(sim, 'struct', index) : null;
+  if (!rec) return { title: '', options: [] };
+  const T = texts(sim), M = sim.data.files.text.make, wall = s.type === 'wall';
+  const say = (wall ? M.wallSay : M.fenceSay).replace('{hp}', String(Math.round(s.hp))).replace('{max}', String(s.maxHp));
+  return { title: wall ? M.wall : M.fence, options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say, primary: false })] };
 }

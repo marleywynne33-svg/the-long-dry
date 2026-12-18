@@ -71,6 +71,8 @@ export function sleepBlocked(sim, id) {
   if (p.dead || p.down) return 'cannot';
   if (p.sleep) return 'asleep';
   if (!b) return 'gone';
+  // Fumes from a generator running in the building you are in (Milestone 6): the air is bad, and you will not drift off in it.
+  if (sim.util && sim.util.fumes >= sim.data.files.utilities.generator.fumeWarnMinutes) return 'fumes';
   if (!waterInReach(sim, b)) return 'outOfReach';
   if (p.needs.tiredness < S.minTiredness) return 'notTired';
   if (zombieInView(sim)) return 'zombieInView';

@@ -1,0 +1,105 @@
+{
+  "_about": "Power, water, storms, fire and fuel (Milestone 6, section F). Failure days and hours are rolled from the world seed (never from the game's random stream), so a save always agrees with the new game it came from. Days count from 1; hours are clock hours. A radio that is on says something at each of radio.hours on the day before. One drink from a tank, collector or tap is tank.drink litres; a bottle holds tank.bottle litres.",
+  "water": {
+    "day": [
+      3,
+      15
+    ],
+    "hour": [
+      8,
+      20
+    ]
+  },
+  "power": {
+    "day": [
+      5,
+      20
+    ],
+    "hour": [
+      8,
+      20
+    ]
+  },
+  "radio": {
+    "hours": [
+      7,
+      12,
+      18
+    ],
+    "warnDaysBefore": 1
+  },
+  "tank": {
+    "litres": [
+      40,
+      80
+    ],
+    "capacity": 80,
+    "drink": 0.3,
+    "bottle": 0.9,
+    "splash": 1
+  },
+  "storm": {
+    "firstDay": [
+      5,
+      10
+    ],
+    "chance": 0.1667,
+    "startHour": [
+      12,
+      19
+    ],
+    "hours": [
+      1.5,
+      3
+    ],
+    "noiseFactor": 0.7,
+    "darkness": 0.35,
+    "litresPerHour": [
+      8,
+      14
+    ],
+    "warnDaysBefore": 0
+  },
+  "collector": {
+    "capacity": 20
+  },
+  "campfire": {
+    "startMinutes": 180,
+    "minutesPerPlank": 90,
+    "maxMinutes": 360,
+    "boilSeconds": 10,
+    "lightSeconds": 3,
+    "feedSeconds": 2,
+    "reach": 2.4,
+    "glow": 5.5
+  },
+  "generator": {
+    "tank": 10,
+    "litresPerHour": 1,
+    "noise": 30,
+    "connectRange": 12,
+    "connectSeconds": 8,
+    "startSeconds": 3,
+    "fillSeconds": 5,
+    "pickUpSeconds": 6,
+    "setDownSeconds": 4,
+    "reach": 2.2,
+    "fumeWarnMinutes": 10,
+    "fumeKillMinutes": 60,
+    "fumeRecover": 2,
+    "noiseEveryMinutes": 1
+  },
+  "pump": {
+    "seconds": 6,
+    "handSeconds": 14,
+    "noise": 6,
+    "handNoise": 12,
+    "reserve": 200,
+    "reach": 1.8
+  },
+  "pickTypes": [
+    "campfire",
+    "generator",
+    "fuel_pump"
+  ]
+}

@@ -59,7 +59,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2620; col
 .hud-down { position: absolute; top: 118px; left: 50%; transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: top center;
   background: rgba(60, 14, 10, 0.85); border: 1px solid #a0473a; padding: 8px 16px; font-size: 16px; }
 .hud-log { position: absolute; right: 15px; bottom: 15px; transform: scale(var(--ui-scale)); transform-origin: bottom right;
-  width: 404px; min-height: 40px; padding: 10px 14px; pointer-events: none; }
+  width: min(404px, calc((50vw - 15px - 172px * var(--ui-scale)) / var(--ui-scale))); min-width: 190px; min-height: 40px; padding: 10px 14px; pointer-events: none; }
+@media (max-width: 760px) { .hud-log { bottom: calc(15px + 72px * var(--ui-scale)); width: min(404px, calc((100vw - 30px) / var(--ui-scale))); } }
 .hud-log:empty { display: none; }
 .log-line { font-size: 15px; line-height: 1.75; color: var(--ink); transition: opacity 1s; }
 .log-line.old { opacity: 0.6; }
@@ -82,12 +83,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2620; col
 .btn-quiet { background: transparent; }
 
 /* Menus */
-.menu-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+.menu-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow-y: auto; overflow-x: hidden;
   background: radial-gradient(ellipse at center, rgba(20, 17, 13, 0.35), rgba(20, 17, 13, 0.82)); }
 .menu-screen.dim { background: rgba(15, 13, 10, 0.55); }
 .menu-card { width: 470px; padding: 34px 40px 26px; background: var(--panel); border: 2px solid var(--edge); text-align: center;
   transform: scale(var(--ui-scale)); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); }
 .menu-card.small { width: 340px; padding-top: 24px; }
+.menu-screen > .menu-card, .menu-screen > .death-card { margin: auto; }
 .title { margin: 0; font-size: 40px; letter-spacing: 0.14em; white-space: nowrap; font-weight: 800; color: #f0e2bf; }
 .tagline { margin: 8px 0 26px; color: var(--ink-dim); font-size: 15px; }
 .menu-buttons { display: flex; flex-direction: column; gap: 10px; }
@@ -140,7 +142,7 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .error-actions { display: flex; gap: 10px; align-items: center; }
 .error-status { color: var(--ink-dim); font-size: 14px; }
 /* Death screen (reference 08) */
-.death-card { width: 740px; padding: 34px 50px 40px; text-align: left; }
+.death-card { width: min(740px, calc(100vw - 24px)); padding: 34px 50px 40px; text-align: left; }
 .death-title { margin: 0; text-align: center; font-size: 58px; letter-spacing: 0.04em; color: #d1432f; font-weight: 800; }
 .death-cause { text-align: center; font-size: 19px; margin: 12px 0 30px; color: var(--ink); }
 .death-stats { margin: 0 20px; }
@@ -303,14 +305,43 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .marker-buttons { display: flex; gap: 8px; }
 
 /* Main menu with a panel beside it (reference 20) */
-.menu-main { flex-direction: column; justify-content: flex-start; gap: 0; }
+.menu-main { flex-direction: column; justify-content: flex-start; align-items: center; gap: 0; }
 .menu-title { margin-top: 8vh; text-align: center; font-size: 58px; letter-spacing: 0.1em; text-shadow: 0 3px 14px rgba(0, 0, 0, 0.6); }
-.menu-columns { display: flex; gap: 70px; align-items: flex-start; margin-top: 9vh; transform: scale(var(--ui-scale)); transform-origin: top center; }
-.menu-left { width: 282px; }
+/* The two columns are as wide as the window allows (at most 1192 px) and stack under 860 px. */
+.menu-columns { display: flex; gap: clamp(20px, 5vw, 70px); align-items: flex-start; margin-top: 9vh; padding-bottom: 60px; transform: scale(var(--ui-scale)); transform-origin: top center;
+  width: min(1192px, calc((100vw - 32px) / var(--ui-scale))); }
+.menu-left { width: 282px; flex: none; }
 .menu-left .menu-buttons .btn { background: rgba(23, 21, 18, 0.92); border: 2px solid var(--edge); }
 .menu-left .menu-buttons .btn:hover { background: rgba(48, 41, 33, 0.95); }
 .menu-left .menu-note { text-align: left; font-size: 13px; }
-.menu-right { width: 840px; min-height: 100px; }
+.menu-right { flex: 1 1 0; min-width: 0; max-width: 840px; min-height: 100px; }
+@media (max-width: 860px) {
+  .menu-columns { flex-direction: column; align-items: center; }
+  .menu-right { width: 100%; max-width: none; flex: none; }
+}
+@media (max-height: 760px) {
+  .menu-title { margin-top: 2.5vh; font-size: 44px; }
+  .menu-columns { margin-top: 2.5vh; }
+  .menu-panel-body { max-height: calc(100vh - 200px); }
+  .death-card { padding: 20px 40px 24px; }
+  .death-title { font-size: 44px; }
+  .death-cause { margin: 8px 0 14px; }
+  .death-row { padding: 4px 0; }
+  .death-happened { margin: 16px 20px 8px; }
+  .death-events { min-height: 0; }
+  .death-buttons { margin-top: 18px; }
+}
+/* Very short windows: the seven figures sit two to a row, so the card still fits (Milestone 6 added three). */
+@media (max-height: 620px) {
+  .death-card { padding: 12px 30px 14px; }
+  .death-title { font-size: 34px; }
+  .death-cause { font-size: 16px; margin: 4px 0 8px; }
+  .death-stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0 10px; }
+  .death-row { font-size: 15px; padding: 2px 0; }
+  .death-happened { margin: 10px 10px 4px; font-size: 16px; }
+  .death-event { font-size: 14px; }
+  .death-buttons { margin-top: 10px; }
+}
 .menu-version { position: absolute; left: 40px; bottom: 26px; font-size: 14px; }
 .menu-panel { background: rgba(23, 21, 18, 0.96); border: 2px solid var(--edge); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); text-align: left; }
 .menu-panel-bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 8px 7px 14px; background: #3a2f22; font-weight: 700; font-size: 17px; letter-spacing: 0.03em; }
@@ -346,3 +377,57 @@ h3 { margin: 16px 0 6px; font-size: 15px; color: var(--ink-dim); font-weight: 60
 .file-input { display: none; }
 .menu-flash { margin: 0 0 10px; padding: 9px 14px; background: rgba(23, 21, 18, 0.96); border: 2px solid var(--accent); font-size: 15px; }
 .menu-fine.warn { color: var(--accent); min-height: 1em; }
+
+/* Milestone 6: skills window and handbook panel (reference 28) */
+.skills { min-width: 0; }
+.skills-head { font-size: 13px; letter-spacing: 0.1em; color: var(--ink-dim); font-weight: 700; padding: 0 0 8px; }
+.skill-row { display: grid; grid-template-columns: minmax(70px, 1fr) 34px 190px minmax(120px, 2fr); gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--edge-dim); font-size: 15px; }
+.skill-row.idle { color: var(--ink-dim); grid-template-columns: minmax(120px, 1fr) minmax(100px, 160px); }
+.skill-level { font-weight: 700; text-align: center; }
+.skill-short { text-align: right; color: var(--ink-dim); font-size: 14px; }
+.skill-bar { height: 12px; background: #3a342c; border: 1px solid #1b1814; }
+.skill-bar.wide { display: inline-block; width: 200px; vertical-align: middle; margin: 0 8px; }
+.skill-fill { height: 100%; background: #7fa65a; }
+.skill-fill.boosted { background: #8fc46a; box-shadow: 0 0 6px rgba(143, 196, 106, 0.6); }
+.skill-book { margin: 12px 0 4px; color: #8fc46a; font-size: 15px; }
+.skills-foot { margin-top: 12px; font-size: 13px; color: var(--ink-dim); }
+.book p { margin: 0 0 8px; font-size: 15px; }
+.book-progress { margin: 14px 0; font-size: 15px; }
+.book-buttons { display: flex; gap: 10px; }
+.book-buttons .btn { font-weight: 700; padding: 9px 16px; border: 2px solid var(--edge); }
+@media (max-width: 760px) {
+  .skill-row { grid-template-columns: minmax(60px, 1fr) 28px 110px; }
+  .skill-row .skill-short { grid-column: 1 / -1; text-align: left; }
+  .skill-bar.wide { width: 120px; }
+}
+
+/* Make and build window (reference 27) */
+.make { min-width: 0; }
+.make-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--edge-dim); margin: -4px -4px 0; padding: 0 4px; }
+.make-tab { font: inherit; font-size: 15px; color: var(--ink-dim); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; cursor: pointer; }
+.make-tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.make-body { display: grid; grid-template-columns: minmax(180px, 400px) 1fr; min-height: 380px; }
+.win-body:has(.make) { max-height: calc(100vh - 80px); }
+.make-list { border-right: 1px solid var(--edge-dim); padding: 6px 0; display: flex; flex-direction: column; }
+.make-head { font-size: 12px; letter-spacing: 0.1em; color: var(--ink-dim); font-weight: 700; padding: 12px 4px 4px; }
+.make-list .make-head { padding-left: 12px; }
+.make-row { display: flex; justify-content: space-between; gap: 10px; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--edge-dim); padding: 9px 12px; cursor: pointer; text-align: left; }
+.make-row.on { background: #34302a; }
+.make-row:hover { background: #2e2a25; }
+.make-state { color: var(--ink-dim); font-size: 14px; text-align: right; }
+.make-state.ok, .make-line .ok { color: #8fc46a; }
+.make-line .short { color: #e08a6a; }
+.make-line .loud { color: #e08a6a; }
+.make-empty { padding: 12px; color: var(--ink-dim); font-size: 14px; }
+.make-detail { padding: 8px 14px 12px; }
+.make-title { margin: 6px 0 4px; font-size: 18px; color: var(--ink); }
+.make-about { margin: 0 0 4px; font-size: 14px; color: var(--ink-dim); line-height: 1.45; }
+.make-line { display: flex; justify-content: space-between; font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--edge-dim); }
+.make-actions { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.make-go { font-weight: 700; padding: 9px 18px; border: 2px solid var(--edge); }
+.make-hint { font-size: 14px; color: var(--ink-dim); }
+@media (max-width: 760px) { .make-body { grid-template-columns: 1fr; } .make-list { border-right: 0; border-bottom: 1px solid var(--edge-dim); } }
+
+/* Placing a structure: the reason or the word beside the mouse */
+.ghost-tip { position: absolute; z-index: 60; pointer-events: none; padding: 5px 10px; font-size: 14px; background: rgba(27, 24, 20, 0.92); border: 1px solid #5f8a4f; color: var(--ink); white-space: nowrap; }
+.ghost-tip.bad { border-color: #a0473a; color: #ffb4a3; }

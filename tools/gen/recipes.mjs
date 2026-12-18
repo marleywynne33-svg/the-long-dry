@@ -100,15 +100,21 @@ T.school_desk = recipe('School desk', [1, 1], [box(0.15, 0.12, 0.0, 0.2, 0.17, 0
 T.teacher_desk = recipe('Teacher\'s desk', [2, 1], [box(0.1, 0.15, 0.0, 1.9, 0.85, 0.74, '#8a6a46', [faceRect('front', 0.14, 0.1, 0.9, 0.7, '#6f5236'), faceRect('front', 1.1, 0.1, 1.86, 0.7, '#6f5236')]), box(0.1, 0.15, 0.74, 1.9, 0.85, 0.78, '#a58259')], { container: 'drawer', collide: [0.1, 0.15, 1.9, 0.85] });
 T.blackboard = recipe('Blackboard', [3, 1], [box(0.1, 0.02, 0.85, 2.9, 0.1, 2.05, '#2d4a3a', [faceRect('front', 0.15, 0.9, 2.85, 2.0, '#35563f'), faceLine('front', [0.4, 1.7], [1.6, 1.7], '#e8e2cc', 1.4), faceLine('front', [0.4, 1.45], [1.2, 1.45], '#e8e2cc', 1.4)]), box(0.1, 0.0, 0.8, 2.9, 0.12, 0.85, '#7a5534')], { solid: false });
 T.stage = recipe('Stage', [4, 2], [box(0.0, 0.0, 0.0, 4.0, 2.0, 0.7, '#6f4a2c', [faceRect('front', 0.05, 0.05, 3.95, 0.65, '#5a3b22'), faceLine('front', [0.0, 0.7], [4.0, 0.7], '#8a6440', 2)]), box(0.0, 0.0, 0.7, 4.0, 2.0, 0.74, '#9a7448')], { collide: [0.0, 0.0, 4.0, 2.0] });
-T.chair_row = recipe('Row of chairs', [4, 1], Array.from({ length: 4 }, (_, i) => box(0.1 + i, 0.2, 0.0, 0.9 + i, 0.8, 0.5, '#6b4a30', [faceRect('front', 0.15 + i, 0.5, 0.85 + i, 0.9, '#5a3b22')])), { collide: [0.05, 0.15, 3.95, 0.85] });
+T.chair_row = recipe('Row of chairs', [4, 1], Array.from({ length: 4 }).flatMap((_, i) => [
+  box(0.26 + i, 0.26, 0, 0.32 + i, 0.32, 0.44, '#5e4128'), box(0.68 + i, 0.26, 0, 0.74 + i, 0.32, 0.44, '#5e4128'),
+  box(0.26 + i, 0.68, 0, 0.32 + i, 0.74, 0.44, '#5e4128'), box(0.68 + i, 0.68, 0, 0.74 + i, 0.74, 0.44, '#5e4128'),
+  box(0.24 + i, 0.24, 0.44, 0.76 + i, 0.76, 0.5, '#8a6440'), box(0.24 + i, 0.22, 0.5, 0.76 + i, 0.3, 0.98, '#7a5534'),
+]), { collide: [0.05, 0.15, 3.95, 0.85] });
 T.trestle_table = recipe('Trestle table', [3, 1], [box(0.1, 0.2, 0.0, 0.18, 0.28, 0.72, '#5e5e5e'), box(2.82, 0.2, 0.0, 2.9, 0.28, 0.72, '#5e5e5e'), box(0.1, 0.72, 0.0, 0.18, 0.8, 0.72, '#5e5e5e'), box(2.82, 0.72, 0.0, 2.9, 0.8, 0.72, '#5e5e5e'), box(0.05, 0.15, 0.72, 2.95, 0.85, 0.77, '#c9b890')], { collide: [0.05, 0.15, 2.95, 0.85] });
 
 // Servo, farm, scenery.
 T.fuel_pump = recipe('Fuel pump', [1, 1], [box(0.3, 0.3, 0.0, 0.7, 0.7, 1.45, '#c0392b', [faceRect('front', 0.33, 0.95, 0.67, 1.3, '#e8e2cc'), faceRect('front', 0.38, 1.0, 0.62, 1.2, '#2a2d2f'), faceRect('right', 0.35, 0.5, 0.65, 0.9, '#e8e2cc')]), box(0.28, 0.28, 1.45, 0.72, 0.72, 1.55, '#e8e2cc'), box(0.6, 0.68, 0.7, 0.66, 0.72, 1.0, '#2a2d2f')], { collide: [0.3, 0.3, 0.7, 0.7] });
 T.tractor = recipe('Old tractor', [3, 2], [cyl(0.6, 0.3, 0.45, 0, 0.9, '#2a2d2f'), cyl(0.6, 1.7, 0.45, 0, 0.9, '#2a2d2f'), cyl(2.15, 0.35, 0.3, 0, 0.6, '#2a2d2f'), cyl(2.15, 1.65, 0.3, 0, 0.6, '#2a2d2f'), box(0.5, 0.45, 0.45, 2.4, 1.55, 1.0, '#a8451f'), box(0.4, 0.55, 1.0, 1.2, 1.45, 1.9, '#b9bfc2'), box(1.7, 0.7, 1.0, 2.6, 1.3, 1.35, '#a8451f'), box(0.35, 0.5, 1.9, 1.25, 1.5, 1.95, '#8c3a1a')], { collide: [0.1, 0.0, 2.9, 2.0] });
 T.hay_bale = recipe('Hay bale', [1, 1], [box(0.08, 0.1, 0.0, 0.92, 0.9, 0.7, '#cdb464', [faceLine('front', [0.08, 0.25], [0.92, 0.25], '#8f7a3c', 1), faceLine('front', [0.08, 0.5], [0.92, 0.5], '#8f7a3c', 1), faceRect('right', 0.1, 0.1, 0.9, 0.65, '#b8a054')])], { collide: [0.08, 0.1, 0.92, 0.9] });
-for (const [id, name, body, roof] of [['car_red', 'Abandoned car', '#a6372b', '#7a2a21'], ['car_blue', 'Abandoned car', '#2f5f8a', '#234a6c'], ['car_white', 'Abandoned car', '#d4d4cc', '#a9aaa2'], ['car_green', 'Abandoned car', '#4a6a45', '#385234'], ['car_ute', 'Abandoned ute', '#b08a3a', '#8a6a2a']]) {
-  T[id] = recipe(name, [4, 2], [cyl(0.8, 0.25, 0.3, 0, 0.6, '#2a2d2f'), cyl(0.8, 1.75, 0.3, 0, 0.6, '#2a2d2f'), cyl(3.1, 0.25, 0.3, 0, 0.6, '#2a2d2f'), cyl(3.1, 1.75, 0.3, 0, 0.6, '#2a2d2f'), box(0.15, 0.15, 0.3, 3.85, 1.85, 0.9, body, [faceRect('front', 0.3, 0.5, 0.7, 0.7, '#e8e2cc')]), box(0.9, 0.25, 0.9, 2.5, 1.75, 1.4, roof, [faceRect('front', 1.0, 0.95, 2.4, 1.3, '#7e9aa5'), faceRect('right', 0.3, 0.95, 1.7, 1.3, '#7e9aa5')])].concat(id === 'car_ute' ? [box(2.6, 0.2, 0.9, 3.8, 1.8, 1.05, '#8a6a2a')] : []), { collide: [0.1, 0.1, 3.9, 1.9] });
+for (const [id, name, body, roof] of [['car_red', 'Abandoned car', '#a6372b', '#8f2f25'], ['car_blue', 'Abandoned car', '#2f5f8a', '#274f74'], ['car_white', 'Abandoned car', '#d4d4cc', '#bdbdb4'], ['car_green', 'Abandoned car', '#4a6a45', '#3f5c3b'], ['car_ute', 'Abandoned ute', '#b08a3a', '#9a7731']]) {
+  // The picture is drawn by src/render/cardraw.js from `car`; the parts are the bounds (and the sort box) only.
+  const ute = id === 'car_ute';
+  T[id] = recipe(name, [4, 2], [box(0.1, 0.12, 0.0, 3.9, 1.88, 0.8, body), box(ute ? 1.75 : 0.95, 0.2, 0.8, ute ? 3.25 : 2.95, 1.8, ute ? 1.3 : 1.36, roof)], { collide: [0.1, 0.1, 3.9, 1.9], car: { body, roof, glass: '#7e9aa5', ute, seams: ute ? [2.15, 3.05] : [1.45, 2.4] } });
 }
 T.headstone = recipe('Headstone', [1, 1], [box(0.2, 0.4, 0.0, 0.8, 0.6, 0.12, '#8d8a80'), box(0.3, 0.45, 0.12, 0.7, 0.55, 0.95, '#a39f94', [faceRect('front', 0.38, 0.6, 0.62, 0.66, '#6f6c62'), faceRect('front', 0.38, 0.5, 0.62, 0.54, '#6f6c62')])], { collide: [0.25, 0.4, 0.75, 0.6] });
 T.silo = recipe('Grain silo', [4, 4], [cyl(2.0, 2.0, 1.75, 0, 8.2, '#b4bcc0', { rings: [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84] }), cyl(2.0, 2.0, 1.3, 8.2, 8.9, '#9aa3a7'), cyl(2.0, 2.0, 0.7, 8.9, 9.5, '#848d91'), cyl(2.0, 2.0, 0.18, 9.5, 9.9, '#6f787c')], { collide: [0.3, 0.3, 3.7, 3.7] });
@@ -119,7 +125,37 @@ T.skip_bin = recipe('Skip bin', [2, 1], [box(0.05, 0.1, 0.0, 1.95, 0.9, 0.9, '#c
 T.caravan_bunk = recipe('Caravan bunk', [1, 2], [box(0.08, 0.05, 0.0, 0.92, 1.95, 0.4, '#6f5a3a'), box(0.1, 0.08, 0.4, 0.9, 1.7, 0.55, '#d9d2a0'), box(0.1, 0.08, 0.55, 0.9, 0.5, 0.65, '#e8e2cc')], { collide: [0.08, 0.05, 0.92, 1.95] });
 T.bench = recipe('Bench', [2, 1], [box(0.1, 0.3, 0.0, 0.2, 0.7, 0.42, '#5e4128'), box(1.8, 0.3, 0.0, 1.9, 0.7, 0.42, '#5e4128'), box(0.05, 0.25, 0.42, 1.95, 0.75, 0.5, '#8a6440')], { collide: [0.05, 0.25, 1.95, 0.75] });
 
+// Recipes already in the file are kept as they are (it can be edited by hand), except the ones listed here, which this file owns.
+// ---- Milestone 6: things you build ----
+T.built_crate = recipe('Wooden crate', [1, 1], [
+  box(0.08, 0.08, 0, 0.92, 0.92, 0.62, '#b58a58', [faceLine('front', [0.08, 0.2], [0.92, 0.2], '#8a6638', 1.2), faceLine('front', [0.08, 0.4], [0.92, 0.4], '#8a6638', 1.2), faceLine('right', [0.08, 0.2], [0.92, 0.2], '#8a6638', 1.2), faceLine('right', [0.08, 0.4], [0.92, 0.4], '#8a6638', 1.2)]),
+  box(0.06, 0.06, 0.62, 0.94, 0.94, 0.68, '#c49a66'),
+], { container: 'crate', collide: [0.08, 0.08, 0.92, 0.92] });
+T.built_bed = recipe('Bed', [1, 2], [
+  box(0.05, 0.05, 0.1, 0.95, 1.95, 0.32, '#9a7448'),
+  box(0.05, 0.05, 0, 0.12, 0.12, 0.1, '#7a5534'), box(0.88, 0.05, 0, 0.95, 0.12, 0.1, '#7a5534'), box(0.05, 1.88, 0, 0.12, 1.95, 0.1, '#7a5534'), box(0.88, 1.88, 0, 0.95, 1.95, 0.1, '#7a5534'),
+  box(0.1, 0.1, 0.32, 0.9, 1.9, 0.46, '#d7d0bd', [faceLine('front', [0.1, 0.1], [0.9, 0.1], '#b9b19a', 1)]),
+  box(0.15, 0.12, 0.46, 0.85, 0.5, 0.54, '#e8e4d6'),
+], { collide: [0.05, 0.05, 0.95, 1.95] });
+T.rain_collector = recipe('Rain collector', [2, 2], [
+  box(0.15, 0.15, 0, 0.25, 0.25, 0.9, '#7a5534'), box(1.75, 0.15, 0, 1.85, 0.25, 0.9, '#7a5534'), box(0.15, 1.75, 0, 0.25, 1.85, 0.9, '#7a5534'), box(1.75, 1.75, 0, 1.85, 1.85, 0.9, '#7a5534'),
+  cyl(1.0, 1.0, 0.5, 0, 0.8, '#6b7f8c', { rings: [0.3, 0.55] }),
+  box(0.1, 0.1, 0.9, 1.9, 1.9, 0.96, '#4f739d'),
+], { collide: [0.1, 0.1, 1.9, 1.9] });
+T.campfire = recipe('Campfire', [1, 1], [
+  cyl(0.5, 0.5, 0.42, 0, 0.12, '#6a645c'), cyl(0.5, 0.5, 0.28, 0.12, 0.16, '#2b2620'),
+  box(0.25, 0.42, 0.16, 0.75, 0.52, 0.28, '#6b4a2e'), box(0.42, 0.25, 0.16, 0.52, 0.75, 0.3, '#7a5534'),
+], { solid: false, collide: [0.2, 0.2, 0.8, 0.8] });
+// A petrol generator on a steel frame: red body, black engine housing, a pull-start, an exhaust and a socket panel on the front.
+T.generator = recipe('Generator', [1, 1], [
+  box(0.14, 0.2, 0, 0.86, 0.8, 0.07, '#2a2d2f'),
+  box(0.2, 0.26, 0.07, 0.8, 0.74, 0.55, '#b8322a', [faceRect('front', 0.52, 0.12, 0.74, 0.38, '#e9dcc0'), faceRect('front', 0.58, 0.18, 0.68, 0.3, '#2f362c'), faceRect('right', 0.16, 0.12, 0.5, 0.4, '#8a2018')]),
+  box(0.26, 0.32, 0.55, 0.6, 0.68, 0.74, '#3a3d40', [faceRect('front', 0.06, 0.04, 0.22, 0.12, '#c9ced4')]),
+  box(0.62, 0.4, 0.55, 0.74, 0.6, 0.66, '#c9ced4'),
+  box(0.7, 0.2, 0.3, 0.76, 0.26, 0.5, '#2a2d2f'),
+], { solid: true, collide: [0.14, 0.2, 0.86, 0.8] });
+const REPLACE = new Set(['car_red', 'car_blue', 'car_white', 'car_green', 'car_ute', 'chair_row']);
 const added = [];
-for (const [k, v] of Object.entries(T)) { if (!file.types[k]) { file.types[k] = v; added.push(k); } }
+for (const [k, v] of Object.entries(T)) { if (!file.types[k] || REPLACE.has(k)) { file.types[k] = v; added.push(k); } }
 writeFileSync(PATH, JSON.stringify(file, null, 1) + '\n');
 console.log('furniture: added', added.length, 'recipes;', Object.keys(file.types).length, 'in all');

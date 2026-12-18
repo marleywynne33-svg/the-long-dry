@@ -7,6 +7,7 @@
  */
 import { FEATURE, edgeIndexN, edgeIndexW } from '../world/world.js';
 import { isFree } from '../world/collision.js';
+import { barHp } from '../world/bars.js';
 
 const SQ2 = Math.SQRT2;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -35,6 +36,22 @@ export function buildNavGrid(w) {
 }
 
 /**
+ * Work out again which tiles in a box are blocked (after furniture is taken away or something is built).
+ * @param {any} w world with w.nav
+ * @param {number[]} box [x0, y0, x1, y1] in metres
+ * @returns {void}
+ */
+export function refreshNav(w, box) {
+  const nav = w.nav;
+  if (!nav) return;
+  for (let y = Math.max(0, Math.floor(box[1]) - 1); y <= Math.min(w.height - 1, Math.floor(box[3]) + 1); y++) {
+    for (let x = Math.max(0, Math.floor(box[0]) - 1); x <= Math.min(w.width - 1, Math.floor(box[2]) + 1); x++) {
+      nav.blocked[y * w.width + x] = isFree(w, x + 0.5, y + 0.5, 0.22, 0) ? 0 : 1;
+    }
+  }
+}
+
+/**
  * What it costs to cross an edge between two neighbouring tiles: 0 free, a number for a barrier
  * the zombie would have to break or climb (with o.bash), Infinity if it cannot pass.
  * @param {any} w
@@ -50,8 +67,11 @@ export function edgeCost(w, side, ex, ey, o, pc) {
   if (b === null) return 0;
   if (b === false) return Infinity;
   if (!o.bash) return Infinity;
-  if (b.kind) return pc.closedDoorCost;
-  return b.broken ? pc.brokenWindowCost : pc.windowCost;
+  // Pieces fixed over it make it worth going round.
+  const extra = b.bar ? barHp(b) * (pc.barricadePerHp || 0) : 0;
+  if (b.struct) return (pc.structureCost || 12) + b.hp * (pc.barricadePerHp || 0);
+  if (b.kind) return pc.closedDoorCost + extra;
+  return (b.broken ? pc.brokenWindowCost : pc.windowCost) + extra;
 }
 
 /**
@@ -70,6 +90,9 @@ export function edgeBarrier(w, side, ex, ey) {
   const i = isN ? edgeIndexN(w, ex, ey) : edgeIndexW(w, ex, ey);
   const type = isN ? L.edgeN[i] : L.edgeW[i];
   if (!type || !w.wallTypes[type].blocksMove) return null;
+  // A wall or fence somebody built: a barrier with hit points (zombies break it; nothing walks through).
+  const sk = L.structN ? (isN ? L.structN[i] : L.structW[i]) : 0;
+  if (sk) return w.structs[sk - 1];
   const feat = isN ? L.featN[i] : L.featW[i];
   if (feat === FEATURE.opening) return null;
   if (feat === FEATURE.door || feat === FEATURE.gate) {
@@ -204,7 +227,8 @@ export function findPath(w, nav, sx, sy, gx, gy, o, pc) {
     if (ax === bx || ay === by) {
       const [side, ex, ey] = stepEdge(ax, ay, bx - ax, by - ay);
       const e = edgeBarrier(w, side, ex, ey);
-      if (e) barrier = { ref: e, side, ex, ey };
+      // Only where it is (the door or window is found again when the zombie gets there), so a route can be saved as plain numbers.
+      if (e) barrier = { side, ex, ey };
     }
     out.push({ x: bx + 0.5, y: by + 0.5, barrier });
   }

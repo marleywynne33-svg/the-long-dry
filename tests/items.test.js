@@ -16,28 +16,31 @@ const BRIEF = {
   material: 'Plank 1.5, Nails 0.01, Sheet metal 4, Tarp 1.5, Rope 1, Duct tape 0.3, Wire 0.5, Glue 0.1, Fuel can 5',
   container: 'Fanny pack 0.2, Backpack 0.8, Duffel bag 1, Shopping bag 0.05',
   clothing: 'Wide-brim hat 0.15, Singlet 0.1, Work shirt 0.3, Jumper 0.6, Jeans 0.7, Work shorts 0.4, Boots 1.4, Thongs 0.3, Leather jacket 1.8, Work gloves 0.2',
-  other: 'Skill book 0.5, Newspaper 0.2, Deck of cards 0.1, Seeds 0.05, Fishing line 0.1, Fishing hooks 0.02, Cigarettes 0.05, Photo 0.01, Keys 0.1, Empty bottle 0.3, Empty can 0.05',
+  other: 'Newspaper 0.2, Deck of cards 0.1, Seeds 0.05, Fishing line 0.1, Fishing hooks 0.02, Cigarettes 0.05, Photo 0.01, Keys 0.1, Empty bottle 0.3, Empty can 0.05',
 };
 const BRANDS = /vegemite|coke|coca|pepsi|milo|arnott|tim ?tam|\bweet|bunnings|esky|bundaberg|vb\b|xxxx|cottee|sanitarium|maggi|nutri|band-?aid|panadol|zippo|bic\b|stanley|akubra|rm williams|bonds|holden|ford/i;
 
-test('the catalogue holds exactly the 93 items of the brief, with their weights and categories', async () => {
+test('the catalogue holds the 92 items of the Milestone 3 brief, the eight handbooks and the five things Milestone 6 lets you make and the generator', async () => {
   const data = await loadData();
   const items = data.files.items.items;
-  assert.equal(items.length, 93);
+  // Milestone 6 replaced the one generic skill book with eight handbooks (data/skills.json) and added what can be crafted: four weapons and a tripwire.
+  assert.equal(items.length, 92 + data.files.skills.books.length + 5 + 1);
   const byName = new Map(items.map((i) => [i.name, i]));
+  // Milestone 6: a fuel can now holds 5 L (it was 20), so it weighs 4.5 kg full.
+  const CHANGED = { 'Fuel can': 4.5 };
   let n = 0;
   for (const [cat, list] of Object.entries(BRIEF)) {
     for (const part of list.split(', ')) {
       const m = /^(.*) ([\d.]+)$/.exec(part);
       const it = byName.get(m[1]);
       assert.ok(it, 'missing ' + m[1]);
-      assert.equal(it.weight, Number(m[2]), m[1] + ' weight');
+      assert.equal(it.weight, CHANGED[m[1]] ?? Number(m[2]), m[1] + ' weight');
       assert.equal(it.category, cat, m[1] + ' category');
       n++;
     }
   }
-  assert.equal(n, 93);
-  assert.equal(new Set(items.map((i) => i.id)).size, 93, 'ids are unique');
+  assert.equal(n, 92);
+  assert.equal(new Set(items.map((i) => i.id)).size, items.length, 'ids are unique');
 });
 
 test('every item has valid data: fields, stack limits, uses, spoil, tags, sprite, no brand names', async () => {
@@ -47,7 +50,7 @@ test('every item has valid data: fields, stack limits, uses, spoil, tags, sprite
   const slots = new Set(['head', 'torso', 'legs', 'feet', 'hands', 'back', 'belt', 'main', 'off']);
   for (const it of data.files.items.items) {
     const where = it.id + ': ';
-    assert.match(it.id, /^[a-z_]+$/, where + 'id');
+    assert.match(it.id, /^[a-z0-9_]+$/, where + 'id');
     assert.ok(typeof it.name === 'string' && it.name.length > 1, where + 'name');
     assert.ok(!BRANDS.test(it.name) && !BRANDS.test(it.about || ''), where + 'no brand names');
     assert.ok(cats.has(it.category), where + 'category');
@@ -58,8 +61,8 @@ test('every item has valid data: fields, stack limits, uses, spoil, tags, sprite
     assert.ok(Array.isArray(it.tags), where + 'tags');
     assert.equal(it.sprite, 'icon:' + it.id, where + 'sprite');
     assert.ok(typeof it.about === 'string' && it.about.length > 3, where + 'description');
-    // Stack: nails 100, small food and medical 10, everything else 1.
-    const want = it.id === 'nails' ? 100 : (it.category === 'food' && it.weight <= 0.5) || it.category === 'medical' ? 10 : 1;
+    // Stack: nails 100, planks 10 (Milestone 6: you carry a stack of them), small food and medical 10, everything else 1.
+    const want = it.id === 'nails' ? 100 : it.id === 'plank' ? 10 : (it.category === 'food' && it.weight <= 0.5) || it.category === 'medical' ? 10 : 1;
     assert.equal(it.stack, want, where + 'stack limit');
     if (it.category === 'food' || it.category === 'drink') {
       // MILESTONE4.md: what one item (food) or one serve (drink) does to hunger and thirst.
@@ -108,7 +111,7 @@ test('every item has its own icon, drawn inside its square, in every state', asy
       assert.ok(x1 - x0 > 8 && y1 - y0 > 8, it.id + ' icon is not tiny');
     }
   }
-  assert.equal(Object.keys(ICONS).length, 93, 'one drawing per item, no strays');
+  assert.equal(Object.keys(ICONS).length, data.files.items.items.length, 'one drawing per item, no strays');
   const tin = itemDef(data, 'tinned_beans');
   assert.equal(iconVariant(tin, { open: true }).open, true);
   assert.equal(iconVariant(itemDef(data, 'water_bottle'), { uses: 1 }).level, 1 / 3);

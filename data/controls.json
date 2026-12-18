@@ -89,6 +89,9 @@
     ],
     "torch": [
       "KeyT"
+    ],
+    "rotate": [
+      "KeyR"
     ]
   },
   "help": [

@@ -81,9 +81,9 @@ test('guarantees hold across 1000 seeds at every scarcity; counts, capacity and 
     if (level === 'normal') assert.ok(empty / plain > 0.15 && empty / plain < 0.26, 'about 1 in 5 empty: ' + (empty / plain).toFixed(3));
   }
   assert.ok(totals.scarce < totals.normal && totals.normal < totals.plentiful, JSON.stringify(totals));
-  // Leaving out the guaranteed nine, scarce is about half of normal and plentiful about 1.5 times
+  // Leaving out the guaranteed things (nine in the house, and the Pryor shed's hammer, 40 nails and 6 planks), scarce is about half of normal and plentiful about 1.5 times
   // (MILESTONE4.md: a plentiful container holds up to 8 stacks, so the extra really fits).
-  const extra = (lv) => totals[lv] / 1000 - 9;
+  const extra = (lv) => totals[lv] / 1000 - 9 - 47;
   assert.ok(Math.abs(extra('scarce') / extra('normal') - 0.5) < 0.08, 'scarce halves: ' + (extra('scarce') / extra('normal')).toFixed(2));
   assert.ok(Math.abs(extra('plentiful') / extra('normal') - 1.5) < 0.1, 'plentiful is about 1.5 times: ' + (extra('plentiful') / extra('normal')).toFixed(2));
 });

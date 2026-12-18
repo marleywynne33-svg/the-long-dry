@@ -150,6 +150,10 @@ export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
         return 'moving';
       }
       if (!o.bash) { standStill(z, dt); return 'unreachable'; }
+      // At most two can bash one door or window at once; the rest wait their turn beside them.
+      let at = 0;
+      for (const q of sim.zombies) if (q.state === 'bash' && q.bash && q.bash.ref === b) at++;
+      if (at >= sim.data.files.barricades.maxAttackers) { standStill(z, dt); return 'moving'; }
       z.bash = { ref: b, side: wp.barrier.side, ex: wp.barrier.ex, ey: wp.barrier.ey, from: z.state };
       z.bashT = 0;
       setState(z, 'bash');
@@ -182,7 +186,8 @@ function stepBash(sim, z, dt) {
   z.bashT -= zd.bash.everySeconds;
   const b = bash.ref;
   const broke = damageBarrier(w, b, zd.bash.damage, w.barrierCfg.shakeSeconds);
-  sim.bus.emit('zombieBash', { id: z.id, x: m.x, y: m.y, kind: b.kind || 'window', hp: b.hp, maxHp: b.maxHp });
+  sim.bus.emit('zombieBash', { id: z.id, x: m.x, y: m.y, kind: b.kind || 'window', hp: b.hp, maxHp: b.maxHp, bar: !!b.bar, built: !!(b.struct || b.built) });
+  if (b.fell) sim.bus.emit('plankFell', { x: m.x, y: m.y, n: b.fell, kind: b.kind || 'window', door: !!b.kind });
   emitNoise(sim, m.x, m.y, sim.data.files.noise.radius.zombieBash, 'zombieBash', z);
   if (broke) {
     sim.bus.emit('barrierBroken', { kind: b.kind || 'window', name: b.name || 'window', x: m.x, y: m.y });

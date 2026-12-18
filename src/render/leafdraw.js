@@ -4,6 +4,7 @@
 import { shade } from './color.js';
 import { leafPose } from '../world/doorgeom.js';
 import { setBox } from './drawable.js';
+import { drawBar } from './bardraw.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -69,6 +70,7 @@ export function drawLeaf(ctx, d, rc) {
   if (d.style) drawGateLeaf(ctx, d, rc);
   else drawDoorLeaf(ctx, d, rc, q, H, p);
   if (door.hp < door.maxHp) damage(ctx, d, q, H, door);
+  if (door.bar || door.splinters) drawBar(ctx, door, rc, { sill: 0.2, head: d.height, wall: d.type.thickness / 2 });
   if (shaking) ctx.restore();
 }
 

@@ -37,6 +37,9 @@ export function attachBodySounds(audio, bus) {
       if (e.how === 'painkillers' || e.how === 'antibiotics') for (let i = 0; i < 4; i++) audio.burst('bandpass', 3800 * jitter(0.3), 5, 0.03, 0.08, o, 0, i * 0.07);
       else if (e.how === 'disinfect' || e.how === 'stitch') wince(audio, o, 0.6);
     }),
+    // A new skill level: two soft notes, nothing more. A finished handbook: pages turning.
+    bus.on('skillUp', () => { if (!ok()) return; audio.tone('sine', 523, 523, 0.22, 0.035, fx()); audio.tone('sine', 784, 784, 0.34, 0.03, fx(), 0.14); }),
+    bus.on('bookRead', () => { if (!ok()) return; for (let i = 0; i < 4; i++) audio.burst('bandpass', 2200 * jitter(0.3), 1.2, 0.06, 0.05, fx(), 0, i * 0.18); }),
     bus.on('woke', (e) => { if (ok() && e.reason !== 'rested' && e.reason !== 'esc') audio.tone('sawtooth', 190, 240, 0.2, 0.05, fx()); }),
   ];
 }
