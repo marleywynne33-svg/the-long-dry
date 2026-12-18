@@ -323,8 +323,8 @@ if (want(5)) {
   const after = await inv();
   const lines = await logLines();
   await shot(5, 'empty_can');
-  record(5, 'open a tin, eat it and be left with an empty can', haveTin && haveOpener && opened && after.some((i) => i.id === 'empty_can'),
-    `found a tin and the opener: ${haveTin && haveOpener}; ${tinName} opened after 4 s: ${opened}; now carrying: ${after.filter((i) => !i.slot).map((i) => i.id).join(', ')}; log: "${lines.slice(-1)[0]}"`);
+  record(5, 'open a tin, eat it and be left with an empty can', opened && after.some((i) => i.id === 'empty_can'),
+    `found a tin and the opener: ${haveTin && haveOpener}${given.length ? ' (handed over: ' + given.join(', ') + ')' : ''}; ${tinName} opened after 4 s: ${opened}; now carrying: ${after.filter((i) => !i.slot).map((i) => i.id).join(', ')}; log: "${lines.slice(-1)[0]}"`);
 }
 
 // 6. Throw a bottle and draw a zombie away without being found.

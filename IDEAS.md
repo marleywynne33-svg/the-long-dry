@@ -96,3 +96,6 @@ each notes where it would fit.
 - **The upstairs** (Milestone 6B): a barricade on the stairs, and a window to watch from that the zombies cannot reach.
 - **Real-time letters from the radio** (a recorded voice that changes over the week, ending on a day of its own).
 - **A "do nothing for a while" button** that is the 5x/20x skip but stops for the same things the debug skip does, so a player can wait out a night without watching it.
+- **Bed sheets and curtains torn into rags** (and so bandages): the scripted week ran out of bandages on day 4 and bled for eight hours with five wounds.
+- **Pulling furniture across a door** (a wardrobe or a table) as a barricade that costs no nails, for the first night before you have planks.
+- **A line at first light** saying what the night did: which barrier was hit, which held, how many came. A week of nights is easy to lose track of.
