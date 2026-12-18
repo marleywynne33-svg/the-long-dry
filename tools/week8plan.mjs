@@ -97,7 +97,7 @@ export async function dressAndArm(bot, S) {
 
 /** Put down what a week at home does not need (fuel, wire, spare clothes, odds and ends), so the pack has room for planks. */
 export async function dropJunk(bot, S) {
-  const KEEP = /^(plank|nails|rag|tarp|duct_tape|hammer|saw|crowbar|can_opener|lighter|matches|torch|batteries|painkillers|antiseptic|adhesive_strips|suture_kit|empty_bottle|water_bottle|backpack|steel_pipe|kitchen_knife|sheet_metal|chocolate|muesli_bar|tinned_.*|corned_beef|long_life_milk|soft_drink|biscuits|apple|cheese|jam|scissors)$/;
+  const KEEP = /^(plank|nails|rag|tarp|duct_tape|hammer|saw|crowbar|can_opener|lighter|matches|torch|batteries|painkillers|antiseptic|bandage|antibiotics|adhesive_strips|suture_kit|empty_bottle|water_bottle|backpack|steel_pipe|kitchen_knife|sheet_metal|chocolate|muesli_bar|tinned_.*|corned_beef|long_life_milk|soft_drink|biscuits|apple|cheese|jam|scissors)$/;
   const junk = await S.ev((src) => { const re = new RegExp(src); const s = window.__longdry.game.sim, defs = new Map(s.data.files.items.items.map((i) => [i.id, i])); return s.player.inv.filter((i) => !i.slot && !re.test(i.id)).map((i) => ({ id: i.id, name: defs.get(i.id).name })); }, KEEP.source);
   let dropped = 0;
   for (const j of junk) { if (await bot.useItem(j.name, /^Drop/)) dropped++; }
@@ -225,7 +225,7 @@ export async function tend(bot, S) {
   let s = await bot.status();
   if (s.dead) return false;
   if (s.asleep) { while ((await bot.status()).asleep) { const r = await bot.skip(30, 'sleep'); if (r.stopped) break; } return true; }
-  if ((s.bleeding || s.wounds) && !s.chasing && s.minutes - (bot.lastAid ?? -999) >= 20) { bot.lastAid = s.minutes; if (await firstAid(bot, S)) return true; }
+  if ((s.bleeding || s.wounds) && !s.chasing && s.minutes - (bot.lastAid ?? -999) >= (s.bleeding ? 5 : 30)) { bot.lastAid = s.minutes; if (await firstAid(bot, S)) return true; }
   if (s.needs.thirst >= 40 || s.needs.hunger >= 50) { const did = await feed(bot, S); if (did.length) return true; }
   s = await bot.status();
   if (s.needs.tiredness >= 75 && !s.chasing) { return sleepThrough(bot, S); }
@@ -329,6 +329,7 @@ export async function waitUntil(bot, S, hour, day) {
     if (s.minutes >= target) return s;
     await bot.skip(Math.min(15, target - s.minutes), 'idle', 'hurt');
     if ((await bot.threats(6)).filter((z) => z.state !== 'down').length) await bot.fight();
+    await tend(bot, S);
     const weak = (await S.ev(LOOK.roomBarriers, ROOM)).filter((b) => !b.broken && !b.metal && !b.tarp && b.pieces < (b.t === 'door' ? 3 : 2));
     if (weak.length && (await bot.status()).planks > 0 && !(await bot.threats(6)).length) await secureRoom(bot, S);
   }
