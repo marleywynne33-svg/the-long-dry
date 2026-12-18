@@ -105,7 +105,8 @@
     "silo": "silo",
     "caravan": "caravan",
     "clubrooms": "clubrooms",
-    "tip": "tip"
+    "tip": "tip",
+    "study": "lounge"
   },
   "emptyChance": 0.2,
   "countWeights": [

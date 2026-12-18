@@ -1,0 +1,27 @@
+{
+  "_about": "Milestone 6B (MILESTONE6B.md): two floors, ground (0) and upper (1), and the stairs between them. storey is the height of a floor in metres. A stair is 1.2 m wide and 3 m long with 7 treads, rising one storey; people walk up its middle metre (the treads run 0.1 m under the floor edges either side). landing is the clear walking space each end must have. Speeds are multipliers on what you are doing. Sight between floors only through a stairwell, within stairwell metres of its opening. Sound: through a floor or ceiling the radius is multiplied by floor (a wall is still noise.wallFactor); through an open stairwell by stairwell. stairSteps are footstep radii in metres on stairs.",
+  "storey": 2.7,
+  "stairs": {
+    "width": 1.2,
+    "walkWidth": 1.0,
+    "length": 3,
+    "treads": 7,
+    "landing": 1,
+    "playerSpeed": 0.7,
+    "zombieSpeed": 0.6,
+    "enterSlack": 0.04
+  },
+  "sight": {
+    "stairwell": 3
+  },
+  "sound": {
+    "floor": 0.5,
+    "stairwell": 0.8
+  },
+  "stairSteps": {
+    "walk": 7,
+    "run": 12,
+    "sneak": 3
+  },
+  "fadeSeconds": 0.5
+}

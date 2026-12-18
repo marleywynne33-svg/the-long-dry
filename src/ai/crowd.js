@@ -4,13 +4,19 @@
  * which keeps a crowd pressing on a doorway from jittering. Dead and downed zombies lie on the
  * ground and do not push.
  */
-import { moveCircle } from '../world/collision.js';
+import { moveBody, bodyHeight } from '../world/stairs.js';
 
 const CELL = 1;
 const MOVE = { maxSubstep: 0.1, iterations: 4 };
 
 function solid(z) {
   return z.state !== 'dead' && z.state !== 'down' && !z.climb && !z.dormant;
+}
+
+/** Bodies only touch when they are at about the same height (not one upstairs and one below, Milestone 6B). */
+function sameHeight(w, a, b) {
+  const st = w.storey || 2.7;
+  return Math.abs(bodyHeight(a, st) - bodyHeight(b, st)) < 1;
 }
 
 /**
@@ -45,13 +51,13 @@ export function separate(sim) {
           const b = zs[j];
           const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r;
           const d2 = dx * dx + dy * dy;
-          if (d2 >= min * min) continue;
+          if (d2 >= min * min || !sameHeight(w, a, b)) continue;
           pairs++;
           const d = Math.sqrt(d2) || 1e-4;
           const ux = d2 > 1e-8 ? dx / d : Math.cos(i + j), uy = d2 > 1e-8 ? dy / d : Math.sin(i + j);
           const push = (min - d) * sep.push * 0.5;
-          moveCircle(w, a, -ux * push, -uy * push, a.r, a.z, MOVE);
-          moveCircle(w, b, ux * push, uy * push, b.r, b.z, MOVE);
+          moveBody(w, a, -ux * push, -uy * push, a.r, MOVE);
+          moveBody(w, b, ux * push, uy * push, b.r, MOVE);
         }
       }
     }
@@ -63,13 +69,13 @@ export function separate(sim) {
       if (!solid(z)) continue;
       const dx = p.x - z.x, dy = p.y - z.y, min = p.r + z.r;
       const d2 = dx * dx + dy * dy;
-      if (d2 >= min * min) continue;
+      if (d2 >= min * min || !sameHeight(w, p, z)) continue;
       pairs++;
       const d = Math.sqrt(d2) || 1e-4;
       const ux = d2 > 1e-8 ? dx / d : 1, uy = d2 > 1e-8 ? dy / d : 0;
       const over = min - d;
-      moveCircle(w, z, -ux * over * (1 - sep.playerShare), -uy * over * (1 - sep.playerShare), z.r, z.z, MOVE);
-      if (!p.down) moveCircle(w, p, ux * over * sep.playerShare, uy * over * sep.playerShare, p.r, p.z, MOVE);
+      moveBody(w, z, -ux * over * (1 - sep.playerShare), -uy * over * (1 - sep.playerShare), z.r, MOVE);
+      if (!p.down) moveBody(w, p, ux * over * sep.playerShare, uy * over * sep.playerShare, p.r, MOVE);
     }
   }
   return pairs;
@@ -88,10 +94,10 @@ export function keepPlayerOut(sim) {
       if (!solid(z)) continue;
       const dx = p.x - z.x, dy = p.y - z.y, min = p.r + z.r;
       const d2 = dx * dx + dy * dy;
-      if (d2 >= min * min) continue;
+      if (d2 >= min * min || !sameHeight(w, p, z)) continue;
       const d = Math.sqrt(d2) || 1e-4;
       const ux = d2 > 1e-8 ? dx / d : 1, uy = d2 > 1e-8 ? dy / d : 0;
-      moveCircle(w, p, ux * (min - d), uy * (min - d), p.r, p.z, MOVE);
+      moveBody(w, p, ux * (min - d), uy * (min - d), p.r, MOVE);
     }
   }
 }

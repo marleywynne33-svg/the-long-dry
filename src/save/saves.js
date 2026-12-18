@@ -11,8 +11,8 @@
 import { createSim } from '../systems/sim.js';
 import { snapshotSim, restoreSim } from './snapshot.js';
 import { FORMAT, GAME_ID, SaveError, packRecord, openRecord, validatePayload } from './format.js';
-import { worldSignature } from './signature.js';
-export { worldSignature };
+import { worldSignature, upperSignature } from './signature.js';
+export { worldSignature, upperSignature };
 import { checksum } from './encode.js';
 import { conditionWord } from '../systems/condition.js';
 import { summaryPlace } from '../systems/places.js';
@@ -75,6 +75,8 @@ export class SaveManager {
     const c = sim.clock;
     return {
       world: worldSignature(sim.world),
+      // Milestone 6B: the upper floors' part of the town's fingerprint (a 0.6.0 save has none; its ground part is still checked).
+      worldUp: upperSignature(sim.world),
       gameId: game.id || 'game-' + sim.seedText, seed: sim.seedText, mapId: sim.world.mapId, permadeath: !!game.permadeath, gameVersion: this.data.files.version.version,
       opts: { loot: sim.opts.loot || null, infection: sim.opts.infection || null },
       summary: { day: dayNumber(c), clock: formatClock(c), place: summaryPlace(sim), condition: conditionWord(sim).word, kills: sim.stats.kills },
@@ -125,6 +127,7 @@ export class SaveManager {
       // A game saved against a different town (a later version moved a door) is not loaded onto this one: that
       // would put locks and damage on the wrong doors. It is left in the slot, and can still be exported.
       if (m.world && m.world !== worldSignature(sim.world)) throw new SaveError('version', 'version');
+      if (m.worldUp && m.worldUp !== upperSignature(sim.world)) throw new SaveError('version', 'version');
       restoreSim(sim, payload.state);
     } catch (e) {
       if (e instanceof SaveError && e.kind === 'version') throw e;

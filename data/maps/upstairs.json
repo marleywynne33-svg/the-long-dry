@@ -1,0 +1,16 @@
+{
+  "_about": "Milestone 6B test map: one two-storey house (design B) on a small block, for unit tests and ?map=upstairs. Not part of the town.",
+  "id": "upstairs",
+  "name": "Two-storey test block",
+  "size": [32, 32],
+  "chunkSize": 32,
+  "levels": [0],
+  "defaultTerrain": "grass",
+  "terrain": [
+    { "op": "rect", "t": "dirt", "rect": [14, 21, 3, 11] }
+  ],
+  "buildings": [
+    { "template": "house_b", "at": [10, 10], "id": "twostorey" }
+  ],
+  "start": { "at": [15.5, 24.5], "face": "N" }
+}

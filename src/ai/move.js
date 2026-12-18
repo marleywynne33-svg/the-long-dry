@@ -4,7 +4,7 @@
  * doors or furniture), advance its walking phase, and notice when it is stuck.
  * Route finding round walls is in src/ai/path.js; this file follows whatever point it is given.
  */
-import { moveCircle } from '../world/collision.js';
+import { moveBody } from '../world/stairs.js';
 import { angleDelta } from '../systems/control.js';
 
 const STRIDE = 0.62;
@@ -38,6 +38,8 @@ export function turnToward(b, target, rate, dt) {
 export function stepToward(sim, z, tx, ty, speed, dt) {
   const zd = sim.data.files.zombies, pd = sim.data.files.player;
   const dx = tx - z.x, dy = ty - z.y, dist = Math.hypot(dx, dy);
+  // On a flight of stairs a zombie goes at 60% (Milestone 6B, data/floors.json).
+  if (z.stair >= 0 && sim.world.floorCfg) speed *= sim.world.floorCfg.stairs.zombieSpeed;
   let wx = 0, wy = 0;
   if (dist > 0.05) {
     const s = Math.min(speed, dist / dt);
@@ -50,7 +52,7 @@ export function stepToward(sim, z, tx, ty, speed, dt) {
   const along = dist > 0.05 ? (Math.cos(z.facing) * dx + Math.sin(z.facing) * dy) / dist : 1;
   const ease = 0.35 + 0.65 * Math.max(0, along);
   const ox = z.x, oy = z.y;
-  moveCircle(sim.world, z, z.vx * ease * dt, z.vy * ease * dt, z.r, z.z, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
+  moveBody(sim.world, z, z.vx * ease * dt, z.vy * ease * dt, z.r, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
   afterMove(z, ox, oy, dt);
   return Math.hypot(tx - z.x, ty - z.y);
 }

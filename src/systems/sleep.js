@@ -32,7 +32,7 @@ export function initSleep(sim) {
     const d = Math.hypot(e.x - p.x, e.y - p.y);
     if (d > e.radius) return;
     // Walls muffle it: it wakes you only if it still carries to where you lie.
-    if (d <= muffledRadius(sim.world, e.x, e.y, p.x, p.y, e.radius, sim.data.files.noise.wallFactor, p.z)) wake(sim, 'noise', e.kind);
+    if (d <= muffledRadius(sim.world, e.x, e.y, p.x, p.y, e.radius, sim.data.files.noise.wallFactor, e.z ?? p.z, p.z)) wake(sim, 'noise', e.kind);
   });
   // Getting worse in your sleep (bleeding, illness, a need) wakes you: Healthy to Hurt, and so on.
   sim.bus.on('conditionChanged', (e) => { if (p.sleep && !p.dead && e.index > e.was) wake(sim, 'weak'); });

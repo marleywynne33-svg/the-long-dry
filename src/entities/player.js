@@ -6,7 +6,9 @@
  * @typedef {Object} Player
  * @property {number} x
  * @property {number} y
- * @property {number} z            level (floor) index
+ * @property {number} z            level (floor) index: the floor stood on, or on stairs the nearer one
+ * @property {number} h            height above the ground in metres (eases on stairs)
+ * @property {number} stair        the flight of stairs stood on (its index), or -1
  * @property {number} prevX        position at the previous step, for render interpolation
  * @property {number} prevY
  * @property {number} r            collision radius in metres
@@ -45,7 +47,7 @@ export function createPlayer(x, y, facing, pdata, combat) {
     health: c.health.max, maxHealth: c.health.max, stamina: c.stamina.max, maxStamina: c.stamina.max,
     winded: false, dead: false, deadAt: 0, down: false, downT: 0, standT: 0, grabT: 0,
     weapon: null, action: null, hitsTaken: 0, flash: 0, lastHurtBy: -1, shoutT: 0, stagger: 0,
-    x, y, z: 0,
+    x, y, z: 0, h: 0, prevH: 0, stair: -1,
     prevX: x, prevY: y,
     r: pdata.radius,
     facing, prevFacing: facing,

@@ -8,6 +8,7 @@ import { zombieSightRange } from '../systems/torch.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 import { daylight, hourOfDay } from '../core/time.js';
 import { skillBonus } from '../systems/skills.js';
+import { bodyHeight } from '../world/stairs.js';
 
 /**
  * Collect sight-blocking prop circles once per world (x, y, r triples).
@@ -43,6 +44,36 @@ export function lineOfSight(w, x0, y0, x1, y1, z = 0) {
     if (px * px + py * py < r * r) return false;
   }
   return true;
+}
+
+/**
+ * Can someone at (ax, ay) on floor az see (bx, by) on floor bz? On one floor: a clear line (above). Between floors (Milestone 6B):
+ * only through a stairwell, with both within data/floors.json sight.stairwell metres of its opening and each able to see the
+ * opening from their own floor. Someone on a flight of stairs (aStair / bStair, its index) is in the stairwell already.
+ * @param {any} w
+ * @param {number} ax
+ * @param {number} ay
+ * @param {number} az
+ * @param {number} aStair
+ * @param {number} bx
+ * @param {number} by
+ * @param {number} bz
+ * @param {number} bStair
+ * @returns {boolean}
+ */
+export function sightBetween(w, ax, ay, az, aStair, bx, by, bz, bStair) {
+  if ((az || 0) === (bz || 0)) return lineOfSight(w, ax, ay, bx, by, az || 0);
+  const R = w.floorCfg ? w.floorCfg.sight.stairwell : 3;
+  for (const s of w.stairs || []) {
+    const ok = (x, y, z, on) => {
+      if (on === s.id) return true;
+      // The nearest point of the opening, a little inside it so its own rail or wall line is not in the way.
+      const ox = Math.max(s.strip[0] + 0.05, Math.min(s.strip[2] - 0.05, x)), oy = Math.max(s.strip[1] + 0.05, Math.min(s.strip[3] - 0.05, y));
+      return Math.hypot(ox - x, oy - y) <= R && lineOfSight(w, x, y, ox, oy, z || 0);
+    };
+    if (ok(ax, ay, az, aStair) && ok(bx, by, bz, bStair)) return true;
+  }
+  return false;
 }
 
 /**
@@ -88,7 +119,7 @@ export function zombieSeesPlayer(sim, z) {
   // A lit torch at night gives the player away from further (systems/torch.js).
   const range = zombieSightRange(sim);
   if (!inCone(z.x, z.y, z.facing, (s.fovDeg * Math.PI) / 360, range, p.x, p.y)) return false;
-  return lineOfSight(sim.world, z.x, z.y, p.x, p.y, z.z);
+  return sightBetween(sim.world, z.x, z.y, z.z, z.stair ?? -1, p.x, p.y, p.z, p.stair ?? -1);
 }
 
 /**
@@ -155,7 +186,8 @@ export function behindCover(sim, zx, zy) {
 export function updateDetection(sim, z, dt) {
   const p = sim.player, det = sim.data.files.zombies.detection, s = sim.data.files.zombies.sight;
   const d = Math.hypot(p.x - z.x, p.y - z.y);
-  if (!p.dead && d <= z.r + p.r + det.touchSlack && !segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z)) {
+  const st = sim.world.storey || 2.7, near = Math.abs(bodyHeight(p, st) - bodyHeight(z, st)) < 1;
+  if (!p.dead && near && d <= z.r + p.r + det.touchSlack && !segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z || 0)) {
     z.seesPlayer = true; z.detection = 1; return 1;
   }
   z.seesPlayer = zombieSeesPlayer(sim, z);

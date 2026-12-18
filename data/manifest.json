@@ -34,6 +34,7 @@
     "buildables": "data/buildables.json",
     "utilities": "data/utilities.json",
     "pressure": "data/pressure.json",
+    "floors": "data/floors.json",
     "version": "data/version.json"
   },
   "buildings": [
@@ -69,6 +70,7 @@
   ],
   "maps": [
     "data/maps/homestead.json",
-    "data/maps/carrow.json"
+    "data/maps/carrow.json",
+    "data/maps/upstairs.json"
   ]
 }

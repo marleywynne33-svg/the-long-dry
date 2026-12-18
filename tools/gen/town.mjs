@@ -65,8 +65,13 @@ export function layOutTown(templates) {
   const ROOFS = ['#8a8f92', '#7b6a58', '#9a4a3a', '#4f6a54', '#6a7d8c', '#a0a6a8', '#8c5a3a'];
   const PLANS = ['a', 'b', 'c', 'd', 'e', 'f'];
   const SIZE = { a: [10, 11], b: [11, 11], c: [9, 11], d: [11, 11], e: [8, 11], f: [11, 10] };
+  // Milestone 6B: about ten of the houses are two-storey: every other B and D house (4 of 7, 3 of 6) and the first three F houses.
+  // The rest of those designs stay single-storey (`single`), as they were in 0.6.0. No extra random numbers are drawn.
+  const seen = { b: 0, d: 0, f: 0 };
+  const twoStorey = (plan) => { if (!(plan in seen)) return false; const k = seen[plan]++; return plan === 'f' ? k < 3 : k % 2 === 0; };
   LOTS.forEach(([lx, ly], i) => {
     const plan = PLANS[(i * 5 + Math.floor(R() * 3)) % PLANS.length];
+    const single = (plan === 'b' || plan === 'd' || plan === 'f') && !twoStorey(plan);
     const south = SOUTH_OF_STREET.has(ly);
     const flipX = R() < 0.5;
     const mirror = (south ? 'y' : '') + (flipX ? 'x' : '');
@@ -74,7 +79,7 @@ export function layOutTown(templates) {
     const lock = [];
     if (R() < 0.4) lock.push('Back door');
     if (R() < 0.12) lock.push('Front door');
-    put('house_' + plan, lx + Math.floor((11 - pw) / 2), ly + (south ? 0 : 11 - ph), { id: 'house_' + (i + 1), ...(mirror ? { mirror } : {}), wall: R.pick(WALLS), roof: R.pick(ROOFS), ...(lock.length ? { lock } : {}) });
+    put('house_' + plan, lx + Math.floor((11 - pw) / 2), ly + (south ? 0 : 11 - ph), { id: 'house_' + (i + 1), ...(mirror ? { mirror } : {}), wall: R.pick(WALLS), roof: R.pick(ROOFS), ...(lock.length ? { lock } : {}), ...(single ? { single: true } : {}) });
     // A letterbox out the front of the lot, a wheelie bin at the back, a tree in the yard.
     const frontY = south ? ly - 0.4 : ly + 11.4;
     props.push({ type: 'letterbox', at: [lx + 1.5 + Math.floor(R() * 7), frontY] });

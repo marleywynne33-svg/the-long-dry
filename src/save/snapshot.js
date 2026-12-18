@@ -20,6 +20,7 @@ import { takeAway } from '../systems/dismantle.js';
 import { snapshotBuilt, restoreBuilt } from '../systems/building.js';
 import { snapshotUtil, restoreUtil } from '../systems/utilities.js';
 import { restorePressure } from '../systems/pressure.js';
+import { fitOldLayout } from './migrate4.js';
 
 /** The top-level state of sim that a save holds. */
 export const SAVED_KEYS = ['rng', 'clock', 'player', 'tick', 'time', 'zombies', 'nextZombieId', 'nextUid', 'nextWound', 'projectiles', 'noises', 'ripples', 'log', 'logGate', 'lastRippleMsg', 'toldHowToStop', 'spoilT', 'god', 'hitPause', 'stats', 'containers', 'floor', 'flags', 'death', 'explored', 'known', 'markers', 'nextMarker', 'skills', 'removed', 'traps', 'nextTrap', 'built', 'util', 'pressure'];
@@ -97,6 +98,8 @@ export function snapshotSim(sim) {
     skills: encode(sim.skills, 'skills'), removed: [...sim.removed], built: snapshotBuilt(sim), util: snapshotUtil(sim), pressure: { t: sim.pressure.t, night: sim.pressure.night, visits: sim.pressure.visits.map((v) => ({ ...v })) }, traps: sim.traps.map((t) => ({ ...t })), nextTrap: sim.nextTrap,
     explored: encode(sim.explored, 'explored'), known: [...sim.known], markers: encode(sim.markers, 'markers'), nextMarker: sim.nextMarker,
     containers, floor,
+    // Milestone 6B: this save numbers the upstairs doors, windows and furniture (see save/migrate4.js).
+    floors: 2,
     doors: w.doors.map((d) => ({ open: d.open, swing: d.swing, anim: d.anim, animPrev: d.animPrev, hp: d.hp, broken: d.broken, shake: d.shake, locked: d.locked, bar: d.bar ? structuredClone(d.bar) : null, spl: d.splinters || 0 })),
     windows: w.windows.map((x) => ({ hp: x.hp, broken: x.broken, shake: x.shake, bar: x.bar ? structuredClone(x.bar) : null, spl: x.splinters || 0 })),
   };
@@ -110,6 +113,8 @@ export function snapshotSim(sim) {
  */
 export function restoreSim(sim, st) {
   const w = sim.world;
+  // A save from before upper floors numbered its built doors and furniture straight after the ground floor.
+  fitOldLayout(w, st);
   // What people built goes back first, in the order it was made: it adds doors, furniture and containers that the rest of the save refers to by number.
   restoreBuilt(sim, st.built);
   if (st.doors.length !== w.doors.length || st.windows.length !== w.windows.length) throw new Error('This save does not fit the map (' + st.doors.length + ' doors, the map has ' + w.doors.length + ').');
@@ -130,19 +135,22 @@ export function restoreSim(sim, st) {
   sim.death = st.death ? decode(st.death) : null;
   // The world's moving parts. A door's collision leaf comes from setDoorOpen; a broken one has none.
   st.doors.forEach((s, i) => {
+    if (!s) return;
     const d = w.doors[i];
     Object.assign(d, { anim: s.anim, animPrev: s.animPrev, hp: s.hp, broken: s.broken, shake: s.shake, locked: s.locked, bar: s.bar || null, splinters: s.spl || 0 });
     setDoorOpen(w, d, s.open, s.swing);
     if (d.broken) d.leafRect = null;
   });
-  st.windows.forEach((s, i) => Object.assign(w.windows[i], s, { bar: s.bar || null, splinters: s.spl || 0 }));
-  // You.
+  st.windows.forEach((s, i) => { if (s) Object.assign(w.windows[i], s, { bar: s.bar || null, splinters: s.spl || 0 }); });
+  // You (a save from before upper floors has you on the ground, off the stairs).
   refill(sim.player, decode(st.player));
+  if (sim.player.stair === undefined) { sim.player.stair = -1; sim.player.h = (sim.player.z || 0) * (w.storey || 2.7); sim.player.prevH = sim.player.h; }
   syncHands(sim);
   // Zombies, then the bodies that hold things.
   const zs = st.zombies.map((z) => {
     const d = decode(z);
     if (d.bash && d.bash.ref) d.bash.ref = derefOf(w, d.bash.ref);
+    if (d.stair === undefined) { d.stair = -1; d.h = (d.z || 0) * (w.storey || 2.7); d.prevH = d.h; }
     return d;
   });
   refill(sim.zombies, zs);

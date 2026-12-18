@@ -122,7 +122,7 @@ const TABLES = {
   ],
 };
 // The room types the templates use that have no table of their own.
-const ROOM_TABLES = { supermarket: 'supermarket', storeroom: 'storeroom', staff: 'staff', pub: 'pub', servo: 'servo', pharmacy: 'pharmacy', clinic: 'clinic', police: 'police', school: 'school', hardware: 'hardware', farmstore: 'farmstore', house: 'house', farm: 'farm', silo: 'silo', caravan: 'caravan', clubrooms: 'clubrooms', tip: 'tip' };
+const ROOM_TABLES = { study: 'lounge', supermarket: 'supermarket', storeroom: 'storeroom', staff: 'staff', pub: 'pub', servo: 'servo', pharmacy: 'pharmacy', clinic: 'clinic', police: 'police', school: 'school', hardware: 'hardware', farmstore: 'farmstore', house: 'house', farm: 'farm', silo: 'silo', caravan: 'caravan', clubrooms: 'clubrooms', tip: 'tip' };
 
 const G = (o) => o;
 const GUARANTEES = [

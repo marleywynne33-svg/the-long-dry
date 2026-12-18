@@ -175,9 +175,10 @@ export function buildScene(world, files, sprites, rc) {
   const drawables = buildEdgeDrawables(world, files.walls);
   for (const d of drawables) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
   const flats = [];
-  for (const f of world.furniture) addFurniture(f, files, sprites, rc, fade, drawables, flats);
+  // Upstairs pieces are drawn by the floor-aware pass (Milestone 6B, Phase C); until then the ground floor only.
+  for (const f of world.furniture) if (!f.z) addFurniture(f, files, sprites, rc, fade, drawables, flats);
   for (const p of world.props) {
-    if (p.hidden) continue;
+    if (p.hidden || p.z) continue;
     const kind = p.def.draw, occl = !!p.def.occluder || p.height >= fade.occluderMinHeight;
     const base = 'prop:' + p.type + ':' + p.variant + ':' + p.rot;
     if (kind === 'steps' || kind === 'rubbish') {

@@ -591,3 +591,32 @@ which a graphics card does far faster.
     standing on the far side of the street, the whole roof of the State School (and other long buildings) vanished. A tall thing fades when it is in front of you
     and overlaps you on screen, and "overlaps" used the picture's bounding rectangle, which for a long building lying across the screen covers empty ground beside it.
     It now uses the box's real outline on screen (a hexagon, `outlineHits` in `src/render/fade.js`), so only what really covers you fades.
+- Milestone 6B, Phase B (done): floors, stairs and the world model.
+  - `data/floors.json` holds every number (storey 2.7 m; stairs 1.2 x 3 m, 7 treads; speeds; sight 3 m; sound x0.5 and x0.8; stair footsteps).
+    `src/world/stairs.js`: a flight's geometry, stepping on and off, climbing (`moveBody` moves any body: on a flight, onto one at its foot or top, or
+    along the floor). `src/world/templates.js` `stampUpper`, `src/world/mirror.js`, `src/world/colliders.js` (one index per floor),
+    `src/ai/path.js` (A* over both floors, a flight is a link), `src/systems/noise.js` (between floors), `src/ai/senses.js` `sightBetween`.
+  - Decision: a flight is one tile wide and three long in the grid; people walk up its middle metre and the treads run 0.1 m under the floor edges
+    either side, so it is 1.2 m wide as the brief says while the stairwell above it is a clean 1 x 3 m hole with rails on the tile edges. On the
+    ground floor the flight is a solid block you can only step onto at its foot; upstairs the hole is void ground (nobody can stand on it) with a rail on three
+    sides, open at the top of the flight. So nothing special is needed to keep people and zombies out of the stairwell: the floor simply is not there.
+  - Decision: a body has `z` (the floor whose walls apply; on a flight, the nearer one), `h` (height in metres, eased from 0 to 2.7 up a flight) and `stair`.
+    Blows, grabs, pushes and touching only reach within a metre of height, so nobody fights through a floor.
+  - Decision: everything upstairs (rooms, doors, windows, furniture, props) is stamped after the WHOLE ground floor of the map, so every ground-floor number
+    is what it was in 0.6.0. A two-storey design keeps its single-storey roofs and lists its two-storey roofs with its upper floor; a map entry can say
+    `single: true`. Ten of the thirty houses are two-storey (4 of 7 design B, 3 of 6 design D, 3 of 4 design F), chosen in the map without drawing any
+    extra random numbers. Design F gets its upper floor in Phase D (its hall is too small for stairs; see there).
+  - Decision: sound between floors takes the best of: through the floor or ceiling (x0.5, then x0.6 a wall, along whichever floor has fewer walls) when the
+    one below stands under the upper floor; out through the upper walls and over the ground beyond the building when the one below is outside (a noise up high
+    clears fences); and down any stairwell (x0.8, walls counted on each floor, the radius scaled because the way round by the opening is longer).
+  - Decision: the town fingerprint is now two parts. The ground part is worked out exactly as before (ground-floor doors and windows, buildings), so a 0.6.0
+    save still matches; the upper part (upstairs doors, windows, flights) is new and is checked when a save carries it.
+  - Loading a save from before upper floors (`src/save/migrate4.js`): its built doors and built furniture were numbered straight after the ground floor, so their
+    numbers move up by the number of upstairs ones; upstairs is left as the world makes it (nothing searched, nobody there). The format number goes up in Phase H.
+  - Tests: `tests/floors.test.js` (11): the two floors and their numbering; the flight's size, the solid block and the railed hole; climbing up and down with the
+    height easing, never on from the side; never into the stairwell upstairs; sight only through a stairwell within 3 m; sound x0.5, x0.5 x0.6 and x0.8 (exact
+    values); A* up and down through the stair link; every two-storey building's rooms on both floors and every door reachable from its stairs; no flight on a
+    0.6.0 furniture tile and every ground floor identical to 0.6.0 (`tests/fixtures/ground_v060.json`, made from 0.6.0 data before any change); a zombie that walks
+    in from the street, up the stairs to the study and back down, never in the stairwell. The town validator now checks each floor (upstairs reached by the stairs).
+  - `data/maps/upstairs.json`: a small test block with one two-storey house (design B), for unit tests and `?map=upstairs`.
+  - Until Phase C, upstairs furniture is not drawn (the renderer knows only the ground floor) and the two-storey roofs float a storey up.

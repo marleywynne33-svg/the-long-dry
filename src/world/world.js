@@ -1,7 +1,9 @@
 /**
  * World model: a grid of 1 m tiles with walls, doors, windows and fences on tile edges.
  * Edge N of tile (x,y) runs from (x,y) to (x+1,y); edge W runs from (x,y) to (x,y+1).
- * Levels (floors -1 to 2) each hold their own arrays; Milestone 1 builds only level 0.
+ * Levels (floors -1 to 2) each hold their own arrays; Milestone 1 builds only level 0, Milestone 6B adds the upper floor
+ * (level 1). On a level above the ground, a tile with no room is nothing (void ground, which nobody can stand on), and so is
+ * the stairwell over a flight of stairs.
  */
 
 export const FEATURE = Object.freeze({ none: 0, window: 1, door: 2, opening: 3, gate: 4 });
@@ -39,6 +41,7 @@ export const MAX_LEVEL = 2;
  * @property {any[]} furniture
  * @property {any[]} props
  * @property {any[]} roadLines
+ * @property {any[]} stairs     flights of stairs (src/world/stairs.js)
  * @property {{x:number, y:number, face:number}} start
  * @property {any} colliders   static collision index (see world/colliders.js)
  * @property {string} mapId
@@ -69,6 +72,7 @@ export function createWorld(o) {
     furniture: [],
     props: [],
     roadLines: [],
+    stairs: [],
     start: { x: o.width / 2, y: o.height / 2, face: 0 },
     colliders: null,
     mapId: '',
@@ -174,7 +178,7 @@ export function hasEdgeW(w, x, y) {
  * @returns {number}
  */
 export function terrainAt(w, x, y, z = 0) {
-  if (!inBounds(w, x, y)) return 0;
+  if (!inBounds(w, x, y) || !w.levels[z]) return 0;
   return w.levels[z].terrain[tileIndex(w, x, y)];
 }
 
@@ -187,7 +191,7 @@ export function terrainAt(w, x, y, z = 0) {
  * @returns {number}
  */
 export function roomAt(w, x, y, z = 0) {
-  if (!inBounds(w, x, y)) return -1;
+  if (!inBounds(w, x, y) || !w.levels[z]) return -1;
   return w.levels[z].room[tileIndex(w, x, y)];
 }
 
@@ -201,6 +205,33 @@ export function roomAt(w, x, y, z = 0) {
  */
 export function roomAtPoint(w, px, py, z = 0) {
   return roomAt(w, Math.floor(px), Math.floor(py), z);
+}
+
+/**
+ * Is there a floor to stand on at tile (x, y) of level z? The ground is everywhere; an upper floor only inside a building's
+ * upper rooms, and never over a stairwell.
+ * @param {World} w
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @returns {boolean}
+ */
+export function hasFloor(w, x, y, z) {
+  if (!inBounds(w, x, y)) return false;
+  if (!z) return true;
+  const L = w.levels[z];
+  if (!L) return false;
+  const i = tileIndex(w, x, y);
+  return L.room[i] >= 0 && !(L.hole && L.hole[i]);
+}
+
+/**
+ * Does the world have an upper floor anywhere?
+ * @param {World} w
+ * @returns {boolean}
+ */
+export function hasUpper(w) {
+  return !!w.levels[1];
 }
 
 /**
@@ -224,6 +255,7 @@ export function isEnclosedRoom(w, roomIdx) {
  */
 export function doorOnEdge(w, side, x, y, z = 0) {
   const L = w.levels[z];
+  if (!L) return null;
   if (side === 'N') return hasEdgeN(w, x, y) && L.doorN[edgeIndexN(w, x, y)] ? w.doors[L.doorN[edgeIndexN(w, x, y)] - 1] : null;
   return hasEdgeW(w, x, y) && L.doorW[edgeIndexW(w, x, y)] ? w.doors[L.doorW[edgeIndexW(w, x, y)] - 1] : null;
 }

@@ -32,7 +32,7 @@ function recipeFootprint(def) {
  * @param {number} x
  * @param {number} y
  * @param {string} face S, E, N or W
- * @param {{building?:number, room?:number}} [extra]
+ * @param {{building?:number, room?:number, z?:number}} [extra]
  * @returns {any}
  */
 export function placeFurniture(w, defs, type, x, y, face, extra = {}) {
@@ -46,7 +46,7 @@ export function placeFurniture(w, defs, type, x, y, face, extra = {}) {
   const rec = {
     id: w.furniture.length,
     type, def, face,
-    x, y, w: sx, d: sy, z: 0,
+    x, y, w: sx, d: sy, z: extra.z || 0,
     solid: def.solid !== false,
     flat: !!def.flat,
     height: recipeHeight(def),
@@ -75,7 +75,7 @@ function rotatePoint(a, b, rot) {
  * @param {number} x
  * @param {number} y
  * @param {number} [rot]
- * @param {{building?:number, variant?:number}} [extra]
+ * @param {{building?:number, variant?:number, z?:number}} [extra]
  * @returns {any}
  */
 export function placeProp(w, defs, type, x, y, rot = 0, extra = {}) {
@@ -100,6 +100,7 @@ export function placeProp(w, defs, type, x, y, rot = 0, extra = {}) {
     flat: !!def.flat,
     collide,
     building: extra.building ?? -1,
+    z: extra.z || 0,
   };
   w.props.push(rec);
   return rec;

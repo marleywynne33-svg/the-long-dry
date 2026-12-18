@@ -6,6 +6,7 @@
  * or knock down (2.5-4 s), push back (never through walls), and 10% are head hits for double.
  */
 import { wearWeapon as wearHeld } from './items.js';
+import { heightGap } from '../world/stairs.js';
 import { range, chance } from '../core/random.js';
 import { angleDelta } from './control.js';
 import { segmentBlocked } from '../world/lineofsight.js';
@@ -101,8 +102,10 @@ function resolveHits(sim, act, a) {
     if ((act.kind === 'stomp') !== (z.state === 'down')) continue;
     const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy);
     if (d - z.r > a.reach) continue;
+    // Not someone on the other floor, nor far above or below you on the stairs.
+    if (heightGap(p, z, sim.world.storey || 2.7) > 1) continue;
     if (d > 0.05 && Math.abs(angleDelta(p.facing, Math.atan2(dy, dx))) > half) continue;
-    if (!z.climb && segmentBlocked(sim.world, p.x, p.y, z.x, z.y, 'move', p.z)) continue;
+    if (!z.climb && segmentBlocked(sim.world, p.x, p.y, z.x, z.y, 'move', p.z || 0)) continue;
     cands.push([d, z]);
   }
   cands.sort((m, n) => m[0] - n[0]);

@@ -656,7 +656,8 @@
    "id": "house_6",
    "mirror": "x",
    "wall": "wb_white",
-   "roof": "#8c5a3a"
+   "roof": "#8c5a3a",
+   "single": true
   },
   {
    "template": "house_a",
@@ -742,7 +743,8 @@
    "roof": "#a0a6a8",
    "lock": [
     "Back door"
-   ]
+   ],
+   "single": true
   },
   {
    "template": "house_b",
@@ -817,7 +819,8 @@
    "roof": "#6a7d8c",
    "lock": [
     "Back door"
-   ]
+   ],
+   "single": true
   },
   {
    "template": "house_b",
@@ -849,7 +852,8 @@
    "id": "house_22",
    "mirror": "y",
    "wall": "brick_brown",
-   "roof": "#4f6a54"
+   "roof": "#4f6a54",
+   "single": true
   },
   {
    "template": "house_c",
@@ -885,7 +889,8 @@
    "id": "house_25",
    "mirror": "y",
    "wall": "brick_red",
-   "roof": "#9a4a3a"
+   "roof": "#9a4a3a",
+   "single": true
   },
   {
    "template": "house_b",
@@ -921,7 +926,8 @@
    "id": "house_28",
    "mirror": "yx",
    "wall": "wb_yellow",
-   "roof": "#a0a6a8"
+   "roof": "#a0a6a8",
+   "single": true
   },
   {
    "template": "house_e",
@@ -943,7 +949,8 @@
    "id": "house_30",
    "mirror": "y",
    "wall": "brick_red",
-   "roof": "#4f6a54"
+   "roof": "#4f6a54",
+   "single": true
   },
   {
    "template": "farmhouse_weatherboard",

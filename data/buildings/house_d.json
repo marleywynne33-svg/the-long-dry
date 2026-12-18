@@ -520,5 +520,393 @@
    ],
    "color": "#8a8f92"
   }
+ ],
+ "upper": {
+  "rooms": [
+   {
+    "id": "landing",
+    "name": "Landing",
+    "type": "hall",
+    "floor": "floorboards",
+    "rects": [
+     [
+      4,
+      3,
+      3,
+      6
+     ]
+    ]
+   },
+   {
+    "id": "study",
+    "name": "Study",
+    "type": "study",
+    "floor": "floorboards",
+    "rects": [
+     [
+      4,
+      0,
+      3,
+      3
+     ]
+    ]
+   },
+   {
+    "id": "bed1",
+    "name": "Main bedroom",
+    "type": "bedroom",
+    "floor": "carpet",
+    "rects": [
+     [
+      0,
+      0,
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "type": "bathroom",
+    "floor": "tiles",
+    "rects": [
+     [
+      7,
+      0,
+      4,
+      4
+     ]
+    ]
+   },
+   {
+    "id": "bed2",
+    "name": "Bedroom",
+    "type": "bedroom",
+    "floor": "floorboards",
+    "rects": [
+     [
+      7,
+      4,
+      4,
+      5
+     ]
+    ]
+   },
+   {
+    "id": "bed3",
+    "name": "Bedroom",
+    "type": "bedroom",
+    "floor": "floorboards",
+    "rects": [
+     [
+      0,
+      5,
+      4,
+      4
+     ]
+    ]
+   }
+  ],
+  "openings": [
+   {
+    "edge": "N",
+    "at": [
+     5,
+     3
+    ],
+    "kind": "door",
+    "hinge": "start",
+    "name": "Study door"
+   },
+   {
+    "edge": "W",
+    "at": [
+     4,
+     3
+    ],
+    "kind": "door",
+    "hinge": "start",
+    "name": "Main bedroom door"
+   },
+   {
+    "edge": "W",
+    "at": [
+     7,
+     3
+    ],
+    "kind": "door",
+    "hinge": "start",
+    "name": "Bathroom door"
+   },
+   {
+    "edge": "W",
+    "at": [
+     7,
+     6
+    ],
+    "kind": "door",
+    "hinge": "start",
+    "name": "Bedroom door"
+   },
+   {
+    "edge": "W",
+    "at": [
+     4,
+     6
+    ],
+    "kind": "door",
+    "hinge": "start",
+    "name": "Bedroom door"
+   },
+   {
+    "edge": "N",
+    "at": [
+     2,
+     0
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "W",
+    "at": [
+     0,
+     2
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "W",
+    "at": [
+     11,
+     6
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "N",
+    "at": [
+     8,
+     9
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "W",
+    "at": [
+     0,
+     6
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "N",
+    "at": [
+     2,
+     9
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "N",
+    "at": [
+     8,
+     0
+    ],
+    "kind": "window"
+   },
+   {
+    "edge": "W",
+    "at": [
+     11,
+     2
+    ],
+    "kind": "window"
+   }
+  ],
+  "furniture": [
+   {
+    "type": "desk",
+    "at": [
+     4,
+     0
+    ]
+   },
+   {
+    "type": "chair",
+    "at": [
+     5,
+     0
+    ],
+    "face": [
+     "N",
+     "E"
+    ]
+   },
+   {
+    "type": "bookshelf",
+    "at": [
+     6,
+     0
+    ],
+    "face": "W"
+   },
+   {
+    "type": "bed_double",
+    "at": [
+     0,
+     0
+    ]
+   },
+   {
+    "type": "wardrobe",
+    "at": [
+     0,
+     2
+    ],
+    "face": "E"
+   },
+   {
+    "type": "bedside",
+    "at": [
+     2,
+     0
+    ]
+   },
+   {
+    "type": "dresser",
+    "at": [
+     0,
+     4
+    ],
+    "face": "N"
+   },
+   {
+    "type": "bath",
+    "at": [
+     7,
+     0
+    ]
+   },
+   {
+    "type": "toilet",
+    "at": [
+     10,
+     0
+    ],
+    "face": "W"
+   },
+   {
+    "type": "vanity",
+    "at": [
+     7,
+     1
+    ],
+    "face": "E"
+   },
+   {
+    "type": "washing_machine",
+    "at": [
+     9,
+     3
+    ],
+    "face": "N"
+   },
+   {
+    "type": "bed_single",
+    "at": [
+     7,
+     4
+    ]
+   },
+   {
+    "type": "bedside",
+    "at": [
+     8,
+     4
+    ]
+   },
+   {
+    "type": "wardrobe",
+    "at": [
+     10,
+     4
+    ],
+    "face": "W"
+   },
+   {
+    "type": "bed_single",
+    "at": [
+     0,
+     5
+    ]
+   },
+   {
+    "type": "bedside",
+    "at": [
+     1,
+     5
+    ]
+   },
+   {
+    "type": "wardrobe",
+    "at": [
+     3,
+     7
+    ],
+    "face": "W"
+   }
+  ],
+  "optional": [],
+  "props": [],
+  "roofs": [
+   {
+    "kind": "hip",
+    "rect": [
+     0,
+     0,
+     11,
+     9
+    ],
+    "overhang": 0.4,
+    "eave": 5.4,
+    "rise": 1.7,
+    "covers": [
+     "lounge",
+     "kitchen",
+     "bed1",
+     "hall",
+     "bath",
+     "bed2"
+    ],
+    "color": "#8a8f92"
+   },
+   {
+    "kind": "skillion",
+    "rect": [
+     0,
+     9,
+     11,
+     2
+    ],
+    "overhang": 0.25,
+    "high": 2.62,
+    "low": 2.32,
+    "slope": "S",
+    "covers": [
+     "verandah"
+    ],
+    "color": "#8a8f92"
+   }
+  ]
+ },
+ "stairs": [
+  {
+   "at": [
+    5,
+    5
+   ],
+   "rise": "N"
+  }
  ]
 }

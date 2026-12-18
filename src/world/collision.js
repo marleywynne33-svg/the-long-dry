@@ -5,7 +5,7 @@
  * If a substep cannot be resolved, the mover slides on one axis or stays put: it never ends inside anything.
  */
 import { FEATURE, edgeIndexN, edgeIndexW } from './world.js';
-import { SHAPE_RECT, queryColliders } from './colliders.js';
+import { SHAPE_RECT, queryColliders, collidersOf } from './colliders.js';
 
 const ids = new Int32Array(256);
 const EPS = 1e-6;
@@ -93,6 +93,9 @@ export function pushEdge(w, pos, r, side, ex, ey, z) {
  */
 export function pushOutOnce(w, pos, r, z) {
   let worst = 0;
+  const level = w.levels[z];
+  // A floor the world does not have is nothing to stand on: push nowhere, report it as solid.
+  if (!level) return r;
   if (pos.x < r) { worst = Math.max(worst, r - pos.x); pos.x = r; }
   if (pos.y < r) { worst = Math.max(worst, r - pos.y); pos.y = r; }
   if (pos.x > w.width - r) { worst = Math.max(worst, pos.x - (w.width - r)); pos.x = w.width - r; }
@@ -106,7 +109,7 @@ export function pushOutOnce(w, pos, r, z) {
   for (let ey = ty0; ey <= ty1; ey++) {
     for (let ex = tx0; ex <= tx1 + 1; ex++) worst = Math.max(worst, pushEdge(w, pos, r, 'W', ex, ey, z));
   }
-  const ix = w.colliders;
+  const ix = collidersOf(w, z);
   if (ix) {
     const n = queryColliders(ix, pos.x - r, pos.y - r, pos.x + r, pos.y + r, ids);
     for (let k = 0; k < n; k++) {
@@ -117,7 +120,7 @@ export function pushOutOnce(w, pos, r, z) {
       if (d > worst) worst = d;
     }
   }
-  const terrain = w.levels[z].terrain, types = w.terrainTypes;
+  const terrain = level.terrain, types = w.terrainTypes;
   for (let ty = ty0; ty <= ty1; ty++) {
     for (let tx = tx0; tx <= tx1; tx++) {
       if (types[terrain[ty * w.width + tx]].walkable === false) worst = Math.max(worst, pushRect(pos, r, tx, ty, tx + 1, ty + 1));

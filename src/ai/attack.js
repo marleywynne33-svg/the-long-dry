@@ -7,6 +7,7 @@ import { turnToward, standStill } from './move.js';
 import { angleDelta } from '../systems/control.js';
 import { zombieHit } from '../systems/wounds.js';
 import { segmentBlocked } from '../world/lineofsight.js';
+import { heightGap } from '../world/stairs.js';
 
 /**
  * How many zombies are attacking right now.
@@ -55,7 +56,8 @@ export function strikeReaches(sim, z) {
   if (p.dead) return false;
   const d = Math.hypot(p.x - z.x, p.y - z.y);
   if (d > a.range + a.reachGrace) return false;
-  if (segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z)) return false;
+  if (heightGap(z, p, sim.world.storey || 2.7) > 1) return false;
+  if (segmentBlocked(sim.world, z.x, z.y, p.x, p.y, 'move', z.z || 0)) return false;
   const ang = Math.abs(angleDelta(z.facing, Math.atan2(p.y - z.y, p.x - z.x)));
   return ang <= (a.hitArcDeg * Math.PI) / 360;
 }

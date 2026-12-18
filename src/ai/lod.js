@@ -6,7 +6,8 @@
  * when the line is crossed; waking one just makes it idle where it stands.
  */
 import { hashFloat } from '../core/random.js';
-import { moveCircle, isFree, findFreeSpot } from '../world/collision.js';
+import { isFree, findFreeSpot } from '../world/collision.js';
+import { moveBody } from '../world/stairs.js';
 import { stopNavigating } from './navigate.js';
 import { resetProgress } from './move.js';
 
@@ -87,7 +88,7 @@ export function driftDormant(sim, z) {
   if (hashFloat(z.id + 7, epoch, sim.seed) < 0.5 && away <= L.leashMetres) return;
   z.prevX = z.x; z.prevY = z.y;
   const pd = sim.data.files.player;
-  moveCircle(sim.world, z, Math.cos(heading) * L.driftMetres, Math.sin(heading) * L.driftMetres, z.r, z.z, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
+  moveBody(sim.world, z, Math.cos(heading) * L.driftMetres, Math.sin(heading) * L.driftMetres, z.r, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
   z.prevX = z.x; z.prevY = z.y;
   z.facing = z.prevFacing = heading;
 }

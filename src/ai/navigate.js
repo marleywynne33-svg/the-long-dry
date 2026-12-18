@@ -9,7 +9,8 @@
 import { findPath, edgeBarrier } from './path.js';
 import { stepToward, standStill, checkStuck, resetProgress, turnToward, afterMove } from './move.js';
 import { segmentBlocked } from '../world/lineofsight.js';
-import { queryColliders, SHAPE_RECT } from '../world/colliders.js';
+import { queryColliders, SHAPE_RECT, collidersOf } from '../world/colliders.js';
+import { stairAt } from '../world/stairs.js';
 import { resolveCircle } from '../world/collision.js';
 import { damageBarrier } from '../world/barriers.js';
 import { emitNoise } from '../systems/noise.js';
@@ -37,16 +38,17 @@ export function stopNavigating(z) {
  * @param {number} x1
  * @param {number} y1
  * @param {number} r
+ * @param {number} [z] level
  * @returns {boolean}
  */
-export function clearLine(w, x0, y0, x1, y1, r) {
+export function clearLine(w, x0, y0, x1, y1, r, z = 0) {
   const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
   if (len < 1e-6) return true;
-  if (segmentBlocked(w, x0, y0, x1, y1, 'move')) return false;
+  if (segmentBlocked(w, x0, y0, x1, y1, 'move', z)) return false;
   const nx = (-dy / len) * r * 0.9, ny = (dx / len) * r * 0.9;
-  if (segmentBlocked(w, x0 + nx, y0 + ny, x1 + nx, y1 + ny, 'move')) return false;
-  if (segmentBlocked(w, x0 - nx, y0 - ny, x1 - nx, y1 - ny, 'move')) return false;
-  const ix = w.colliders;
+  if (segmentBlocked(w, x0 + nx, y0 + ny, x1 + nx, y1 + ny, 'move', z)) return false;
+  if (segmentBlocked(w, x0 - nx, y0 - ny, x1 - nx, y1 - ny, 'move', z)) return false;
+  const ix = collidersOf(w, z);
   if (ix) {
     const n = queryColliders(ix, Math.min(x0, x1) - r, Math.min(y0, y1) - r, Math.max(x0, x1) + r, Math.max(y0, y1) + r, ids);
     for (let k = 0; k < n; k++) {
@@ -58,9 +60,12 @@ export function clearLine(w, x0, y0, x1, y1, r) {
   const nav = w.nav;
   if (nav) {
     const steps = Math.ceil(len / 0.5);
+    // Water on the ground; upstairs, the edge of the floor and the stairwell.
+    const blk = z ? nav.blocked : nav.water, base = z ? z * nav.N : 0;
     for (let i = 0; i <= steps; i++) {
       const x = Math.floor(x0 + (dx * i) / steps), y = Math.floor(y0 + (dy * i) / steps);
-      if (nav.water[y * nav.width + x]) return false;
+      if (z && !w.levels[z]) return false;
+      if (z ? !(w.levels[z].room[y * nav.width + x] >= 0) || (w.levels[z].hole && w.levels[z].hole[y * nav.width + x]) : blk[base + y * nav.width + x]) return false;
     }
   }
   return true;
@@ -96,22 +101,26 @@ function edgeMid(side, ex, ey) {
  * @param {number} gy
  * @param {number} speed
  * @param {number} dt
- * @param {{bash?:boolean, chase?:boolean}} [o]
+ * @param {{bash?:boolean, chase?:boolean, gz?:number}} [o] gz: the goal's floor (default: the zombie's own)
  * @returns {string}
  */
 export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
   const w = sim.world, pc = sim.data.files.zombies.path;
   if (z.climb) return stepClimb(sim, z, dt);
-  if (Math.hypot(gx - z.x, gy - z.y) <= ARRIVE) { standStill(z, dt); resetProgress(z); return 'arrived'; }
+  const gz = o.gz ?? z.z, onStair = z.stair >= 0;
+  // Milestone 6B: straight lines and arriving only count on the same floor (or the same flight of stairs).
+  const goalStair = w.stairs && w.stairs.length ? stairAt(w, gx, gy) : null;
+  const same = goalStair ? onStair && z.stair === goalStair.id : !onStair && gz === (z.z || 0);
+  if (same && Math.hypot(gx - z.x, gy - z.y) <= ARRIVE) { standStill(z, dt); resetProgress(z); return 'arrived'; }
   if (z.state === 'bash' && z.bash) return stepBash(sim, z, dt);
   const near = Math.hypot(gx - z.x, gy - z.y) <= pc.straightMax;
-  if (near && clearLine(w, z.x, z.y, gx, gy, z.r)) {
+  if (same && near && (onStair || clearLine(w, z.x, z.y, gx, gy, z.r, z.z || 0))) {
     z.path = null;
     stepToward(sim, z, gx, gy, speed, dt);
     return stuckOrMoving(sim, z, dt, o);
   }
   z.pathAge += dt;
-  const moved = !z.pathGoal || Math.hypot(z.pathGoal.x - gx, z.pathGoal.y - gy) > (o.chase ? 0.75 : 0.3);
+  const moved = !z.pathGoal || Math.hypot(z.pathGoal.x - gx, z.pathGoal.y - gy) > (o.chase ? 0.75 : 0.3) || (z.pathGoal.z ?? 0) !== gz;
   const stale = o.chase ? z.pathAge >= pc.chaseRepathSeconds && moved : moved;
   if (!z.path || stale) {
     // After a failed search, wait a moment before asking again so one zombie that cannot get
@@ -120,19 +129,21 @@ export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
     if (sim.pathBudget <= 0) { if (!z.path) { standStill(z, dt); return 'moving'; } }
     else {
       sim.pathBudget--;
-      z.path = findPath(w, w.nav, z.x, z.y, gx, gy, { bash: !!o.bash }, pc);
-      z.pathIndex = 0; z.pathGoal = { x: gx, y: gy }; z.pathAge = 0;
+      z.path = findPath(w, w.nav, z.x, z.y, gx, gy, { bash: !!o.bash }, pc, z.z || 0, gz);
+      z.pathIndex = 0; z.pathGoal = { x: gx, y: gy, z: gz }; z.pathAge = 0;
       if (!z.path) { z.pathRetryAt = sim.time + pc.retrySeconds; standStill(z, dt); return 'unreachable'; }
     }
   }
   const path = z.path;
   if (!path || z.pathIndex >= path.length) { standStill(z, dt); return 'arrived'; }
-  // Skip ahead to the next waypoint when it is directly reachable (no barrier in between).
-  while (z.pathIndex + 1 < path.length && !path[z.pathIndex].barrier && !path[z.pathIndex + 1].barrier
-    && clearLine(w, z.x, z.y, path[z.pathIndex + 1].x, path[z.pathIndex + 1].y, z.r)) z.pathIndex++;
+  // Skip ahead to the next waypoint when it is directly reachable on this floor (no barrier in between, no flight of stairs).
+  const lv = z.z || 0, flat = (q) => (q.stair ?? -1) < 0 && (q.z ?? 0) === lv;
+  while (z.pathIndex + 1 < path.length && !onStair && !path[z.pathIndex].barrier && !path[z.pathIndex + 1].barrier
+    && (flat(path[z.pathIndex]) || (path[z.pathIndex].z ?? 0) === lv) && flat(path[z.pathIndex + 1])
+    && clearLine(w, z.x, z.y, path[z.pathIndex + 1].x, path[z.pathIndex + 1].y, z.r, lv)) z.pathIndex++;
   const wp = path[z.pathIndex];
   if (wp.barrier) {
-    const b = edgeBarrier(w, wp.barrier.side, wp.barrier.ex, wp.barrier.ey);
+    const b = edgeBarrier(w, wp.barrier.side, wp.barrier.ex, wp.barrier.ey, wp.barrier.z ?? 0);
     if (b) {
       const m = edgeMid(wp.barrier.side, wp.barrier.ex, wp.barrier.ey);
       const sideSign = Math.sign((z.x - m.x) * m.nx + (z.y - m.y) * m.ny) || 1;
@@ -154,7 +165,7 @@ export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
       let at = 0;
       for (const q of sim.zombies) if (q.state === 'bash' && q.bash && q.bash.ref === b) at++;
       if (at >= sim.data.files.barricades.maxAttackers) { standStill(z, dt); return 'moving'; }
-      z.bash = { ref: b, side: wp.barrier.side, ex: wp.barrier.ex, ey: wp.barrier.ey, from: z.state };
+      z.bash = { ref: b, side: wp.barrier.side, ex: wp.barrier.ex, ey: wp.barrier.ey, z: wp.barrier.z ?? 0, from: z.state };
       z.bashT = 0;
       setState(z, 'bash');
       return 'bashing';
@@ -162,7 +173,8 @@ export function navigate(sim, z, gx, gy, speed, dt, o = {}) {
     wp.barrier = null;
   }
   const left = stepToward(sim, z, wp.x, wp.y, speed, dt);
-  if (left < 0.3 && z.pathIndex < path.length - 1) z.pathIndex++;
+  // A waypoint across a flight is reached only on its own floor (off the stairs).
+  if (left < 0.3 && z.pathIndex < path.length - 1 && ((wp.stair ?? -1) < 0 || (z.stair < 0 && (z.z || 0) === (wp.z ?? 0)))) z.pathIndex++;
   return stuckOrMoving(sim, z, dt, o);
 }
 
@@ -177,7 +189,7 @@ function stuckOrMoving(sim, z, dt, o) {
 function stepBash(sim, z, dt) {
   const zd = sim.data.files.zombies, w = sim.world, bash = z.bash;
   standStill(z, dt);
-  const still = edgeBarrier(w, bash.side, bash.ex, bash.ey);
+  const still = edgeBarrier(w, bash.side, bash.ex, bash.ey, bash.z ?? 0);
   if (!still || still !== bash.ref || bash.ref.broken) { endBash(z); return 'moving'; }
   const m = edgeMid(bash.side, bash.ex, bash.ey);
   turnToward(z, Math.atan2(m.y - z.y, m.x - z.x), 8, dt);
@@ -218,7 +230,7 @@ function stepClimb(sim, z, dt) {
   if (k < 1) return 'moving';
   z.climb = null;
   z.climbing = false;
-  resolveCircle(sim.world, z, z.r, z.z, 4);
+  resolveCircle(sim.world, z, z.r, z.z || 0, 4);
   z.path = null;
   resetProgress(z);
   return 'moving';

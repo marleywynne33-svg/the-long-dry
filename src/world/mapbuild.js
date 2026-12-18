@@ -4,10 +4,10 @@
  */
 import { createWorld, ensureLevel, tileIndex, inBounds, edgeIndexN, edgeIndexW } from './world.js';
 import { layFence, placeOpening } from './fences.js';
-import { stampBuilding } from './templates.js';
+import { stampBuilding, stampUpper } from './templates.js';
 import { mirrorTemplate } from './mirror.js';
 import { placeProp, placeFurniture } from './objects.js';
-import { buildColliders } from './colliders.js';
+import { rebuildColliders } from './colliders.js';
 import { compassToAngle } from './orient.js';
 import { valueNoise, nextFloat } from '../core/random.js';
 import { setDoorOpen } from './doors.js';
@@ -137,8 +137,11 @@ function stampMap(w, data, map, ox, oy, defs, rng) {
     const t = data.buildings[b.template];
     if (!t) throw new Error('Map "' + map.id + '" uses unknown building "' + b.template + '".');
     // A map entry may recolour a template: wall (an exterior wall type) and roof (a colour), and `sign` (text).
-    let tt = b.mirror ? mirrorTemplate(t, b.mirror, defs.furniture) : t;
-    if (b.wall || b.roof) tt = { ...tt, exteriorWall: b.wall || tt.exteriorWall, roofs: (tt.roofs || []).map((r) => (b.roof && r.recolour !== false ? { ...r, color: b.roof } : r)) };
+    // `single: true` builds a two-storey design as it was before Milestone 6B: no upper floor, no stairs, the low roof.
+    let tt = b.single && t.upper ? { ...t, upper: undefined, stairs: undefined } : t;
+    tt = b.mirror ? mirrorTemplate(tt, b.mirror, defs.furniture) : tt;
+    const recolour = (list) => (list || []).map((r) => (b.roof && r.recolour !== false ? { ...r, color: b.roof } : r));
+    if (b.wall || b.roof) tt = { ...tt, exteriorWall: b.wall || tt.exteriorWall, roofs: recolour(tt.roofs), ...(tt.upper ? { upper: { ...tt.upper, roofs: tt.upper.roofs ? recolour(tt.upper.roofs) : undefined } } : {}) };
     const built = stampBuilding(w, tt, b.at[0] + ox, b.at[1] + oy, b.id || b.template, defs, 0);
     // `lock: ["Back door"]` locks that building's doors with those names (the map decides which are locked).
     for (const name of b.lock || []) for (const d of w.doors) if (d.building === built.index && d.name === name) d.locked = true;
@@ -210,8 +213,13 @@ export function buildWorld(data, mapId, seed, rng) {
     w.blocks.push({ id: blk.id || blk.map, map: blk.map, name: sub.name, title: blk.title || sub.name, x: ox, y: oy, w: bw, h: bh });
   }
   stampMap(w, data, map, 0, 0, defs, rng);
+  // Upper floors last (Milestone 6B): everything on them is numbered after the whole ground floor.
+  w.floorCfg = f.floors;
+  w.storey = f.floors.storey;
+  for (const q of w.upperQueue || []) stampUpper(w, q.t, q.building, q.defs, f.floors);
+  delete w.upperQueue;
   for (const d of w.doors) setDoorOpen(w, d, false, d.swing);
-  w.colliders = buildColliders(w);
+  rebuildColliders(w);
   w.start = { x: map.start.at[0], y: map.start.at[1], face: compassToAngle(map.start.face || 'S') };
   return w;
 }

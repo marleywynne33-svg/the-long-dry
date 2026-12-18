@@ -1,6 +1,7 @@
 /**
  * Map checks run by the tests: furniture overlap, furniture through walls,
  * doors with no room to stand either side, and every door and room reachable from the start.
+ * Milestone 6B: each floor is checked on its own; the upper floor is reached by the stairs whose foot is reached.
  */
 import { isFree } from './collision.js';
 import { segmentBlocked } from './lineofsight.js';
@@ -17,22 +18,25 @@ function rectsOverlap(a, b) {
  * @param {number} sx
  * @param {number} sy
  * @param {number} r body radius
+ * @param {number} [z] level
+ * @param {number[][]} [more] further start points on that level
  * @returns {{reached: Uint8Array, cols: number, rows: number, step: number}}
  */
-export function reachableGrid(w, sx, sy, r) {
+export function reachableGrid(w, sx, sy, r, z = 0, more = []) {
   const saved = w.doors.map((d) => [d.open, d.leafRect]);
   for (const d of w.doors) { d.open = true; d.leafRect = null; }
   const step = 0.5, cols = Math.floor(w.width / step) + 1, rows = Math.floor(w.height / step) + 1;
   const free = new Int8Array(cols * rows).fill(-1);
   const reached = new Uint8Array(cols * rows);
   const isFreeAt = (i) => {
-    if (free[i] === -1) free[i] = isFree(w, (i % cols) * step, Math.floor(i / cols) * step, r) ? 1 : 0;
+    if (free[i] === -1) free[i] = isFree(w, (i % cols) * step, Math.floor(i / cols) * step, r, z) ? 1 : 0;
     return free[i] === 1;
   };
-  const start = Math.round(sy / step) * cols + Math.round(sx / step);
-  const queue = [start];
-  if (isFreeAt(start)) reached[start] = 1;
-  else queue.length = 0;
+  const queue = [];
+  for (const [px, py] of [[sx, sy], ...more]) {
+    const start = Math.round(py / step) * cols + Math.round(px / step);
+    if (!reached[start] && isFreeAt(start)) { reached[start] = 1; queue.push(start); }
+  }
   while (queue.length) {
     const i = queue.pop();
     const cx = i % cols, cy = Math.floor(i / cols);
@@ -41,7 +45,7 @@ export function reachableGrid(w, sx, sy, r) {
       if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
       const j = ny * cols + nx;
       if (reached[j] || !isFreeAt(j)) continue;
-      if (segmentBlocked(w, cx * step, cy * step, nx * step, ny * step, 'move')) continue;
+      if (segmentBlocked(w, cx * step, cy * step, nx * step, ny * step, 'move', z)) continue;
       reached[j] = 1;
       queue.push(j);
     }
@@ -61,38 +65,59 @@ export function validateWorld(w, r) {
   const solid = w.furniture.filter((f) => f.solid);
   for (let i = 0; i < solid.length; i++) {
     for (let j = i + 1; j < solid.length; j++) {
+      if ((solid[i].z || 0) !== (solid[j].z || 0)) continue;
       if (rectsOverlap(solid[i].collide, solid[j].collide)) problems.push('Furniture overlaps: ' + solid[i].type + ' #' + solid[i].id + ' and ' + solid[j].type + ' #' + solid[j].id + '.');
     }
   }
   for (const f of solid) {
     const [x0, y0, x1, y1] = f.collide;
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    if (segmentBlocked(w, x0 + 0.01, cy, x1 - 0.01, cy, 'move') || segmentBlocked(w, cx, y0 + 0.01, cx, y1 - 0.01, 'move')) {
+    const z = f.z || 0;
+    if (segmentBlocked(w, x0 + 0.01, cy, x1 - 0.01, cy, 'move', z) || segmentBlocked(w, cx, y0 + 0.01, cx, y1 - 0.01, 'move', z)) {
       problems.push('Furniture ' + f.type + ' #' + f.id + ' at ' + f.x + ',' + f.y + ' crosses a wall.');
     }
   }
-  const grid = reachableGrid(w, w.start.x, w.start.y, r);
-  const at = (x, y) => grid.reached[Math.round(y / grid.step) * grid.cols + Math.round(x / grid.step)] === 1;
-  const reachedNear = (x, y, rad) => {
-    for (let dy = -rad; dy <= rad + 1e-9; dy += grid.step) for (let dx = -rad; dx <= rad + 1e-9; dx += grid.step) if (at(x + dx, y + dy)) return true;
+  const grids = floorGrids(w, r);
+  const at = (x, y, z = 0) => grids[z] && grids[z].reached[Math.round(y / grids[z].step) * grids[z].cols + Math.round(x / grids[z].step)] === 1;
+  const reachedNear = (x, y, rad, z) => {
+    const step = grids[0].step;
+    for (let dy = -rad; dy <= rad + 1e-9; dy += step) for (let dx = -rad; dx <= rad + 1e-9; dx += step) if (at(x + dx, y + dy, z)) return true;
     return false;
   };
   if (!at(w.start.x, w.start.y)) problems.push('The start position ' + w.start.x + ',' + w.start.y + ' has no room to stand.');
   for (const d of w.doors) {
     const c = doorCentre(d);
-    const off = 0.5;
+    const off = 0.5, z = d.z || 0;
     const a = d.side === 'N' ? [c.x, c.y - off] : [c.x - off, c.y];
     const b = d.side === 'N' ? [c.x, c.y + off] : [c.x + off, c.y];
-    if (!at(a[0], a[1]) || !at(b[0], b[1])) problems.push(d.name + ' (' + d.side + ' ' + d.x + ',' + d.y + ') cannot be reached from both sides.');
+    if (!at(a[0], a[1], z) || !at(b[0], b[1], z)) problems.push(d.name + ' (' + d.side + ' ' + d.x + ',' + d.y + (z ? ' upstairs' : '') + ') cannot be reached from both sides.');
   }
   for (const room of w.rooms) {
     let ok = false;
+    const z = room.level || 0;
     for (const [rx, ry, rw, rh] of room.rects) {
-      for (let y = ry; y < ry + rh && !ok; y++) for (let x = rx; x < rx + rw && !ok; x++) if (roomAt(w, x, y) === room.index && reachedNear(x + 0.5, y + 0.5, 0.5)) ok = true;
+      for (let y = ry; y < ry + rh && !ok; y++) for (let x = rx; x < rx + rw && !ok; x++) if (roomAt(w, x, y, z) === room.index && reachedNear(x + 0.5, y + 0.5, 0.5, z)) ok = true;
     }
     if (!ok) problems.push('Room ' + room.id + ' cannot be reached.');
   }
   return problems;
+}
+
+/**
+ * What can be walked to from the start on each floor: the ground from the start, the upper floor from the top of every flight
+ * of stairs whose foot is reached (Milestone 6B).
+ * @param {import('./world.js').World} w
+ * @param {number} r
+ * @returns {any[]} grids by level
+ */
+export function floorGrids(w, r) {
+  const g0 = reachableGrid(w, w.start.x, w.start.y, r, 0);
+  const out = [g0];
+  if (w.levels[1]) {
+    const tops = (w.stairs || []).filter((s) => g0.reached[Math.round(s.low.y / g0.step) * g0.cols + Math.round(s.low.x / g0.step)]).map((s) => [s.high.x, s.high.y]);
+    out[1] = tops.length ? reachableGrid(w, tops[0][0], tops[0][1], r, 1, tops.slice(1)) : null;
+  }
+  return out;
 }
 
 /**
@@ -116,24 +141,24 @@ export function validateTown(w, r, reach) {
       if (a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h) problems.push('Buildings overlap: ' + a.id + ' and ' + c.id + '.');
     }
   }
-  const grid = reachableGrid(w, w.start.x, w.start.y, r);
-  const at = (x, y) => x >= 0 && y >= 0 && grid.reached[Math.round(y / grid.step) * grid.cols + Math.round(x / grid.step)] === 1;
-  const standable = (box) => {
+  const grids = floorGrids(w, r), grid = grids[0];
+  const at = (x, y, z = 0) => x >= 0 && y >= 0 && !!grids[z] && grids[z].reached[Math.round(y / grid.step) * grid.cols + Math.round(x / grid.step)] === 1;
+  const standable = (box, z = 0) => {
     // Any reached half-metre point within reach of the box.
     const x0 = box[0] - reach, x1 = box[2] + reach, y0 = box[1] - reach, y1 = box[3] + reach;
     for (let y = Math.ceil(y0 / grid.step) * grid.step; y <= y1; y += grid.step) {
       for (let x = Math.ceil(x0 / grid.step) * grid.step; x <= x1; x += grid.step) {
         const px = Math.max(box[0], Math.min(box[2], x)), py = Math.max(box[1], Math.min(box[3], y));
-        if (Math.hypot(px - x, py - y) <= reach && at(x, y)) return true;
+        if (Math.hypot(px - x, py - y) <= reach && at(x, y, z)) return true;
       }
     }
     return false;
   };
-  for (const f of w.furniture) if (f.def.container && !standable(f.collide)) problems.push('Container ' + f.type + ' #' + f.id + ' at ' + f.x + ',' + f.y + ' has nowhere to stand.');
+  for (const f of w.furniture) if (f.def.container && !standable(f.collide, f.z || 0)) problems.push('Container ' + f.type + ' #' + f.id + ' at ' + f.x + ',' + f.y + ' has nowhere to stand.');
   for (const p of w.props) {
     if (!p.def.container) continue;
     const box = p.collide && p.collide.rect ? p.collide.rect : [p.x - 0.3, p.y - 0.3, p.x + 0.3, p.y + 0.3];
-    if (!standable(box)) problems.push('Container ' + p.type + ' #' + p.id + ' at ' + p.x + ',' + p.y + ' has nowhere to stand.');
+    if (!standable(box, p.z || 0)) problems.push('Container ' + p.type + ' #' + p.id + ' at ' + p.x + ',' + p.y + ' has nowhere to stand.');
   }
   return problems;
 }

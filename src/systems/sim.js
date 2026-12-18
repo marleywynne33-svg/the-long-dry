@@ -47,7 +47,7 @@ import { startThrow, stepThrows } from './throw.js';
 import { toggleTorch, stepTorch } from './torch.js';
 import { stepSkills, skillBonus, newSkills } from './skills.js';
 import { stepTraps } from './traps.js';
-import { worldSignature } from '../save/signature.js';
+import { worldSignature, upperSignature } from '../save/signature.js';
 import { followWalkTo } from './walkto.js';
 import { attachUtilities, initUtilities, stepUtilities } from './utilities.js';
 import { attachPressure, initPressure, stepPressure } from './pressure.js';
@@ -98,6 +98,7 @@ export function createSim(data, opts = {}) {
   world.barricadeCfg = data.files.barricades;
   // The fixed layout's fingerprint is taken now, before anything is built: what people build later must not change it.
   world.layoutSignature = worldSignature(world);
+  world.layoutUpper = upperSignature(world);
   world.sightBlockers = buildSightBlockers(world);
   world.cover = world.props.filter((p) => p.def.cover).map((p) => ({ x: p.x, y: p.y, r: p.collide ? p.collide.circle || 0.3 : 0.3 }));
   world.nav = buildNavGrid(world);
@@ -151,8 +152,10 @@ function attachNoiseSources(sim) {
   sim.bus.on('footstep', (e) => {
     if (e.who !== 'player') return;
     // Sneak skill: sneaking is 3% quieter a level.
-    const r = e.mode === 'run' ? nr.runStep : e.mode === 'sneak' ? nr.sneakStep * (1 - skillBonus(sim, 'sneak', 'noise')) : nr.walkStep;
-    emitNoise(sim, e.x, e.y, r, e.mode + 'Step');
+    // On stairs (Milestone 6B): walk 7 m, run 12 m, sneak 3 m (data/floors.json stairSteps).
+    const ss = e.stair && sim.data.files.floors ? sim.data.files.floors.stairSteps : null;
+    const r = e.mode === 'run' ? (ss ? ss.run : nr.runStep) : e.mode === 'sneak' ? (ss ? ss.sneak : nr.sneakStep) * (1 - skillBonus(sim, 'sneak', 'noise')) : ss ? ss.walk : nr.walkStep;
+    emitNoise(sim, e.x, e.y, r, e.mode + 'Step', null, e.z || 0);
   });
   sim.bus.on('door', (e) => { if (e.action === 'open' || e.action === 'close') emitNoise(sim, e.x, e.y, nr.door, 'door'); });
   const byId = (id) => sim.zombies.find((z) => z.id === id);

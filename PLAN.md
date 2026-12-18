@@ -278,9 +278,9 @@ Details and numbers: MILESTONE6B.md (wins over SPEC.md). Reference images 31 to 
 - [x] Main Street cars and shop signs checked from a normal view; nothing cut off
 
 ### B. Floors, stairs and the world model
-- [ ] Two levels; everything placed has a level; people have a level and a height that eases on stairs
-- [ ] Stairs (1.2 m x 3 m, 7 treads, 2.7 m), stairwell hole with a rail, clear space at both ends
-- [ ] Collision, sight, noise and A* by level; stairs as links; never inside the hole; tests
+- [x] Two levels; everything placed has a level; people have a level and a height that eases on stairs
+- [x] Stairs (1.2 m x 3 m, 7 treads, 2.7 m), stairwell hole with a rail, clear space at both ends
+- [x] Collision, sight, noise and A* by level; stairs as links; never inside the hole; tests
 
 ### C. Seeing floors
 - [ ] Outside: both storeys and roof; upstairs: roof and ceiling hidden, ground floor as a plain block; downstairs: upper floor hidden, fades in on the stairs

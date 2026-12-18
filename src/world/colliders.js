@@ -21,19 +21,22 @@ export const SHAPE_CIRCLE = 1;
  */
 
 /**
- * Build the index from the world's furniture and props.
+ * Build the index for one floor from the world's furniture, props and (on the ground floor) the solid flights of stairs.
  * @param {import('./world.js').World} w
+ * @param {number} [z] level
  * @returns {ColliderIndex}
  */
-export function buildColliders(w) {
+export function buildColliders(w, z = 0) {
   /** @type {number[][]} */
   const shapes = [];
   for (const f of w.furniture) {
-    if (!f.solid) continue;
+    if (!f.solid || (f.z || 0) !== z) continue;
     shapes.push([SHAPE_RECT, f.collide[0], f.collide[1], f.collide[2], f.collide[3], f.id]);
   }
+  // A flight of stairs is solid on the ground floor; it is climbed by stepping on at its lower end (src/world/stairs.js).
+  if (z === 0) for (const s of w.stairs || []) shapes.push([SHAPE_RECT, s.rect[0], s.rect[1], s.rect[2], s.rect[3], -1000000 - s.id]);
   for (const p of w.props) {
-    if (!p.collide) continue;
+    if (!p.collide || (p.z || 0) !== z) continue;
     if (p.collide.circle) shapes.push([SHAPE_CIRCLE, p.x, p.y, p.collide.circle, 0, -(p.id + 1)]);
     else shapes.push([SHAPE_RECT, ...p.collide.rect, -(p.id + 1)]);
   }
@@ -58,6 +61,26 @@ export function buildColliders(w) {
   const cellItems = new Int32Array(cellStart[tiles]);
   shapes.forEach((s, i) => visit(s, (t) => { cellItems[cellStart[t] + fill[t]++] = i; }));
   return { count: n, kind, data, owner, cellStart, cellItems, stamp: new Uint32Array(n), stampValue: 0, width: w.width, height: w.height };
+}
+
+/**
+ * Rebuild the index of every floor the world has (after furniture is taken away, built or a flight added).
+ * @param {import('./world.js').World} w
+ * @returns {void}
+ */
+export function rebuildColliders(w) {
+  w.colliders = buildColliders(w, 0);
+  w.colliders1 = w.levels[1] ? buildColliders(w, 1) : null;
+}
+
+/**
+ * The collider index of a floor (null for a floor the world does not have).
+ * @param {import('./world.js').World} w
+ * @param {number} z
+ * @returns {ColliderIndex|null}
+ */
+export function collidersOf(w, z) {
+  return z === 1 ? w.colliders1 || null : z === 0 ? w.colliders : null;
 }
 
 /**

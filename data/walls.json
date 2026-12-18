@@ -348,6 +348,16 @@
       "thickness": 0.1,
       "blocksMove": true,
       "blocksSight": true
+    },
+    {
+      "id": "rail_stair",
+      "name": "Stair rail",
+      "kind": "fence",
+      "style": "stairrail",
+      "height": 0.95,
+      "thickness": 0.07,
+      "blocksMove": true,
+      "blocksSight": false
     }
   ],
   "features": [
@@ -551,6 +561,15 @@
         1.45
       ],
       "palings": 7
+    },
+    "stairrail": {
+      "post": "#4b3322",
+      "rail": "#5e4330",
+      "postEvery": 1,
+      "rails": [
+        0.9
+      ],
+      "balusters": 0.25
     }
   },
   "openingHeights": {

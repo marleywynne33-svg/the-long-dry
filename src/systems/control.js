@@ -2,7 +2,7 @@
  * Player control: screen-relative WASD movement, run/sneak modes, facing the mouse, footsteps.
  * Input arrives as plain data; this file never sees the DOM.
  */
-import { moveCircle } from '../world/collision.js';
+import { moveBody } from '../world/stairs.js';
 import { terrainAt } from '../world/world.js';
 import { keepPlayerOut } from '../ai/crowd.js';
 
@@ -51,7 +51,7 @@ export function angleDelta(a, b) {
  */
 export function stepPlayerControl(sim, input, dt) {
   const p = sim.player, pd = sim.data.files.player, w = sim.world;
-  p.prevX = p.x; p.prevY = p.y; p.prevFacing = p.facing; p.prevPhase = p.phase;
+  p.prevX = p.x; p.prevY = p.y; p.prevFacing = p.facing; p.prevPhase = p.phase; p.prevH = p.h;
 
   if (p.dead || p.down) {
     p.moving = false; p.speed = 0; p.idleTime += dt;
@@ -68,6 +68,8 @@ export function stepPlayerControl(sim, input, dt) {
   if (p.mods) speed *= p.mods.speed;
   else if (p.load) speed *= p.load.speed;
   if (act) speed *= c.moveWhileAttacking;
+  // Stairs: 70% of whatever you are doing (Milestone 6B, data/floors.json).
+  if (p.stair >= 0 && w.floorCfg) speed *= w.floorCfg.stairs.playerSpeed;
 
   // Facing: the mouse while walking or sneaking; the direction of travel while running; held
   // still through an attack's wind-up and strike.
@@ -85,7 +87,7 @@ export function stepPlayerControl(sim, input, dt) {
   let moved = 0;
   if (wants) {
     const ox = p.x, oy = p.y;
-    moveCircle(w, p, dir.x * speed * dt, dir.y * speed * dt, p.r, p.z, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
+    moveBody(w, p, dir.x * speed * dt, dir.y * speed * dt, p.r, { maxSubstep: pd.maxSubstepMetres, iterations: pd.collisionIterations });
     keepPlayerOut(sim);
     moved = Math.hypot(p.x - ox, p.y - oy);
     p.backwards = dir.x * Math.cos(p.facing) + dir.y * Math.sin(p.facing) < -0.3;
@@ -99,8 +101,10 @@ export function stepPlayerControl(sim, input, dt) {
   const before = Math.floor(p.phase);
   p.phase += moved / pd.strideMetres[p.mode];
   if (Math.floor(p.phase) !== before) {
-    const t = w.terrainTypes[terrainAt(w, Math.floor(p.x), Math.floor(p.y), p.z)];
-    sim.bus.emit('footstep', { x: p.x, y: p.y, surface: t.step, mode: p.mode, who: 'player' });
+    // On a flight of stairs, footfalls are on timber and carry further (a stair step).
+    const onStair = p.stair >= 0;
+    const t = w.terrainTypes[terrainAt(w, Math.floor(p.x), Math.floor(p.y), onStair ? 0 : p.z)];
+    sim.bus.emit('footstep', { x: p.x, y: p.y, z: p.z, surface: onStair ? 'timber' : t.step, mode: p.mode, who: 'player', stair: onStair });
   }
 }
 

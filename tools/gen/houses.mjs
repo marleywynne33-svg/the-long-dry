@@ -4,6 +4,7 @@
  * Walls are recoloured per lot by the map. Rooms are furnished automatically, so no two plans match.
  */
 import { Tpl } from './kit.mjs';
+import { addUpper } from './upstairs.mjs';
 
 export const SPEC = {
   // The things a kitchen, bedroom and bathroom must have come first and may try every wall.
@@ -19,6 +20,27 @@ export const ROOM = {
   kitchen: ['Kitchen', 'kitchen', 'lino', 'kitchen'], lounge: ['Lounge room', 'lounge', 'carpet', 'lounge'], hall: ['Hall', 'hall', 'floorboards', 'hall'],
   bed1: ['Main bedroom', 'bedroom', 'carpet', 'bed_main'], bed2: ['Bedroom', 'bedroom', 'floorboards', 'bed_small'], bath: ['Bathroom', 'bathroom', 'tiles', 'bath'],
 };
+
+// Milestone 6B: about ten of the thirty town houses (designs B, D and F) have an upper floor: bedrooms, a bathroom, a landing
+// and a study over the ground floor (reference 32). The stairs go where 0.6.0 had empty floor; the ground floor is unchanged.
+const STUDY = [{ type: 'desk', walls: ['N', 'E', 'W', 'S'] }, { type: 'chair', wall: 'C', face: ['N', 'E'] }, { type: 'bookshelf', walls: ['E', 'W', 'S', 'N'] }];
+const UPPER = {
+  b: {
+    rooms: { landing: ['Landing', 'hall', 'floorboards', [[4, 3, 3, 6]]], bath: ['Bathroom', 'bathroom', 'tiles', [[4, 0, 3, 3]]], bed1: ['Main bedroom', 'bedroom', 'carpet', [[0, 0, 4, 5]]],
+      bed2: ['Bedroom', 'bedroom', 'floorboards', [[7, 0, 4, 4]]], bed3: ['Bedroom', 'bedroom', 'carpet', [[0, 5, 4, 4]]], study: ['Study', 'study', 'floorboards', [[7, 4, 4, 5]]] },
+    links: [['landing', 'bath', 'Bathroom door'], ['landing', 'bed1', 'Main bedroom door'], ['landing', 'bed2', 'Bedroom door'], ['landing', 'bed3', 'Bedroom door'], ['landing', 'study', 'Study door']],
+    stairs: [{ at: [5, 5], rise: 'N' }],
+    windows: { bed1: { every: 2 }, bed2: { every: 2 }, bed3: { every: 2 }, bath: { every: 2 }, study: { every: 2 } },
+  },
+  d: {
+    rooms: { landing: ['Landing', 'hall', 'floorboards', [[4, 3, 3, 6]]], study: ['Study', 'study', 'floorboards', [[4, 0, 3, 3]]], bed1: ['Main bedroom', 'bedroom', 'carpet', [[0, 0, 4, 5]]],
+      bath: ['Bathroom', 'bathroom', 'tiles', [[7, 0, 4, 4]]], bed2: ['Bedroom', 'bedroom', 'floorboards', [[7, 4, 4, 5]]], bed3: ['Bedroom', 'bedroom', 'floorboards', [[0, 5, 4, 4]]] },
+    links: [['landing', 'study', 'Study door'], ['landing', 'bed1', 'Main bedroom door'], ['landing', 'bath', 'Bathroom door'], ['landing', 'bed2', 'Bedroom door'], ['landing', 'bed3', 'Bedroom door']],
+    stairs: [{ at: [5, 5], rise: 'N' }],
+    windows: { bed1: { every: 2 }, bed2: { every: 2 }, bed3: { every: 2 }, bath: { every: 2 }, study: { every: 2 } },
+  },
+};
+const UPPER_FURNISH = { bed1: 'bed_main', bed2: 'bed_small', bed3: 'bed_small', bath: 'bath' };
 
 const PLANS = {
   a: { name: 'Cottage', w: 10, h: 11, rooms: { kitchen: [0, 0, 4, 4], lounge: [4, 0, 6, 5], bed1: [0, 4, 4, 5], hall: [4, 5, 2, 4], bath: [6, 5, 4, 2], bed2: [6, 7, 4, 2] }, links: [['kitchen', 'lounge'], ['lounge', 'hall'], ['hall', 'bed1'], ['hall', 'bath'], ['hall', 'bed2']], front: 4, back: 1 },
@@ -44,8 +66,16 @@ export function houses(add) {
     // A little clutter that turns up by chance (the seed decides), and a rug in the lounge.
     t.t.optional.push({ type: 'rug', at: [(P.rooms.lounge ? P.rooms.lounge[0] : 4) + 1, (P.rooms.lounge ? P.rooms.lounge[1] : 0) + 1], chance: 0.5 });
     t.t.props.push({ type: 'post', at: [0.1, P.h - 0.1] }, { type: 'post', at: [P.w - 0.1, P.h - 0.1] }, { type: 'post', at: [P.front + 0.5 - 2.5 < 1 ? 1.5 : P.front - 1.5, P.h - 0.1] });
+    const up = UPPER[key];
+    if (up) {
+      const furnish = {};
+      for (const rid of Object.keys(up.rooms)) if (rid !== 'landing') furnish[rid] = rid === 'study' ? STUDY : SPEC[UPPER_FURNISH[rid]];
+      warn.push(...addUpper(t, { ...up, furnish }).map((w) => 'house_' + key + ' ' + w));
+    }
     t.roof({ kind: 'hip', rect: [0, 0, P.w, P.h - 2], overhang: 0.4, eave: 2.7, rise: 1.7, covers: Object.keys(P.rooms), color: '#8a8f92' });
     t.roof({ kind: 'skillion', rect: [0, P.h - 2, P.w, 2], overhang: 0.25, high: 2.62, low: 2.32, slope: 'S', covers: ['verandah'], color: '#8a8f92' });
+    // Built two-storey (the map may say `single`), the hip roof sits over the upper floor, one storey higher.
+    if (up) t.t.upper.roofs = t.t.roofs.map((r) => (r.kind === 'hip' ? { ...r, eave: 5.4 } : r));
     if (t.warnings) warn.push(...t.warnings.map((w) => 'house_' + key + ' ' + w));
     add(t);
   }

@@ -22,7 +22,7 @@ export function createZombie(id, x, y, facing, zd, rng) {
   const L = zd.looks, v = zd.speeds.vary;
   const health = Math.round(range(rng, zd.health[0], zd.health[1]));
   return {
-    id, kind: 'zombie', x, y, z: 0, prevX: x, prevY: y, r: zd.radius,
+    id, kind: 'zombie', x, y, z: 0, h: 0, prevH: 0, stair: -1, prevX: x, prevY: y, r: zd.radius,
     facing, prevFacing: facing,
     health, maxHealth: health,
     walkSpeed: zd.speeds.walk * range(rng, 1 - v, 1 + v),
