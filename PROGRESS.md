@@ -126,7 +126,7 @@
 ## Performance log (Milestone 6, holding out)
 Same tools and the same caveats as below (`node tools/siegeperf.mjs`, `node tools/crowdperf.mjs`; headless Chromium draws without a graphics card).
 Against the 0.5.0 files, three runs each: 150 zombies wandering 55 to 57 fps (0.5.0: 43 to 49), chasing 49 to 56 fps (0.5.0: 38 to 42), drawing 18 to 21 ms a frame when 150 stand about
-(0.5.0: 25 to 30 ms). 150 zombies against a barricaded house: 58 to 60 fps, simulation step 0.72 ms mean and 2.5 ms worst, 35 path searches per game second. The slow
+(0.5.0: 25 to 30 ms). 150 zombies against a barricaded house: 54 to 60 fps, simulation step 0.7 to 0.8 ms mean and 2.5 to 2.6 ms worst, 35 path searches per game second. The slow
 frame when walking into new ground fell from 50 to 67 ms to 26 to 29 ms in Phase A.
 
 ## Performance log (Milestone 5, the town)
@@ -543,9 +543,10 @@ which a graphics card does far faster.
   - Decision: you will not fall asleep while the generator's fumes are at the warning level in your building (reason: "The air is bad round here..."), and a sleeper is woken
     every minute they are still there.
   - Decision: a built wall that has been broken is `gone` in the save, and a damaged one saves its current hit points apart from its maximum.
-  - The loot tables now roll eight book kinds where they rolled one skill book, which shifts what every container holds for a given seed. Play-through 3 relied on the
-    Pryor fridge and kitchen having a tin and an opener for its seed, so it now hands over what the seed did not (and says so). Its first pass (walk to all 22 containers) is
-    timing-sensitive on a busy machine: it also misses one container now and then on 0.5.0, and passes alone.
+  - Play-through 3 failed in two places when it ran at the same time as the week bot, and I first put it down to the loot tables (eight books where there was one). That was wrong:
+    the Pryor kitchen and fridge hold exactly what they held on 0.5.0 for that seed (checked by rolling them in both versions). Pass 3 waited a fixed 1.8 s for a search that takes
+    1.5 s of game time plus the start-up, which is only just enough, so it now waits for the search to finish (the check itself is as strict as before). Pass 5 found no can opener on one run and
+    found it on the next: the same timing. Pass 1 (walk to 22 containers) misses one now and then on 0.5.0 as well. Run alone, all eight pass.
   - Performance (headless Chromium, no graphics card, so relative; `node tools/siegeperf.mjs`, `node tools/crowdperf.mjs`; the 0.5.0 numbers are the same script run on the
     0.5.0 files in a second checkout, three runs each, back to back):
     | Check | 0.5.0 | 0.6.0 |
@@ -553,21 +554,22 @@ which a graphics card does far faster.
     | 150 zombies wandering, about 38 in view, frames per second | 42.9, 44.9, 49.4 | 55.2, 57.1, 57.1 |
     | 150 zombies chasing, about 85 in view | 38.1, 40.5, 41.7 | 48.5, 50.8, 56.0 |
     | 150 zombies standing, drawing and painting per frame | 24.8, 25.1, 29.7 ms | 17.9, 20.4, 20.7 ms |
-    150 zombies against a house with two planks on every window and door (siegeperf: the crowd on the house for about 24 seconds of real time in three stretches, then the simulation stepped by hand for 30 game seconds): 58 to 60 frames a second, 95th percentile 16.8 ms, worst
-    33 ms; a simulation step costs 0.72 ms on average, 1.3 ms at the 95th percentile and 2.5 ms at worst; the zombies ask for 35 path searches per game second (the budget is 4 a step); four to
-    five barriers were down by the end of the three stretches and six zombies were inside.
-  - The scripted week, `node tools/playthrough8.mjs week-run 8` (seed `week-run`). A bot plays from a new game on the Pryor place. Every action is a real key press or mouse click (it reads the game's state to decide what to
-    do and where things are), and it uses debug only to skip idle time and sleep, with the real simulation running and the skip
-    stopping the moment something is after it or it is hurt. It took ten attempts to get a bot that was not simply stupid; each death was the bot's fault, not the game's, and taught
+    150 zombies against a house with two planks on all 21 of its windows and doors (siegeperf: the crowd on the house for about 24 seconds of real time in three stretches, then the simulation
+    stepped by hand for 30 game seconds), two runs: 54 to 60 frames a second, 95th percentile 16.8 to 33 ms, worst 33 to 50 ms; a simulation step costs 0.7 to 0.8 ms on average, 1.3 to 1.4 ms at the 95th
+    percentile and 2.5 to 2.6 ms at worst; the zombies ask for 35 path searches per game second (the budget is 4 a step). The planks came off 3 of the 42 and one door of the house went down, and six zombies
+    were inside at the end; four doors or windows of other buildings nearby went down as well (the tool now counts the house's openings and the rest apart).
+  - The scripted week, `node tools/playthrough8.mjs week-run 8` (seed `week-run`). A bot plays from a new game on the Pryor place. It walks, fights, opens and nails by real key presses and mouse clicks, and presses the first-aid buttons with in-page clicks; it reads the game's state to decide what
+    to do and where things are, sets the game speed through the page (the 1x, 5x and 20x a player has keys for), and uses debug only to skip idle time and sleep, with the real simulation running and the skip
+    stopping the moment something is after it or it is hurt. It took ten attempts to get a bot that was not simply stupid; each death came from something the bot did or failed to do, and taught
     it something (drink, eat, sleep when the body asks; fight when something is within 6 m; keep to one room; stand clear of a door's swing to shut and nail it; bandage; keep the
-    bandages when it puts the junk down). The tenth (the same script with the bandage fixes) reached the morning of day 8 (06:49), 6.99 game days from a new game.
+    bandages when it puts the junk down). It secures one room, the main bedroom, not the whole house: the brief says "secure the house", and this is the part of it the bot does. The tenth (the same script with the bandage fixes) reached the morning of day 8 (06:49), 6.99 game days from a new game.
     What it found: the first day is a lot of work (looting the house and shed, then taking furniture apart for planks: about 8 game hours before the save at 15:01); in the last run only one of
     the four pieces came apart (the bot could not reach the others), so it had 5 planks and used them all on day 1; after that it lived by fighting at the bedroom door with a steel pipe (17 down,
     12 hits taken). What nearly killed it: on day 4 a fight left five wounds with no bandages left and blood fell from 92 to 9 over eight hours before the wounds closed on their own.
-    What ran short: planks (none after day 1, only 2 up at the end), then bandages and adhesive strips, then food (2 items left at 02:38 on day 8, so it had about two more days),
+    What ran short: planks (none after day 1, only 2 up at the end), then bandages and adhesive strips (the game lets you tear clothes into rags, as play-through 4 shows, but the bot put its spare clothes down with the junk and never tore any, so this is the bot's limit, not a shortage in the game), then food (2 items left at 02:38 on day 8, so it had about two more days),
     never water (it filled bottles at the tap while the mains were on). Players would need about 63 real minutes for the week (2,773 game minutes of active play at 1x, 4,161 waiting
     indoors at 5x, 3,473 asleep at 20x); the bot took 32 minutes of wall-clock time. The bot was often refused the bed ("could not lie down"). The rules that do that are a zombie in view, stress or pain at their limit, or a need at its worst; I did not log which applied each time.
     The limits of this proof: on this seed the mains water fails on day 12, the power on day 8 (after the run ended) and the first storm is on day 9, so the week did not meet any
     failure (play-through 5 of `playthrough6.mjs` covers them separately); the bot does not use the Build tab, a campfire, a collector or the generator.
-  - Older checks after Milestone 6: `npm test` 399 pass; `playthrough.mjs` 7 of 7; `playthrough3.mjs` 8 of 8 when its first pass is not disturbed (see above); `playthrough4.mjs` 8 of 8;
+  - Older checks after Milestone 6: `npm test` 399 pass; `playthrough.mjs` 7 of 7; `playthrough3.mjs` 8 of 8 run alone (see above); `playthrough4.mjs` 8 of 8;
     `playthrough5.mjs` 9 of 9; `shots.mjs` 45 scenarios, clean console; `m6shots.mjs` clean, pictures beside references 26 to 30 looked at.

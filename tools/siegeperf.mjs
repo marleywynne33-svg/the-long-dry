@@ -15,7 +15,8 @@ const n = await S.ev(async () => {
   const { addZombie } = await import('/src/systems/spawn.js'), { isFree } = await import('/src/world/collision.js');
   const sim = window.__longdry.game.sim, p = sim.player, w = sim.world;
   // Every way in has two planks (or is a built wall of the same strength).
-  for (const q of [...w.doors, ...w.windows]) if (q.x > 54 && q.x < 72 && q.y > 50 && q.y < 65) q.bar = { face: q.side === 'N' ? 'S' : 'E', pieces: [{ k: 'plank', hp: 92, max: 92, slot: 0 }, { k: 'plank', hp: 92, max: 92, slot: 1 }], tarp: false, fallen: 0 };
+  window.__barred = [];
+  for (const q of [...w.doors, ...w.windows]) if (q.x > 54 && q.x < 72 && q.y > 50 && q.y < 65) window.__barred.push(q), q.bar = { face: q.side === 'N' ? 'S' : 'E', pieces: [{ k: 'plank', hp: 92, max: 92, slot: 0 }, { k: 'plank', hp: 92, max: 92, slot: 1 }], tarp: false, fallen: 0 };
   p.x = p.prevX = 59; p.y = p.prevY = 57; sim.god = true;
   let k = 0;
   for (let t = 0; t < 40000 && k < 150; t++) {
@@ -34,9 +35,12 @@ for (const [label, seconds] of [['first 20 s', 20], ['next 40 s', 40], ['next 60
     const sim = window.__longdry.game.sim;
     const f = window.__f.slice(30), t = f.slice().sort((a, b) => a - b), sum = f.reduce((a, c) => a + c, 0);
     const st = {}; for (const z of sim.zombies) st[z.state] = (st[z.state] || 0) + 1;
-    const pieces = [...sim.world.doors, ...sim.world.windows].reduce((m, q) => m + (q.bar ? q.bar.pieces.length : 0), 0);
-    const broken = [...sim.world.doors, ...sim.world.windows].filter((q) => q.broken).length;
-    return { fps: +(f.length / sum * 1000).toFixed(1), p50: +t[Math.floor(t.length / 2)].toFixed(1), p95: +t[Math.floor(t.length * 0.95)].toFixed(1), worst: +t[t.length - 1].toFixed(0), states: st, planksLeft: pieces, broken, inside: sim.zombies.filter((z) => z.x > 56 && z.x < 70 && z.y > 52 && z.y < 63).length };
+    // Only the openings this script planked (the house's); a barrier counts as down when it is broken, with its planks gone.
+    const pieces = window.__barred.reduce((m, q) => m + (q.bar ? q.bar.pieces.length : 0), 0);
+    const down = window.__barred.filter((q) => q.broken).map((q) => (q.side === 'N' || q.side === 'W' ? '' : '') + (q.type || (q.name ? 'door' : 'window')) + '@' + q.x + ',' + q.y);
+    const broken = down.length;
+    const elsewhere = [...sim.world.doors, ...sim.world.windows].filter((q) => q.broken && !window.__barred.includes(q)).length;
+    return { fps: +(f.length / sum * 1000).toFixed(1), p50: +t[Math.floor(t.length / 2)].toFixed(1), p95: +t[Math.floor(t.length * 0.95)].toFixed(1), worst: +t[t.length - 1].toFixed(0), states: st, planksLeft: pieces, ofBarriers: window.__barred.length, broken, down, brokenElsewhere: elsewhere, inside: sim.zombies.filter((z) => z.x > 56 && z.x < 70 && z.y > 52 && z.y < 63).length };
   }, seconds);
   console.log(label.padEnd(12), JSON.stringify(r));
 }
