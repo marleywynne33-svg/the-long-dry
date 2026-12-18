@@ -18,6 +18,7 @@ import { makeDrawable } from './drawable.js';
 import { hourOfDay, daylight, goldenHour } from '../core/time.js';
 import { playerView, syncZombies, placeBody } from './actors.js';
 import { addBloodMark, addImpact, drawStrikes, drawGround, drawWarnings, dimOutsideView, drawScreenOverlays } from './effects.js';
+import { upperItemDrawables } from './floordraw.js';
 import { dripBlood, drawDrips, drawBodyDim } from './bodyfx.js';
 import { drawThrowAim, drawProjectiles, torchShape } from './throwdraw.js';
 import { torchBrightness } from '../systems/torch.js';
@@ -97,7 +98,7 @@ export class Renderer {
     const onBuilt = (e) => this.builtChanged(e);
     sim.bus.on('built', onBuilt); sim.bus.on('builtGone', onBuilt);
     const zoom = sim.scenario && sim.scenario.zoom;
-    snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default);
+    snapCamera(this.camera, sim.player.x, sim.player.y, zoom || this.cfg.zoom.default, (sim.player.z || 0) * (sim.world.storey || 2.7));
   }
 
   /**
@@ -109,7 +110,7 @@ export class Renderer {
     if (!e.box) { this.lastGone = true; return; }
     if (e.edge) {
       const r = [Math.floor(e.box[0]) - 1, Math.floor(e.box[1]) - 1, Math.ceil(e.box[2]) + 1, Math.ceil(e.box[3]) + 1];
-      this.drawables = rebuildEdges(this.drawables, this.sim.world, this.files, this.sprites, this.rc, r);
+      this.drawables = rebuildEdges(this.drawables, this.sim.world, this.files, this.sprites, this.rc, r, e.z || 0);
     } else if (e.furniture !== undefined) {
       addFurniture(this.sim.world.furniture[e.furniture], this.files, this.sprites, this.rc, this.cfg.fade, this.drawables, this.flats);
     }
@@ -119,7 +120,8 @@ export class Renderer {
   snapToPlayer() {
     // A jump to somewhere new: paint the whole of the first view at once.
     if (this.floor) this.floor.warm = false;
-    snapCamera(this.camera, this.sim.player.x, this.sim.player.y);
+    const p = this.sim.player;
+    snapCamera(this.camera, p.x, p.y, undefined, p.stair >= 0 ? p.h : (p.z || 0) * (this.sim.world.storey || 2.7));
   }
 
   /**
@@ -150,8 +152,10 @@ export class Renderer {
     this.sprites.frame++;
     const pv = this.pv;
     playerView(pv, sim, alphaT, dt);
-    const px = pv.x, py = pv.y;
-    updateCamera(cam, px, py, dt, this.cssW || 1, this.cssH || 1, this.dpr);
+    const px = pv.x, py = pv.y, ph = pv.h || 0;
+    updateCamera(cam, px, py, dt, this.cssW || 1, this.cssH || 1, this.dpr, ph);
+    // The mouse points at the floor you are on (Milestone 6B).
+    cam.floorH = ph;
     if (this.shake.t > 0) {
       this.shake.t = Math.max(0, this.shake.t - dt);
       const a = this.shake.amp * this.dpr * (this.shake.t / Math.max(0.001, this.files.combat.feel.shakeSeconds));
@@ -183,10 +187,11 @@ export class Renderer {
     drawDrips(ctx, this.fx);
     drawTraps(ctx, sim, view);
     drawLeads(ctx, sim, view);
-    dimOutsideView(ctx, sim, px, py, pv.facing, view);
+    dimOutsideView(ctx, sim, px, py, pv.facing, view, ph);
     syncZombies(this, sim, alphaT, dt);
-    if (!p.sleep) this.shadow(ctx, cam, px, py, 1);
-    for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
+    // Shadows under people on the ground floor go on the ground now; anyone higher up has theirs drawn on their floor below them.
+    if (!p.sleep && ph < 0.05) this.shadow(ctx, cam, px, py, 1);
+    for (const d of this.zombieDrawables.values()) if (d.vis > 0.02 && (d.view.h || 0) < 0.05 && d.view.action !== 'dead' && d.view.action !== 'down') this.shadow(ctx, cam, d.view.x, d.view.y, d.vis);
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
     drawWarnings(ctx, sim, this.zombieDrawables);
     drawStrikes(ctx, this.fx, sim, this.time, pv);
@@ -203,13 +208,15 @@ export class Renderer {
     // Collect what is on screen, refresh moving things, fade, sort, draw.
     const vis = this.visible;
     vis.length = 0;
-    for (const d of this.drawables) {
+    // Things lying upstairs, and shadows under people up there, are sorted with the upper floor (Milestone 6B).
+    const ups = sim.world.levels[1] ? upperItemDrawables(this, sim, rc, view) : null;
+    for (const d of ups ? this.drawables.concat(ups) : this.drawables) {
       if (d.update) d.update(d, rc);
       const q = d.rect;
       if (q[2] < view[0] || q[0] > view[2] || q[3] < view[1] || q[1] > view[3]) continue;
       vis.push(d);
     }
-    const place = playerPlace(sim.world, px, py);
+    const place = playerPlace(sim.world, px, py, p.z || 0, p.stair ?? -1, ph);
     updateFades(vis, place, px, py, pb, pr, this.cfg.fade, dt);
     const sorter = this.sorter;
     sorter.reset();
@@ -218,6 +225,7 @@ export class Renderer {
       sorter.add(b[0], b[1], b[2], b[3], b[4], b[5], q[0], q[1], q[2], q[3]);
     }
     const order = sorter.sort();
+    this.lastOrder = order;
     let drawn = 0;
     for (let i = 0; i < order.length; i++) {
       const d = vis[order[i]];
@@ -238,10 +246,10 @@ export class Renderer {
     drawFlames(ctx, sim, view, this.time);
     if (this.ghost) drawGhost(ctx, this.ghost);
     const lit = darkness > 0.01 ? torchBrightness(sim, this.time) : 0;
-    const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing), strength: lit } : null;
+    const torch = lit > 0 ? { ...torchShape(sim, px, py, pv.facing, ph), strength: lit } : null;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const storm = drawGloom(ctx, sim, this.canvas.width, this.canvas.height);
-    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, torch }, place.inside, darkness > 0.01 ? fireLights(sim, this.files.utilities.campfire, this.time) : null);
+    this.lighting.draw(ctx, cam, darkness, goldenHour(hour, tcfg), { x: px, y: py, h: ph, torch }, place.inside, darkness > 0.01 ? fireLights(sim, this.files.utilities.campfire, this.time) : null, place.onStair ? -1 : place.level);
     drawRain(ctx, storm, this.time, this.canvas.width, this.canvas.height, this.dpr);
     if (this.throwAim) {
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx, cam.ty);
@@ -286,9 +294,10 @@ export class Renderer {
    * @param {number} x
    * @param {number} y
    * @param {number} alpha
+   * @param {number} [h] height of the floor it falls on (metres)
    * @returns {void}
    */
-  shadow(ctx, cam, x, y, alpha) {
+  shadow(ctx, cam, x, y, alpha, h = 0) {
     const sh = this.cfg.shadow, c = sh.character;
     const R = Math.max(c.rx, c.ry) * HW * Math.SQRT2;
     if (!this.shadowGrad) {
@@ -296,7 +305,7 @@ export class Renderer {
       g.addColorStop(0, rgba(sh.color, c.alpha)); g.addColorStop(0.6, rgba(sh.color, c.alpha * 0.85)); g.addColorStop(1, rgba(sh.color, 0));
       this.shadowGrad = g;
     }
-    const u = (x - y) * HW, v = (x + y) * HH;
+    const u = (x - y) * HW, v = (x + y) * HH - h * 32;
     ctx.setTransform(cam.scale, 0, 0, cam.scale * 0.5 * (c.ry / c.rx || 1), cam.tx + u * cam.scale, cam.ty + v * cam.scale);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = this.shadowGrad;

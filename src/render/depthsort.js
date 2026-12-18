@@ -9,21 +9,27 @@
 const EPS = 1e-6;
 
 /**
- * Compare two boxes stored as [x0,y0,z0,x1,y1,z1] at offsets a and b of `boxes`.
+ * Compare two boxes stored as [x0,y0,z0,x1,y1,z1] at offsets a and b of `boxes`. When they are apart along more than one axis
+ * and those axes disagree (one says A is in front, another says behind), no line from the camera passes through both, so they
+ * never cover each other: that is UNRELATED, and no order is set (Milestone 6B: a ground-floor wall beside you and a storey below
+ * is east of you, which says "in front", but below you, which says "behind"; taking either made loops in the order).
  * @param {Float64Array} boxes
  * @param {number} a offset of the first box
  * @param {number} b offset of the second box
- * @returns {number} -1 if A is behind B, 1 if A is in front, 0 if they intersect
+ * @returns {number} -1 if A is behind B, 1 if A is in front, 0 if they intersect, 2 if they can never cover each other
  */
 export function compareBoxes(boxes, a, b) {
-  if (boxes[a + 3] <= boxes[b] + EPS) return -1;
-  if (boxes[b + 3] <= boxes[a] + EPS) return 1;
-  if (boxes[a + 4] <= boxes[b + 1] + EPS) return -1;
-  if (boxes[b + 4] <= boxes[a + 1] + EPS) return 1;
-  if (boxes[a + 5] <= boxes[b + 2] + EPS) return -1;
-  if (boxes[b + 5] <= boxes[a + 2] + EPS) return 1;
-  return 0;
+  let front = 0, back = 0;
+  for (let k = 0; k < 3; k++) {
+    if (boxes[a + k + 3] <= boxes[b + k] + EPS) back++;
+    else if (boxes[b + k + 3] <= boxes[a + k] + EPS) front++;
+  }
+  if (front && back) return UNRELATED;
+  return front ? 1 : back ? -1 : 0;
 }
+
+/** compareBoxes: two boxes that can never cover each other on screen. */
+export const UNRELATED = 2;
 
 /**
  * Order two boxes that intersect (no separating plane). They are put in order along the axis where
@@ -162,6 +168,7 @@ export class DepthSorter {
           if (Math.floor((ou - minU) / cell) !== cx || Math.floor((ov - minV) / cell) !== cy) continue;
           tested++;
           let cmp = compareBoxes(B, i * 6, j * 6);
+          if (cmp === UNRELATED) continue;
           if (cmp === 0) cmp = tieBreak(B, i * 6, j * 6) || (i < j ? -1 : 1);
           if (cmp < 0) this._addEdge(j, i, e++); else this._addEdge(i, j, e++);
         }

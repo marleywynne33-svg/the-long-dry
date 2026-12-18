@@ -16,9 +16,15 @@
   "chunkTiles": 8,
   "floorMaxScale": 4,
   "floorBakesPerFrame": 4,
-  "warmBakesPerFrame": 6, "warmMarginPx": 700, "warmMaxFrameSeconds": 0.02, "warmBudgetMs": 5,
+  "warmBakesPerFrame": 6,
+  "warmMarginPx": 700,
+  "warmMaxFrameSeconds": 0.02,
+  "warmBudgetMs": 5,
   "floorMissingBakesPerFrame": 1,
-  "floorPrefetchPx": [384, 192],
+  "floorPrefetchPx": [
+    384,
+    192
+  ],
   "floorBakePixelsPerFrame": 6000000,
   "floorBudgetMegapixels": 48,
   "spriteMaxScale": 4,
@@ -37,7 +43,9 @@
     "speed": 7,
     "insideRadius": 7,
     "occluderMinHeight": 1.2,
-    "playerPadPx": 18
+    "playerPadPx": 18,
+    "floorSeconds": 0.5,
+    "upperShowHeight": 0.25
   },
   "lighting": {
     "night": "#0d1830",

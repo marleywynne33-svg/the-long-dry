@@ -41,7 +41,8 @@ export function initContainers(sim) {
   };
   for (const f of w.furniture) {
     if (!f.def.container) continue;
-    make('f:' + f.id, f.def.container, f.def.name, f.collide.slice(), f.room, f.type, f);
+    const c = make('f:' + f.id, f.def.container, f.def.name, f.collide.slice(), f.room, f.type, f);
+    if (f.z) c.z = f.z;
   }
   for (const p of w.props) {
     if (!p.def.container) continue;
@@ -74,7 +75,7 @@ export function addBuiltContainer(sim, f) {
   const w = sim.world, L = sim.data.files.loot, tx = Math.floor((f.collide[0] + f.collide[2]) / 2), ty = Math.floor((f.collide[1] + f.collide[3]) / 2);
   const ri = tx >= 0 && ty >= 0 && tx < w.width && ty < w.height ? w.levels[0].room[ty * w.width + tx] : -1, room = ri >= 0 ? w.rooms[ri] : null;
   const c = {
-    id: 'f:' + f.id, kind: f.def.container, name: f.def.name, box: f.collide.slice(), furnType: f.type, ref: f,
+    id: 'f:' + f.id, kind: f.def.container, name: f.def.name, box: f.collide.slice(), furnType: f.type, ref: f, z: f.z || 0,
     x: (f.collide[0] + f.collide[2]) / 2, y: (f.collide[1] + f.collide[3]) / 2, capacity: L.kinds[f.def.container].capacity,
     buildingId: room && room.building >= 0 ? w.buildings[room.building].id : null, roomId: room ? room.id : null, roomLocal: room ? room.id.split(':').pop() : null,
     roomType: room ? (room.outdoor ? 'outdoors' : room.type) : 'outdoors', roomName: room ? room.name : null,
@@ -103,10 +104,22 @@ export function getContainer(sim, id) {
     return c;
   }
   if (id.startsWith('floor:')) {
-    const [tx, ty] = id.slice(6).split(',').map(Number);
-    return floorAt(sim, tx, ty);
+    const [xy, lv] = id.slice(6).split('@');
+    const [tx, ty] = xy.split(',').map(Number);
+    return floorAt(sim, tx, ty, Number(lv) || 0);
   }
   return null;
+}
+
+/**
+ * The id of a tile's floor container: 'floor:x,y' on the ground (as in every save before Milestone 6B), 'floor:x,y@1' upstairs.
+ * @param {number} tx
+ * @param {number} ty
+ * @param {number} [z]
+ * @returns {string}
+ */
+export function floorId(tx, ty, z = 0) {
+  return 'floor:' + tx + ',' + ty + (z ? '@' + z : '');
 }
 
 /**
@@ -114,14 +127,15 @@ export function getContainer(sim, id) {
  * @param {any} sim
  * @param {number} tx
  * @param {number} ty
+ * @param {number} [z] the floor (level)
  * @returns {any}
  */
-export function floorAt(sim, tx, ty) {
-  const id = 'floor:' + tx + ',' + ty;
+export function floorAt(sim, tx, ty, z = 0) {
+  const id = floorId(tx, ty, z);
   let c = sim.floor.get(id);
   if (!c) {
     const L = sim.data.files.loot;
-    c = { id, kind: 'floor', name: L.kinds.floor.name, box: [tx, ty, tx + 1, ty + 1], x: tx + 0.5, y: ty + 0.5, tx, ty, capacity: L.kinds.floor.capacity, roomType: 'floor', items: [], rolled: true, searched: true };
+    c = { id, kind: 'floor', name: L.kinds.floor.name, box: [tx, ty, tx + 1, ty + 1], x: tx + 0.5, y: ty + 0.5, tx, ty, z, capacity: L.kinds.floor.capacity, roomType: 'floor', items: [], rolled: true, searched: true };
     sim.floor.set(id, c);
   }
   return c;
@@ -134,14 +148,15 @@ export function floorAt(sim, tx, ty) {
  * @param {number} x
  * @param {number} y
  * @param {number} [rot]
+ * @param {number} [z] the floor (default: the one you are on)
  * @returns {any} the floor container
  */
-export function putOnFloor(sim, inst, x, y, rot) {
-  const c = floorAt(sim, Math.floor(x), Math.floor(y));
+export function putOnFloor(sim, inst, x, y, rot, z) {
+  const c = floorAt(sim, Math.floor(x), Math.floor(y), z ?? (sim.player.z || 0));
   delete inst.slot;
   const got = addToList(sim.data, c.items, inst);
   // A stack that merged keeps its own spot; a new one lies where it was dropped.
-  if (got.includes(inst)) { inst.x = x; inst.y = y; inst.rot = rot ?? hashFloat(inst.uid, 7, sim.seed) * Math.PI * 2; }
+  if (got.includes(inst)) { inst.x = x; inst.y = y; inst.rot = rot ?? hashFloat(inst.uid, 7, sim.seed) * Math.PI * 2; if (c.z) inst.z = c.z; else delete inst.z; }
   return c;
 }
 
@@ -177,7 +192,9 @@ export function nearestPoint(c, x, y) {
  */
 export function inReach(sim, c) {
   const p = sim.player;
-  if (c.kind === 'body' && c.ref) { c.x = c.ref.x; c.y = c.ref.y; c.box = [c.x - 0.5, c.y - 0.5, c.x + 0.5, c.y + 0.5]; }
+  if (c.kind === 'body' && c.ref) { c.x = c.ref.x; c.y = c.ref.y; c.z = c.ref.z || 0; c.box = [c.x - 0.5, c.y - 0.5, c.x + 0.5, c.y + 0.5]; }
+  // Only on your own floor (Milestone 6B), and not from the stairs to the floor above or below.
+  if ((c.z || 0) !== (p.z || 0) || (p.stair >= 0 && c.kind !== 'body')) return false;
   const n = nearestPoint(c, p.x, p.y);
   if (n.d > sim.data.files.loot.reach) return false;
   // Aim a hair inside the box so a cupboard against a wall is reached from its own side.
@@ -193,7 +210,7 @@ export function inReach(sim, c) {
  */
 export function itemReachable(sim, it) {
   const p = sim.player;
-  if (it.x === undefined || Math.hypot(it.x - p.x, it.y - p.y) > sim.data.files.loot.reach) return false;
+  if (it.x === undefined || (it.z || 0) !== (p.z || 0) || Math.hypot(it.x - p.x, it.y - p.y) > sim.data.files.loot.reach) return false;
   return !segmentBlocked(sim.world, p.x, p.y, it.x, it.y, 'sound', p.z);
 }
 

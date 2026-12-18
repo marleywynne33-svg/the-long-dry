@@ -64,7 +64,7 @@ export function drawWall(ctx, d, rc) {
   const b = d.box, m = d.mat;
   const color = m ? m.color : '#d8d0b8';
   wallBox(ctx, d, b, color, shade(color, 0.3));
-  pattern(ctx, d, d.a0, d.a1, 0, d.type.height, rc);
+  pattern(ctx, d, d.a0, d.a1, 0, d.hh ?? d.type.height, rc);
   if (d.window) drawWindow(ctx, d, rc);
   strokeBox(ctx, b[0], b[1], b[2], b[3], b[4], b[5], rc.outline, rc.lw);
 }

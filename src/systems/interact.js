@@ -9,7 +9,7 @@ import { findReachableDoor, toggleDoor, setDoorOpen } from '../world/doors.js';
 import { doorCentre, sideOfDoor } from '../world/doorgeom.js';
 import { emitNoise } from './noise.js';
 import { itemInReach } from './items.js';
-import { containersInReach, nearestPoint, getContainer, inReach, itemReachable } from './containers.js';
+import { containersInReach, nearestPoint, getContainer, inReach, itemReachable, floorId } from './containers.js';
 import { searchOrOpen, queueMove, applyCommands } from './commands.js';
 import { waterNearby, waterSource, waterInReach } from './water.js';
 import { queueAction } from './actions.js';
@@ -139,7 +139,7 @@ export function useFocus(sim, f) {
   if (f.kind === 'item') {
     // A weapon is swapped for the one in your hand: as long as taking it and readying it take.
     if (itemDef(sim.data, f.item.id).weapon) { queueAction(sim, { kind: 'swap', uid: f.item.uid }); return; }
-    const c = getContainer(sim, 'floor:' + Math.floor(f.item.x) + ',' + Math.floor(f.item.y));
+    const c = getContainer(sim, floorId(Math.floor(f.item.x), Math.floor(f.item.y), f.item.z || 0));
     if (c) queueMove(sim, c.id, 'inv', f.item.uid);
     return;
   }

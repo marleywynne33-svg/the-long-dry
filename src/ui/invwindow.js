@@ -9,7 +9,7 @@
 import { el, clear } from './dom.js';
 import { arrange, fillRows, tooltipFor, listKey, fmtKg, SORTS } from './invlist.js';
 import { loadInfo, carryLimit } from '../systems/inventory.js';
-import { getContainer, inReach, containersInReach } from '../systems/containers.js';
+import { getContainer, inReach, containersInReach, floorId } from '../systems/containers.js';
 import { itemChoices } from '../systems/choices.js';
 import { itemDef } from '../entities/items.js';
 
@@ -181,7 +181,7 @@ export class InventoryWindows {
       }
     }
     const floors = this._floor(sim);
-    const here = 'floor:' + Math.floor(sim.player.x) + ',' + Math.floor(sim.player.y);
+    const here = floorId(Math.floor(sim.player.x), Math.floor(sim.player.y), sim.player.z || 0);
     this.floorSection.setAttribute('data-drop', here);
     const floorKey = floors.map((f) => f.id + listKey(f.items)).join('|') + this.sort.box + this.filter.box + busyKey + here;
     if (floorKey !== this.keys.floor) {
@@ -212,7 +212,7 @@ export class InventoryWindows {
   _across(where) {
     const sim = this.getGame().sim;
     if (where !== 'inv') return 'inv';
-    return this.boxId || 'floor:' + Math.floor(sim.player.x) + ',' + Math.floor(sim.player.y);
+    return this.boxId || floorId(Math.floor(sim.player.x), Math.floor(sim.player.y), sim.player.z || 0);
   }
 
   _rowOf(e) { const t = /** @type {HTMLElement} */ (e.target); return t && t.closest ? /** @type {HTMLElement|null} */ (t.closest('.inv-row')) : null; }
@@ -292,7 +292,7 @@ export class InventoryWindows {
   _dropAt(x, y) {
     const under = document.elementFromPoint(x, y);
     if (!under) return null;
-    if (under.id === 'game') return { to: 'floor:' + Math.floor(this.getGame().sim.player.x) + ',' + Math.floor(this.getGame().sim.player.y), node: null };
+    if (under.id === 'game') { const p = this.getGame().sim.player; return { to: floorId(Math.floor(p.x), Math.floor(p.y), p.z || 0), node: null }; }
     const n = /** @type {HTMLElement|null} */ (under.closest('[data-drop]'));
     if (n) return { to: n.dataset.drop, node: n };
     return null;

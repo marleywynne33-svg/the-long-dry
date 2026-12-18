@@ -9,6 +9,7 @@ import { drawCharacter } from './character.js';
 import { segmentBlocked } from '../world/lineofsight.js';
 import { clearLine } from '../ai/navigate.js';
 import { compassToAngle } from '../world/orient.js';
+import { stairLocal } from '../world/stairs.js';
 
 const HW = 32, HH = 16, ZP = 32;
 
@@ -63,6 +64,27 @@ function bodyFits(sim, x, y, t, len) {
   return !segmentBlocked(sim.world, x, y, hx, hy, 'move', 0) && clearLine(sim.world, x, y, hx, hy, 0.16);
 }
 
+/**
+ * How high to draw someone (Milestone 6B): their floor, or on a flight of stairs the top of the step they stand on (seven steps of
+ * a storey), eased a little so a step up does not jump.
+ * @param {any} v view (keeps the eased height in v.hs)
+ * @param {any} sim
+ * @param {any} b the player or a zombie
+ * @param {number} dt
+ * @returns {number}
+ */
+export function viewHeight(v, sim, b, dt) {
+  const w = sim.world, S = w.storey || 2.7;
+  let target = (b.z || 0) * S;
+  if (b.stair >= 0 && w.stairs && w.stairs[b.stair]) {
+    const s = w.stairs[b.stair], a = Math.max(0, Math.min(s.len, stairLocal(s, v.x, v.y).a));
+    target = a <= 0 ? 0 : (Math.ceil((a / s.len) * s.treads - 1e-6) / s.treads) * s.storey;
+  }
+  if (v.hs === undefined || Math.abs(target - v.hs) > S * 0.6 || dt <= 0) v.hs = target;
+  else v.hs += (target - v.hs) * Math.min(1, dt * 16);
+  return v.hs;
+}
+
 function settle(v, sim) {
   const lying = v.action === 'fall' || v.action === 'down' || v.action === 'dead' || v.action === 'getup';
   if (!lying) { v.lieTarget = undefined; v.curl = false; return; }
@@ -89,6 +111,7 @@ export function playerView(v, sim, alphaT, dt) {
   v.phase = p.prevPhase + (p.phase - p.prevPhase) * alphaT;
   v.flash = p.flash > 0 ? (p.flash / c.health.flashSeconds) * 0.5 : 0;
   v.dt = dt;
+  v.h = viewHeight(v, sim, p, dt);
   const w = p.weapon ? c.weapons[p.weapon.type] : null;
   v.weapon = p.weapon ? p.weapon.type : null;
   v.weaponLength = w ? w.length : 0.85; v.weaponColour = w ? w.colour : null; v.weaponGrip = w ? w.grip : null; v.weaponHead = w ? w.head || null : null;
@@ -164,6 +187,7 @@ export function zombieView(v, z, sim, alphaT, dt, time) {
   v.moving = z.moving; v.mode = z.state === 'chase' ? 'chase' : 'walk';
   v.phase = z.prevPhase + (z.phase - z.prevPhase) * alphaT;
   v.idleTime = 0; v.backwards = false; v.weapon = null; v.dt = dt;
+  v.h = viewHeight(v, sim, z, dt);
   v.time = time + z.id * 1.37;
   v.flash = z.flash > 0 ? z.flash / zd.hit.flashSeconds : 0;
   v.actionKind = 'none'; v.k = 0; v.action = 'none';
@@ -205,7 +229,8 @@ export function syncZombies(renderer, sim, alphaT, dt) {
     }
     zombieView(d.view, z, sim, alphaT, dt, renderer.time);
     if (z.state === 'dead' && z.seenByPlayer) d.seenDead = true;
-    const want = z.seenByPlayer || d.seenDead || renderer.revealAll ? 1 : 0;
+    // A body once seen stays drawn, but only while you are on its floor (Milestone 6B: another floor is never drawn through).
+    const want = z.seenByPlayer || (d.seenDead && (z.z || 0) === (sim.player.z || 0)) || renderer.revealAll ? 1 : 0;
     d.vis += (want - d.vis) * Math.min(1, dt / Math.max(0.01, fade) * 2.2);
     if (Math.abs(want - d.vis) < 0.02) d.vis = want;
     placeBody(d, d.view, z.r);
@@ -221,21 +246,21 @@ export function syncZombies(renderer, sim, alphaT, dt) {
  */
 export function placeBody(d, v, r) {
   const lying = v.action === 'dead' || v.action === 'down' || v.action === 'sleep' || (v.action === 'getup' && v.k < 0.6) || (v.action === 'fall');
-  const x = v.x, y = v.y, R = d.rect;
+  const x = v.x, y = v.y, R = d.rect, H = v.h || 0, HP = H * ZP;
   if (lying) {
     // The body lies back along the way it was facing: from the feet to about 1.7 m behind (less curled up).
     const len = v.lieLen || BODY_LEN;
     const bx = x - Math.cos(v.facing) * len, by = y - Math.sin(v.facing) * len;
     // On a bed or couch the sort box sits above the furniture's, so the body is drawn over it.
-    const z0 = v.lift ? 1.05 : 0;
+    const z0 = (v.lift ? 1.05 : 0) + H;
     setBox(d, Math.min(x, bx) - 0.2, Math.min(y, by) - 0.2, z0, Math.max(x, bx) + 0.2, Math.max(y, by) + 0.2, z0 + 0.35);
     const u0 = (Math.min(x, bx) - Math.max(y, by)) * HW, u1 = (Math.max(x, bx) - Math.min(y, by)) * HW;
-    const up = (v.lift || 0) * 32;
+    const up = (v.lift || 0) * 32 + HP;
     R[0] = u0 - 30; R[2] = u1 + 30; R[1] = (Math.min(x, bx) + Math.min(y, by)) * HH - 24 - up; R[3] = (Math.max(x, bx) + Math.max(y, by)) * HH + 14 - up;
     return;
   }
   const k = r * 0.7;
-  setBox(d, x - k, y - k, 0, x + k, y + k, 1.8);
-  const u = (x - y) * HW, vv = (x + y) * HH;
+  setBox(d, x - k, y - k, H, x + k, y + k, H + 1.8);
+  const u = (x - y) * HW, vv = (x + y) * HH - HP;
   R[0] = u - 34; R[2] = u + 34; R[1] = vv - 2.4 * ZP - 4; R[3] = vv + 12;
 }

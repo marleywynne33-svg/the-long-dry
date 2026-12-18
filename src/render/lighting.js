@@ -17,30 +17,34 @@ const HW = 32, HH = 16, ZP = 32, SQ2 = Math.SQRT2;
  * @returns {{rooms: {room:number, rects:number[][]}[], windows: {x:number, y:number, rooms:number[]}[]}}
  */
 export function collectLights(world) {
-  const rooms = world.rooms.filter((r) => r.lit).map((r) => ({ room: r.index, rects: r.rects }));
+  const rooms = world.rooms.filter((r) => r.lit).map((r) => ({ room: r.index, rects: r.rects, level: r.level || 0 }));
   const windows = [];
-  const L = world.levels[0];
-  const roomAt = (x, y) => (x < 0 || y < 0 || x >= world.width || y >= world.height ? -1 : L.room[y * world.width + x]);
-  for (let y = 0; y <= world.height; y++) {
-    for (let x = 0; x < world.width; x++) {
-      if (L.featN[edgeIndexN(world, x, y)] !== FEATURE.window) continue;
-      const a = roomAt(x, y - 1), b = roomAt(x, y);
-      windows.push({ x: x + 0.5, y, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1, ref: world.windows.find((q) => q.side === 'N' && q.x === x && q.y === y) });
+  // Every floor's windows (Milestone 6B): an upstairs window's glow sits a storey up.
+  for (const key of Object.keys(world.levels)) {
+    const z = Number(key), L = world.levels[key];
+    const roomAt = (x, y) => (x < 0 || y < 0 || x >= world.width || y >= world.height ? -1 : L.room[y * world.width + x]);
+    const find = (side, x, y) => world.windows.find((q) => q.side === side && q.x === x && q.y === y && (q.z || 0) === z);
+    for (let y = 0; y <= world.height; y++) {
+      for (let x = 0; x < world.width; x++) {
+        if (L.featN[edgeIndexN(world, x, y)] !== FEATURE.window) continue;
+        const a = roomAt(x, y - 1), b = roomAt(x, y);
+        windows.push({ x: x + 0.5, y, z, rooms: [a, b], dx: 0, dy: a >= 0 && world.rooms[a].lit ? 1 : -1, ref: find('N', x, y) });
+      }
     }
-  }
-  for (let y = 0; y < world.height; y++) {
-    for (let x = 0; x <= world.width; x++) {
-      if (L.featW[edgeIndexW(world, x, y)] !== FEATURE.window) continue;
-      const a = roomAt(x - 1, y), b = roomAt(x, y);
-      windows.push({ x, y: y + 0.5, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0, ref: world.windows.find((q) => q.side === 'W' && q.x === x && q.y === y) });
+    for (let y = 0; y < world.height; y++) {
+      for (let x = 0; x <= world.width; x++) {
+        if (L.featW[edgeIndexW(world, x, y)] !== FEATURE.window) continue;
+        const a = roomAt(x - 1, y), b = roomAt(x, y);
+        windows.push({ x, y: y + 0.5, z, rooms: [a, b], dx: a >= 0 && world.rooms[a].lit ? 1 : -1, dy: 0, ref: find('W', x, y) });
+      }
     }
   }
   return { rooms, windows };
 }
 
-function boxHull(g, x0, y0, x1, y1, h) {
-  // Outline of a box [x0,x1]x[y0,y1]x[0,h] as seen by the camera: a hexagon.
-  const P = (x, y, z, f) => { const u = (x - y) * HW, v = (x + y) * HH - z * ZP; if (f) g.moveTo(u, v); else g.lineTo(u, v); };
+function boxHull(g, x0, y0, x1, y1, h, z0 = 0) {
+  // Outline of a box [x0,x1]x[y0,y1]x[z0,z0+h] as seen by the camera: a hexagon.
+  const P = (x, y, z, f) => { const u = (x - y) * HW, v = (x + y) * HH - (z + z0) * ZP; if (f) g.moveTo(u, v); else g.lineTo(u, v); };
   P(x0, y0, h, true); P(x1, y0, h); P(x1, y0, 0); P(x1, y1, 0); P(x0, y1, 0); P(x0, y1, h);
   g.closePath();
 }
@@ -105,9 +109,13 @@ export class Lighting {
    *   ({cone, beam} polygons in world px and its strength 0..1) when it is on
    * @param {number} inside building the player is inside (its roof is off, so its rooms show), or -1
    * @param {{x:number, y:number, r:number}[]|null} [fires] lit campfires: warm round lights of radius r metres
+   * @param {number} [level] the floor you are on (its rooms show their light), or -1 on the stairs (both floors)
    * @returns {void}
    */
-  draw(ctx, cam, darkness, dusk, player, inside, fires = null) {
+  draw(ctx, cam, darkness, dusk, player, inside, fires = null, level = 0) {
+    const S = this.world.storey || 2.7, ph = player.h || 0;
+    const ups = inside >= 0 && this.world.buildings[inside].upRooms && this.world.buildings[inside].upRooms.length;
+    const showRoom = (r) => this.roomLit(r.room) && this.world.rooms[r.room].building === inside && (level < 0 || !ups || r.level === level);
     const c = this.cfg;
     const W = cam.viewW * cam.dpr, H = cam.viewH * cam.dpr;
     if (dusk > 0.01) {
@@ -133,10 +141,10 @@ export class Lighting {
     // Room light only where the player can see in: the building they are inside has no roof drawn.
     // From outside, lit rooms show through their windows instead.
     for (const r of this.lights.rooms) {
-      if (!this.roomLit(r.room) || this.world.rooms[r.room].building !== inside) continue;
+      if (!showRoom(r)) continue;
       g.fillStyle = rgba('#000000', c.roomLight.clear);
       g.beginPath();
-      for (const [x, y, w, h] of r.rects) boxHull(g, x, y, x + w, y + h, 2.7);
+      for (const [x, y, w, h] of r.rects) boxHull(g, x, y, x + w, y + h, 2.7, r.level * S);
       g.fill();
     }
     for (const wdw of this.lights.windows) {
@@ -151,10 +159,10 @@ export class Lighting {
       const R = c.windowSpill.radius;
       const gx = wdw.x + wdw.dx * R * 0.45, gy = wdw.y + wdw.dy * R * 0.45;
       wdw.gx = gx; wdw.gy = gy;
-      this.glow(g, gx, gy, 0.6, R, this.spillBands);
+      this.glow(g, gx, gy, 0.6 + wdw.z * S, R, this.spillBands);
     }
     const pg = c.playerGlow;
-    this.glow(g, player.x, player.y, 0.7, pg.radius, pg.bands);
+    this.glow(g, player.x, player.y, 0.7 + ph, pg.radius, pg.bands);
     if (fires) for (const f of fires) this.glow(g, f.x, f.y, 0.4, f.r, pg.bands);
     const tc = player.torch, T = this.torchCfg;
     if (tc && T) {
@@ -171,7 +179,7 @@ export class Lighting {
     ctx.drawImage(/** @type {any} */ (this.canvas), 0, 0, lw, lh, 0, 0, W, H);
     // Warm tint inside the light. Gradients sit at the origin; the transform moves them into place.
     ctx.globalCompositeOperation = 'lighter';
-    const u = (player.x - player.y) * HW, v = (player.x + player.y) * HH - 0.7 * ZP;
+    const u = (player.x - player.y) * HW, v = (player.x + player.y) * HH - (0.7 + ph) * ZP;
     const R = pg.radius * HW * SQ2;
     ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + u * cam.scale, cam.ty + v * cam.scale);
     ctx.fillStyle = this.warm(ctx, 0, R * 0.8, pg.warm, pg.warmAlpha * darkness);
@@ -193,7 +201,7 @@ export class Lighting {
     const wg = this.warm(ctx, 1, R2, c.roomLight.warm, c.windowSpill.warmAlpha * darkness);
     for (const wdw of this.lights.windows) {
       if (!wdw.shown) continue;
-      const wu = (wdw.gx - wdw.gy) * HW, wv = (wdw.gx + wdw.gy) * HH - 0.6 * ZP;
+      const wu = (wdw.gx - wdw.gy) * HW, wv = (wdw.gx + wdw.gy) * HH - (0.6 + wdw.z * S) * ZP;
       ctx.setTransform(cam.scale, 0, 0, cam.scale, cam.tx + wu * cam.scale, cam.ty + wv * cam.scale);
       ctx.fillStyle = wg;
       ctx.beginPath(); ctx.ellipse(0, 0, R2, R2 * 0.62, 0, 0, Math.PI * 2); ctx.fill();
@@ -202,8 +210,8 @@ export class Lighting {
     ctx.fillStyle = rgba(c.roomLight.warm, c.roomLight.warmAlpha * darkness);
     ctx.beginPath();
     for (const r of this.lights.rooms) {
-      if (!this.roomLit(r.room) || this.world.rooms[r.room].building !== inside) continue;
-      for (const [x, y, w, h] of r.rects) boxHull(ctx, x, y, x + w, y + h, 2.7);
+      if (!showRoom(r)) continue;
+      for (const [x, y, w, h] of r.rects) boxHull(ctx, x, y, x + w, y + h, 2.7, r.level * S);
     }
     ctx.fill();
     ctx.restore();

@@ -52,7 +52,7 @@ function poseKey(c) {
 export function drawCharacter(ctx, c, look, rc) {
   for (const k in DEFAULTS) if (c[k] === undefined) c[k] = DEFAULTS[k];
   const fx = Math.cos(c.facing), fy = Math.sin(c.facing);
-  F[0] = c.x; F[1] = c.y; F[2] = fx; F[3] = fy; F[4] = -fy; F[5] = fx; F[6] = c.lift || 0;
+  F[0] = c.x; F[1] = c.y; F[2] = fx; F[3] = fy; F[4] = -fy; F[5] = fx; F[6] = (c.lift || 0) + (c.h || 0);
   buildPose(c, P);
   blend(c);
   for (let j = 0; j < JOINTS; j++) put(j, P[j * 3], P[j * 3 + 1], P[j * 3 + 2]);

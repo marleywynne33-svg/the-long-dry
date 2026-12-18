@@ -11,7 +11,7 @@ import { MakeWindow } from './makewin.js';
 import { Placing } from './placing.js';
 import { pickAt } from './picker.js';
 import { itemChoices, containerChoices, doorChoices, windowChoices, waterChoices, bedChoices, furnitureChoices, trapChoices, structChoices } from '../systems/choices.js';
-import { getContainer, inReach } from '../systems/containers.js';
+import { getContainer, inReach, floorId } from '../systems/containers.js';
 import { doorInReach } from '../systems/interact.js';
 
 export class ItemUI {
@@ -91,7 +91,7 @@ export class ItemUI {
     if (t.kind === 'container' || t.kind === 'body') ch = containerChoices(sim, t.id);
     else if (t.kind === 'item') {
       const it = sim.items.find((i) => i.uid === t.uid);
-      if (it) ch = itemChoices(sim, 'floor:' + Math.floor(it.x) + ',' + Math.floor(it.y), it);
+      if (it) ch = itemChoices(sim, floorId(Math.floor(it.x), Math.floor(it.y), it.z || 0), it);
     } else if (t.kind === 'door') { const d = sim.world.doors[t.index]; ch = doorChoices(sim, d, doorInReach(sim, d)); }
     else if (t.kind === 'window') ch = windowChoices(sim, sim.world.windows[t.index]);
     else if (t.kind === 'furniture') ch = furnitureChoices(sim, t.id);

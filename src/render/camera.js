@@ -27,7 +27,7 @@ import { isoU, isoV, groundAt } from './iso.js';
  */
 export function createCamera(renderCfg, x, y) {
   const z = renderCfg.zoom.default;
-  return { x, y, zoom: z, targetZoom: z, viewW: 1, viewH: 1, dpr: 1, scale: z, tx: 0, ty: 0, cfg: renderCfg };
+  return { x, y, h: 0, floorH: 0, zoom: z, targetZoom: z, viewW: 1, viewH: 1, dpr: 1, scale: z, tx: 0, ty: 0, cfg: renderCfg };
 }
 
 /**
@@ -56,10 +56,12 @@ export function zoomBy(cam, factor) {
  * @param {number} x
  * @param {number} y
  * @param {number} [zoom]
+ * @param {number} [h] height to centre on (metres)
  * @returns {void}
  */
-export function snapCamera(cam, x, y, zoom) {
+export function snapCamera(cam, x, y, zoom, h) {
   cam.x = x; cam.y = y;
+  if (h !== undefined) cam.h = h;
   if (zoom) { cam.zoom = cam.targetZoom = clampZoom(cam, zoom); }
 }
 
@@ -73,21 +75,25 @@ export function snapCamera(cam, x, y, zoom) {
  * @param {number} viewW CSS px
  * @param {number} viewH CSS px
  * @param {number} dpr
+ * @param {number} [fh] follow height in metres (your floor, or where you are on the stairs)
  * @returns {void}
  */
-export function updateCamera(cam, fx, fy, dt, viewW, viewH, dpr) {
+export function updateCamera(cam, fx, fy, dt, viewW, viewH, dpr, fh = 0) {
   const k = 1 - Math.exp(-cam.cfg.camera.followSharpness * dt);
   cam.x += (fx - cam.x) * k;
   cam.y += (fy - cam.y) * k;
   if (Math.abs(fx - cam.x) < 1e-4) cam.x = fx;
   if (Math.abs(fy - cam.y) < 1e-4) cam.y = fy;
+  // Milestone 6B: the camera follows you up and down a floor (it centres on you, not on the ground under you).
+  cam.h += (fh - cam.h) * k;
+  if (Math.abs(fh - cam.h) < 1e-4) cam.h = fh;
   const kz = 1 - Math.exp(-cam.cfg.zoom.smoothing * dt);
   cam.zoom += (cam.targetZoom - cam.zoom) * kz;
   if (Math.abs(cam.targetZoom - cam.zoom) < 1e-4) cam.zoom = cam.targetZoom;
   cam.viewW = viewW; cam.viewH = viewH; cam.dpr = dpr;
   cam.scale = cam.zoom * dpr;
   cam.tx = Math.round(viewW * dpr / 2 - isoU(cam.x, cam.y) * cam.scale);
-  cam.ty = Math.round(viewH * dpr / 2 - isoV(cam.x, cam.y, 0) * cam.scale);
+  cam.ty = Math.round(viewH * dpr / 2 - isoV(cam.x, cam.y, cam.h) * cam.scale);
 }
 
 /**
@@ -124,8 +130,11 @@ export function worldToScreen(cam, x, y, z) {
  * @param {Camera} cam
  * @param {number} sx
  * @param {number} sy
+ * @param {number} [h] the floor's height (default: the floor you are on, cam.floorH)
  * @returns {{x:number, y:number}}
  */
-export function screenToGround(cam, sx, sy) {
-  return groundAt((sx * cam.dpr - cam.tx) / cam.scale, (sy * cam.dpr - cam.ty) / cam.scale);
+export function screenToGround(cam, sx, sy, h) {
+  // The point under the mouse on the floor you are on (Milestone 6B: upstairs that floor is a storey up).
+  const lift = (h ?? cam.floorH ?? 0) * 32;
+  return groundAt((sx * cam.dpr - cam.tx) / cam.scale, (sy * cam.dpr - cam.ty) / cam.scale + lift);
 }

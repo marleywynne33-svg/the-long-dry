@@ -13,6 +13,7 @@ import { roofGeometry, roofDrawFn } from './roofs.js';
 import { BoundsContext } from './boundsctx.js';
 import { windowOnEdge } from '../world/barriers.js';
 import { drawBar } from './bardraw.js';
+import { liftDrawable, addUpperFloors } from './floordraw.js';
 
 /**
  * Draw a drawable through the sprite bank.
@@ -72,7 +73,7 @@ function cacheEdge(sprites, d, rc, world) {
   });
   d.rec = variant('day', DAY_RC, 'whole');
   if (d.window) {
-    d.win = windowOnEdge(world, d.side, d.x, d.y, 0);
+    d.win = windowOnEdge(world, d.side, d.x, d.y, d.level || 0);
     d.recs = {
       lit: variant('lit', LIT_RC, 'whole'), cracked: variant('cracked', DAY_RC, 'cracked'), crackedLit: variant('crackedLit', LIT_RC, 'cracked'),
       broken: variant('broken', DAY_RC, 'broken'), brokenLit: variant('brokenLit', LIT_RC, 'broken'),
@@ -102,9 +103,10 @@ export function drawEdgeSprite(ctx, d, rc) {
   }
   rc.sprites.drawRec(ctx, rec, d.u + du, d.v, rc.scale);
   if (d.win && (d.win.bar || d.win.splinters)) {
-    if (du) { ctx.save(); ctx.translate(du, 0); }
+    const dv = -(d.lift || 0) * 32;
+    if (du || dv) { ctx.save(); ctx.translate(du, dv); }
     drawBar(ctx, d.win, rc, { sill: d.heights.windowSill, head: d.heights.windowHead, wall: d.t });
-    if (du) ctx.restore();
+    if (du || dv) ctx.restore();
   }
 }
 
@@ -124,14 +126,19 @@ export function drawEdgeSprite(ctx, d, rc) {
 export function addFurniture(f, files, sprites, rc, fade, drawables, flats) {
   const id = furnitureSpriteId(f);
   const fn = furnitureDrawFn(f.def, f.face, rc);
-  if (f.flat) {
+  const lv = f.z || 0, S = files.floors ? files.floors.storey : 2.7;
+  if (f.flat && !lv) {
     const rec = sprites.register(id, fn);
     flats.push({ rec, u: isoU(f.x, f.y), v: isoV(f.x, f.y, 0), x: f.x, y: f.y });
     return null;
   }
-  const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, furnitureSortBox(f, 0.07), {
-    occluder: f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f, fadeTo: f.def.fadeTo,
+  // A flat piece upstairs (a rug) is a thin box on the upper floor, sorted with the rest of it.
+  const box = f.flat ? [f.collide[0], f.collide[1], 0, f.collide[2], f.collide[3], 0.01] : furnitureSortBox(f, 0.07);
+  const d = spriteDrawable(sprites, 'furniture', id, fn, f.x, f.y, box, {
+    occluder: !f.flat && f.height >= fade.occluderMinHeight, building: f.building, room: f.room, ref: f, fadeTo: f.def.fadeTo, level: lv,
+    twoStorey: f.building >= 0 && !!rc.twoStorey && rc.twoStorey(f.building),
   });
+  if (lv) liftDrawable(d, lv * S);
   const bare = f.def.emptyVariant && files.furniture.types[f.def.emptyVariant];
   if (bare) { d.alt = sprites.register('furniture:' + f.def.emptyVariant + ':' + f.face, furnitureDrawFn(bare, f.face, rc)); d.draw = drawFurnitureSprite; }
   drawables.push(d);
@@ -148,10 +155,13 @@ export function addFurniture(f, files, sprites, rc, fade, drawables, flats) {
  * @param {number[]} region tile box [x0, y0, x1, y1]
  * @returns {any[]} the new list
  */
-export function rebuildEdges(drawables, world, files, sprites, rc, region) {
-  const keep = drawables.filter((d) => !((d.kind === 'wall' || d.kind === 'fence' || d.kind === 'door') && d.x >= region[0] && d.x <= region[2] && d.y >= region[1] && d.y <= region[3]));
-  const fresh = buildEdgeDrawables(world, files.walls, region);
-  for (const d of fresh) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
+export function rebuildEdges(drawables, world, files, sprites, rc, region, z = 0) {
+  const keep = drawables.filter((d) => !((d.kind === 'wall' || d.kind === 'fence' || d.kind === 'door') && (d.level || 0) === z && d.x >= region[0] && d.x <= region[2] && d.y >= region[1] && d.y <= region[3]));
+  const fresh = buildEdgeDrawables(world, files.walls, region, z);
+  for (const d of fresh) {
+    if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
+    if (z) liftDrawable(d, z * (world.storey || 2.7));
+  }
   return keep.concat(fresh);
 }
 
@@ -172,11 +182,21 @@ function propBox(p, z1, circleFactor) {
 export function buildScene(world, files, sprites, rc) {
   const fade = files.render.fade;
   const cf = files.render.sortBox.circleFactor;
-  const drawables = buildEdgeDrawables(world, files.walls);
+  rc.twoStorey = (b) => b >= 0 && !!world.buildings[b] && world.buildings[b].storeys === 2;
+  const drawables = buildEdgeDrawables(world, files.walls, null, 0);
   for (const d of drawables) if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
+  // Milestone 6B: the upper floor's walls, rails and doors, a storey up; its floor and the stairs.
+  if (world.levels[1]) {
+    const up = buildEdgeDrawables(world, files.walls, null, 1);
+    for (const d of up) {
+      if (d.kind === 'wall' || d.kind === 'fence') cacheEdge(sprites, d, rc, world);
+      liftDrawable(d, world.storey || 2.7);
+      drawables.push(d);
+    }
+    addUpperFloors(world, sprites, rc, drawables);
+  }
   const flats = [];
-  // Upstairs pieces are drawn by the floor-aware pass (Milestone 6B, Phase C); until then the ground floor only.
-  for (const f of world.furniture) if (!f.z) addFurniture(f, files, sprites, rc, fade, drawables, flats);
+  for (const f of world.furniture) addFurniture(f, files, sprites, rc, fade, drawables, flats);
   for (const p of world.props) {
     if (p.hidden || p.z) continue;
     const kind = p.def.draw, occl = !!p.def.occluder || p.height >= fade.occluderMinHeight;

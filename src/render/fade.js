@@ -4,6 +4,10 @@
  *   go see-through: all exterior walls, and inside walls within a few metres.
  * - Anywhere, tall things in front of the player that cover the player on screen go see-through.
  * Opacity eases toward its target, so nothing pops.
+ * Milestone 6B, a two-storey building (reference 31): from outside, both storeys and the roof (the inside of the upper floor is
+ * under the roof and not drawn); downstairs inside, the upper floor and roof are hidden as a roof is; climbing its stairs, the
+ * upper floor fades in over about half a second; upstairs, the roof is hidden and the ground floor shows only as a plain block
+ * (its outside walls; the stairs show through the stairwell).
  */
 
 import { tieBreak } from './depthsort.js';
@@ -18,12 +22,13 @@ const PAIR = new Float64Array(12);
  */
 export function boxInFront(a, b) {
   const e = 1e-6;
-  if (a[3] <= b[0] + e) return false;
-  if (b[3] <= a[0] + e) return true;
-  if (a[4] <= b[1] + e) return false;
-  if (b[4] <= a[1] + e) return true;
-  if (a[5] <= b[2] + e) return false;
-  if (b[5] <= a[2] + e) return true;
+  let front = 0, back = 0;
+  for (let k = 0; k < 3; k++) {
+    if (a[k + 3] <= b[k] + e) back++;
+    else if (b[k + 3] <= a[k] + e) front++;
+  }
+  // Apart along axes that disagree: neither can cover the other (see depthsort.js compareBoxes).
+  if (front || back) return front > 0 && back === 0;
   PAIR[0] = a[0]; PAIR[1] = a[1]; PAIR[2] = a[2]; PAIR[3] = a[3]; PAIR[4] = a[4]; PAIR[5] = a[5];
   PAIR[6] = b[0]; PAIR[7] = b[1]; PAIR[8] = b[2]; PAIR[9] = b[3]; PAIR[10] = b[4]; PAIR[11] = b[5];
   return tieBreak(PAIR, 0, 6) > 0;
@@ -60,18 +65,48 @@ export function outlineHits(b, r) {
 }
 
 /**
- * Where the player is, for fading: the room, and the building they are inside (or -1).
+ * Where the player is, for fading: the room, the building they are inside (or -1), the floor, whether they are on a flight of
+ * stairs, and their height.
  * @param {any} world
  * @param {number} x
  * @param {number} y
- * @returns {{room:number, inside:number}}
+ * @param {number} [z] floor
+ * @param {number} [stair] the flight stood on, or -1
+ * @param {number} [h] height in metres
+ * @returns {{room:number, inside:number, level:number, onStair:boolean, h:number}}
  */
-export function playerPlace(world, x, y) {
+export function playerPlace(world, x, y, z = 0, stair = -1, h = 0) {
   const tx = Math.floor(x), ty = Math.floor(y);
-  if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) return { room: -1, inside: -1 };
-  const room = world.levels[0].room[ty * world.width + tx];
+  const level = world.levels[z] ? z : 0;
+  if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) return { room: -1, inside: -1, level, onStair: false, h };
+  const room = world.levels[level].room[ty * world.width + tx];
   const inside = room >= 0 && !world.rooms[room].outdoor ? world.rooms[room].building : -1;
-  return { room, inside };
+  return { room, inside, level, onStair: stair >= 0, h };
+}
+
+/**
+ * Is a drawable shown at all, by floors (Milestone 6B)? 1 shown, 0 hidden; other drawables are left to the usual rules.
+ * @param {any} d
+ * @param {{inside:number, level:number, onStair:boolean, h:number}} place
+ * @param {any} cfg data/render.json fade
+ * @returns {number} 0 or 1, or -1 when floors have nothing to say
+ */
+export function floorTarget(d, place, cfg) {
+  if (!d.twoStorey || d.building === undefined || d.building < 0) return -1;
+  const lv = d.level || 0, kind = d.kind;
+  if (place.inside === d.building) {
+    if (place.onStair) return lv === 1 ? (place.h >= (cfg.upperShowHeight ?? 0.25) ? -1 : 0) : -1;
+    if (place.level === 1) {
+      // Upstairs: the ground floor is a plain block, its outside walls only; the stairs show through the stairwell.
+      if (lv === 0) return kind === 'stair' || ((kind === 'wall' || kind === 'door') && d.exterior) ? 1 : 0;
+      return -1;
+    }
+    // Downstairs: the upper floor is hidden, as a roof is.
+    return lv === 1 ? 0 : -1;
+  }
+  // Outside it: both storeys and the roof. The inside of the upper floor is under the roof: only its outside walls are drawn.
+  if (lv === 1) return (kind === 'wall' || kind === 'door') && d.exterior ? -1 : 0;
+  return -1;
 }
 
 /**
@@ -86,11 +121,14 @@ export function playerPlace(world, x, y) {
  * @returns {number}
  */
 export function fadeTarget(d, place, px, py, pbox, prect, cfg) {
+  const ft = floorTarget(d, place, cfg);
+  if (ft === 0) return 0;
   if (d.kind === 'roof') {
     if (d.building === place.inside) return 0;
     if (place.room >= 0 && d.covers && d.covers.includes(place.room)) return 0;
   }
-  if ((d.kind === 'wall' || d.kind === 'door') && place.inside >= 0 && d.building === place.inside) {
+  // The walls of the floor you are on fade in front of you (upstairs, not the plain block below you).
+  if ((d.kind === 'wall' || d.kind === 'door') && place.inside >= 0 && d.building === place.inside && ((d.level || 0) === (place.level || 0) || place.onStair)) {
     const ahead = d.side === 'N' ? d.c > py : d.c > px;
     if (ahead) {
       if (d.exterior) return cfg.alpha;
@@ -120,10 +158,15 @@ export function fadeTarget(d, place, px, py, pbox, prect, cfg) {
  */
 export function updateFades(list, place, px, py, pbox, prect, cfg, dt) {
   const k = dt <= 0 ? 1 : 1 - Math.exp(-cfg.speed * dt);
+  // An upper floor coming into view or going comes and goes evenly over about half a second (data/render.json fade.floorSeconds).
+  const lin = dt <= 0 ? 1 : dt / Math.max(0.01, cfg.floorSeconds ?? 0.5);
   for (let i = 0; i < list.length; i++) {
     const d = list[i];
     d.target = fadeTarget(d, place, px, py, pbox, prect, cfg);
-    d.alpha += (d.target - d.alpha) * k;
+    if (d.twoStorey && d.level === 1 && d.building === place.inside) {
+      const delta = d.target - d.alpha;
+      d.alpha += Math.sign(delta) * Math.min(Math.abs(delta), lin);
+    } else d.alpha += (d.target - d.alpha) * k;
     if (Math.abs(d.target - d.alpha) < 0.004) d.alpha = d.target;
   }
 }

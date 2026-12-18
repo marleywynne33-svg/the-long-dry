@@ -5,6 +5,7 @@
  * and the first thing it meets wins. Reads the simulation, changes nothing.
  */
 import { worldToScreen, screenToGround } from '../render/camera.js';
+import { floorId } from '../systems/containers.js';
 import { roomAtPoint } from '../world/world.js';
 
 /** Convex hull (monotone chain) of points [[x, y], ...]. */
@@ -137,5 +138,5 @@ export function pickAt(game, mx, my) {
   const g = screenToGround(cam, mx, my);
   const creek = 'creek:' + Math.floor(g.x) + ',' + Math.floor(g.y);
   if (sim.water.has(creek)) return { kind: 'water', id: creek, x: g.x, y: g.y };
-  return { kind: 'floor', id: 'floor:' + Math.floor(g.x) + ',' + Math.floor(g.y), x: g.x, y: g.y };
+  return { kind: 'floor', id: floorId(Math.floor(g.x), Math.floor(g.y), sim.player.z || 0), x: g.x, y: g.y };
 }

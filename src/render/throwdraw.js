@@ -86,20 +86,21 @@ export function drawProjectiles(ctx, sim, icons, scale) {
  * @param {number} px
  * @param {number} py
  * @param {number} facing
+ * @param {number} [h] your height in metres (on the upper floor the beam lies on that floor)
  * @returns {{cone:number[], beam:number[]}}
  */
-export function torchShape(sim, px, py, facing) {
+export function torchShape(sim, px, py, facing, h = 0) {
   const s = sim.data.files.player.sight, T = sim.data.files.gear.torch;
-  const range = T.viewRange, w = sim.world;
+  const range = T.viewRange, w = sim.world, lv = sim.player.z || 0;
   const ray = (half, n) => {
-    const pts = [toU(px, py), toV(px, py, 0)];
+    const pts = [toU(px, py), toV(px, py, h)];
     for (let i = 0; i <= n; i++) {
       const a = facing - half + (2 * half * i) / n;
       const ex = px + Math.cos(a) * range, ey = py + Math.sin(a) * range;
-      const k = firstCrossing(w, px, py, ex, ey, 'sight', 0);
+      const k = firstCrossing(w, px, py, ex, ey, 'sight', lv);
       const d = Math.max(0.5, k * range);
       const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
-      pts.push(toU(x, y), toV(x, y, 0));
+      pts.push(toU(x, y), toV(x, y, h));
     }
     return pts;
   };

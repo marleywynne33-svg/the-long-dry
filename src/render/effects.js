@@ -110,6 +110,8 @@ export function drawGround(ctx, fx, sim, rc) {
   }
   const W = sim.data.files.combat.weapons;
   for (const c of sim.floor.values()) {
+    // Things upstairs are drawn with the upper floor (render/floordraw.js upperItemDrawables).
+    if (c.z) continue;
     for (const it of c.items) {
       const w = it.type ? W[it.type] : null;
       if (w) drawWeaponOnGround(ctx, it, w, rc);
@@ -122,8 +124,15 @@ export function drawGround(ctx, fx, sim, rc) {
   }
 }
 
-/** A weapon lying flat: an outlined stick with its grip. */
-function drawWeaponOnGround(ctx, it, w, rc) {
+/**
+ * A weapon lying flat: an outlined stick with its grip.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} it
+ * @param {any} w weapon data
+ * @param {any} rc
+ * @returns {void}
+ */
+export function drawWeaponOnGround(ctx, it, w, rc) {
   const dx = Math.cos(it.rot) * w.length / 2, dy = Math.sin(it.rot) * w.length / 2;
   const ax = it.x - dx, ay = it.y - dy, bx = it.x + dx, by = it.y + dy;
   const au = (ax - ay) * HW, av = (ax + ay) * HH - 0.04 * ZP, bu = (bx - by) * HW, bv = (bx + by) * HH - 0.04 * ZP;
@@ -143,8 +152,15 @@ function drawWeaponOnGround(ctx, it, w, rc) {
 }
 
 let groundIcons = null;
-/** Anything else lying on the ground: its icon, lying back a little, with a soft shadow. */
-function drawItemOnGround(ctx, sim, it, rc) {
+/**
+ * Anything else lying on the ground: its icon, lying back a little, with a soft shadow.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {any} sim
+ * @param {any} it
+ * @param {any} rc
+ * @returns {void}
+ */
+export function drawItemOnGround(ctx, sim, it, rc) {
   if (!groundIcons) groundIcons = new IconBank(sim.data.files.render.spriteOverrides);
   const u = (it.x - it.y) * HW, v = (it.x + it.y) * HH;
   const d = itemDef(sim.data, it.id), size = d.weight >= 3 ? 30 : d.weight >= 1 ? 25 : 20;
@@ -195,30 +211,33 @@ export function drawWarnings(ctx, sim, drawables) {
  * @param {number} py
  * @param {number} facing
  * @param {Float64Array|number[]} view [u0,v0,u1,v1] world px on screen
+ * @param {number} [h] your height in metres (upstairs the view is a storey up)
  * @returns {void}
  */
-export function dimOutsideView(ctx, sim, px, py, facing, view) {
+export function dimOutsideView(ctx, sim, px, py, facing, view, h = 0) {
   const s = sim.data.files.player.sight;
   if (sim.player.dead || s.dimAlpha <= 0) return;
   const range = playerSightRange(sim);
   const half = (s.fovDeg * Math.PI) / 360, n = s.rays, w = sim.world, B = w.sightBlockers;
+  // Milestone 6B: the view is worked out on your floor and drawn at its height.
+  const lv = sim.player.z || 0, HP = h * 32;
   ctx.beginPath();
   ctx.rect(view[0], view[1], view[2] - view[0], view[3] - view[1]);
   // The view polygon: rays across the cone, each stopped at the first thing blocking sight.
   for (let i = 0; i <= n; i++) {
     const a = facing - half + (2 * half * i) / n;
     const ex = px + Math.cos(a) * range, ey = py + Math.sin(a) * range;
-    let k = firstCrossing(w, px, py, ex, ey, 'sight', 0);
-    if (B) k = Math.min(k, rayCircles(px, py, ex - px, ey - py, B));
+    let k = firstCrossing(w, px, py, ex, ey, 'sight', lv);
+    if (B && !lv) k = Math.min(k, rayCircles(px, py, ex - px, ey - py, B));
     const d = Math.max(k * range, s.aroundRange);
     const x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
-    if (i === 0) ctx.moveTo((x - y) * HW, (x + y) * HH); else ctx.lineTo((x - y) * HW, (x + y) * HH);
+    if (i === 0) ctx.moveTo((x - y) * HW, (x + y) * HH - HP); else ctx.lineTo((x - y) * HW, (x + y) * HH - HP);
   }
   // Round the back through the 2 m awareness circle.
   for (let i = 1; i < 24; i++) {
     const a = facing + half + ((Math.PI * 2 - 2 * half) * i) / 24;
     const x = px + Math.cos(a) * s.aroundRange, y = py + Math.sin(a) * s.aroundRange;
-    ctx.lineTo((x - y) * HW, (x + y) * HH);
+    ctx.lineTo((x - y) * HW, (x + y) * HH - HP);
   }
   ctx.closePath();
   ctx.fillStyle = rgba('#000000', s.dimAlpha);

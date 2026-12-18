@@ -158,7 +158,7 @@ export function moveItem(sim, from, to, uid, qty) {
   if (to === 'inv') addToList(sim.data, sim.player.inv, part);
   else {
     const c = getContainer(sim, to);
-    if (c.kind === 'floor') { const p = sim.player; putOnFloor(sim, part, p.x + (c.tx + 0.5 - p.x) * 0.3, p.y + (c.ty + 0.5 - p.y) * 0.3); }
+    if (c.kind === 'floor') { const p = sim.player; putOnFloor(sim, part, p.x + (c.tx + 0.5 - p.x) * 0.3, p.y + (c.ty + 0.5 - p.y) * 0.3, undefined, c.z || 0); }
     else addToList(sim.data, c.items, part);
   }
   syncHands(sim);
@@ -173,7 +173,7 @@ export function moveItem(sim, from, to, uid, qty) {
  */
 export function floorHere(sim) {
   const p = sim.player;
-  return floorAt(sim, Math.floor(p.x), Math.floor(p.y));
+  return floorAt(sim, Math.floor(p.x), Math.floor(p.y), p.z || 0);
 }
 
 /**

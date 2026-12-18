@@ -29,11 +29,13 @@ export function updateLeaf(d, rc) {
   const ins = Math.max(0.03, d.frame / 2 + 0.025);
   if (x1 - x0 > 0.2) { x0 += ins; x1 -= ins; }
   if (y1 - y0 > 0.2) { y0 += ins; y1 -= ins; }
-  setBox(d, x0, y0, 0, x1, y1, d.height);
+  // A door upstairs (Milestone 6B) stands a storey up: its box, and its picture (lift, in drawLeaf).
+  const L = d.lift || 0;
+  setBox(d, x0, y0, L, x1, y1, L + d.height);
   const r = d.rect;
   r[0] = Infinity; r[1] = Infinity; r[2] = -Infinity; r[3] = -Infinity;
   for (let i = 0; i < 8; i += 2) {
-    const u = (q[i] - q[i + 1]) * HW, v = (q[i] + q[i + 1]) * HH;
+    const u = (q[i] - q[i + 1]) * HW, v = (q[i] + q[i + 1]) * HH - L * ZP;
     if (u < r[0]) r[0] = u;
     if (u > r[2]) r[2] = u;
     if (v - d.height * ZP < r[1]) r[1] = v - d.height * ZP;
@@ -64,14 +66,14 @@ export function drawLeaf(ctx, d, rc) {
   const q = d.poly, H = d.height, p = d.pose;
   if (!p) return;
   const door = d.door;
-  // Shake while being bashed.
-  const shaking = door.shake > 0;
-  if (shaking) { ctx.save(); ctx.translate(Math.sin(rc.time * 80) * 1.6, Math.cos(rc.time * 63) * 0.6); }
+  // Shake while being bashed; a storey up if it is upstairs.
+  const shaking = door.shake > 0, lifted = !!d.lift;
+  if (shaking || lifted) { ctx.save(); ctx.translate(shaking ? Math.sin(rc.time * 80) * 1.6 : 0, (shaking ? Math.cos(rc.time * 63) * 0.6 : 0) - (d.lift || 0) * ZP); }
   if (d.style) drawGateLeaf(ctx, d, rc);
   else drawDoorLeaf(ctx, d, rc, q, H, p);
   if (door.hp < door.maxHp) damage(ctx, d, q, H, door);
   if (door.bar || door.splinters) drawBar(ctx, door, rc, { sill: 0.2, head: d.height, wall: d.type.thickness / 2 });
-  if (shaking) ctx.restore();
+  if (shaking || lifted) ctx.restore();
 }
 
 /** Splits across the leaf, more as it loses health; a broken leaf also loses a panel. */

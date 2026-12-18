@@ -18,21 +18,24 @@ import { compassToAngle } from '../world/orient.js';
 import { setDoorOpen, bodyInSwing } from '../world/doors.js';
 import { addZombie } from './spawn.js';
 import { placeWorldItems, giveWeapon } from './items.js';
+import { setLevel } from '../world/stairs.js';
 
 /**
  * Move the player to the nearest free spot to (x,y). Returns false if there is nowhere to stand.
  * @param {any} sim
  * @param {number} x
  * @param {number} y
+ * @param {number} [z] the floor (default: the one you are on); Milestone 6B
  * @returns {boolean}
  */
-export function teleportPlayer(sim, x, y) {
-  const p = sim.player;
-  const spot = findFreeSpot(sim.world, x, y, p.r, p.z);
+export function teleportPlayer(sim, x, y, z) {
+  const p = sim.player, lv = z ?? (p.stair >= 0 ? p.z : p.z || 0);
+  const spot = findFreeSpot(sim.world, x, y, p.r, lv);
   if (!spot) return false;
+  setLevel(p, lv, sim.world.storey || 2.7);
   p.x = p.prevX = spot.x;
   p.y = p.prevY = spot.y;
-  sim.bus.emit('teleport', { x: p.x, y: p.y });
+  sim.bus.emit('teleport', { x: p.x, y: p.y, z: lv });
   return true;
 }
 
@@ -78,7 +81,7 @@ export function applyScenario(sim, id) {
       for (const d of sim.world.doors) if (d.name === name) { setDoorOpen(sim.world, d, state === 'open', d.swing); d.anim = state === 'open' ? 1 : 0; }
     }
   }
-  if (sc.at && !teleportPlayer(sim, sc.at[0], sc.at[1])) throw new Error('Scenario "' + id + '" puts the player somewhere with no room to stand.');
+  if (sc.at && !teleportPlayer(sim, sc.at[0], sc.at[1], sc.level || 0)) throw new Error('Scenario "' + id + '" puts the player somewhere with no room to stand.');
   if (sc.face !== undefined) sim.player.facing = sim.player.prevFacing = compassToAngle(sc.face);
   placeWorldItems(sim, sc.weapon || null);
   if (sc.weapon) giveWeapon(sim, sc.weapon);
