@@ -269,7 +269,51 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 - [x] `?power=N&water=N`, debug tools, tests, eight play-throughs including a scripted week (reached day 8 on the tenth try), performance with 150 zombies against a barricaded house, review, 0.5.0 fixture and migration
 
 ## Milestone 6B: Upstairs
-Upper floors and stairs (moved here from Milestone 6; not started).
+
+Details and numbers: MILESTONE6B.md (wins over SPEC.md). Reference images 31 to 34. Ground (0) and upper (1) floors only. Version 0.6.5.
+
+### A. Carry-over fixes
+- [ ] Tall fence recipe (3 planks, 6 nails, 8 s, 100 hp, 1.8 m, blocks sight and movement), drawn taller; low fence still sees over
+- [ ] Play-through 3 passes on its first pass (no timing sensitivity)
+- [ ] Main Street cars and shop signs checked from a normal view; nothing cut off
+
+### B. Floors, stairs and the world model
+- [ ] Two levels; everything placed has a level; people have a level and a height that eases on stairs
+- [ ] Stairs (1.2 m x 3 m, 7 treads, 2.7 m), stairwell hole with a rail, clear space at both ends
+- [ ] Collision, sight, noise and A* by level; stairs as links; never inside the hole; tests
+
+### C. Seeing floors
+- [ ] Outside: both storeys and roof; upstairs: roof and ceiling hidden, ground floor as a plain block; downstairs: upper floor hidden, fades in on the stairs
+- [ ] Floor indicator; sight between floors only through a stairwell within 3 m; depth order on both floors
+- [ ] Map screen per floor (Page Up / Page Down, buttons), explored ground and markers per floor
+
+### D. Buildings
+- [ ] Upper floors for house designs B, D, F, farmhouse B, the hotel, the Foodmart, the hardware loft, the school block (generators in tools/gen)
+- [ ] Ground floors unchanged (test); stairs only on 0.6.0 empty floor; roofs over the upper floor
+- [ ] Suitcase, storeroom table, hardware loft at 60%, Home Carpentry 3-4 guarantee; 15% of indoor zombies upstairs; Pryor start unchanged
+
+### E. Moving, hearing and zombies on stairs
+- [ ] Stair speeds, stair footsteps, sound through floors and stairwells
+- [ ] Zombies follow up and down, search upstairs, queue on stairs, at most 2 attack at the top
+- [ ] Shove on stairs knocks the ones below; swings 20% slower on the move; no drag-down on stairs
+
+### F. Windows, rope and falls
+- [ ] Upper windows open to look out; zombies below see a lit one
+- [ ] Rope: tie 4 s, down 6 s, up 10 s, untie 3 s; drawn down the wall
+- [ ] Jump with a warning: 25-40 condition, 1 in 3 fracture, 15 m noise, 2 s stagger
+
+### G. Barricading and building upstairs
+- [ ] Stair barricade (3 planks at the top, +80 hp each), from upstairs only, refusing one that traps you
+- [ ] Build, craft and dismantle on either floor; ghost reasons; outdoor-only structures
+- [ ] Generator powers both floors; utilities upstairs; lit upstairs windows draw from 25 m
+
+### H. Saving
+- [ ] Format raised with a migration; two-part fingerprint; real 0.6.0 fixture; everything mid-way identical for 1,000 steps
+
+### I. Proof
+- [ ] Debug tools (floor teleport, stairs and floor ids, group on a floor, give rope)
+- [ ] Tests from the brief; seven browser play-throughs; the scripted week, version 2
+- [ ] Performance (150 round a two-storey house, 250 across the town); fresh review; fixes; report
 
 ## Milestone 7: The long haul
 ## Milestone 8: Who you are

@@ -88,7 +88,7 @@ An isometric zombie survival simulation set in **Carrow Creek**, a fictional Aus
 
 - Grid of tiles, 1 tile = 1 metre. Isometric 2:1 diamonds, 64x32 px at 1x zoom. Zoom 0.75x to 2.5x on the mouse wheel.
 - Map 320x320 tiles in 32x32 chunks. Simulate 5x5 chunks around the player in full; the rest abstractly.
-- Data model supports floors -1 to 2. Only ground floor until Milestone 6.
+- Data model supports floors -1 to 2. Only ground floor until Milestone 6; Milestone 6B adds the upper floor (level 1) and stairs (MILESTONE6B.md).
 - Walls, doors, windows and fences sit on tile edges. Furniture occupies tiles.
 - Depth sorting must be correct from every side. Roofs hide when you are inside. Walls between the camera and you fade to 30% opacity.
 - 1 real second = 1 game minute (a day lasts 24 real minutes). Start at 07:00 on 14 January, high summer.
@@ -281,7 +281,7 @@ Each ends with a playable build. Stop after each and wait for me to say "continu
 4. **Staying alive.** All needs, body-part wounds, infection, treatment, sleep, spoilage. *Accept:* I can get hurt, patch myself up and die of neglect.
 5. **The town.** Full map, chunks, map screen, save and load, export. *Accept:* save, close Chrome, reload, and everything is as I left it.
 6. **Holding out.** Barricades, building, crafting, skills, books, power and water failure. *Accept:* I can secure a house and survive a week. (MILESTONE6.md wins where it differs: upper floors moved to 6B; skills 0 to 10 with the XP table there; mains water fails on a seeded day 3 to 15 and power on day 5 to 20; storms, generators and boiling arrive here, full weather stays in Milestone 7.)
-6B. **Upstairs.** Upper floors and stairs: houses with a second storey, roofs and ceilings that fade, windows to climb, zombies on stairs, barricading and building upstairs. (Decided in MILESTONE6.md; not started.)
+6B. **Upstairs.** Upper floors and stairs: houses with a second storey, roofs and ceilings that fade, windows to climb, zombies on stairs, barricading and building upstairs. (MILESTONE6B.md wins where it differs: ground (0) and upper (1) floors only; stairs 1.2 m x 3 m rising 2.7 m; sight between floors only through a stairwell within 3 m; sound through a floor x0.5, through a stairwell x0.8; stair footsteps walk 7 m, run 12 m, sneak 3 m; a rope or a jump from an upper window; stair barricades of up to 3 planks; a tall fence that blocks sight; save format raised with a two-part town fingerprint.)
 7. **The long haul.** Weather, heat, farming, fishing, foraging, cooking, migration.
 8. **Who you are.** Character creation, occupations, traits, settings, rebinding, tutorial, accessibility.
 9. **Wheels.** Vehicles.
@@ -302,3 +302,5 @@ Decide, note it in `PROGRESS.md` and keep going. Stop and ask only before deleti
 Milestone 2 details (zombie numbers, detection formula, weapons table, barrier health, death screen) are in `MILESTONE2.md`, which wins where the two differ.
 
 Milestone 3 details (the 93 items, container capacities, loot rules, timed actions, new weapons, throwing, the torch) are in `MILESTONE3.md`, which wins where the two differ.
+
+Milestone 6B details (floors and stairs, which buildings get an upper floor, stairs and falls, saving) are in `MILESTONE6B.md`, which wins where the two differ.
