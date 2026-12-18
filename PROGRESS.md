@@ -205,6 +205,9 @@ which a graphics card does far faster.
 
 ## Next
 - Milestone 6 "Holding out" (0.6.0) is built and proved; waiting for the owner to merge it and play it. Then Milestone 6B (upper floors and stairs) when asked. Do not start it before.
+- Milestone 6B "Upstairs" (version 0.6.5): the brief is saved as `MILESTONE6B.md` (it wins over SPEC.md) and reference images 31 to 34 are in `reference/`
+  (they came as attachments to the brief, not in the repository, so they were saved from there). Nothing of 6B is built. It starts at Phase A once Milestone 6
+  (pull request 8) is merged into `main`, because the brief says to stop until `main` holds 0.6.0.
 - Image 25_more_interiors.png (school, hall, servo, farm shed interiors) never arrived: those four were built from the brief's table. If it turns up, compare and tune.
 
 ## Decisions made
