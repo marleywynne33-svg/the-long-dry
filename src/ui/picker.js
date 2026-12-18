@@ -116,7 +116,7 @@ export function pickAt(game, mx, my) {
   for (const s of w.structs || []) {
     if (s.broken || !near(s.x, s.y)) continue;
     const b = s.side === 'N' ? [s.x, s.y - 0.06, s.x + 1, s.y + 0.06] : [s.x - 0.06, s.y, s.x + 0.06, s.y + 1];
-    hit({ kind: 'struct', index: s.index, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, rayBoxFront(u, v, b, 0, s.type === 'wall' ? 2.4 : 1.2) - 0.3);
+    hit({ kind: 'struct', index: s.index, x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }, rayBoxFront(u, v, b, 0, s.type === 'wall' ? 2.4 : s.type === 'tallfence' ? 1.8 : 1.2) - 0.3);
   }
   for (const t of sim.traps || []) {
     if (!near(t.x, t.y) || !visible(t.x, t.y)) continue;

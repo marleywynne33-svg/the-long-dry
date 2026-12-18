@@ -9,11 +9,11 @@ import { setEdge, placeOpening } from './fences.js';
 /**
  * Put a wall or fence on an edge, with its hit points. Returns the record.
  * @param {any} w
- * @param {{type:'wall'|'fence', side:'N'|'W', x:number, y:number, hp:number}} o
+ * @param {{type:string, wall?:string, side:'N'|'W', x:number, y:number, hp:number}} o type is the buildable ('wall', 'fence', 'tallfence'); wall the wall type
  * @returns {any}
  */
 export function addStructEdge(w, o) {
-  const typeIdx = w.wallIndex.get(o.type === 'wall' ? 'built_wall' : 'built_fence');
+  const typeIdx = w.wallIndex.get(o.wall || (o.type === 'wall' ? 'built_wall' : 'built_fence'));
   setEdge(w, o.side, o.x, o.y, typeIdx);
   const rec = { index: w.structs.length, struct: true, type: o.type, name: o.type === 'wall' ? 'wall' : 'fence', side: o.side, x: o.x, y: o.y, z: 0, hp: o.hp, maxHp: o.hp, baseHp: o.hp, broken: false, shake: 0, bar: null, splinters: 0 };
   w.structs.push(rec);

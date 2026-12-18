@@ -90,7 +90,7 @@ export function buildEdgeDrawables(w, wallsCfg, region = null) {
             out.push(makeDrawable('fence', box(lo, lo + pb, 0, h), drawFence, { ...base, style, gate: true, postEnd: 'lo', pad: 6 }));
             if (!cont) out.push(makeDrawable('fence', box(lo + 1 - pb, lo + 1, 0, h), drawFence, { ...base, style, gate: true, postEnd: 'hi', pad: 6 }));
           } else {
-            out.push(makeDrawable('fence', box(fa0, fa1, 0, type.height + 0.05), drawFence, { ...base, style, endPost: !cont, gate: false, pad: 6 }));
+            out.push(makeDrawable('fence', box(fa0, fa1, 0, type.height + 0.05), drawFence, { ...base, style, endPost: !cont, gate: false, pad: 6, occluder: !!type.blocksSight }));
           }
         } else if (feat === FEATURE.door || feat === FEATURE.opening) {
           const lo = isN ? x : y, hi = lo + 1;

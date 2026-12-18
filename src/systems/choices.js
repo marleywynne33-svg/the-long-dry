@@ -300,7 +300,7 @@ function takeDownOption(sim, rec, what, ref) {
 export function structChoices(sim, index) {
   const s = sim.world.structs[index], rec = s && !s.broken ? builtRecord(sim, 'struct', index) : null;
   if (!rec) return { title: '', options: [] };
-  const T = texts(sim), M = sim.data.files.text.make, wall = s.type === 'wall';
-  const say = (wall ? M.wallSay : M.fenceSay).replace('{hp}', String(Math.round(s.hp))).replace('{max}', String(s.maxHp));
-  return { title: wall ? M.wall : M.fence, options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say, primary: false })] };
+  const T = texts(sim), M = sim.data.files.text.make, key = M[s.type] ? s.type : 'fence';
+  const say = M[key + 'Say'].replace('{hp}', String(Math.round(s.hp))).replace('{max}', String(s.maxHp));
+  return { title: M[key], options: [takeDownOption(sim, rec, 'struct', index), opt(T.verbs.inspect, true, '', undefined, { say, primary: false })] };
 }

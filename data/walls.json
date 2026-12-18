@@ -338,6 +338,16 @@
       "thickness": 0.1,
       "blocksMove": true,
       "blocksSight": false
+    },
+    {
+      "id": "built_fence_tall",
+      "name": "Tall paling fence",
+      "kind": "fence",
+      "style": "paling",
+      "height": 1.8,
+      "thickness": 0.1,
+      "blocksMove": true,
+      "blocksSight": true
     }
   ],
   "features": [
@@ -530,6 +540,17 @@
         0.85
       ],
       "balusters": 0.18
+    },
+    "paling": {
+      "post": "#5f4229",
+      "rail": "#6b4a2e",
+      "paling": "#86603d",
+      "postEvery": 1,
+      "rails": [
+        0.3,
+        1.45
+      ],
+      "palings": 7
     }
   },
   "openingHeights": {

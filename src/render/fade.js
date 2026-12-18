@@ -29,6 +29,36 @@ export function boxInFront(a, b) {
   return tieBreak(PAIR, 0, 6) > 0;
 }
 
+const HEX = new Float64Array(12);
+
+/**
+ * Does the outline a box makes on screen (a hexagon: u = (x - y) 32, v = (x + y) 16 - z 32, world px) overlap the rectangle r?
+ * The bounding rectangle of a long building lying across the screen covers a lot of empty ground beside it; this does not.
+ * Separating-axis test with the rectangle's two axes and the hexagon's six edges.
+ * @param {number[]} b box [x0, y0, z0, x1, y1, z1]
+ * @param {number[]} r [u0, v0, u1, v1]
+ * @returns {boolean}
+ */
+export function outlineHits(b, r) {
+  const P = HEX;
+  const put = (k, x, y, z) => { P[k * 2] = (x - y) * 32; P[k * 2 + 1] = (x + y) * 16 - z * 32; };
+  put(0, b[0], b[1], b[5]); put(1, b[3], b[1], b[5]); put(2, b[3], b[1], b[2]);
+  put(3, b[3], b[4], b[2]); put(4, b[0], b[4], b[2]); put(5, b[0], b[4], b[5]);
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (let k = 0; k < 6; k++) { u0 = Math.min(u0, P[k * 2]); u1 = Math.max(u1, P[k * 2]); v0 = Math.min(v0, P[k * 2 + 1]); v1 = Math.max(v1, P[k * 2 + 1]); }
+  if (u1 < r[0] || u0 > r[2] || v1 < r[1] || v0 > r[3]) return false;
+  for (let k = 0; k < 6; k++) {
+    const ax = P[k * 2], ay = P[k * 2 + 1], bx = P[((k + 1) % 6) * 2], by = P[((k + 1) % 6) * 2 + 1];
+    const nx = by - ay, ny = ax - bx;
+    if (Math.abs(nx) + Math.abs(ny) < 1e-9) continue;
+    let pMin = Infinity, pMax = -Infinity;
+    for (let j = 0; j < 6; j++) { const d = P[j * 2] * nx + P[j * 2 + 1] * ny; if (d < pMin) pMin = d; if (d > pMax) pMax = d; }
+    const c0 = r[0] * nx + r[1] * ny, c1 = r[2] * nx + r[1] * ny, c2 = r[0] * nx + r[3] * ny, c3 = r[2] * nx + r[3] * ny;
+    if (Math.max(c0, c1, c2, c3) < pMin || Math.min(c0, c1, c2, c3) > pMax) return false;
+  }
+  return true;
+}
+
 /**
  * Where the player is, for fading: the room, and the building they are inside (or -1).
  * @param {any} world
@@ -72,6 +102,7 @@ export function fadeTarget(d, place, px, py, pbox, prect, cfg) {
   if (!d.occluder) return 1;
   const r = d.rect;
   if (r[2] < prect[0] || r[0] > prect[2] || r[3] < prect[1] || r[1] > prect[3]) return 1;
+  if (!outlineHits(d.box, prect)) return 1;
   return boxInFront(d.box, pbox) ? (d.fadeTo ?? cfg.alpha) : 1;
 }
 

@@ -38,6 +38,7 @@ const count = (sim, id) => sim.player.inv.filter((i) => i.id === id).reduce((n, 
 
 const SPECS = {
   fence: { inputs: { plank: 2, nails: 4 }, carp: 0, secs: 6, hp: 80, spot: { side: 'N', x: 62, y: 71 } },
+  tallfence: { inputs: { plank: 3, nails: 6 }, carp: 0, secs: 8, hp: 100, spot: { side: 'N', x: 61, y: 71 } },
   wall: { inputs: { plank: 4, nails: 8 }, carp: 1, secs: 12, hp: 200, spot: { side: 'W', x: 63, y: 71 } },
   door: { inputs: { plank: 6, nails: 12 }, carp: 2, secs: 18, hp: 150, spot: { side: 'N', x: 64, y: 72 } },
   crate: { inputs: { plank: 3, nails: 6 }, carp: 0, secs: 8, spot: { x: 55, y: 70, face: 'S' } },
@@ -89,6 +90,52 @@ test('a fence and a wall have hit points; a wall blocks walking and sight, a fen
   const pos = { x: 60.5, y: 73.2 };
   for (let i = 0; i < 60; i++) moveCircle(w, pos, 0, -0.1, 0.27, 0, { maxSubstep: 0.1, iterations: 6 });
   assert.ok(pos.y > 72.2, 'you cannot walk through it: ' + pos.y);
+});
+
+test('a tall fence (Milestone 6B): 100 hit points, 1.8 m, blocks walking and sight, outdoors only, and a zombie bashes it like a wall', () => {
+  const sim = fresh(); stock(sim, { carpentry: 0 });
+  const w = sim.world;
+  const spot = { side: 'N', x: 62, y: 72 };
+  man(sim, 61, 70.5); applyCommands(sim, [{ do: 'build', sid: 'tallfence', ...spot }]); steps(sim, 30 * 12);
+  assert.equal(w.structs.length, 1);
+  const s = w.structs[0];
+  assert.equal(s.maxHp, 100);
+  assert.equal(w.wallTypes[w.wallIndex.get('built_fence_tall')].height, 1.8);
+  assert.equal(segmentBlocked(w, 62.5, 73.5, 62.5, 70.5, 'move'), true, 'it blocks movement');
+  assert.equal(lineOfSight(w, 62.5, 73.5, 62.5, 70.5), false, 'it blocks sight');
+  assert.equal(builtRecord(sim, 'struct', 0).kind, 'tallfence');
+  // The low fence still lets you see over.
+  man(sim, 64, 70.5); applyCommands(sim, [{ do: 'build', sid: 'fence', side: 'N', x: 65, y: 72 }]); steps(sim, 30 * 10);
+  assert.equal(lineOfSight(w, 65.5, 73.5, 65.5, 70.5), true, 'a low fence is still see-over');
+  // Not inside a building: the edge between two rooms of the house is refused.
+  const L = w.levels[0];
+  let inner = null;
+  for (let y = 0; y < w.height && !inner; y++) for (let x = 1; x < w.width && !inner; x++) {
+    const a = L.room[y * w.width + x - 1], b = L.room[y * w.width + x];
+    if (a >= 0 && b === a && !w.rooms[a].outdoor && !L.edgeW[y * (w.width + 1) + x]) inner = { side: 'W', x, y };
+  }
+  assert.ok(inner, 'found an open edge inside the house');
+  assert.equal(canPlace(sim, 'tallfence', inner).why, 'buildOutdoors');
+  assert.equal(canPlace(sim, 'fence', inner).why === 'buildOutdoors', false, 'the low fence may go indoors as before');
+  // A zombie on the far side with no way round breaks it in about 100 / (damage / interval) seconds.
+  setSkillLevel(sim, 'carpentry', 1);
+  const ring = [{ side: 'N', x: 80, y: 85 }, { side: 'N', x: 80, y: 86 }, { side: 'W', x: 80, y: 85 }, { side: 'W', x: 81, y: 85 }];
+  // Built from outside (the last piece would otherwise seal the builder in), then the player stands in the pen.
+  const put = (sid, e) => { sim.player.x = sim.player.prevX = 82.5; sim.player.y = sim.player.prevY = 84.5; applyCommands(sim, [{ do: 'build', sid, ...e }]); steps(sim, 30 * 15); };
+  for (const e of ring.slice(0, 3)) put('wall', e);
+  put('tallfence', ring[3]);
+  const fence = w.structs[w.structs.length - 1];
+  assert.equal(fence.type, 'tallfence');
+  assert.equal(w.structs.length, 6, 'the three walls of the pen and its tall fence are up');
+  man(sim, 80.5, 85.5);
+  const z = addZombie(sim, 84.5, 85.5, Math.PI); z.state = 'chase'; z.detection = 1; z.lastSeen = { x: 80.5, y: 85.5, t: sim.time };
+  let broke = false;
+  for (let i = 0; i < 30 * 90 && !broke; i++) {
+    stepSim(sim, emptyInput(), 1 / 30); const p = sim.player; p.x = p.prevX = 80.5; p.y = p.prevY = 85.5;
+    broke = fence.broken;
+    assert.equal(w.structs.slice(0, -1).some((q) => q.broken), false, 'it goes for the fence, the weakest way in');
+  }
+  assert.ok(broke, 'the zombie broke the tall fence');
 });
 
 test('a zombie with no way round bashes the nearest barrier, and is never inside a wall on the way', () => {
@@ -232,10 +279,11 @@ test('taking a built thing down gives back half the materials; a crate must be e
   assert.equal(takeDown(sim, builtRecord(sim, 'furniture', crate.id)).why, 'dismNotEmpty');
 });
 
-test('the Build tab lists the seven, with what you have and what is short', () => {
+test('the Build tab lists the eight, with what you have and what is short', () => {
   const sim = fresh();
   const list = buildEntries(sim);
-  assert.equal(list.length, 7);
+  assert.equal(list.length, 8);
+  assert.ok(list.some((e) => e.id === 'tallfence'), 'the tall fence is in the Build tab');
   assert.ok(list.every((e) => !e.ok));
   stock(sim);
   const ok = buildEntries(sim);

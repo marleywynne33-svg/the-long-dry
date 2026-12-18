@@ -4,7 +4,7 @@ import { loadData } from './helpers.js';
 import { isoU, isoV, groundAt, boxRect } from '../src/render/iso.js';
 import { createCamera, zoomBy, updateCamera, worldToScreen, screenToGround, snapCamera } from '../src/render/camera.js';
 import { sanitiseSettings, defaultSettings, loadSettings, saveSettings } from '../src/save/settings.js';
-import { fadeTarget, playerPlace, boxInFront } from '../src/render/fade.js';
+import { fadeTarget, playerPlace, boxInFront, outlineHits } from '../src/render/fade.js';
 import { shade, rgba, mix } from '../src/render/color.js';
 import { buildWorld } from '../src/world/mapbuild.js';
 import { createRng } from '../src/core/random.js';
@@ -112,13 +112,22 @@ test('fade: roofs vanish inside, front walls go see-through, far walls stay soli
   assert.equal(fadeTarget(front, inside.p, inside.x, inside.y, far, [0, 0, 0, 0], cfg), cfg.alpha);
   assert.equal(fadeTarget(back, inside.p, inside.x, inside.y, far, [0, 0, 0, 0], cfg), 1);
   // A tall thing in front of the player that overlaps them on screen fades; one behind does not.
-  const player = [10, 10, 0, 11, 11, 1.8];
-  const ahead = { kind: 'prop', occluder: true, rect: [0, 0, 10, 10], box: [12, 12, 0, 13, 13, 3] };
-  const behind = { ...ahead, box: [7, 7, 0, 8, 8, 3] };
+  // Screen rectangles in world px (u = (x - y) 32, v = (x + y) 16 - z 32) that match the boxes.
+  const player = [10, 10, 0, 11, 11, 1.8], prect = [-12, 270, 12, 350];
+  const ahead = { kind: 'prop', occluder: true, rect: [-32, 288, 32, 416], box: [12, 12, 0, 13, 13, 3] };
+  const behind = { ...ahead, rect: [-32, 128, 32, 256], box: [7, 7, 0, 8, 8, 3] };
   assert.ok(boxInFront(ahead.box, player) && !boxInFront(behind.box, player));
-  assert.equal(fadeTarget(ahead, outside.p, 10.5, 10.5, player, [5, 5, 6, 6], cfg), cfg.alpha);
-  assert.equal(fadeTarget(behind, outside.p, 10.5, 10.5, player, [5, 5, 6, 6], cfg), 1);
-  assert.equal(fadeTarget(ahead, outside.p, 10.5, 10.5, player, [50, 50, 60, 60], cfg), 1, 'no screen overlap, no fade');
+  assert.equal(fadeTarget(ahead, outside.p, 10.5, 10.5, player, prect, cfg), cfg.alpha);
+  assert.equal(fadeTarget(behind, outside.p, 10.5, 10.5, player, prect, cfg), 1);
+  assert.equal(fadeTarget(ahead, outside.p, 10.5, 10.5, player, [500, 500, 600, 600], cfg), 1, 'no screen overlap, no fade');
+  // A long building lying across the screen: its bounding rectangle covers the player, its outline does not (Milestone 6B, Phase A).
+  const longBox = [12, 30, 0, 60, 40, 4];
+  const longRect = [(12 - 40) * 32, (12 + 30) * 16 - 4 * 32, (60 - 30) * 32, (60 + 40) * 16];
+  const pr2 = [880, 580, 920, 650];
+  assert.ok(longRect[0] < pr2[0] && longRect[2] > pr2[2] && longRect[1] < pr2[1] && longRect[3] > pr2[3], 'the rectangle covers the player');
+  assert.equal(outlineHits(longBox, pr2), false, 'the outline does not');
+  assert.equal(fadeTarget({ kind: 'roof', occluder: true, building: -9, rect: longRect, box: longBox }, outside.p, 50, 10, [50, 10, 0, 50.5, 10.5, 1.8], pr2, cfg), 1, 'so the roof stays');
+  assert.equal(outlineHits(longBox, [27, 1062, 37, 1072]), true, 'a spot over its middle is covered');
 });
 
 test('colours: shading and alpha strings are well formed and cached', () => {

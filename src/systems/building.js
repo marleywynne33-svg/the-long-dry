@@ -90,6 +90,10 @@ export function canPlace(sim, id, spot, ignoreSeal = false) {
       if (x < 0 || y < 0 || x >= w.width || y >= w.height) return bad('buildOff');
       if (noBuild(x, y)) return bad('buildGround');
       if (doors.has(x + ',' + y)) return bad('buildDoor');
+      if (def.outdoors) {
+        const ri = w.levels[0].room[y * w.width + x];
+        if (ri >= 0 && !w.rooms[ri].outdoor) return bad('buildOutdoors');
+      }
     }
     const seg = edgeSegment(spot);
     for (const b of bodies) if (distToSegment(b.x, b.y, seg) < (b.r || 0.3) + B.minGap * 0.4) return bad(b === p ? 'buildYou' : 'buildBody');
@@ -162,7 +166,7 @@ export function buildSeconds(sim, def) {
 export function applyBuilt(sim, rec) {
   const def = structureDef(sim, rec.kind), w = sim.world;
   if (def.kind === 'edge') {
-    const s = addStructEdge(w, { type: rec.kind, side: rec.side, x: rec.x, y: rec.y, hp: rec.hp ?? def.hp });
+    const s = addStructEdge(w, { type: rec.kind, wall: def.wall, side: rec.side, x: rec.x, y: rec.y, hp: rec.hp ?? def.hp });
     rec.ref = s.index;
     const c = rec.side === 'N' ? [rec.x, rec.y, rec.x + 1, rec.y] : [rec.x, rec.y, rec.x, rec.y + 1];
     sim.bus.emit('built', { kind: rec.kind, box: c, edge: true });
@@ -245,7 +249,8 @@ export function buildNoise(sim, id, spot) {
  * @returns {any|null}
  */
 export function builtRecord(sim, what, ref) {
-  return sim.built.find((r) => !r.gone && ((what === 'struct' && (r.kind === 'wall' || r.kind === 'fence') && r.ref === ref) || (what === 'door' && r.kind === 'door' && r.ref === ref) || (what === 'furniture' && !['wall', 'fence', 'door'].includes(r.kind) && r.ref === ref))) || null;
+  const kindOf = (r) => { const d = structureDef(sim, r.kind); return d ? d.kind : ''; };
+  return sim.built.find((r) => !r.gone && r.ref === ref && ((what === 'struct' && kindOf(r) === 'edge') || (what === 'door' && kindOf(r) === 'door') || (what === 'furniture' && kindOf(r) === 'furniture'))) || null;
 }
 
 /**
@@ -294,6 +299,12 @@ export function takeDown(sim, rec) {
   return { ok: true };
 }
 
+/** Is this buildable a wall or fence on an edge (wall, fence, tall fence)? */
+function isEdgeKind(sim, kind) {
+  const d = structureDef(sim, kind);
+  return !!d && d.kind === 'edge';
+}
+
 /**
  * What goes in a save: the list, with the hit points and contents that change.
  * @param {any} sim
@@ -304,7 +315,7 @@ export function snapshotBuilt(sim) {
   return sim.built.map((r) => {
     const o = { ...r };
     // hp is what it was built with (its most); cur is what is left. One that zombies broke is gone, as it is in the world.
-    if ((r.kind === 'wall' || r.kind === 'fence') && !r.gone) { const s = w.structs[r.ref]; if (s.broken) o.gone = true; else o.cur = s.hp; }
+    if (isEdgeKind(sim, r.kind) && !r.gone) { const s = w.structs[r.ref]; if (s.broken) o.gone = true; else o.cur = s.hp; }
     if (r.kind === 'collector' && !r.gone) { const s = sim.water.get('f:' + r.ref); if (s) o.litres = s.litres; }
     if (r.kind === 'campfire' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.fire) { o.fuel = f.fire.fuel; o.lit = f.fire.lit; } }
     if (r.kind === 'generator' && !r.gone) { const f = w.furniture[r.ref]; if (f && f.gen) { o.fuel = f.gen.fuel; o.on = f.gen.on; o.link = f.gen.link; } }

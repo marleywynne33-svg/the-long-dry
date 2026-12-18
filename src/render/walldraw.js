@@ -209,6 +209,14 @@ export function drawFence(ctx, d, rc) {
       for (let a = lo + s.balusters; a < hi - pr; a += s.balusters) solid(ctx, edgeBox(d, a - 0.018, a + 0.018, 0.12, s.rails[0], 0.018), s.rail, rc);
     }
     if (s.rails) for (let k = 0; k < s.rails.length; k++) solid(ctx, edgeBox(d, lo + pr, hi - pr, s.rails[k] - 0.05, s.rails[k] + 0.05, 0.035), s.rail, rc);
+    if (s.palings) {
+      // A paling fence: boards side by side from the ground to the top, every other one a little shorter, on the rails.
+      const step = (hi - lo - 2 * pr) / s.palings;
+      for (let k = 0; k < s.palings; k++) {
+        const a = lo + pr + step * k;
+        solid(ctx, edgeBox(d, a + 0.006, a + step - 0.006, 0.03, h - (k % 2 ? 0.07 : 0.02), 0.022), s.paling, rc);
+      }
+    }
   }
   if (d.endPost && postAt(hi, every)) solid(ctx, edgeBox(d, hi - pr, hi + pr, 0, h, pr), s.post, rc);
 }

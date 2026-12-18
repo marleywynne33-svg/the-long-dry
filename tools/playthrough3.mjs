@@ -39,6 +39,20 @@ async function open(query) {
   });
 }
 const sleep = (ms) => page.waitForTimeout(ms);
+/**
+ * Wait until a test in the page is true (or the time runs out), so a slow machine only makes a pass slower, never fail:
+ * the game runs in real time and a busy browser draws fewer frames, so game time can run behind the clock.
+ */
+async function until(fn, arg, ms = 6000, every = 60) {
+  const t0 = Date.now();
+  for (;;) {
+    const v = await page.evaluate(fn, arg);
+    if (v || Date.now() - t0 > ms) return v;
+    await page.waitForTimeout(every);
+  }
+}
+/** Wait until the player's hands are free: nothing queued, no bar filling. */
+const idle = (ms = 8000) => until(() => { const p = window.__longdry.game.sim.player; return !p.queue.length && !p.action; }, null, ms);
 const shot = (n, name) => page.screenshot({ path: path.join(ROOT, 'shots', `play3_${n}_${name}.png`) });
 function record(n, name, ok, detail) {
   results.push({ n, ok });
@@ -155,7 +169,11 @@ async function searchIt(id) {
   await sleep(160);
   if (process.env.DEBUG3) console.log('  ', id, 'stand', s.slice(0, 2).map((v) => v.toFixed(2)).join(','), 'at', Object.values(await P()).slice(0, 2).map((v) => v.toFixed(2)).join(','), 'focus', await ev(() => { const f = window.__longdry.game.sim.focus; return f ? (f.id || (f.door && f.door.name) || f.kind) : null; }), 'target', await ev(() => JSON.stringify(window.__longdry.game.useTarget)));
   await page.keyboard.press('KeyE');
-  await sleep(1750);
+  // The search takes 1.5 s of game time: wait for it to finish rather than a fixed time.
+  await until((id) => window.__longdry.game.sim.containers.get(id).searched, id, 4500);
+  await idle(3000);
+  // Once searched, its panel opens beside yours: wait for it to be drawn.
+  await until(() => !!document.querySelector('.window[data-id="inv-box"] .inv-boxsec:not([hidden])'), null, 1500);
   return ev((id) => window.__longdry.game.sim.containers.get(id).searched, id);
 }
 const closeWindows = async () => { for (let i = 0; i < 3; i++) { if (!(await page.locator('.window').count())) break; await page.keyboard.press('Escape'); await sleep(60); } };
@@ -188,11 +206,13 @@ if (want(2)) {
   const wardrobe = await ev(() => [...window.__longdry.game.sim.containers.values()].find((c) => c.roomLocal === 'bedroom2' && c.kind === 'wardrobe').id);
   await searchIt(wardrobe);
   await row('inv-box', 'Backpack').dblclick();
-  await sleep(1400);
+  await until(() => window.__longdry.game.sim.player.inv.some((i) => i.id === 'backpack'), null, 5000);
+  await idle();
   await row('inv-you', 'Backpack').click({ button: 'right' });
   await sleep(150);
   await page.locator('.ctx-item', { hasText: 'Put on' }).click();
-  await sleep(1700);
+  await until(() => window.__longdry.game.sim.player.inv.some((i) => i.id === 'backpack' && i.slot), null, 5000);
+  await idle();
   const limit = await ev(async () => (await import('/src/systems/inventory.js')).carryLimit(window.__longdry.game.sim));
   const data0 = await ev(() => window.__longdry.game.sim.data.files.player.speeds);
   // Fill it from the shed's worth of heavy things the debug panel puts at your feet.
@@ -209,7 +229,8 @@ if (want(2)) {
   await closeWindows();
   await page.keyboard.press('KeyI'); await sleep(200);
   await page.locator('.window[data-id="inv-box"] button', { hasText: 'Take all' }).click();
-  await sleep(16000);
+  await sleep(300);
+  await idle(40000);
   const load = await ev(async () => { const m = await import('/src/systems/inventory.js'); const L = m.loadInfo(window.__longdry.game.sim); return { kg: L.kg, limit: L.limit, index: L.index, word: L.word, run: L.run }; });
   const words = await page.locator('.inv-load-text').innerText();
   await shot(2, 'backpack_weight');
@@ -269,13 +290,14 @@ if (want(4)) {
   await searchIt(pantry);
   // Take the first thing, leave the rest, and put the cricket bat in.
   const firstRow = page.locator('.window[data-id="inv-box"] .inv-section .inv-row').first();
-  await firstRow.dblclick(); await sleep(1300);
+  await firstRow.dblclick(); await sleep(200); await idle();
   const batRow = row('inv-you', 'Cricket bat');
   const target = await page.locator('.window[data-id="inv-box"] .inv-section .inv-list[data-drop^="f:"]').boundingBox();
   const b = await batRow.boundingBox();
   await page.mouse.move(b.x + 60, b.y + 12); await page.mouse.down();
   await page.mouse.move(b.x + 160, b.y + 40, { steps: 6 }); await page.mouse.move(target.x + 120, target.y + 30, { steps: 8 }); await page.mouse.up();
-  await sleep(1400);
+  await until((id) => window.__longdry.game.sim.containers.get(id).items.some((i) => i.id === 'cricket_bat'), pantry, 5000);
+  await idle();
   const left = await ev((id) => window.__longdry.game.sim.containers.get(id).items.map((i) => i.uid + ':' + i.id + ':' + i.qty).sort().join(','), pantry);
   // Walk away to the far bedroom, then come back.
   const panelGone = { at: null };
@@ -302,7 +324,10 @@ if (want(5)) {
     await searchIt(id);
     for (const name of ['Can opener', 'Tinned beans', 'Tinned fruit', 'Tinned soup', 'Tinned corned beef']) {
       const r = row('inv-box', name);
-      if (await r.count()) { await r.dblclick(); await sleep(name === 'Can opener' ? 700 : 1500); if (name === 'Can opener') haveOpener = true; else haveTin = true; }
+      if (await r.count()) {
+        await r.dblclick(); await sleep(150); await idle();
+        if (name === 'Can opener') haveOpener = true; else haveTin = true;
+      }
     }
     await closeWindows();
   }
@@ -311,9 +336,10 @@ if (want(5)) {
   const tinName = (await tin.locator('.inv-name').innerText()).replace(/\s+×\d+$/, '');
   await tin.click({ button: 'right' }); await sleep(150);
   await page.locator('.ctx-item', { hasText: 'Open and eat' }).click();
-  await sleep(4100);
-  const opened = (await inv()).some((i) => i.open);
-  await sleep(4300);
+  // Opening takes 4 s of game time and eating 4 more: wait for each to happen.
+  const opened = !!(await until(() => window.__longdry.game.sim.player.inv.some((i) => i.open) || window.__longdry.game.sim.player.inv.some((i) => i.id === 'empty_can'), null, 9000));
+  await until(() => window.__longdry.game.sim.player.inv.some((i) => i.id === 'empty_can'), null, 12000);
+  await idle();
   const after = await inv();
   const lines = await logLines();
   await shot(5, 'empty_can');
@@ -339,7 +365,9 @@ if (want(6)) {
   // While it is busy over there, slip out the front gate: up to it, point at it, E, and through.
   await walkTo(63.5, 73.25, { near: 0.25 });
   await aim(63.5, 74, 0.6); await sleep(150);
-  await page.keyboard.press('KeyE'); await sleep(700);
+  await page.keyboard.press('KeyE');
+  await until(() => window.__longdry.game.sim.world.doors.some((d) => d.kind === 'gate' && d.open && Math.hypot(d.x + 0.5 - 63.5, d.y - 74) < 2), null, 3000);
+  await sleep(250);
   await walkTo(63.5, 76.5, { near: 0.4 });
   for (let i = 0; i < 10; i++) { const z = await ev(() => window.__longdry.game.sim.zombies[0].detection); worst = Math.max(worst, z); await sleep(100); }
   const p = await P();
@@ -374,7 +402,7 @@ if (want(8)) {
   const youRows = page.locator('.window[data-id="inv-you"] .inv-row');
   const boxRows = page.locator('.window[data-id="inv-box"] .inv-row');
   await boxRows.first().click(); clicks++;
-  await boxRows.first().dblclick(); clicks += 2; await sleep(1200);
+  await boxRows.first().dblclick(); clicks += 2; await sleep(200); await idle();
   await youRows.first().click(); clicks++;
   // Sort round its three orders, and the filter right round its ten (back to all).
   for (const t of ['Sort', 'Sort', 'Sort', ...Array(10).fill('Filter')]) { await page.locator('.window[data-id="inv-you"] button', { hasText: t }).first().click(); clicks++; }
@@ -382,7 +410,7 @@ if (want(8)) {
   await page.locator('.window[data-id="inv-you"] .inv-pane').click({ position: { x: 200, y: 380 } }); clicks++;
   const r = await youRows.first().boundingBox();
   await page.mouse.move(r.x + 50, r.y + 10); await page.mouse.down(); await page.mouse.move(r.x + 500, r.y + 30, { steps: 10 }); await page.mouse.up(); clicks++;
-  await sleep(1200);
+  await sleep(200); await idle();
   await youRows.first().click({ button: 'right' }); await sleep(100);
   await page.mouse.click(800, 120); clicks++; // dismissing the menu over the game
   await boxRows.first().click({ button: 'right' }); await sleep(100);

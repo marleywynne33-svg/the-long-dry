@@ -27,6 +27,32 @@
       "noise": 25
     },
     {
+      "id": "tallfence",
+      "name": "Tall fence (1.8 m)",
+      "about": "A paling fence taller than a person, along one edge. It stops walking and sight, and zombies have to break it down. 100 hit points. Outdoors only.",
+      "kind": "edge",
+      "wall": "built_fence_tall",
+      "hp": 100,
+      "outdoors": true,
+      "inputs": [
+        {
+          "item": "plank",
+          "qty": 3
+        },
+        {
+          "item": "nails",
+          "qty": 6
+        }
+      ],
+      "tools": [
+        "hammer"
+      ],
+      "toolName": "a hammer",
+      "carpentry": 0,
+      "seconds": 8,
+      "noise": 25
+    },
+    {
       "id": "wall",
       "name": "Wooden wall (1 m)",
       "about": "A solid wooden wall along one edge. It stops walking and sight. 200 hit points.",

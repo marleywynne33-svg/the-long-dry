@@ -814,6 +814,8 @@
     "fence": "Wooden fence",
     "wallSay": "A wooden wall. {hp} of {max} hit points left.",
     "fenceSay": "A wooden fence. {hp} of {max} hit points left.",
+    "tallfence": "Tall fence",
+    "tallfenceSay": "A tall paling fence. {hp} of {max} hit points left.",
     "tipBuild": "{name}: click to build, R turns it, Esc stops",
     "tipSetDown": "{name}: click to set it down, R turns it, Esc stops"
   },

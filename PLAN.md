@@ -273,9 +273,9 @@ Details and numbers: MILESTONE6.md (wins over SPEC.md). Reference images 25 to 3
 Details and numbers: MILESTONE6B.md (wins over SPEC.md). Reference images 31 to 34. Ground (0) and upper (1) floors only. Version 0.6.5.
 
 ### A. Carry-over fixes
-- [ ] Tall fence recipe (3 planks, 6 nails, 8 s, 100 hp, 1.8 m, blocks sight and movement), drawn taller; low fence still sees over
-- [ ] Play-through 3 passes on its first pass (no timing sensitivity)
-- [ ] Main Street cars and shop signs checked from a normal view; nothing cut off
+- [x] Tall fence recipe (3 planks, 6 nails, 8 s, 100 hp, 1.8 m, blocks sight and movement), drawn taller; low fence still sees over
+- [x] Play-through 3 passes on its first pass (no timing sensitivity)
+- [x] Main Street cars and shop signs checked from a normal view; nothing cut off
 
 ### B. Floors, stairs and the world model
 - [ ] Two levels; everything placed has a level; people have a level and a height that eases on stairs

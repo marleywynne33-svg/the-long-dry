@@ -107,10 +107,10 @@
   Independent review by a fresh agent done; its findings are fixed (see Phase H below).
 
 ## Broken / known rough edges
-- Milestone 6: fences do not block sight (a fence is a wall for zombies' feet only; noted in `data/buildables.json`); the "does this wall close a room" check ignores
+- Milestone 6: the low built fence does not block sight (by design since 6B: the new tall fence does); the "does this wall close a room" check ignores
   furniture you have already built; the power and water failure days, the storm calendar and the visitors are unproven over a long game beyond the tests and play-throughs 5 to 7
-  (the scripted week's seed did not meet them); a collapse from tiredness at 100 ignores the generator-fumes refusal (the sleeper is woken every minute); play-through 3's
-  first pass is timing-sensitive on a busy machine (also on 0.5.0); `tools/playthrough6.mjs` is over 400 lines.
+  (the scripted week's seed did not meet them); a collapse from tiredness at 100 ignores the generator-fumes refusal (the sleeper is woken every minute);
+  `tools/playthrough6.mjs` is over 400 lines.
 - Untreated wounds are as dangerous as the brief's table makes them: a bite bleeds 14 an hour for
   12 hours (168 blood), so an unbandaged bite, or any neck wound, kills in hours. Bandage first.
 - The zombie infection ends in death but you do not rise again yet (see IDEAS.md).
@@ -576,3 +576,18 @@ which a graphics card does far faster.
     failure (play-through 5 of `playthrough6.mjs` covers them separately); the bot does not use the Build tab, a campfire, a collector or the generator.
   - Older checks after Milestone 6: `npm test` 399 pass; `playthrough.mjs` 7 of 7; `playthrough3.mjs` 8 of 8 run alone (see above); `playthrough4.mjs` 8 of 8;
     `playthrough5.mjs` 9 of 9; `shots.mjs` 45 scenarios, clean console; `m6shots.mjs` clean, pictures beside references 26 to 30 looked at.
+- Milestone 6B brief (MILESTONE6B.md) wins over SPEC.md. SPEC.md section 6 and section 26 (6B) updated to match. Tools: ponytail and feature-dev are not used in this milestone.
+- Milestone 6B setup: MILESTONE6B.md and images 31 to 34 had been pushed to the Milestone 6 branch after pull request 8 was merged, so `main` (0.6.0) did not have
+  them. The work is on a new branch, `milestone-6b-upstairs`, from `main`, with that one setup commit brought across.
+- Milestone 6B, Phase A (done): carry-over fixes.
+  - Tall fence: a new buildable (`tallfence`, 3 planks, 6 nails, Carpentry 0, 8 s, 100 hit points) on a new wall type `built_fence_tall` (1.8 m, blocks movement, sight
+    and, like a wall, muffles sound). It is drawn as a paling fence, nearly twice the height of the low one, and goes see-through like a wall when it hides you. The low
+    "Fence (1 m)" still lets you see over. The new wall type is added at the END of `data/walls.json` so no wall type changes its number. Outdoors only: neither side of
+    the edge may be inside a building (the brief's Phase G lists it with the rain collector and campfire). Zombies bash it like any built wall (a test has one break it).
+  - Play-through 3 waited fixed times for things that take game time (a search 1.5 s, a transfer, opening a tin 4 s); a busy machine draws fewer frames, so game time
+    runs behind the clock and the waits fell short. It now waits for the game's own state (the container searched, the hands free, the tin open, the gate open). Run
+    as two copies at once while the test suite and screenshots ran: 8 of 8 on the first pass.
+  - Main Street at the normal zoom and from further out (1.25x, 1.0x, 0.75x): every shop sign shows its whole name and every parked car is whole. One thing was wrong:
+    standing on the far side of the street, the whole roof of the State School (and other long buildings) vanished. A tall thing fades when it is in front of you
+    and overlaps you on screen, and "overlaps" used the picture's bounding rectangle, which for a long building lying across the screen covers empty ground beside it.
+    It now uses the box's real outline on screen (a hexagon, `outlineHits` in `src/render/fade.js`), so only what really covers you fades.
