@@ -131,7 +131,7 @@ export async function nail(bot, S, b, planks) {
     // An open door cannot be nailed: shut it first.
     if (b.t === 'door' && (await S.ev(LOOK.doorOpen, b.i))) {
       await bot.rightClick(b.cx, b.cy, 1.0, /^Close/); await S.sleep(700);
-      if (await S.ev(LOOK.doorOpen, b.i)) { await bot.note('could not shut the ' + (b.name || 'door').toLowerCase()); return used; }
+      if (await S.ev(LOOK.doorOpen, b.i)) { const m = await S.ev(() => { const q = window.__longdry.game.sim, p = q.player; const near = q.zombies.filter((z) => z.state !== 'dead' && !z.dormant && Math.hypot(z.x - p.x, z.y - p.y) < 3).length; const items = q.items.filter((i) => Math.hypot(i.x - p.x, i.y - p.y) < 1.6).map((i) => i.id).join(','); return `zombies near ${near}; items near [${items}]; player ${p.x.toFixed(1)},${p.y.toFixed(1)}`; }); await bot.note('could not shut the ' + (b.name || 'door').toLowerCase() + ' (' + m + ')'); return used; }
     }
     const t = await bot.rightClick(b.cx, b.cy, b.t === 'door' ? 1.0 : 1.4, /^Nail up a plank/);
     if (!t) { const w2 = await S.ev(LOOK.why, [b.t, b.i]); await bot.note(`no plank on the ${where}: ${w2 || 'the menu had no such line'}`); return used; }
@@ -197,11 +197,35 @@ export async function dismantleFor(bot, S, want, ids) {
   await bot.note(`${s.planks} planks, ${s.nails} nails in the pack after taking furniture apart`);
 }
 
+/** Open the health window and press every treatment button that is not greyed out, wound by wound (bandage, rag, strips, disinfect). */
+export async function firstAid(bot, S) {
+  const st = await bot.status();
+  if (!st.wounds) return 0;
+  await S.page.keyboard.press('KeyH'); await S.sleep(500);
+  let pressed = 0;
+  const tried = [];
+  for (let round = 0; round < 12; round++) {
+    const how = await S.ev((done) => { const b = [...document.querySelectorAll('.wound-card .btn.treat[data-how]')].find((q) => !q.classList.contains('greyed') && ['disinfect', 'bandage', 'rag', 'strips', 'stitch'].includes(q.dataset.how) && !done.includes(q.dataset.how + '|' + (q.closest('.wound-card').dataset.wound || ''))); return b ? b.dataset.how + '|' + (b.closest('.wound-card').dataset.wound || '') : null; }, tried);
+    if (!how) break;
+    const clicked = await S.ev((h) => { const [a, w] = h.split('|'); const b = [...document.querySelectorAll('.wound-card')].filter((c) => (c.dataset.wound || '') === w).flatMap((c) => [...c.querySelectorAll('.btn.treat[data-how]')]).find((q) => q.dataset.how === a && !q.classList.contains('greyed')); if (!b) return false; b.click(); return true; }, how);
+    if (!clicked) break;
+    pressed++; tried.push(how);
+    await bot.idle(30000);
+    if ((await bot.status()).dead) break;
+  }
+  await S.page.keyboard.press('Escape'); await S.sleep(200);
+  if (await S.ev(() => !!document.querySelector('.health'))) { await S.page.keyboard.press('KeyH'); await S.sleep(200); }
+  const s = await bot.status();
+  await bot.note(`first aid (${tried.join(' ')}): ${pressed} treatments; ${s.wounds} wounds, blood ${s.blood.toFixed(0)}, condition ${s.condition.toFixed(0)}`);
+  return pressed;
+}
+
 /** What the body asks for, whatever else is going on: wake up, drink, eat, sleep. True if it did something. */
 export async function tend(bot, S) {
   let s = await bot.status();
   if (s.dead) return false;
   if (s.asleep) { while ((await bot.status()).asleep) { const r = await bot.skip(30, 'sleep'); if (r.stopped) break; } return true; }
+  if ((s.bleeding || s.wounds) && !s.chasing && s.minutes - (bot.lastAid ?? -999) >= 20) { bot.lastAid = s.minutes; if (await firstAid(bot, S)) return true; }
   if (s.needs.thirst >= 40 || s.needs.hunger >= 50) { const did = await feed(bot, S); if (did.length) return true; }
   s = await bot.status();
   if (s.needs.tiredness >= 75 && !s.chasing) { return sleepThrough(bot, S); }
@@ -325,6 +349,7 @@ export async function dayPlan(bot, S, day, lastDay) {
     await dressAndArm(bot, S);
     await feed(bot, S, { force: true });
     // The shed behind the house: out of the back door and across the yard.
+    await dropJunk(bot, S);
     await bot.go(62.6, 245.6); await bot.openDoor(62.5, 244, 1);
     await bot.go(62.5, 242.8); await bot.go(75.5, 240.6);
     await bot.openDoor(75.5, 239, 1);
